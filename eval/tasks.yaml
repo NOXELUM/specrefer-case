@@ -1,0 +1,5 @@
+# Task phát triển cho thí nghiệm RQ1/RQ2. Số lượng chốt sau pilot.
+# Mô tả task viết như người dùng thật, KHÔNG nêu hết tài liệu cần thiết.
+- id: T01
+  description: "<mô tả task ngắn, như một yêu cầu giao cho coding agent>"
+  mentioned_in_task: []          # tài liệu được nêu tên trong mô tả
