@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""Kiểm tra tính nhất quán của typed traceability links trong specs/ (bản v2: nhiều ID trong một file).
+"""Kiểm tra tính nhất quán của typed traceability links trong specs/.
 
 Chạy:  python3 tools/check_links.py [thư_mục_specs]   (mặc định: specs)
 Cần:   pip install pyyaml
 
-Hai loại tài liệu:
-  - File đơn (UC, ...): một file = một ID, như bản cũ. Tên file phải bắt đầu bằng id.
-  - File chứa (type có trong ITEM_PATTERNS): front matter vẫn có id + type, nhưng các ID con
-    được đọc từ heading bên trong file (BR-033, API-A1, ENT-Account). Link trỏ được tới ID con.
+ID lấy từ heading, không đặt thêm:
+  - File đơn (UC, ...): ID là mã ở đầu H1, vd `# UC-01: Đăng ký` -> UC-01. Tên file phải bắt đầu bằng ID.
+  - File chứa (CONTAINERS): không có ID file; ID con đọc từ heading/bảng bên trong
+    (BR-033, API-A1, ENT-Account). Link trỏ tới ID con.
+  - Front matter YAML (nếu có) chỉ dùng cho `links:`; không bắt buộc.
 
 Các kiểm tra:
-  1. Mỗi file có front matter với id, type; file đơn: id trùng tiền tố tên file.
-  2. Mọi ID (file + ID con) không trùng nhau; file chứa phải có ít nhất 1 ID con.
+  1. File đơn có ID ở đầu H1 và tên file bắt đầu bằng ID; file chứa có ít nhất 1 ID con.
+  2. Mọi ID (file đơn + ID con) không trùng nhau.
   3. Mọi id trong links tồn tại; không tự trỏ vào chính mình.
   4. depends_on <-> depended_by nghịch đảo nhau khi đích là file đơn.
      Đích là ID con thì depended_by được tính tự động (không khai tay trong file chứa).
   5. depends_on / related phải có `why`; related tối đa MAX_RELATED mục.
-  6. Nếu có specs/INDEX.md: mọi ID (file + ID con) có dòng trong index và ngược lại.
+  6. Nếu có specs/INDEX.md: mọi ID có dòng trong index và ngược lại.
 Mã thoát 0 nếu sạch, 1 nếu có lỗi.
 """
 import re
@@ -27,68 +28,79 @@ import yaml
 
 MAX_RELATED = 3
 LINK_TYPES = ("depends_on", "depended_by", "related")
-FM = re.compile(r"\A﻿?---\r?\n(.*?)\r?\n---\r?\n", re.S)
-
-# Đường dẫn (tương đối với specs/) không quét. CHỜ CHỐT: vd "00-overview/*", "use-cases/usecase-catalog*.md".
-SKIP_GLOBS = ["INDEX.md", "README.md"]
-
-# type của file chứa -> ([regex lấy ID con], tiền tố thêm vào ID con). Lấy hợp các regex.
-ITEM_PATTERNS = {
-    # ### BR-033: ...   ### BR-BOOKING-02: ...
-    "business-rule": ([re.compile(r"^###\s+(BR-[A-Z0-9]+(?:-[A-Z0-9]+)*):", re.M)], ""),
-    "api": ([
-        # ### A10a. ...   #### IV2. ...
-        re.compile(r"^#{3,4}\s+([A-Z]+\d+[a-z]?)\.\s", re.M),
-        # dòng bảng endpoint: | **K3** | tên | `GET /...` |  (mã có trong bảng nhưng không có heading riêng)
-        re.compile(r"^\|\s*\**`?([A-Z]+\d+[a-z]?)`?\**\s*\|[^|\n]*\|\s*`(?:GET|POST|PUT|PATCH|DELETE) /", re.M),
-    ], "API-"),
-    # # 1. `Account`
-    "entity": ([re.compile(r"^#\s+\d+\.\s+`(\w+)`", re.M)], "ENT-"),
-}
+FM = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 
 # ID hợp lệ: chữ in hoa, gạch, rồi các khúc chữ/số nối bằng gạch
 # (UC-01, BR-033, BR-BOOKING-02, API-A10a, ENT-Account)
 ID_RE = r"[A-Z]+-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*"
+H1_ID = re.compile(rf"^#\s+({ID_RE})(?=[:\s.])", re.M)
 
+# Đường dẫn (tương đối với specs/) không quét.
+SKIP_GLOBS = [
+    "INDEX.md",
+    "README.md",
+    "use-cases/usecase-catalog*.md",
+]
 
-def skipped(p: Path, specs: Path) -> bool:
-    rel = p.relative_to(specs)
-    return any(rel.match(g) for g in SKIP_GLOBS)
+API_METHOD = r"`(?:GET|POST|PUT|PATCH|DELETE) /"
+# glob đường dẫn file chứa -> ([regex lấy ID con], tiền tố thêm vào ID con). Lấy hợp các regex.
+CONTAINERS = {
+    # ### BR-033: ...   ### BR-BOOKING-02: ...
+    "business-rules/business-rules.md": (
+        [re.compile(r"^###\s+(BR-[A-Z0-9]+(?:-[A-Z0-9]+)*):", re.M)], ""),
+    "api/flow*.md": ([
+        # ### A10a. ...   #### IV2. ...
+        re.compile(r"^#{3,4}\s+([A-Z]+\d+[a-z]?)\.\s", re.M),
+        # dòng bảng endpoint: | **K3** | tên | `GET /...` |  (mã có trong bảng nhưng không có heading riêng)
+        re.compile(rf"^\|\s*\**`?([A-Z]+\d+[a-z]?)`?\**\s*\|[^|\n]*\|\s*{API_METHOD}", re.M),
+    ], "API-"),
+    # # 1. `Account`
+    "entities/*/*data_dictionary*.md": ([re.compile(r"^#\s+\d+\.\s+`(\w+)`", re.M)], "ENT-"),
+}
 
 
 def load(specs: Path):
-    docs, errors = {}, []  # docs[id] = {path, links, container, parent}
+    docs, errors = {}, []  # docs[id] = {path, links, parent}; parent = file chứa (ID con) hoặc None
     for p in sorted(specs.rglob("*.md")):
-        if skipped(p, specs):
+        rel = p.relative_to(specs)
+        if any(rel.match(g) for g in SKIP_GLOBS):
             continue
-        text = p.read_text(encoding="utf-8")
+        text = p.read_text(encoding="utf-8").lstrip("﻿")
+        links = {}
         m = FM.match(text)
-        if not m:
-            errors.append(f"{p}: thiếu front matter")
-            continue
-        meta = yaml.safe_load(m.group(1)) or {}
-        did, dtype = meta.get("id"), meta.get("type")
-        if not did or not dtype:
-            errors.append(f"{p}: thiếu id hoặc type")
-            continue
-        container = dtype in ITEM_PATTERNS
-        if not container and not re.match(re.escape(did) + r"(?![0-9A-Za-z])", p.name):
-            errors.append(f"{p}: id {did} không khớp tên file")
-        if did in docs:
-            errors.append(f"{p}: id {did} trùng với {docs[did]['path']}")
-        docs[did] = {"path": p, "links": meta.get("links") or {}, "container": container, "parent": None}
-        if container:
-            pats, prefix = ITEM_PATTERNS[dtype]
+        if m:
+            links = (yaml.safe_load(m.group(1)) or {}).get("links") or {}
+            text = text[m.end():]
+
+        cont = next((v for g, v in CONTAINERS.items() if rel.match(g)), None)
+        if cont:
+            if links:
+                errors.append(f"{p}: file chứa không khai links (khai ở file đơn trỏ tới)")
+            pats, prefix = cont
             # giữ thứ tự xuất hiện, bỏ trùng (một mã vừa ở heading vừa ở bảng là cùng một ID)
             items = list(dict.fromkeys(prefix + x for pat in pats for x in pat.findall(text)))
             if not items:
-                errors.append(f"{p}: type {dtype} nhưng không tìm thấy ID con nào")
+                errors.append(f"{p}: file chứa nhưng không tìm thấy ID con nào")
             for iid in items:
                 if not re.fullmatch(ID_RE, iid):
                     errors.append(f"{p}: ID con sai định dạng: {iid}")
-                if iid in docs:
-                    errors.append(f"{p}: ID con {iid} trùng với {docs[iid]['path']}")
-                docs[iid] = {"path": p, "links": {}, "container": False, "parent": did}
+                elif iid in docs:
+                    errors.append(f"{p}: ID {iid} trùng với {docs[iid]['path']}")
+                else:
+                    docs[iid] = {"path": p, "links": {}, "parent": p}
+            continue
+
+        h = H1_ID.search(text)
+        if not h:
+            errors.append(f"{p}: H1 không có ID ở đầu")
+            continue
+        did = h.group(1)
+        if not re.match(re.escape(did) + r"(?![0-9A-Za-z])", p.name):
+            errors.append(f"{p}: ID {did} (H1) không khớp tên file")
+        if did in docs:
+            errors.append(f"{p}: ID {did} trùng với {docs[did]['path']}")
+            continue
+        docs[did] = {"path": p, "links": links, "parent": None}
     return docs, errors
 
 
@@ -104,7 +116,7 @@ def check(docs, errors):
                 tid = t.get("id")
                 if tid not in docs:
                     errors.append(f"{did}: {kind} trỏ tới id không tồn tại: {tid}")
-                elif tid == did or docs[tid]["parent"] == did:
+                elif tid == did:
                     errors.append(f"{did}: {kind} tự trỏ vào chính mình")
                 if kind in ("depends_on", "related") and not t.get("why"):
                     errors.append(f"{did}: {kind} -> {tid} thiếu `why`")

@@ -39,6 +39,8 @@ Tổng: 107 file (118 lúc import, bỏ 11 file business-rules ngày 2026-12-01)
   `UC-49-view-transport-progress.md`, `UC-53-track-realtime-location.md`, `api/flow4.md`,
   `business-rules/Role_Permission_Matrix_And_RACI.md`.
   Sau commit `spec-fix:` (2026-12-01) các tham chiếu UC-50 trong use case và catalog đã xóa; file vẫn giữ.
+  Nhánh `fill-ids`: chuyển file ra `archive/NOT_USE_UC-50-update-leg-status.md` (ngoài `specs/`), vì sau khi đánh lại
+  ID, UC-50 là `UC-50-cancel-draft-route-plan`.
 - **business-rules** (2026-12-01): theo quyết định của nhóm, `specs/business-rules/` chỉ giữ
   `business-rules.md` và `incident_manual.md`; bỏ 11 file còn lại (liệt kê ở bảng dưới).
   Áp lại sau khi kéo commit nhóm `2ca9799`, `6c88e0d` (các commit này có sửa `BOOKING_CANCELLATION_CASCADE.md`,
