@@ -45,6 +45,7 @@ API_CODE = re.compile(r"^Mã endpoint:\s*(.+)$", re.M)
 # Đường dẫn (tương đối với specs/) không quét.
 SKIP_GLOBS = [
     "INDEX.md",
+    "SPEC_INDEX.md",
     "README.md",
     "use-cases/usecase-catalog*.md",
 ]
