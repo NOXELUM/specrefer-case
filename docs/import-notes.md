@@ -17,8 +17,7 @@
 | Nguồn | Đích | Số file |
 |---|---|---|
 | `overview/*` | `specs/00-overview/` | 4 |
-| `business/*.md` (trừ `estimate.md`) | `specs/business-rules/` | 11 |
-| `Backend.Everything/BOOKING_CANCELLATION_CASCADE.md`, `VEHICLE_REPLACEMENT_MID_TRIP_FLOW.md` | `specs/business-rules/` | 2 |
+| `business/business-rules.md`, `business/incident_manual.md` | `specs/business-rules/` | 2 |
 | `use-case/usecase-catalog.md`, `usecase-catalog-english.md` | `specs/use-cases/` | 2 |
 | `use-case/use-case-details/flow1..7/` (đủ 85 file, gồm UC-07 flow1) | `specs/use-cases/use-case-details/` | 85 |
 | `api-contract/*.md` | `specs/api/` | 12 |
@@ -26,7 +25,7 @@
 | `dbdiagram/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md` | `specs/entities/dictionaryDB-Pegaxus/` | 1 |
 | — | `specs/requirements/` | 0 (nguồn không có tài liệu requirement riêng) |
 
-Tổng: 118 file.
+Tổng: 107 file (118 lúc import, bỏ 11 file business-rules ngày 2026-12-01).
 
 ## Quyết định
 
@@ -39,8 +38,37 @@ Tổng: 118 file.
   vì 6 file khác trong import còn nhắc tới UC-50: `usecase-catalog.md`, `usecase-catalog-english.md`,
   `UC-49-view-transport-progress.md`, `UC-53-track-realtime-location.md`, `api/flow4.md`,
   `business-rules/Role_Permission_Matrix_And_RACI.md`.
+  Sau commit `spec-fix:` (2026-12-01) các tham chiếu UC-50 trong use case và catalog đã xóa; file vẫn giữ.
+- **business-rules** (2026-12-01): theo quyết định của nhóm, `specs/business-rules/` chỉ giữ
+  `business-rules.md` và `incident_manual.md`; bỏ 11 file còn lại (liệt kê ở bảng dưới).
+  Áp lại sau khi kéo commit nhóm `2ca9799`, `6c88e0d` (các commit này có sửa `BOOKING_CANCELLATION_CASCADE.md`,
+  `Role_Permission_Matrix_And_RACI.md`, `quotation.md`; bản sửa còn trong lịch sử git).
+  Hệ quả: hết định nghĩa BR trùng trong `price-list.md`.
+  Các file còn lại vẫn nhắc tên file đã bỏ (chữ thường, không phải link):
+  `BOOKING_CANCELLATION_CASCADE.md` (api/flow1.md, UC-10), `quotation.md` (api/flow6.md, UC-78, data dictionary v10),
+  `price-list.md` (api/flow6.md), `Role_Permission_Matrix_And_RACI.md` (api/flow5.md, api/flow6.md),
+  `VEHICLE_REPLACEMENT_MID_TRIP_FLOW.md` (UC-61-b, api/incident-severity-cancel-vehicle-lock.md,
+  api/route-plan-change-vehicles.md).
 
-## File đã bỏ (116) và lý do
+## File đã bỏ và lý do
+
+### Bỏ sau import (11, 2026-12-01) — theo quyết định của nhóm, chỉ giữ `business-rules.md` và `incident_manual.md`
+
+| File (nguồn → đích đã xóa) |
+|---|
+| `business/Country_Pair_Document_Matrix_DB_Ready.md` |
+| `business/CR_Seed_Data_Specification_DB_V7.md` |
+| `business/E2E_EdgeCaseSystem.md` |
+| `business/E2E_TestResults.md` |
+| `business/EU_UK_Racehorse_Transport_Documents_Specification.md` |
+| `business/price-list.md` |
+| `business/process-llm-only.md` |
+| `business/quotation.md` |
+| `business/Role_Permission_Matrix_And_RACI.md` |
+| `Backend.Everything/BOOKING_CANCELLATION_CASCADE.md` |
+| `Backend.Everything/VEHICLE_REPLACEMENT_MID_TRIP_FLOW.md` |
+
+### Bỏ lúc import (116)
 
 | File | Lý do |
 |---|---|
