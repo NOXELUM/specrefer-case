@@ -98,6 +98,7 @@ Hiện tại (nhánh `fill-ids`): 85 file trước khi tách node; sau khi tách
   - Endpoint nhắc trong văn bản nhưng không có mã (uploads, notifications, `compliance-dossier/preview`) link tới nhóm API chứa nó.
   - Kết quả trên `fill-ids`: 241 tài liệu (UC 72, OV 4, MAN 1, BR 73, API 33, ENT 58), 175 mã endpoint, 0 lỗi.
     Danh sách đầy đủ: [docs/inventory.md](inventory.md).
+- `spec-fix:` BR-033 = 24 giờ (quyết định của chủ tài liệu) áp thêm cho các file chuyển vào flow 3–4 sau đợt spec-fix đầu: `UC-72` dòng 268, `UC-59` dòng 68 và 207, `API-F3-CHUYEN-LO-TRINH-CHI-PHI-KHAN-CAP-KHI-CO-SU-CO` dòng 144 (ví dụ JSON) và 169. Hai dòng API này nay khác bản gốc trong `archive/split-sources/api/flow3.md` (archive là bản chụp lúc tách).
 - Còn nhắc nhưng không có định nghĩa: `BR-PL-01`…`BR-PL-04` (UC-40), `BR-PL-05` (UC-41); định nghĩa cũ nằm trong `price-list.md` đã bỏ.
 
 ### Ánh xạ UC cũ → mới

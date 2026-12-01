@@ -265,7 +265,7 @@
 - **BR-005**: Giới hạn địa lý Châu Âu (27 nước EU + UK) và hiển thị ngôn ngữ Tiếng Anh.
 - **BR-016**: Quy chuẩn sinh mã định danh duy nhất (`handover_code`: `HO-YYYYMMDD-XXXX`).
 - **BR-025**: Nhật ký kiểm toán bất biến (Immutable Audit Trail) đối với các biên bản giao nhận đã ký.
-- **BR-033**: Giới hạn thời gian lái xe an toàn tối đa 8 giờ và đổi tài xế tại trạm dừng (cơ sở phát sinh các mốc bàn giao `TRANSFER`).
+- **BR-033**: Giới hạn thời gian lái xe an toàn tối đa 24 giờ và đổi tài xế tại trạm dừng (cơ sở phát sinh các mốc bàn giao `TRANSFER`).
 - **BR-035**: Ghi chép nhật ký hiện trường có gắn mốc thời gian thực.
 - **BR-038**: Kiểm soát xung đột cập nhật đồng thời nhiều thiết bị qua Database Transaction.
 - **BR-042**: Quan hệ duy nhất giữa Booking, Transport và TransportPlan.
