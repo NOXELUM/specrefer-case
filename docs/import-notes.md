@@ -26,7 +26,7 @@
 | — | `specs/requirements/` | 0 (nguồn không có tài liệu requirement riêng) |
 
 Tổng: 107 file (118 lúc import, bỏ 11 file business-rules ngày 2026-12-01).
-Hiện tại (nhánh `fill-ids`): 86 file, xem mục "Sau import: thu phạm vi flow 1–4 và đánh lại ID" bên dưới.
+Hiện tại (nhánh `fill-ids`): 85 file trước khi tách node; sau khi tách BR/API/ENT là 244 file, xem mục "Sau import: thu phạm vi flow 1–4 và đánh lại ID" bên dưới.
 
 ## Quyết định
 
@@ -78,14 +78,26 @@ Hiện tại (nhánh `fill-ids`): 86 file, xem mục "Sau import: thu phạm vi 
   | `00-overview/memo.md` | `OV-04` |
   | `business-rules/incident_manual.md` | `MAN-01` |
 
-- `tools/check_links.py` lấy ID từ heading có sẵn, không đặt ID cho cả file chứa:
-  - File đơn (UC, OV, MAN): ID ở đầu H1. Riêng UC: tên file phải bắt đầu bằng ID.
-  - `business-rules.md`: ID con `BR-…` từ heading `### BR-…:` (73, gồm `BR-BOOKING-02`).
-  - `api/flow*.md`: ID con `API-<mã>` từ heading `###`/`####` hoặc cột đầu bảng endpoint (175; `K3`, `U2b`, `V5` chỉ có dòng bảng).
-  - Data dictionary v10: ID con `ENT-<tên bảng>` từ heading `` # n. `Bảng` `` (58).
-  - Không quét: 2 file catalog UC, file `.dbml`. Front matter chỉ dùng cho `links:`, không bắt buộc.
-  - Endpoint nhắc trong văn bản nhưng không có mã (uploads, notifications, `compliance-dossier/preview`) không có ID; link tới mã cha.
-  - Kết quả trên `fill-ids`: 77 tài liệu, 306 ID con, 0 lỗi. Danh sách đầy đủ: [docs/inventory.md](inventory.md).
+- Tách node bằng `tools/split_nodes.py` (phạm vi: `docs/scope-ids.txt`, toàn bộ BR, nhóm API, ENT):
+  - File gốc chuyển nguyên văn sang `archive/split-sources/` (ngoài `specs/`): `business-rules.md`, `api/flow1–4.md`,
+    data dictionary v10. File `.dbml` giữ ở `specs/entities/`, không tách.
+  - BR: mỗi heading `### BR-…:` một file `business-rules/BR-xxx.md` (73, gồm `BR-BOOKING-02`).
+  - API: mỗi nhóm `##` có endpoint một file `api/flow<N>/API-F<N>-<NHÓM>.md` (33), dòng `Mã endpoint:` liệt kê 175 mã.
+  - ENT: mỗi bảng `` # n. `Bảng` `` của data dictionary một file `entities/ENT-<Bảng>.md` (58).
+  - Mỗi file mới: dòng `# ID: tiêu đề`, dòng `Nguồn: <file gốc>:<dòng>`, (API) dòng `Mã endpoint:`, rồi thân chép nguyên văn
+    từng byte. Kiểm chứng ghép lại = file gốc từng byte: OK cho cả 6 file. Ánh xạ: [split-map.md](split-map.md).
+  - Phần không thuộc lát cắt **không có trong `specs/`**, chỉ còn ở file gốc trong `archive/split-sources/`: lời mở đầu và heading
+    nhóm `##` của business-rules, Phụ lục mã định danh; các nhóm API không có endpoint (Mục lục, Quy ước chung, Quy tắc nghiệp vụ,
+    Object dùng chung, Field BE tính, Thông báo BE ghi, Mapping UC → API, Lưu OTP); phần Quy ước đầu data dictionary. Chờ nhóm bàn.
+  - `RP8` có trong 2 nhóm: heading ở `API-F3-ROUTE-PLAN`, dòng bảng ở `API-F3-XAC-NHAN-PHAP-LY-CUA-TS`.
+- `tools/check_links.py`: mỗi file `.md` trong `specs/` là một node, ID ở đầu H1; tên file bắt đầu bằng ID
+  (trừ `00-overview/*` và `incident_manual.md`, giữ tên cũ). Không quét 2 file catalog UC và file `.dbml`.
+  - Link (front matter `links:`, tùy chọn) chỉ trỏ tới ID node; mã endpoint không làm đích link (báo lỗi, gợi ý nhóm chứa mã),
+    ghi mã vào `why`.
+  - `depended_by` phải khớp tuyệt đối với `depends_on` cả hai chiều (viết tay, không tự sinh) — chờ nhóm chốt.
+  - Endpoint nhắc trong văn bản nhưng không có mã (uploads, notifications, `compliance-dossier/preview`) link tới nhóm API chứa nó.
+  - Kết quả trên `fill-ids`: 241 tài liệu (UC 72, OV 4, MAN 1, BR 73, API 33, ENT 58), 175 mã endpoint, 0 lỗi.
+    Danh sách đầy đủ: [docs/inventory.md](inventory.md).
 - Còn nhắc nhưng không có định nghĩa: `BR-PL-01`…`BR-PL-04` (UC-40), `BR-PL-05` (UC-41); định nghĩa cũ nằm trong `price-list.md` đã bỏ.
 
 ### Ánh xạ UC cũ → mới
