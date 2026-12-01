@@ -2,7 +2,7 @@
 ## Comprehensive Technical Report — Specification & Legal Framework v2.0 (Master Reference)
 
 > **Dự án**: Hệ thống Quản lý Vận chuyển Ngựa đua Xuyên Biên giới (`swp391-cross-border-racehorse-transport-system`)  
-> **Môn học / Mã đề tài**: SWP391 — Đề tài 2 (HoangNT20)  
+> **Môn học / Mã đề tài**: SWP391 — Đề tài 2 (<MEMBER_1>)  
 > **Phạm vi phân tích**: Vương quốc Anh (UK - trụ sở giả định), Cộng hòa Ireland (IE), Pháp (FR), Đức (DE), Ý (IT), Hà Lan (NL), Bỉ (BE), Tây Ban Nha (ES), Thụy Điển & Đan Mạch (Khu vực Bắc Âu), Áo & Ba Lan (Khu vực Trung Âu) và toàn thể Khối Liên minh Châu Âu (EU).  
 > **Ngày hoàn thiện**: 2026-09-13  
 > **Trạng thái tài liệu**: Báo cáo nghiên cứu & Hồ sơ quy chuẩn chính thức (Official Confirmed Specification).

@@ -15,10 +15,10 @@
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Ready for Review
-- **Creator**: HoangNT20
+- **Creator**: <MEMBER_1>
 - **Assignee**:
   - Frontend: Đội ngũ Frontend SWP391 (Mapbox / Leaflet Integration)
-  - Backend: Nguyễn Tiến Hoàng (WebSocket Location Stream)
+  - Backend: <MEMBER_2> (WebSocket Location Stream)
   - QA: Đội ngũ QA SWP391
 
 ---

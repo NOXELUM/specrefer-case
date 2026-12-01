@@ -377,7 +377,7 @@ Mọi `...Id` là `uuid` (string).
   "employeeCode": "EMP-2026-021",
   "fullName": "Nguyen Van A",
   "role": "TRANSPORT_SPECIALIST",
-  "email": "a.nguyen@example.com",
+  "email": "<EMAIL_4>",
   "avatarUrl": null,
   "country": "BE"
 }
@@ -844,7 +844,7 @@ Không có dữ liệu → `200`, `items: []` (FE hiển thị "Hiện chưa có
       "customerId": "uuid",
       "customerCode": "CUS-2026-892",
       "fullName": "Example Racing Club",
-      "phone": "+33-000-000"
+      "phone": "<PHONE_3>"
     },
     "originAddress": "Haras de Chantilly, Paris",
     "originCountry": "FR",
@@ -1143,7 +1143,7 @@ Chỉ trả bản ghi `is_deleted = false`.
         "supportedModes": ["AIR"],
         "taxCode": "DE123456789",
         "contactName": "Operations",
-        "phone": "+49-000-000",
+        "phone": "<PHONE_4>",
         "email": "ops@example.com",
         "address": "Frankfurt",
         "country": "DE",
@@ -1185,7 +1185,7 @@ Chỉ trả bản ghi `is_deleted = false`.
   "supportedModes": ["AIR"],
   "taxCode": "DE123456789",
   "contactName": "Operations",
-  "phone": "+49-000-000",
+  "phone": "<PHONE_4>",
   "email": "ops@example.com",
   "address": "Frankfurt",
   "country": "DE",
@@ -1208,7 +1208,7 @@ Chỉ trả bản ghi `is_deleted = false`.
     "supportedModes": ["AIR"],
     "taxCode": "DE123456789",
     "contactName": "Operations",
-    "phone": "+49-000-000",
+    "phone": "<PHONE_4>",
     "email": "ops@example.com",
     "address": "Frankfurt",
     "country": "DE",
@@ -1240,7 +1240,7 @@ Lỗi riêng: `409 TAX_CODE_DUPLICATED` (mã nhà cung cấp do BE sinh nên kh�
   "supportedModes": ["AIR", "ROAD"],
   "taxCode": "DE123456789",
   "contactName": "Operations Desk",
-  "phone": "+49-000-111",
+  "phone": "<PHONE_5>",
   "email": "ops@example.com",
   "address": "Frankfurt Airport",
   "country": "DE",
@@ -2587,7 +2587,7 @@ UC-36: dropdown chọn nhân sự theo role. BE đã **lọc sẵn**, FE chỉ h
         "employeeCode": "EMP-2026-081",
         "fullName": "Tran Van Nam",
         "role": "DRIVER",
-        "email": "nam.tran@example.com",
+        "email": "<EMAIL_5>",
         "avatarUrl": null,
         "country": "BE"
       }
@@ -2700,7 +2700,7 @@ Dùng cho tab Personnel của Transport Plan Detail và màn hình phân công n
         "employeeCode": "EMP-2026-021",
         "fullName": "Nguyen Van A",
         "role": "TRANSPORT_SPECIALIST",
-        "email": "a.nguyen@example.com",
+        "email": "<EMAIL_4>",
         "avatarUrl": null,
         "assignedAt": "2026-10-06T08:00:00Z"
       },
@@ -2709,7 +2709,7 @@ Dùng cho tab Personnel của Transport Plan Detail và màn hình phân công n
         "employeeCode": "EMP-2026-035",
         "fullName": "Pham Hoang Nam",
         "role": "FLEET_ROUTE_COORDINATOR",
-        "email": "nam.pham@example.com",
+        "email": "<EMAIL_6>",
         "avatarUrl": null,
         "assignedAt": "2026-10-06T08:00:00Z"
       }

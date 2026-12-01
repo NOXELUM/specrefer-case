@@ -7,9 +7,9 @@
 - **Sprint**: 2
 - **Priority**: Must
 - **Status**: Todo
-- **Creator**: HoangNT20
+- **Creator**: <MEMBER_1>
 - **Assignee**:
-  - Backend/Web: Nguyễn Tiến Hoàng
+  - Backend/Web: <MEMBER_2>
   - QA: Đội ngũ QA SWP391
 
 ## Conditions

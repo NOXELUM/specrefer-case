@@ -1,6 +1,6 @@
 # Danh sách Entity — DB v8
 
-> Nguồn: [`racehorse_transport_physical_erd_final_v8.dbml`](file:///f:/BA-learning/us-generate/agile-story-skills/docs/projects/pegaxus-document/dbdiagram/racehorse_transport_physical_erd_final_v8.dbml)
+> Nguồn: [`racehorse_transport_physical_erd_final_v8.dbml`](<LOCAL_PATH>)
 
 ---
 

@@ -153,9 +153,9 @@ Customer tạo tài khoản. Hệ thống kiểm tra trùng email, tạo `Accoun
 ```json
 {
   "fullName": "Nguyễn Minh Khang",
-  "email": "khang@saigonracing.vn",
-  "password": "Racing2026",
-  "confirmPassword": "Racing2026"
+  "email": "<EMAIL_1>",
+  "password": "<PASSWORD>",
+  "confirmPassword": "<PASSWORD>"
 }
 ```
 
@@ -190,7 +190,7 @@ Người dùng nhập OTP nhận trong email để kích hoạt tài khoản. Th
 | `otp`   | string | Yes      | 6 chữ số         |
 
 ```json
-{ "email": "khang@saigonracing.vn", "otp": "482913" }
+{ "email": "<EMAIL_1>", "otp": "482913" }
 ```
 
 **`200 OK`**
@@ -223,7 +223,7 @@ Dùng cho cả xác thực email và quên mật khẩu.
 | `purpose` | string | Yes      | `EMAIL_VERIFICATION` hoặc `PASSWORD_RESET` |
 
 ```json
-{ "email": "khang@saigonracing.vn", "purpose": "EMAIL_VERIFICATION" }
+{ "email": "<EMAIL_1>", "purpose": "EMAIL_VERIFICATION" }
 ```
 
 **`200 OK`**
@@ -253,7 +253,7 @@ Trả về token và thông tin phân quyền. FE dựa vào `role` để điề
 | `password` | string | Yes      | Mật khẩu |
 
 ```json
-{ "email": "khang@saigonracing.vn", "password": "Racing2026" }
+{ "email": "<EMAIL_1>", "password": "<PASSWORD>" }
 ```
 
 **`200 OK`**
@@ -276,8 +276,8 @@ Trả về token và thông tin phân quyền. FE dựa vào `role` để điề
   "code": 200,
   "message": "Login successful",
   "value": {
-    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "refreshToken": "rt_9f8e7d6c5b4a39281706f5e4d3c2b1a0",
+    "accessToken": "<TOKEN>",
+    "refreshToken": "<TOKEN>",
     "expiresIn": 900,
     "user": {
       "accountId": 501,
@@ -306,7 +306,7 @@ Trả về token và thông tin phân quyền. FE dựa vào `role` để điề
 `POST /api/v1/auth/refresh-token`
 
 ```json
-{ "refreshToken": "rt_9f8e7d6c5b4a39281706f5e4d3c2b1a0" }
+{ "refreshToken": "<TOKEN>" }
 ```
 
 **`200 OK`**
@@ -317,8 +317,8 @@ Trả về token và thông tin phân quyền. FE dựa vào `role` để điề
   "code": 200,
   "message": "Token refreshed successfully",
   "value": {
-    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "refreshToken": "rt_0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+    "accessToken": "<TOKEN>",
+    "refreshToken": "<TOKEN>",
     "expiresIn": 900
   }
 }
@@ -337,7 +337,7 @@ Dùng khi người dùng **chưa đăng nhập** và quên mật khẩu (bấm "
 `POST /api/v1/auth/forgot-password`
 
 ```json
-{ "email": "khang@saigonracing.vn" }
+{ "email": "<EMAIL_1>" }
 ```
 
 **`200 OK`**
@@ -368,10 +368,10 @@ Người dùng mở email, lấy OTP nhận được ở A6, rồi nhập OTP c�
 
 ```json
 {
-  "email": "khang@saigonracing.vn",
+  "email": "<EMAIL_1>",
   "otp": "730251",
-  "newPassword": "NewPass2026",
-  "confirmPassword": "NewPass2026"
+  "newPassword": "<PASSWORD>",
+  "confirmPassword": "<PASSWORD>"
 }
 ```
 
@@ -400,7 +400,7 @@ Người dùng mở email, lấy OTP nhận được ở A6, rồi nhập OTP c�
 `POST /api/v1/auth/logout`
 
 ```json
-{ "refreshToken": "rt_0a1b2c3d4e5f60718293a4b5c6d7e8f9" }
+{ "refreshToken": "<TOKEN>" }
 ```
 
 **`200 OK`**
@@ -441,12 +441,12 @@ Người dùng mở email, lấy OTP nhận được ở A6, rồi nhập OTP c�
   "message": "Profile retrieved successfully",
   "value": {
     "accountId": 501,
-    "email": "khang@saigonracing.vn",
+    "email": "<EMAIL_1>",
     "accountType": "CUSTOMER",
     "status": "ACTIVE",
     "role": "CUSTOMER",
     "fullName": "Nguyễn Minh Khang",
-    "phone": "0901234567",
+    "phone": "<PHONE_1>",
     "address": "12 Nguyễn Huệ, Quận 1, TP.HCM",
     "country": "Vietnam",
     "avatarUrl": "https://cdn.example.com/avatars/501.jpg",
@@ -518,9 +518,9 @@ Người dùng mở email, lấy OTP nhận được ở A6, rồi nhập OTP c�
 
 ```json
 {
-  "currentPassword": "Racing2026",
-  "newPassword": "NewPass2026",
-  "confirmPassword": "NewPass2026"
+  "currentPassword": "<PASSWORD>",
+  "newPassword": "<PASSWORD>",
+  "confirmPassword": "<PASSWORD>"
 }
 ```
 
@@ -574,8 +574,8 @@ Người dùng mở email, lấy OTP nhận được ở A6, rồi nhập OTP c�
         "accountId": 502,
         "employeeCode": "EMP-2026-102",
         "fullName": "Trần Văn Nam",
-        "email": "nam.tran@pegaxus.com",
-        "phone": "0912345678",
+        "email": "<EMAIL_2>",
+        "phone": "<PHONE_2>",
         "role": "DRIVER",
         "accountStatus": "ACTIVE",
         "isActive": true,
@@ -614,9 +614,9 @@ Người dùng mở email, lấy OTP nhận được ở A6, rồi nhập OTP c�
     "role": "DRIVER",
     "isActive": true,
     "accountStatus": "ACTIVE",
-    "email": "nam.tran@pegaxus.com",
+    "email": "<EMAIL_2>",
     "fullName": "Trần Văn Nam",
-    "phone": "0912345678",
+    "phone": "<PHONE_2>",
     "dateOfBirth": null,
     "avatarUrl": null,
     "lastLoginAt": null,
@@ -656,8 +656,8 @@ Các giá trị sau **do server đặt**, client không gửi:
 ```json
 {
   "role": "DRIVER",
-  "email": "nam.tran@pegaxus.com",
-  "phone": "0912345678",
+  "email": "<EMAIL_2>",
+  "phone": "<PHONE_2>",
   "fullName": "Trần Văn Nam"
 }
 ```
@@ -1040,8 +1040,8 @@ Trả về ở B1, B5, B8.
   "customer": {
     "customerId": 301,
     "fullName": "Nguyễn Minh Khang",
-    "email": "abc@gmail.com",
-    "phone": "0901234567"
+    "email": "<EMAIL_3>",
+    "phone": "<PHONE_1>"
   },
   "originAddress": "Flemington Racecourse, 448 Epsom Rd, Melbourne",
   "originCountry": "Australia",

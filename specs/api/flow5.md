@@ -189,7 +189,7 @@ GET /api/v1/vehicles?pageIndex=1&pageSize=20&transportMode=ROAD&status=AVAILABLE
   "employeeCode": "EMP-2026-081",
   "fullName": "Tran Van Nam",
   "role": "DRIVER",
-  "email": "nam.tran@example.com",
+  "email": "<EMAIL_5>",
   "avatarUrl": null,
   "country": "BE"
 }
@@ -1341,7 +1341,7 @@ Ví dụ:
       "employeeCode": "EMP-2026-081",
       "fullName": "Tran Van Nam",
       "role": "DRIVER",
-      "phone": "+33 6 12 34 56 78"
+      "phone": "<PHONE_6>"
     },
     "vehicleDetail": {
       "vehicleIncidentDetailId": "uuid",
@@ -1390,7 +1390,7 @@ Ví dụ:
           "employeeId": "uuid",
           "fullName": "Pham Quang Minh",
           "role": "LOGISTICS_MANAGER",
-          "phone": "+33 6 11 22 33 44"
+          "phone": "<PHONE_9>"
         }
       ]
     }
@@ -1521,7 +1521,7 @@ UC-56 Main Flow bước 3–7, ALT-01. Một request tạo **một** `IncidentRe
           "employeeId": "uuid",
           "fullName": "Pham Quang Minh",
           "role": "LOGISTICS_MANAGER",
-          "phone": "+33 6 11 22 33 44"
+          "phone": "<PHONE_9>"
         }
       ]
     }
@@ -1623,28 +1623,28 @@ UC-55 bước 7, UC-55 EXC-01, UC-56 EXC-02: số hotline hiện cho Driver/Esco
         "employeeCode": "EMP-2026-001",
         "fullName": "Pham Quang Minh",
         "role": "LOGISTICS_MANAGER",
-        "phone": "+33 6 11 22 33 44"
+        "phone": "<PHONE_9>"
       },
       {
         "employeeId": "uuid",
         "employeeCode": "EMP-2026-030",
         "fullName": "Nguyen Thi Lan",
         "role": "FLEET_ROUTE_COORDINATOR",
-        "phone": "+33 6 55 66 77 88"
+        "phone": "<PHONE_10>"
       },
       {
         "employeeId": "uuid",
         "employeeCode": "EMP-2026-081",
         "fullName": "Tran Van Nam",
         "role": "DRIVER",
-        "phone": "+33 6 12 34 56 78"
+        "phone": "<PHONE_6>"
       },
       {
         "employeeId": "uuid",
         "employeeCode": "EMP-2026-090",
         "fullName": "Le Thi Mai",
         "role": "ESCORT",
-        "phone": "+33 6 98 76 54 32"
+        "phone": "<PHONE_7>"
       }
     ]
   }
@@ -1854,7 +1854,7 @@ Phạm vi theo role (R1): `LM`, `RC`, `TS` thấy mọi sự cố; `DRV`, `ESC` 
       "employeeCode": "EMP-2026-081",
       "fullName": "Tran Van Nam",
       "role": "DRIVER",
-      "phone": "+33 6 12 34 56 78"
+      "phone": "<PHONE_6>"
     },
     "vehicleDetail": {
       "vehicleIncidentDetailId": "uuid",

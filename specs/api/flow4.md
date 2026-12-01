@@ -339,7 +339,7 @@ Lỗi giữ nguyên: `400 VALIDATION_ERROR`, `404 TRANSPORT_PLAN_NOT_FOUND`, `40
       "customerId": "uuid",
       "customerCode": "CUS-2026-892",
       "fullName": "Example Racing Club",
-      "phone": "+33-000-000"
+      "phone": "<PHONE_3>"
     },
     "originAddress": "Haras de Chantilly, Paris",
     "originCountry": "FR",
@@ -1226,7 +1226,7 @@ Mọi `...Id` là `uuid` (string).
   "employeeCode": "EMP-2026-081",
   "fullName": "Tran Van Nam",
   "role": "DRIVER",
-  "phone": "+33 6 12 34 56 78"
+  "phone": "<PHONE_6>"
 }
 ```
 
@@ -1529,8 +1529,8 @@ Screen §2, UC-49 bước 3. Một lần gọi cho cả thẻ chặng hiện t�
       "plannedArrivalAt": "2026-10-14T07:30:00Z",
       "actualDepartureAt": "2026-10-14T05:10:00Z",
       "actualArrivalAt": null,
-      "driver": { "employeeId": "uuid", "employeeCode": "EMP-2026-081", "fullName": "Tran Van Nam", "role": "DRIVER", "phone": "+33 6 12 34 56 78" },
-      "escort": { "employeeId": "uuid", "employeeCode": "EMP-2026-090", "fullName": "Le Thi Mai", "role": "ESCORT", "phone": "+33 6 98 76 54 32" },
+      "driver": { "employeeId": "uuid", "employeeCode": "EMP-2026-081", "fullName": "Tran Van Nam", "role": "DRIVER", "phone": "<PHONE_6>" },
+      "escort": { "employeeId": "uuid", "employeeCode": "EMP-2026-090", "fullName": "Le Thi Mai", "role": "ESCORT", "phone": "<PHONE_7>" },
       "isOutsourced": false,
       "provider": null,
       "vehicles": [{ "vehicleId": "uuid", "vehicleCode": "VH-0003", "licensePlate": "AB-123-CD" }],
@@ -1688,7 +1688,7 @@ Screen §5. Một dòng mỗi ngựa của Transport (`BookingHorse`), kể cả
     "serverTime": "2026-10-14T08:00:00Z",
     "transportId": "uuid",
     "transportStatus": "IN_TRANSIT",
-    "currentEscort": { "employeeId": "uuid", "employeeCode": "EMP-2026-090", "fullName": "Le Thi Mai", "role": "ESCORT", "phone": "+33 6 98 76 54 32" },
+    "currentEscort": { "employeeId": "uuid", "employeeCode": "EMP-2026-090", "fullName": "Le Thi Mai", "role": "ESCORT", "phone": "<PHONE_7>" },
     "horses": [
       {
         "horse": { "horseId": "uuid", "horseName": "Pegasus Thunder", "microchipNumber": "826123456789012", "passportNumber": "826GB123456789" },
@@ -2205,8 +2205,8 @@ Screen §13 (chỉ đọc sau `COMPLETED`). `value` là [`HandoverRecord`](#39-h
     "plannedHandoverAt": "2026-10-14T05:00:00Z",
     "actualHandoverAt": null,
     "completedAt": null,
-    "from": { "type": "EMPLOYEE", "customerId": null, "employeeId": "uuid", "partyName": "Pegaxus Transport", "contactName": "Tran Van Nam", "contactPhone": "+33 6 12 34 56 78" },
-    "to": { "type": "EMPLOYEE", "customerId": null, "employeeId": "uuid", "partyName": "Pegaxus Transport", "contactName": "Pham Van Long", "contactPhone": "+33 6 55 44 33 22" },
+    "from": { "type": "EMPLOYEE", "customerId": null, "employeeId": "uuid", "partyName": "Pegaxus Transport", "contactName": "Tran Van Nam", "contactPhone": "<PHONE_6>" },
+    "to": { "type": "EMPLOYEE", "customerId": null, "employeeId": "uuid", "partyName": "Pegaxus Transport", "contactName": "Pham Van Long", "contactPhone": "<PHONE_8>" },
     "fromSegment": { "routePlanRouteId": "uuid-seg-1", "displayOrder": 1, "fromLocationName": "Haras de Chantilly", "toLocationName": "Lille Rest Stop" },
     "toSegment": { "routePlanRouteId": "uuid-seg-2", "displayOrder": 2, "fromLocationName": "Lille Rest Stop", "toLocationName": "Calais BCP" },
     "location": { "locationName": "Lille Rest Stop", "address": "Lille", "country": "France" },
@@ -2296,7 +2296,7 @@ Ví dụ (các form field, minh họa dạng JSON; hai file đi kèm):
   "documentHandoverNote": "Handed over 4 original horse passports and 1 EU BCP health certificate.",
   "equipmentHandoverNote": "4 hoof protection sets and 4 thermal rugs, intact.",
   "discrepancyNote": null,
-  "toContactPhone": "+33 6 55 44 33 22"
+  "toContactPhone": "<PHONE_8>"
 }
 ```
 

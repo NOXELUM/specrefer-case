@@ -680,9 +680,9 @@ Ví dụ `DEPOSIT`, `QUOTATION` (1–9 ngựa) hoặc `FINAL` chỉ gồm `type`
       "customerId": "uuid",
       "customerCode": "CUS-0001",
       "name": "Example Racing Club",
-      "phone": "+33 1 23 45 67 89",
+      "phone": "<PHONE_11>",
       "address": "12 Rue des Courses, Chantilly, France",
-      "email": "contact@exampleracing.com"
+      "email": "<EMAIL_7>"
     },
     "items": [
       {
@@ -722,8 +722,8 @@ Ví dụ `DEPOSIT`, `QUOTATION` (1–9 ngựa) hoặc `FINAL` chỉ gồm `type`
     },
     "contactPerson": {
       "name": "Le Hoang Phuc",
-      "email": "phuc.lh@pegaxus.example",
-      "phone": "+84 90 123 4567"
+      "email": "<EMAIL_8>",
+      "phone": "<PHONE_12>"
     },
     "issuedAt": null,
     "paidAt": null,
@@ -1389,7 +1389,7 @@ Không có `handoverRecordId`, `currency`, `customerId`: BE tự suy ra (R19, R2
     "resolvedAt": null,
     "cancelledAt": null,
     "cancellationReason": null,
-    "customer": { "customerId": "uuid", "customerCode": "CUS-0001", "name": "Example Racing Club", "phone": "+33 1 23 45 67 89", "email": "contact@exampleracing.com" },
+    "customer": { "customerId": "uuid", "customerCode": "CUS-0001", "name": "Example Racing Club", "phone": "<PHONE_11>", "email": "<EMAIL_7>" },
     "booking": { "bookingId": "uuid", "bookingCode": "REQ-20261001-0005" },
     "transport": { "transportId": "uuid", "transportCode": "TR-20261001-0005", "status": "COMPLETED" },
     "handover": {
@@ -1495,7 +1495,7 @@ Chi tiết các thành phần đối chiếu: nhật ký sức khỏe xem tiếp
     "resolvedAt": null,
     "cancelledAt": null,
     "cancellationReason": null,
-    "customer": { "customerId": "uuid", "customerCode": "CUS-0001", "name": "Example Racing Club", "phone": "+33 1 23 45 67 89", "email": "contact@exampleracing.com" },
+    "customer": { "customerId": "uuid", "customerCode": "CUS-0001", "name": "Example Racing Club", "phone": "<PHONE_11>", "email": "<EMAIL_7>" },
     "booking": { "bookingId": "uuid", "bookingCode": "REQ-20261001-0005" },
     "transport": { "transportId": "uuid", "transportCode": "TR-20261001-0005", "status": "COMPLETED" },
     "handover": {

@@ -1,7 +1,7 @@
 # Use Cases Catalog — Cross-Border Racehorse Transport System
 ## Cross-Border Racehorse Transport System (`swp391-cross-border-racehorse-transport-system`)
 
-> **Project Code / In charge**: `2 — HoangNT20`  
+> **Project Code / In charge**: `2 — <MEMBER_1>`  
 > **Project**: Cross-Border Racehorse Transport System  
 > **Data Source**: Excel `UC List Brainstorm (1).xlsx`  
 | **UC-77** | View transport history audit | Export and view transport audit history | Logistics Manager |

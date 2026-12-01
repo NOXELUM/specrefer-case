@@ -34,10 +34,10 @@
 - **Sprint**: 4
 - **Priority**: Must
 - **Status**: Ready for Review
-- **Creator**: HoangNT20
+- **Creator**: <MEMBER_1>
 - **Assignee**:
   - Frontend: Đội ngũ Frontend SWP391 (Responsive Web App: Mobile-first cho Driver/Escort tại hiện trường, Desktop cho Quản lý & Khách hàng)
-  - Backend: Nguyễn Tiến Hoàng
+  - Backend: <MEMBER_2>
   - QA: Đội ngũ QA SWP391
 
 ---

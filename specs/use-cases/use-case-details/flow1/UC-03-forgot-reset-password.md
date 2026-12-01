@@ -7,9 +7,9 @@
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Review
-- **Creator**: HoangNT20
+- **Creator**: <MEMBER_1>
 - **Assignee**:
-  - Backend: Nguyễn Tiến Hoàng
+  - Backend: <MEMBER_2>
   - QA: Đội ngũ QA SWP391
 
 ## Conditions
@@ -74,13 +74,13 @@
 
 #### AC-001: Khôi phục mật khẩu thành công qua Email link trên Web app
 
-- **Given**: Người dùng có tài khoản đang hoạt động với email `tuan.tran@logistics-racehorse.eu`.
+- **Given**: Người dùng có tài khoản đang hoạt động với email `<EMAIL_10>`.
 - **When**: Người dùng nhập email trên Web app, nhận Email link trong vòng 15 phút, nhấp chọn link và nhập mật khẩu mới hợp lệ (BR-009).
 - **Then**: Hệ thống lưu mật khẩu mới, vô hiệu hóa mã khôi phục, hủy các phiên làm việc cũ và chuyển hướng về trang Login với thông báo thành công.
 
 #### AC-002: Bảo mật thông tin Email khi nhập Email không tồn tại
 
-- **Given**: Người dùng nhập email `unknown@domain.com` không có trong cơ sở dữ liệu hệ thống.
+- **Given**: Người dùng nhập email `<EMAIL_11>` không có trong cơ sở dữ liệu hệ thống.
 - **When**: Người dùng nhấn "Send Reset Link".
 - **Then**: Hệ thống vẫn hiển thị thông báo chung "If your email address is registered...", không gửi Email và không tiết lộ sự không tồn tại của tài khoản (BR-007).
 

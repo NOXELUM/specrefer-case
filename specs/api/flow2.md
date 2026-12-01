@@ -1017,7 +1017,7 @@ Nếu DR chưa có giấy tờ được nộp thì `document = null`. Nếu khô
           "documentReviewId": 900,
           "result": "REJECTED",
           "reviewComment": "Stamp is unclear on page 2",
-          "reviewedBy": { "accountId": 402, "fullName": "Nguyễn Tiến Hoàng" },
+          "reviewedBy": { "accountId": 402, "fullName": "<MEMBER_2>" },
           "reviewedAt": "2026-09-26T04:10:00Z"
         }
       }
@@ -1304,7 +1304,7 @@ Lần nộp đầu yêu cầu `ComplianceDossier.status = READY_FOR_SUBMISSION`;
         "revisionDueDate": null,
         "decisionNote": null,
         "rejectionReason": null,
-        "submittedBy": { "accountId": 402, "fullName": "Nguyễn Tiến Hoàng" },
+        "submittedBy": { "accountId": 402, "fullName": "<MEMBER_2>" },
         "evidenceFiles": [
           { "evidenceType": "OTHER", "fileName": "receipt.pdf", "fileUrl": "https://.../receipt.pdf", "mimeType": "application/pdf", "fileSizeBytes": 120345, "note": null },
           { "evidenceType": "ACCEPTANCE", "fileName": "approval.pdf", "fileUrl": "https://.../approval.pdf", "mimeType": "application/pdf", "fileSizeBytes": 220345, "note": null }
@@ -1794,7 +1794,7 @@ ERD V7 đã có bảng `AuditDossier` append-only. Mọi thao tác nghiệp vụ
         "actionType": "DOCUMENT_REVIEW_REJECTED",
         "targetEntity": "DocumentVersion",
         "targetEntityId": 3300,
-        "actor": { "accountId": 402, "fullName": "Nguyễn Tiến Hoàng", "role": "TRANSPORT_SPECIALIST" },
+        "actor": { "accountId": 402, "fullName": "<MEMBER_2>", "role": "TRANSPORT_SPECIALIST" },
         "note": "Stamp is unclear on page 2",
         "occurredAt": "2026-09-26T04:10:00Z"
       }

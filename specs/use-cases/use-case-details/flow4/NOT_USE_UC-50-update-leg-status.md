@@ -15,10 +15,10 @@
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Ready for Review
-- **Creator**: HoangNT20
+- **Creator**: <MEMBER_1>
 - **Assignee**:
   - Frontend: Đội ngũ Frontend SWP391 (Mobile Web Responsive)
-  - Backend: Nguyễn Tiến Hoàng
+  - Backend: <MEMBER_2>
   - QA: Đội ngũ QA SWP391
 
 ---

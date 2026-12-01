@@ -7,9 +7,9 @@
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Todo
-- **Creator**: HoangNT20
+- **Creator**: <MEMBER_1>
 - **Assignee**:
-  - Backend: Nguyễn Tiến Hoàng
+  - Backend: <MEMBER_2>
   - QA: Đội ngũ QA SWP391
 
 ## Conditions
@@ -79,7 +79,7 @@
 
 #### AC-003: Chặn đăng nhập khi tài khoản bị khóa
 
-- **Given**: Tài khoản khách hàng có email Google `david.michael@equine-club.eu` đang bị khóa (`SUSPENDED`).
+- **Given**: Tài khoản khách hàng có email Google `<EMAIL_9>` đang bị khóa (`SUSPENDED`).
 - **When**: Khách hàng đăng nhập qua Google với email này.
 - **Then**: Hệ thống từ chối đăng nhập và hiển thị thông báo "Your account has been suspended."
 

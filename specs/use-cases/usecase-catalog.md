@@ -1,7 +1,7 @@
 # Danh Mục Use Cases — Hệ Thống Quản Lý Vận Chuyển Ngựa Đua Xuyên Quốc Gia
 ## Cross-Border Racehorse Transport System (`swp391-cross-border-racehorse-transport-system`)
 
-> **Mã đề tài / Phụ trách**: `2 — HoangNT20`  
+> **Mã đề tài / Phụ trách**: `2 — <MEMBER_1>`  
 > **Dự án**: Cross-Border Racehorse Transport System  
 > **Nguồn dữ liệu**: Excel `UC List Brainstorm (1).xlsx`  
 > **Định dạng**: Đánh số Use Case trên toàn bộ hệ thống (UC-01 đến UC-77, AI-001)  
