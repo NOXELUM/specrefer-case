@@ -9,7 +9,8 @@
   - `UC-07-create-transport-booking.md` ở gốc nguồn **chưa được commit** (untracked).
 - Bản lưu trữ đầy đủ, chưa anonymize: nhánh `source-full`, thư mục `source/pegaxus-document/`
   (232 file; bỏ `.git`, `.vscode`, `.gitignore`). Không merge nhánh đó.
-- Nội dung file trong `specs/` được chép nguyên byte; thay đổi duy nhất sau đó là commit `anon:`.
+- Nội dung file trong `specs/` được chép nguyên byte; thay đổi duy nhất sau đó là commit `anon:`
+  (và `tools/anonymize.py` chạy trên UC-07 flow1 trong commit `fix-uc07:`).
 
 ## Ánh xạ
 
@@ -19,8 +20,7 @@
 | `business/*.md` (trừ `estimate.md`) | `specs/business-rules/` | 11 |
 | `Backend.Everything/BOOKING_CANCELLATION_CASCADE.md`, `VEHICLE_REPLACEMENT_MID_TRIP_FLOW.md` | `specs/business-rules/` | 2 |
 | `use-case/usecase-catalog.md`, `usecase-catalog-english.md` | `specs/use-cases/` | 2 |
-| `use-case/use-case-details/flow1..7/` (trừ UC-07 bản cũ) | `specs/use-cases/use-case-details/` | 84 |
-| `UC-07-create-transport-booking.md` (gốc nguồn) | `specs/use-cases/` | 1 |
+| `use-case/use-case-details/flow1..7/` (đủ 85 file, gồm UC-07 flow1) | `specs/use-cases/use-case-details/` | 85 |
 | `api-contract/*.md` | `specs/api/` | 12 |
 | `dbdiagram/racehorse_transport_physical_erd_final_v10.dbml` | `specs/entities/` | 1 |
 | `dbdiagram/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md` | `specs/entities/dictionaryDB-Pegaxus/` | 1 |
@@ -30,8 +30,11 @@ Tổng: 118 file.
 
 ## Quyết định
 
-- **UC-07**: giữ bản mới (373 dòng, gốc nguồn) tại `specs/use-cases/UC-07-create-transport-booking.md`.
-  Không chép bản cũ `use-case/use-case-details/flow1/UC-07-create-transport-booking.md` (105 dòng).
+- **UC-07** (cập nhật 2026-12-01, commit `fix-uc07:`): giữ bản trong
+  `use-case/use-case-details/flow1/UC-07-create-transport-booking.md` (105 dòng), đặt tại
+  `specs/use-cases/use-case-details/flow1/` như các file flow1 khác; bỏ bản ở gốc nguồn
+  `UC-07-create-transport-booking.md` (373 dòng). Lý do: theo xác nhận của chủ tài liệu.
+  - Quyết định trước đó (đã thay thế): giữ bản 373 dòng ở `specs/use-cases/`, bỏ bản flow1.
 - **UC-50**: giữ `use-case-details/flow4/NOT_USE_UC-50-update-leg-status.md`, nguyên tên và đường dẫn,
   vì 6 file khác trong import còn nhắc tới UC-50: `usecase-catalog.md`, `usecase-catalog-english.md`,
   `UC-49-view-transport-progress.md`, `UC-53-track-realtime-location.md`, `api/flow4.md`,
@@ -41,7 +44,7 @@ Tổng: 118 file.
 
 | File | Lý do |
 |---|---|
-| `use-case/use-case-details/flow1/UC-07-create-transport-booking.md` | Bản cũ của UC-07, thay bằng bản mới |
+| `UC-07-create-transport-booking.md` (gốc nguồn, 373 dòng, chưa commit ở nguồn) | Theo xác nhận của chủ tài liệu: giữ bản UC-07 trong flow1 |
 | `business/estimate.md` | Trùng nội dung với `estimate.md` (ước lượng công việc, không phải spec) |
 | `estimate.md` | Ước lượng công việc, không phải spec |
 | `business/process-human-only.docx` | File nhị phân |
