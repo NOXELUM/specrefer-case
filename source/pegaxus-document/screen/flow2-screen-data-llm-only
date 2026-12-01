@@ -1,0 +1,267 @@
+### 1. Catalog (Danh sách Yêu cầu Tuân thủ)
+
+#### 1.1. Bảng dữ liệu hiển thị (List View)
+
+| STT | Field Name | Nguồn dữ liệu (Database) | Yêu cầu nghiệp vụ & Ghi chú |
+| --- | --- | --- | --- |
+| 1 | **Requirement Code** | `ComplianceRequirement.requirement_code` | Mã định danh duy nhất của yêu cầu tuân thủ. |
+| 2 | **Requirement Name** | `ComplianceRequirement.requirement_name` | Tên yêu cầu tuân thủ. |
+| 3 | **Category** | *⚠️ Gap (G1)* | Phân loại: Kiểm dịch / Hải quan / Vận tải / ... |
+| 4 | **Country** | *⚠️ Gap (G1)* | Quốc gia áp dụng (Mã ISO code). |
+| 6 | **Validity** | `ComplianceRequirement.validity_required` + *⚠️ Gap (G1)* | Thời hạn hiệu lực. |
+| 7 | **Status** | `ComplianceRequirement.status` | Trạng thái bản ghi: `ACTIVE` / `INACTIVE`. |
+| 8 | **Last Updated** | `ComplianceRequirement.updated_at` | Thời gian cập nhật gần nhất. |
+
+#### 1.2. Bộ lọc & Tìm kiếm (Filters & Search)
+
+* **Search Bar:** Tìm kiếm theo `requirement_code` hoặc `requirement_name`.
+* **Filter Options:**
+  * Lọc theo Quốc gia (**Filter Country**).
+  * Lọc theo Trạng thái (**Filter Status**).
+  * Lọc theo Phân loại (**Filter Category**).
+
+#### 1.3. Thao tác & Hành động (Actions)
+
+* **Nguồn truy vấn:** `SELECT * FROM ComplianceRequirement WHERE is_deleted = false`
+* **Thao tác cơ bản:**
+  * **Add New:** Chuyển sang màn hình tạo mới (→ **002**).
+  * Các thao tác **View Details, Edit, Deactivate, Delete** được thực hiện trên từng dòng (sẽ chuyển hướng hoặc mở modal xử lý).
+
+---
+
+### 2. Details / Edit / Delete (Dùng chung)
+
+#### 2.1. Dữ liệu chi tiết (Detail / Form Fields)
+
+*(Bao gồm các trường thông tin được dùng chung cho form thêm mới, xem chi tiết và chỉnh sửa)*
+
+| STT | Field Name | Nguồn dữ liệu (Database) | Yêu cầu nghiệp vụ & Ghi chú |
+| --- | --- | --- | --- |
+| 1 | **Requirement Code** | `ComplianceRequirement.requirement_code` | Mã định danh duy nhất của yêu cầu tuân thủ. |
+| 2 | **Requirement Name** | `ComplianceRequirement.requirement_name` | Tên yêu cầu tuân thủ. |
+| 3 | **Category** | *⚠️ Gap (G1)* | Phân loại: Kiểm dịch / Hải quan / Vận tải / ... |
+| 4 | **Country** | *⚠️ Gap (G1)* | Quốc gia áp dụng (Mã ISO code). |
+| 5 | **BCP áp dụng** | *⚠️ Gap (G1)* | Điểm kiểm soát biên giới (Border Control Post). Có thể để trống nếu áp dụng toàn quốc gia. |
+| 6 | **Validity** | `ComplianceRequirement.validity_required` + *⚠️ Gap (G1)* | Thời hạn hiệu lực (*Hiện chỉ có cờ boolean, cần bổ sung số ngày/tháng cụ thể*). |
+| 7 | **Status** | `ComplianceRequirement.status` | Trạng thái bản ghi: `ACTIVE` / `INACTIVE`. |
+
+#### 2.2. Xử lý logic & Ràng buộc (Actions & Validation Rules)
+
+* **Màn hình 003: Xác nhận Delete / Deactivate:**
+  * **Hiển thị chung:** Header gồm `Requirement Code` + `Requirement Name`.
+  * **Deactivate:** Xác nhận đổi trạng thái bản ghi sang `INACTIVE`. Hành động: `Confirm Deactivate` / `Cancel`.
+  * **Delete:** Xác nhận xóa mềm bản ghi (`is_deleted = true`). Hành động: `Confirm Delete` / `Cancel`.
+    * *Ngoại lệ (EXC-03):* Nếu xóa và bản ghi đang bị tham chiếu, hệ thống hiển thị danh sách các nơi đang tham chiếu. Dữ liệu này được lấy từ bảng `DossierTemplateItem` và `DossierRequirement` theo `compliance_requirement_id`.
+
+* **Quy tắc ràng buộc khi chỉnh sửa (Edit Validation Rules):**
+  * **Điều kiện chỉnh sửa:**
+    * Nếu bản ghi **chưa được tham chiếu**: Cho phép chỉnh sửa bình thường.
+    * Nếu bản ghi **đã được tham chiếu**: **Không cho phép chỉnh sửa**.
+  * **Xử lý vi phạm (Validation Error):**
+    * Khi người dùng cố gắng sửa/xóa bản ghi đang bị tham chiếu, thao tác sẽ **không thành công**. Hệ thống hiển thị **Toaster Message** thông báo lỗi kèm theo **SỐ LƯỢNG** các đối tượng đang tham chiếu (từ `DossierTemplateItem` và `DossierRequirement`).
+
+---
+
+### 3. Catalog (SCR-F2-004 — DossierTemplate List)
+
+#### 3.1. Bảng dữ liệu hiển thị (List View)
+
+| STT | Field Name | Nguồn dữ liệu (Database) | Yêu cầu nghiệp vụ & Ghi chú |
+| --- | --- | --- | --- |
+| 1 | **Template Code** | `DossierTemplate.template_code` | Mã định danh mẫu hồ sơ. |
+| 2 | **Template Name** | `DossierTemplate.template_name` | Tên mẫu hồ sơ. |
+| 3 | **Version No** | `DossierTemplate.version_no` | Phiên bản mẫu hồ sơ. |
+| 4 | **Status** | `DossierTemplate.status` | Trạng thái: `DRAFT`, `ACTIVE`, `INACTIVE`. |
+| 5 | **Effective From** | `DossierTemplate.effective_from` | Ngày bắt đầu hiệu lực. |
+| 6 | **Effective To** | `DossierTemplate.effective_to` | Ngày kết thúc hiệu lực. |
+| 7 | **Last Updated** | `DossierTemplate.updated_at` | Thời gian cập nhật gần nhất. |
+
+#### 3.2. Bộ lọc & Tìm kiếm (Filters & Search)
+
+* **Search Bar:** Tìm kiếm (search text) theo mã hoặc tên mẫu hồ sơ.
+* **Filter Options:**
+  * Lọc theo Trạng thái (**Status**): `DRAFT`, `ACTIVE`, `INACTIVE`.
+
+#### 3.3. Thao tác & Hành động (Actions)
+
+* **Thao tác cơ bản:**
+  * **Create:** Chuyển sang màn hình tạo mới.
+  * Các thao tác xử lý trên từng dòng (Action Menu):
+    * **Edit:** Chuyển sang màn hình chỉnh sửa mẫu hồ sơ.
+    * **Change Status:** Đổi trạng thái (`DRAFT` ↔ `ACTIVE` ↔ `INACTIVE`).
+    * **Delete:** Xóa bản ghi (có thể hiển thị confirm/chặn nếu đang sử dụng).
+
+---
+
+### 4. Details / Edit / Delete (SCR-F2-005 & SCR-F2-006)
+
+#### 4.1. Thông tin chung - Header Form (SCR-F2-005)
+
+*(Màn hình Create/Edit Form)*
+
+| STT | Field Name | Thuộc tính & Ràng buộc | Yêu cầu nghiệp vụ & Ghi chú |
+| --- | --- | --- | --- |
+| 1 | **Template Code** | Bắt buộc (BB), Unique | Mã định danh mẫu hồ sơ. |
+| 2 | **Template Name** | Bắt buộc (BB) | Tên mẫu hồ sơ. |
+| 3 | **Description** | Tùy chọn (TC) | Mô tả thêm. |
+| 4 | **Version No** | Readonly khi Edit | Phiên bản (tự động tăng khi tạo bản mới). |
+| 5 | **Status** | Dropdown | Các giá trị: `DRAFT`, `ACTIVE`, `INACTIVE`. |
+| 6 | **Effective From** | Date (TC) | Ngày bắt đầu hiệu lực. |
+| 7 | **Effective To** | Date (TC) | Ngày kết thúc hiệu lực. |
+
+#### 4.2. Bảng hạng mục hồ sơ (Dossier Template Item - Inline Table)
+
+*(Quản lý danh sách hạng mục hiển thị dạng bảng (inline) ngay trong form)*
+
+| STT | Field Name | Nguồn dữ liệu (Database) | Yêu cầu nghiệp vụ & Ghi chú |
+| --- | --- | --- | --- |
+| 1 | **Sequence No** | `DossierTemplateItem.sequence_no` | Số thứ tự hiển thị. |
+| 2 | **Compliance Requirement** | `DossierTemplateItem.compliance_requirement_id` | Dropdown chọn từ danh sách CR có trạng thái `ACTIVE`. |
+| 3 | **Requirement Name** | `ComplianceRequirement.requirement_name` | Tên yêu cầu (Display field, join theo CR đã chọn). |
+| 4 | **Mandatory** | `DossierTemplateItem.is_mandatory` | Toggle bật/tắt yêu cầu bắt buộc. |
+| 5 | **Instruction** | `DossierTemplateItem.instruction` | Textarea hướng dẫn cho hạng mục. |
+
+* **Hành động trên dòng:**
+  * **Add Item:** Thêm dòng hạng mục mới.
+  * **Remove Item:** Xóa dòng hạng mục.
+  * **Đổi vị trí:** Hỗ trợ kéo-thả dòng để đổi `sequence_no`.
+
+#### 4.3. Xử lý logic & Ràng buộc (SCR-F2-006 - Confirm/Cảnh báo)
+
+* **Màn hình 006: Xác nhận Change Status / Delete:**
+  * **Hành động Delete / Deactivate:** Xác nhận thực hiện hành động.
+    * *Ngoại lệ (bị chặn):* Nếu bản ghi đang bị tham chiếu, thao tác sẽ **không thành công**. Hệ thống hiển thị cảnh báo kèm theo **SỐ LƯỢNG** các hồ sơ (**`Compliance Dossier`**) đang tham chiếu tới Template này.
+
+* **Quy tắc ràng buộc khi chỉnh sửa (Edit Validation Rules):**
+  * **Điều kiện chỉnh sửa:**
+    * Nếu bản ghi **chưa được tham chiếu**: Cho phép chỉnh sửa bình thường.
+    * Nếu bản ghi **đã được tham chiếu**: **Không cho phép chỉnh sửa**.
+  * **Xử lý vi phạm (Validation Error):**
+    * Khi người dùng cố gắng sửa/xóa bản ghi đang bị tham chiếu, thao tác sẽ **không thành công**. Hệ thống hiển thị **Toaster Message** (hoặc popup 006) thông báo lỗi, kèm theo **SỐ LƯỢNG** đối tượng **`Compliance Dossier`** đang tham chiếu tới Template này.
+
+---
+
+### 5. Dialog Áp dụng Template (SCR-F2-007 — Apply DossierTemplate to Booking)
+
+#### 5.1. Thông tin hiển thị (Display)
+
+* **Thông tin Booking:** Mã Booking, Tuyến đường (Route), Ngày khởi hành. *(Ghi chú: Lấy dữ liệu tham chiếu từ Module khác)*.
+* **Danh sách Template gợi ý:** Hiển thị danh sách các `DossierTemplate` (dạng Radio Button) để người dùng chọn.
+* **Preview Template Items (DTI):** Khi một Template được chọn, hệ thống hiển thị danh sách các hạng mục (DTI) thuộc template đó để preview:
+  * `Requirement Name`
+  * `Mandatory` (`is_mandatory`)
+  * `Instruction`
+
+#### 5.2. Nhập liệu & Tương tác (Input)
+
+* **Chọn Template:** Tương tác bằng `Radio Button`.
+* **Điều chỉnh hạng mục (DTI):** Mỗi hạng mục (DTI) hiển thị kèm theo một **Checkbox**. Người dùng có thể bật/tắt Checkbox của từng DTI trước khi xác nhận áp dụng.
+* **Luồng rẽ nhánh (ALT-01):** Nếu chọn nút **"Create Manually"** → Bỏ qua template, chuyển sang luồng thêm yêu cầu thủ công (luồng này sẽ lặp lại xử lý của **SCR-F2-009**).
+
+#### 5.3. Thao tác & Hành động (Actions)
+
+* **Confirm & Generate Dossier:** Xác nhận áp dụng template và tự động tạo hồ sơ.
+* **Cancel:** Đóng Dialog.
+
+#### 5.4. Xử lý lưu trữ dữ liệu (Data Write - Confirm)
+
+Khi nhấn `Confirm & Generate Dossier`, hệ thống thực hiện luồng xử lý:
+1. **Tạo mới Compliance Dossier:**
+   * `INSERT INTO ComplianceDossier (dossier_code, transport_id, status, opened_at)`
+   * *Ghi chú:* Giá trị trạng thái ban đầu là `status = 'DRAFT'`.
+2. **Tạo hàng loạt Dossier Requirement:**
+   * Hệ thống thực hiện `INSERT` hàng loạt bản ghi vào bảng `DossierRequirement`.
+   * *Nguồn dữ liệu:* Copy từ các hạng mục (`DTI`) của Template đã chọn, và **chỉ copy những hạng mục mà người dùng đã đánh dấu Checkbox**.
+
+---
+
+### 6. Chi tiết Hồ sơ - TS View (SCR-F2-008 — ComplianceDossier Detail)
+
+*(Màn hình dạng Page, cấu trúc gồm 3 Tab theo thiết kế UX-split #39)*
+
+#### 6.1. Tab 1: Overview (Tổng quan)
+
+| STT | Field Name | Nguồn dữ liệu (Database) | Yêu cầu nghiệp vụ & Ghi chú |
+| --- | --- | --- | --- |
+| 1 | **Dossier Code** | `ComplianceDossier.dossier_code` | Mã định danh hồ sơ. |
+| 2 | **Trip/Booking liên kết** | `ComplianceDossier.transport_id` | Tham chiếu từ Module Booking/Transport. |
+| 3 | **Status** | `ComplianceDossier.status` | Trạng thái bộ hồ sơ do TS chuẩn bị trước chuyến; không dùng để hiển thị kết quả kiểm dịch/hải quan tại cửa khẩu. |
+| 4 | **Timestamps** | `opened_at`, `ready_at`, `approved_at`, `rejected_at`, `closed_at` | Các mốc thời gian ghi nhận quá trình xử lý. |
+| 5 | **Rejection Reason** | `ComplianceDossier.rejection_reason` | Lý do từ chối (nếu có). |
+| 6 | **Note** | `ComplianceDossier.note` | Ghi chú chung của hồ sơ. |
+| 7 | **Progress bar** | *Logic tính toán (Dynamic)* | Thanh tiến độ, tính theo công thức: `(Số DR có status SATISFIED hoặc WAIVED) / (Tổng số DR mandatory)`. |
+
+#### 6.2. Tab 2: DossierRequirements (Danh sách yêu cầu)
+
+*(Bảng hiển thị các yêu cầu thành phần trong hồ sơ)*
+
+| STT | Field Name | Nguồn dữ liệu | Yêu cầu nghiệp vụ & Ghi chú |
+| --- | --- | --- | --- |
+| 1 | **Requirement Name** | *Join từ* `ComplianceRequirement` | Tên yêu cầu. |
+| 2 | **Status** | `DossierRequirement.status` | Trạng thái: `PENDING`, `REQUESTED`, `PROVIDED`, `SATISFIED`, `REJECTED`, `WAIVED`. |
+| 3 | **Mandatory** | `DossierRequirement.is_mandatory` | Bắt buộc (Có/Không). |
+| 4 | **Due Date** | `DossierRequirement.due_date` | Hạn chót hoàn thành. |
+| 5 | **Satisfied At** | `DossierRequirement.satisfied_at` | Thời điểm đạt yêu cầu. |
+| 6 | **Waived Reason** | `DossierRequirement.waived_reason` | Lý do miễn trừ (chỉ áp dụng nếu status = WAIVED). |
+| 7 | **Note** | `DossierRequirement.note` | Ghi chú thêm. |
+| 8 | **Đối tượng áp dụng** | *N/A* | Phân loại áp dụng: Chung / Theo từng con ngựa. |
+
+* **Thao tác & Hành động (Action Menu trên từng dòng):**
+  * **Add DR (→ 009):** Thêm thủ công một yêu cầu mới vào hồ sơ.
+  * **Remove DR (→ 010):** Xóa yêu cầu khỏi hồ sơ.
+  * **Upload hộ (→ 012):** Agent chủ động upload tài liệu thay mặt cho Client.
+  * **Review (→ 014):** Agent tiến hành kiểm tra, đánh giá tài liệu đã được nộp.
+
+#### 6.3. Tab 3: Authority & Inspection (Cơ quan thẩm quyền & Kiểm tra)
+
+* **Danh sách Authority Submission:**
+  * Hiển thị bảng các lần nộp hồ sơ gồm các thông tin: `submission_no`, `authority_name`, `status`, `submitted_at`, `submission_reference`.
+* **Kết quả Quarantine / Customs:**
+  * Hai khối dữ liệu độc lập lấy từ `QuarantineProof.status` và `CustomsClearanceProof.status`.
+  * Kết quả đạt, tạm giữ, thất bại hoặc từ chối tại cửa khẩu không làm thay đổi `ComplianceDossier.status`.
+* **Thao tác & Hành động (Actions):**
+  * **Record Submission (→ 017):** Ghi nhận thông tin một lần nộp hồ sơ mới.
+  * **Update Review Result (→ 018):** Cập nhật kết quả kiểm tra/phê duyệt từ Cơ quan thẩm quyền.
+
+---
+
+### 7. Quản lý Yêu cầu trong Hồ sơ (SCR-F2-009 & SCR-F2-010)
+
+#### 7.1. Thêm mới / Chỉnh sửa Yêu cầu (SCR-F2-009 — Add Custom DossierRequirement)
+
+*(Dialog hỗ trợ Agent thêm thủ công một yêu cầu/DR vào hồ sơ đang mở)*
+
+| STT | Field Name | Loại | Ràng buộc | Nguồn dữ liệu & Ghi chú |
+| --- | --- | --- | --- | --- |
+| 1 | **Compliance Requirement** | Dropdown Search | Bắt buộc (BB) | Ghi nhận `.compliance_requirement_id`. Chỉ hiển thị danh sách CR có trạng thái `ACTIVE`. |
+| 2 | **Đối tượng áp dụng** | Phân loại | Tùy chọn (TC) | Chọn "Chung chuyến" hoặc "Chọn ngựa". *⚠️ Gap (G2).* |
+| 3 | **Mandatory / Optional** | Toggle | Bắt buộc (BB) | Ghi nhận `.is_mandatory`. |
+| 4 | **Due Date / Lead Time** | Date / Number | Tùy chọn (TC) | Nhập Date cụ thể hoặc số ngày trước khởi hành. Ghi nhận `.due_date`. |
+| 5 | **Instruction** | Textarea | Tùy chọn (TC) | Ghi nhận `.instruction`. |
+
+* **Hành động (Actions):**
+  * **Save:** Lưu thông tin.
+  * **Cancel:** Đóng form.
+* **Xử lý Logic & Validation:**
+  * **Unique Validation:** Bộ đôi (`compliance_dossier_id`, `compliance_requirement_id`) phải là duy nhất trong một hồ sơ (không được thêm trùng Yêu cầu).
+  * **Edit Rule (Chỉnh sửa):** 
+    * Tương tự các logic cũ: Nếu bản ghi **đã được tham chiếu** (có nghiệp vụ phát sinh), thao tác sẽ **không thành công**. Hệ thống chặn chỉnh sửa và báo lỗi kèm theo **SỐ LƯỢNG** đối tượng đang tham chiếu.
+
+#### 7.2. Xóa Yêu cầu (SCR-F2-010 — Remove DossierRequirement Confirmation)
+
+*(Dialog xác nhận xóa một yêu cầu ra khỏi hồ sơ)*
+
+* **Thông tin hiển thị:** 
+  * Tên yêu cầu (`requirement_name`).
+  * Trạng thái bắt buộc (`is_mandatory`).
+* **Hành động (Actions):**
+  * **Confirm Remove:** Xác nhận xóa.
+  * **Cancel:** Hủy bỏ thao tác.
+* **Xử lý Logic & Validation:**
+  * **Kiểm tra Mandatory (Bắt buộc):** 
+    * Nếu yêu cầu là **Mandatory**: Chặn thao tác xóa, hiển thị lỗi ngoại lệ **(EXC-01)**.
+    * Nếu yêu cầu là **Optional**: Cho phép hiện popup xác nhận xóa.
+  * **Kiểm tra tham chiếu (Delete Rule):**
+    * Giống quy tắc Edit: Nếu yêu cầu **đã được tham chiếu**, thao tác sẽ **không thành công**. Hệ thống chặn xóa và báo lỗi kèm theo **SỐ LƯỢNG** đối tượng đang tham chiếu.
+* **Ghi chú thiết kế:** 
+  * *⚠️ Gap (G8):* Cần chốt cơ chế xử lý xóa dữ liệu dưới Database là xóa vật lý (Hard Delete) hay xóa logic (Soft Delete thông qua cờ `is_deleted = true`).

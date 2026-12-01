@@ -1,0 +1,34 @@
+{
+  "_comment": "Single source of truth for input limits shared by BE (Pegaxus.Service/Common/Limits.cs) and FE. BE test ValidationLimitsTests keeps Limits.cs identical to this file; FE copies the same numbers. See pegaxus-document/VALIDATION_UX_AUDIT.md.",
+  "decimals": {
+    "horseWeightKg": { "min": 20, "max": 1500, "scale": 1 },
+    "horseHeightCm": { "min": 50, "max": 220, "scale": 1 },
+    "planDistanceKm": { "min": 0.1, "max": 30000, "scale": 2 },
+    "trackingSpeedKmh": { "min": 0, "max": 1000, "scale": 1 },
+    "trackingAccuracyMeters": { "min": 0, "max": 10000, "scale": 1 },
+    "headingDegrees": { "min": 0, "max": 359.9, "scale": 1 },
+    "latitude": { "min": -90, "max": 90, "scale": 4 },
+    "longitude": { "min": -180, "max": 180, "scale": 4 }
+  },
+  "integers": {
+    "planDurationMinutesMax": 86400,
+    "invoiceQuantityMin": 1,
+    "invoiceQuantityMax": 5000,
+    "validityPeriodDaysMax": 3650,
+    "noteMaxLength": 2000,
+    "horseMaxAgeYears": 40,
+    "accountMinAgeYears": 16,
+    "accountMaxAgeYears": 120,
+    "dateWindowYears": 10,
+    "phoneMinDigits": 8,
+    "phoneMaxDigits": 15,
+    "coordinateScale": 4
+  },
+  "rules": {
+    "coordinatesRejectOrigin": true,
+    "decimalSeparator": ".",
+    "thousandsSeparatorAllowed": false,
+    "decimalPlaceholder": "1000.01",
+    "jsonBodyMaxBytes": 1048576
+  }
+}
