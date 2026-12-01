@@ -59,7 +59,7 @@
 
 1. Coordinator thiết lập chặng xe chạy liên tục không có trạm nghỉ ngơi 24h cho ngựa.
 2. Hệ thống kiểm tra phía server, phát hiện vi phạm và chặn lưu `RoutePlan`.
-3. Hệ thống báo lỗi: "Violation of mandatory rest rules (BR-033/BR-034). Maximum continuous driving time is 8 hours and mandatory 24h rest for trips over 24 hours."
+3. Hệ thống báo lỗi: "Violation of mandatory rest rules (BR-033/BR-034). Maximum continuous driving time is 24 hours and mandatory 24h rest for trips over 24 hours."
 
 ## Acceptance Criteria
 

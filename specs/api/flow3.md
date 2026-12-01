@@ -6,7 +6,7 @@
 >
 > **Thông báo:** Flow 3 không có endpoint thông báo. Các API ghi (PS1, PS3, PS4, PS5, RP1, RP4, RP7, OS1, TP4, EC1–EC4…) phải tự gọi `NotificationService.Queue` cho từng người nhận, `SaveChanges` cùng transaction, rồi `FlushAsync` (đẩy SignalR) sau khi commit; cơ chế đầy đủ, người nhận, loại và mức ưu tiên xem [bảng Thông báo](#thông-báo-mà-be-tự-ghi-trong-các-api-không-có-endpoint--be-đọc-trước) ngay bên dưới.
 >
-> **Cập nhật 16/10/2026:** TP1, TP3, TP4, AB2, RP1, RP4, RP7, EC1, EC2, EC3 đã đổi theo `api-contract/flow4.md`, mục "API của flow cũ phải sửa" (X2–X15): `TransportPlan` trỏ tới `Location`, BACKUP là route plan hỗn hợp có điểm rẽ, hồ sơ `EXTRA` cho RETURN, chỉ dùng VND. Chỗ nào file này lệch `flow4.md` thì `flow4.md` là bản đúng.
+> **Cập nhật 16/10/2026:** TP1, TP3, TP4, AB2, RP1, RP4, RP7, EC1, EC2, EC3 đã đổi theo `api-contract/flow4.md`, mục "API của flow cũ phải sửa" (XA2–XA4, X5–X15): `TransportPlan` trỏ tới `Location`, BACKUP là route plan hỗn hợp có điểm rẽ, hồ sơ `EXTRA` cho RETURN, chỉ dùng VND. Chỗ nào file này lệch `flow4.md` thì `flow4.md` là bản đúng.
 
 ## Field BE tính khi trả response (không lưu DB) — BE đọc trước
 
@@ -15,7 +15,7 @@ Các field dưới đây **không có cột trong DB V7**; BE tính từ các b�
 | Field (API)                                                                  | Công thức                                                                                                                                                                                                     | Bảng nguồn                                                                       |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `isInternational` (AB1, AB2, TP3)                                            | `Booking.origin_country ≠ Booking.destination_country`                                                                                                                                                        | `Booking`                                                                        |
-| `transportId`, `transportPlan`, `routePlan`, `complianceDossier` (AB1, AB2)  | Nối `Booking → Transport → TransportPlan → RoutePlan`, `ComplianceDossier` theo `transport_id` (AB1 trả hồ sơ `MAIN` dạng một object; AB2 và TP3 trả `complianceDossiers[]`, `MAIN` trước `EXTRA` sau, X3, X5). `routePlan` là RoutePlan **chính** chưa hủy (mọi chặng `PRIMARY`, `status ≠ CANCELLED`); `null` nếu chưa có   | `Transport`, `TransportPlan`, `RoutePlan`, `RoutePlanRoute`, `ComplianceDossier` |
+| `transportId`, `transportPlan`, `routePlan`, `complianceDossier` (AB1, AB2)  | Nối `Booking → Transport → TransportPlan → RoutePlan`, `ComplianceDossier` theo `transport_id` (AB1 trả hồ sơ `MAIN` dạng một object; AB2 và TP3 trả `complianceDossiers[]`, `MAIN` trước `EXTRA` sau, XA3, X5). `routePlan` là RoutePlan **chính** chưa hủy (mọi chặng `PRIMARY`, `status ≠ CANCELLED`); `null` nếu chưa có   | `Transport`, `TransportPlan`, `RoutePlan`, `RoutePlanRoute`, `ComplianceDossier` |
 | `hasTransportPlan`, `hasRoutePlan`, `hasComplianceDossier` (bộ lọc AB1)      | `true` nếu bản ghi tương ứng tồn tại (RoutePlan: chính chưa hủy)                                                                                                                                              | như trên                                                                         |
 | `assignedEmployees` (TP3)                                                    | Các dòng `EmployeeTransportPlan` của plan nối `Employee`; `responsibility` = `employee_role`                                                                                                                  | `EmployeeTransportPlan`, `Employee`                                              |
 | `routeType` (RoutePlan, RP2, RP3)                                            | Mọi chặng `PRIMARY` → `PRIMARY`; có chặng `BACKUP` → `BACKUP`; có chặng `RETURN` → `RETURN`                                                                                                                   | `RoutePlanRoute.route_type`                                                      |
@@ -504,7 +504,7 @@ Dữ liệu master dùng cho Route Builder (SCR-F3-008, UC-33 bước 3) và b�
 **Nguyên tắc:**
 
 - Mỗi Route có đúng **1 điểm đầu** (`fromLocation`) và **1 điểm đến** (`toLocation`), không có điểm giữa. Trạm dừng/BCP là `Location` nối giữa hai chặng của RoutePlan (R8).
-- BE **không lưu và không trả geometry**. BE chỉ trả tọa độ của hai điểm; FE tự gọi Geoapify để vẽ đường nối (MAP3).
+- BE **không lưu và không trả geometry**. BE chỉ trả tọa độ của hai điểm; FE tự gọi Geoapify để vẽ đường nối.
 - `distanceKm` và `estimatedDurationMinutes` của Route do BE tính khi tạo/sửa (gọi Geoapify Routing, chỉ với `ROAD`; `SEA/AIR` lấy theo quy tắc BE). FE không gửi tọa độ, `distanceKm`, `estimatedDurationMinutes`.
 - Chỉ `FLEET_ROUTE_COORDINATOR` được ghi (LOC3–LOC5, ROT3–ROT5). Không mở quyền ghi cho LM/TS.
 - Danh sách rỗng trả `200` với `items: []`. API sửa gửi `lastUpdatedAt` (lệch → `409 LOCATION_MODIFIED` / `409 ROUTE_MODIFIED`).
@@ -713,18 +713,6 @@ Validation: `fromLocationId`, `toLocationId` bắt buộc và khác nhau; `trans
 `DELETE /api/v1/routes/{routeId}` — role `FLEET_ROUTE_COORDINATOR`. Route đang được RoutePlan sử dụng → `409 ROUTE_IN_USE`.
 
 **`200 OK`** — `value`: `{ "routeId": "uuid", "deletedAt": "2026-10-08T10:00:00Z" }`.
-
-### Geoapify (FE gọi trực tiếp, không phải API của BE)
-
-FE dùng Geoapify public key đã giới hạn domain/quota; BE không proxy, không trả secret. Dùng trong Route Builder và `SCR-F3-032`.
-
-| #    | Việc                        | Gọi                                                    | Ghi chú                                                                                                                                                                                                 |
-| ---- | --------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MAP1 | Tìm địa điểm (autocomplete) | `GET https://api.geoapify.com/v1/geocode/autocomplete` | Gửi `text`, `filter`, `limit`, `lang`, `apiKey`. FE chuẩn hóa thành `{ label, address, city, stateProvince, country, countryCode, latitude, longitude }`; dùng khi nhập Location mới (LOC3)             |
-| MAP2 | Reverse geocoding           | `GET https://api.geoapify.com/v1/geocode/reverse`      | Gửi `lat`, `lon`, `lang`, `apiKey`; dùng khi chấm điểm trên bản đồ để tạo Location                                                                                                                      |
-| MAP3 | Vẽ đường nối giữa hai điểm  | `GET https://api.geoapify.com/v1/routing`              | `waypoints=lat1,lon1\|lat2,lon2&mode=drive&format=geojson`. Lấy `fromLocation`/`toLocation` (đã có tọa độ) từ segment hoặc Route. `ROAD` → `drive`; `SEA`, `AIR` → FE vẽ đường thẳng, không gọi routing |
-
-**Checklist BE xác nhận:** `GET /locations`, `/routes`, `/route-plans/{id}` trả `latitude`/`longitude` của hai điểm (không có `geometry`); DB Route không có cột geometry; `POST /routes` chỉ lấy distance/duration từ Geoapify; Geoapify private key không xuất hiện trong response; role `FLEET_ROUTE_COORDINATOR` được enforce cho LOC3–5 và ROT3–5.
 
 ---
 
@@ -2374,8 +2362,9 @@ BE luôn tự động thay xe cũ bằng xe mới ở **mọi chặng chưa đ�
 | #   | API                           | Method & Endpoint                              | Role                |
 | --- | ----------------------------- | ---------------------------------------------- | ------------------- |
 | RP7 | TS xác nhận / từ chối pháp lý | `POST /route-plans/{routePlanId}/legal-review` | TS (được phân công) |
+| RP8 | Đổi xe của Route Plan | `PATCH /route-plans/{routePlanId}/vehicles` | RC |
 
-> Đã **bỏ RP8** (Manager duyệt/từ chối). Theo UC-33/36 và ERD V7, việc TS xác nhận khả thi chính là `CONFIRMED`, và `CONFIRMED` mở upload cho Customer + phân công đợt 2 . Kết quả thẩm định **không có bảng riêng** (C07): lưu ở audit và `ComplianceDossier`.
+> Đã **bỏ** bước Manager duyệt/từ chối. Theo UC-33/36 và ERD V7, việc TS xác nhận khả thi chính là `CONFIRMED`, và `CONFIRMED` mở upload cho Customer + phân công đợt 2 . Kết quả thẩm định **không có bảng riêng** (C07): lưu ở audit và `ComplianceDossier`.
 
 **Lỗi dùng chung:**
 
@@ -3092,7 +3081,7 @@ Không đổi trạng thái; chỉ tạo `Notification` (`ROUTE`, `URGENT`) gử
 | UC    | API                                            |
 | ----- | ---------------------------------------------- |
 | UC-32 | AB1, AB2                                       |
-| UC-33 | LOC1, ROT1, MAP1–MAP3, VH1, PV1, RP1, RP4, RP7 |
+| UC-33 | LOC1, ROT1, VH1, PV1, RP1, RP4, RP7 |
 | UC-34 | TP1                                            |
 | UC-35 | TP3, TP4                                       |
 | UC-36 | PS6, PS1, PS5 (đợt 1), PS2, PS3, PS4 (đợt 2)   |
@@ -3109,4 +3098,4 @@ Không đổi trạng thái; chỉ tạo `Notification` (`ROUTE`, `URGENT`) gử
 | UC-47 | Đã bỏ: hiệu ứng nằm ở RP7 (UC-33)              |
 | UC-48 | RP1 (`routeType = RETURN`), RP7, EC1, EC2, EC3, EC4 |
 
-**Tổng endpoint:** 10 Location/Route master (LOC1–5, ROT1–5) + 2 booking + 4 TransportPlan + 6 personnel + 6 provider + 1 outsourcing + 5 vehicle + 7 route plan + 4 đổi lộ trình khẩn cấp (EC1–EC4) = **45 endpoint**. Geoapify (MAP1–MAP3) do FE gọi trực tiếp, không tính.
+**Tổng endpoint:** 10 Location/Route master (LOC1–5, ROT1–5) + 2 booking + 4 TransportPlan + 6 personnel + 6 provider + 1 outsourcing + 5 vehicle + 8 route plan + 4 đổi lộ trình khẩn cấp (EC1–EC4) = **46 endpoint**.

@@ -148,11 +148,10 @@
 
 ### Rules
 - **BR-004**: Quy định nền tảng Web đáp ứng (Responsive Web App).
-- **BR-033**: Giới hạn thời gian lái xe tối đa 8 giờ và dừng nghỉ 45 phút sau mỗi 4.5 giờ.
+- **BR-033**: Giới hạn thời gian lái xe tối đa 24 giờ và dừng nghỉ 45 phút sau mỗi 4.5 giờ.
 - **BR-035**: Giám sát nhật ký hành trình và cập nhật tọa độ có gắn thẻ thời gian.
 
 ### Dependencies
-- **UC-50**: Cập nhật trạng thái chặng (nguồn cập nhật dữ liệu cho Tab 2).
 - **UC-51 & UC-54**: Ghi và xem nhật ký sức khỏe ngựa (nguồn dữ liệu cho Tab 3).
 - **UC-53**: Theo dõi vị trí thực tế (nguồn dữ liệu cho Tab 4).
 

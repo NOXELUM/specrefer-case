@@ -33,7 +33,7 @@
 
 ### Trigger
 
-- **Phía Driver**: Driver nhấn nút **[Chia sẻ vị trí]** trên giao diện di động khi bắt đầu chuyến xe (không phụ thuộc UC-50 do UC-50 đã bãi bỏ). Driver của chặng vừa nhận bàn giao cũng phải bật, xem ALT-03.
+- **Phía Driver**: Driver nhấn nút **[Chia sẻ vị trí]** trên giao diện di động khi bắt đầu chuyến xe. Driver của chặng vừa nhận bàn giao cũng phải bật, xem ALT-03.
 - **Phía Back Office / Customer**: Người dùng chọn **Tab 4: Real-time GPS Track** trên màn hình **View Ongoing Transport** (UC-49) trên máy tính.
 
 ---
@@ -141,12 +141,11 @@
 
 ### Rules
 - **BR-004**: Quy định Web Responsive không phát triển Native App.
-- **BR-033**: Giám sát giới hạn thời gian chạy xe liên tục tối đa 8 giờ và trạm dừng nghỉ 45 phút.
+- **BR-033**: Giám sát giới hạn thời gian chạy xe liên tục tối đa 24 giờ và trạm dừng nghỉ 45 phút.
 - **BR-035**: Theo dõi nhật ký hành trình gắn tọa độ thời gian thực.
 
 ### Dependencies
 - **UC-49**: Xem tiến độ hành trình (màn hình chứa Tab 4).
-- **UC-50**: Đã bãi bỏ (`NOT_USE`). Trigger vị trí thực hiện qua nút bấm [Chia sẻ vị trí] trực tiếp.
 
 ---
 
