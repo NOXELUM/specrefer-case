@@ -5,13 +5,14 @@ Chạy:  python3 tools/check_links.py [thư_mục_specs]   (mặc định: specs
 Cần:   pip install pyyaml
 
 ID lấy từ heading, không đặt thêm:
-  - File đơn (UC, ...): ID là mã ở đầu H1, vd `# UC-01: Đăng ký` -> UC-01. Tên file phải bắt đầu bằng ID.
+  - File đơn (UC, OV, MAN): ID là mã ở đầu H1, vd `# UC-01: Đăng ký` -> UC-01.
+    Riêng UC: tên file phải bắt đầu bằng ID (NAME_PREFIX_GLOBS).
   - File chứa (CONTAINERS): không có ID file; ID con đọc từ heading/bảng bên trong
     (BR-033, API-A1, ENT-Account). Link trỏ tới ID con.
   - Front matter YAML (nếu có) chỉ dùng cho `links:`; không bắt buộc.
 
 Các kiểm tra:
-  1. File đơn có ID ở đầu H1 và tên file bắt đầu bằng ID; file chứa có ít nhất 1 ID con.
+  1. File đơn có ID ở đầu H1 (UC: tên file bắt đầu bằng ID); file chứa có ít nhất 1 ID con.
   2. Mọi ID (file đơn + ID con) không trùng nhau.
   3. Mọi id trong links tồn tại; không tự trỏ vào chính mình.
   4. depends_on <-> depended_by nghịch đảo nhau khi đích là file đơn.
@@ -41,6 +42,10 @@ SKIP_GLOBS = [
     "README.md",
     "use-cases/usecase-catalog*.md",
 ]
+
+# File đơn mà tên file phải bắt đầu bằng ID. File đơn khác (OV-01 overall.md, MAN-01 incident_manual.md)
+# chỉ lấy ID từ H1, giữ tên file vì đang được nhắc/link trong tài liệu khác.
+NAME_PREFIX_GLOBS = ["use-cases/use-case-details/*/*.md"]
 
 API_METHOD = r"`(?:GET|POST|PUT|PATCH|DELETE) /"
 # glob đường dẫn file chứa -> ([regex lấy ID con], tiền tố thêm vào ID con). Lấy hợp các regex.
@@ -95,7 +100,7 @@ def load(specs: Path):
             errors.append(f"{p}: H1 không có ID ở đầu")
             continue
         did = h.group(1)
-        if not re.match(re.escape(did) + r"(?![0-9A-Za-z])", p.name):
+        if any(rel.match(g) for g in NAME_PREFIX_GLOBS) and not re.match(re.escape(did) + r"(?![0-9A-Za-z])", p.name):
             errors.append(f"{p}: ID {did} (H1) không khớp tên file")
         if did in docs:
             errors.append(f"{p}: ID {did} trùng với {docs[did]['path']}")
