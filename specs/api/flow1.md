@@ -10,7 +10,7 @@
 - [3. Ngựa của khách hàng](#3-ngựa-của-khách-hàng)
 - [4. Yêu cầu vận chuyển (Booking)](#4-yêu-cầu-vận-chuyển-booking)
 - [5. Lưu OTP bằng Redis](#5-lưu-otp-bằng-redis)
-- [6. Hóa đơn & Thanh toán (UC-67 → UC-70)](#6-hóa-đơn--thanh-toán-uc-67-uc-68-uc-69-uc-70)
+- [6. Hóa đơn & Thanh toán (UC-18 → UC-21)](#6-hóa-đơn--thanh-toán-uc-18-uc-19-uc-20-uc-21)
 
 ---
 
@@ -98,10 +98,10 @@
 | R9  | Chỉ Customer tạo yêu cầu mới được sửa yêu cầu và danh sách ngựa trong yêu cầu, và chỉ khi yêu cầu đang `PENDING` |
 | R10 | **Hủy bởi Customer:** chỉ khi Booking đang **`PENDING`**, bắt buộc lý do (tối thiểu 10 ký tự). **Duyệt / Từ chối:** chỉ LM, chỉ khi `PENDING`; từ chối bắt buộc lý do (tối thiểu 10 ký tự); phải có **1–9 ngựa** mới được duyệt. LM xử lý được lưu vào `Booking.assigned_employee_id`. **Hủy Booking đã duyệt bởi LM (B12):** qua `PATCH /bookings/{bookingId}/negotiated-status` (`status = CANCELLED`, lý do tối thiểu 10 ký tự), chỉ khi `Transport` chưa `IN_TRANSIT` hoặc `COMPLETED`. Khi hủy, hệ thống tự động đóng toàn bộ theo cascade trong cùng một transaction: Transport/TransportPlan/RoutePlan (`CANCELLED`), Dossier MAIN/EXTRA (`CLOSED`), DocumentRequest OPEN (`CANCELLED`), Handover PLANNED/IN_PROGRESS (`CANCELLED`), Hóa đơn chưa trả (`CANCELLED`), xe gán về `AVAILABLE`. Tiền đã trả không hoàn. |
 | R11 | Không tạo bảng `AuditLog` dùng chung. `BookingStatusHistory` chỉ ghi nhận các sự kiện **chuyển trạng thái** của Booking theo DB `booking_history_type` (`SUBMIT`, `APPROVE`, `REJECT`, `CANCEL`): khi tạo (`SUBMIT`: `previous_status = null`, `new_status = PENDING`), duyệt (`APPROVE`: `PENDING → APPROVED`), từ chối (`REJECT`: `PENDING → REJECTED`), hủy (`CANCEL`: `PENDING/APPROVED → CANCELLED`). Thao tác chỉnh sửa nội dung/danh sách ngựa khi đang `PENDING` (B2–B5) cập nhật trực tiếp `Booking.updated_at` và **không** tạo bản ghi `PENDING → PENDING` trong `BookingStatusHistory`. Không có trạng thái `DRAFT` trên Booking. |
-| R12 | Khi yêu cầu được duyệt, hệ thống **tự tạo duy nhất 1 `Transport`** (trạng thái `CREATED`, mã `TR-YYYYMMDD-XXXX`) gắn với yêu cầu đó (quan hệ 1-1). `TransportPlan` và `QUOTATION` do LM chủ động tạo ở Flow 3 (UC-34) và Flow 1 (UC-67) theo BR-044 |
+| R12 | Khi yêu cầu được duyệt, hệ thống **tự tạo duy nhất 1 `Transport`** (trạng thái `CREATED`, mã `TR-YYYYMMDD-XXXX`) gắn với yêu cầu đó (quan hệ 1-1). `TransportPlan` và `QUOTATION` do LM chủ động tạo ở Flow 3 (UC-44) và Flow 1 (UC-18) theo BR-044 |
 | R13 | Khi yêu cầu được duyệt hoặc bị từ chối, hệ thống **gửi email** thông báo cho khách hàng                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | R14 | Customer chỉ xem được yêu cầu và ngựa của mình. Truy cập dữ liệu của người khác trả `404`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| R15 | **Quản lý tài khoản Employee (UC-05-b) chỉ dành cho LM:** chỉ LM dùng được A12–A16, và chỉ trên tài khoản Employee. Employee (mọi `employee_role` khác) gọi các API này bị `403`; hồ sơ của mình dùng A9 / A10b. Không có API nào cho LM hoặc Employee xem, tạo, sửa Customer, vì Customer tự đăng ký (A1). Phải kiểm tra phía server, không chỉ ẩn nút trên FE (chống IDOR)                                                                                                                                                                                                                                                                                                                           |
+| R15 | **Quản lý tài khoản Employee (UC-06) chỉ dành cho LM:** chỉ LM dùng được A12–A16, và chỉ trên tài khoản Employee. Employee (mọi `employee_role` khác) gọi các API này bị `403`; hồ sơ của mình dùng A9 / A10b. Không có API nào cho LM hoặc Employee xem, tạo, sửa Customer, vì Customer tự đăng ký (A1). Phải kiểm tra phía server, không chỉ ẩn nút trên FE (chống IDOR)                                                                                                                                                                                                                                                                                                                           |
 | R16 | Khi `Account.status` chuyển sang `INACTIVE` / `SUSPENDED` ([A16](#a16-đổi-trạng-thái--xóa-mềm-tài-khoản-employee)) hoặc `Employee.is_active` chuyển sang `false` ([A15](#a15-sửa-thông-tin-làm-việc-của-employee)), hệ thống thu hồi mọi `RefreshToken` còn hiệu lực của tài khoản đó (đặt `revoked_at`). Với `SUSPENDED`, trong cùng transaction BE đặt `Account.is_deleted = true`, `Employee.is_deleted = true`, ghi `deleted_at`, `deleted_by_account_id`; tài khoản biến mất khỏi danh sách và không được chuyển lại `ACTIVE` / `INACTIVE`                                                                                                                                                        |
 
 ## 2. Tài khoản
@@ -127,7 +127,7 @@
 > - **Quên mật khẩu (A6 → A7):** người dùng **chưa đăng nhập**, không nhớ mật khẩu cũ, nên xác minh bằng OTP gửi qua email.
 > - **Thay đổi mật khẩu (A11):** người dùng **đã đăng nhập**, chỉ cần nhập mật khẩu cũ và mật khẩu mới.
 
-**Quản lý tài khoản Employee (UC-05-b)** — chỉ LM dùng được, chỉ áp dụng cho tài khoản Employee. Customer tự đăng ký ([A1](#a1-đăng-ký)), không thuộc chức năng này. Phân quyền ở [R15](#1-quy-tắc-nghiệp-vụ).
+**Quản lý tài khoản Employee (UC-06)** — chỉ LM dùng được, chỉ áp dụng cho tài khoản Employee. Customer tự đăng ký ([A1](#a1-đăng-ký)), không thuộc chức năng này. Phân quyền ở [R15](#1-quy-tắc-nghiệp-vụ).
 
 | #   | API                                                                                            | Method & Endpoint                      | Auth | Role |
 | --- | ---------------------------------------------------------------------------------------------- | -------------------------------------- | ---- | ---- |
@@ -1510,7 +1510,7 @@ Lỗi riêng: `BOOKING_NOT_FOUND`.
 }
 ```
 
-**`200 OK`** — trả `bookingId`, `status = CANCELLED`, `complianceDossierId` (`null` nếu đơn bị hủy trước khi TS khởi tạo `ComplianceDossier` ở UC-18), `dossierStatus` (`"CLOSED"` hoặc `null`), `reason` và ghi lịch sử `CANCEL` (`APPROVED → CANCELLED`). Trả `409 TRANSPORT_ALREADY_DEPARTED` nếu chuyến đã `IN_TRANSIT` hoặc `COMPLETED` (hướng dẫn dùng tuyến `RETURN`).
+**`200 OK`** — trả `bookingId`, `status = CANCELLED`, `complianceDossierId` (`null` nếu đơn bị hủy trước khi TS khởi tạo `ComplianceDossier` ở UC-24), `dossierStatus` (`"CLOSED"` hoặc `null`), `reason` và ghi lịch sử `CANCEL` (`APPROVED → CANCELLED`). Trả `409 TRANSPORT_ALREADY_DEPARTED` nếu chuyến đã `IN_TRANSIT` hoặc `COMPLETED` (hướng dẫn dùng tuyến `RETURN`).
 
 ---
 
@@ -1542,9 +1542,9 @@ Lỗi riêng: `BOOKING_NOT_FOUND`.
 > Chỉ lưu **bản băm** của mã (ví dụ SHA-256), không lưu mã gốc.
 ---
 
-## 6. Hóa đơn & Thanh toán (UC-67, UC-68, UC-69, UC-70)
+## 6. Hóa đơn & Thanh toán (UC-18, UC-19, UC-20, UC-21)
 
-> Bổ sung phạm vi Hóa đơn & Thanh toán gắn với Booking/TransportPlan (`UC-67`–`UC-70`). Chỉ `LOGISTICS_MANAGER` được lập, sửa, phát hành và ghi nhận thanh toán thủ công; `CUSTOMER` chỉ xem hóa đơn đã phát hành của Booking mình và thanh toán trực tuyến (`IV11`).
+> Bổ sung phạm vi Hóa đơn & Thanh toán gắn với Booking/TransportPlan (`UC-18`–`UC-21`). Chỉ `LOGISTICS_MANAGER` được lập, sửa, phát hành và ghi nhận thanh toán thủ công; `CUSTOMER` chỉ xem hóa đơn đã phát hành của Booking mình và thanh toán trực tuyến (`IV11`).
 
 ### 6.1. Thông báo hóa đơn (BE tự ghi, không có endpoint)
 
@@ -1554,11 +1554,11 @@ Dùng cùng cơ chế SignalR (`NotificationService.Queue` → `SaveChanges` cù
 | ----------------------------------------------- | ---------- | ---------- | ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | API gây ra                                      | Người nhận | `Priority` | Title gợi ý        | `ActionUrl`                                                      | Nguồn                                                                          |
 | ----------------------------------------------- | ---------- | ---------- | ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| IV7 phát hành `QUOTATION`                       | Customer   | `NORMAL`   | Quotation issued   | `/bookings/{bookingId}` (Booking Details của Customer, Flow 1) kèm `?invoiceId={invoiceId}` | UC-68 bước 6: "…Báo giá không yêu cầu thanh toán"                              |
-| IV7 phát hành `DEPOSIT`/`FINAL`/`SUPPLEMENTARY` | Customer   | `HIGH`     | Invoice issued     | như trên                                                         | UC-68 bước 6: kèm `grandTotal`, `currency`, `dueDate`                          |
-| IV7 phát hành `CREDIT_NOTE`                     | Customer   | `NORMAL`   | Credit note issued | như trên                                                         | UC-68 bước 6: số tiền ghi nhận chi trả/giảm trừ                                |
-| IV8 ghi nhận thanh toán (LM)                    | Customer   | `NORMAL`   | Payment confirmed  | như trên                                                         | UC-70 ALT-01: kèm `receiptCode`, `amount`, `currency`                          |
-| IV12 webhook thanh toán thành công              | Customer   | `NORMAL`   | Payment confirmed  | như trên                                                         | UC-70 bước 8: "Thanh toán trực tuyến cho hóa đơn … đã được xác nhận"           |
+| IV7 phát hành `QUOTATION`                       | Customer   | `NORMAL`   | Quotation issued   | `/bookings/{bookingId}` (Booking Details của Customer, Flow 1) kèm `?invoiceId={invoiceId}` | UC-19 bước 6: "…Báo giá không yêu cầu thanh toán"                              |
+| IV7 phát hành `DEPOSIT`/`FINAL`/`SUPPLEMENTARY` | Customer   | `HIGH`     | Invoice issued     | như trên                                                         | UC-19 bước 6: kèm `grandTotal`, `currency`, `dueDate`                          |
+| IV7 phát hành `CREDIT_NOTE`                     | Customer   | `NORMAL`   | Credit note issued | như trên                                                         | UC-19 bước 6: số tiền ghi nhận chi trả/giảm trừ                                |
+| IV8 ghi nhận thanh toán (LM)                    | Customer   | `NORMAL`   | Payment confirmed  | như trên                                                         | UC-21 ALT-01: kèm `receiptCode`, `amount`, `currency`                          |
+| IV12 webhook thanh toán thành công              | Customer   | `NORMAL`   | Payment confirmed  | như trên                                                         | UC-21 bước 8: "Thanh toán trực tuyến cho hóa đơn … đã được xác nhận"           |
 | Job `MARK_OVERDUE`                              | Customer (trừ `CREDIT_NOTE`) | `HIGH` + Email (`OutboxMessage`) | Invoice overdue    | như trên                                                         | R13. Ngoài UC . `CREDIT_NOTE` là khoản chi trả cho khách nên **không** báo và không gửi email cho Customer |
 | Job `MARK_OVERDUE`                              | LM (mọi LM `is_active`) | `HIGH`     | Invoice overdue    | `/admin/invoices/{invoiceId}`               | R13. Ngoài UC. Gồm cả hóa đơn `CREDIT_NOTE` quá hạn                                                      |
 
@@ -1601,20 +1601,20 @@ Dùng cùng cơ chế SignalR (`NotificationService.Queue` → `SaveChanges` cù
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | R1  | **Phân quyền:** chỉ `LOGISTICS_MANAGER` tạo, sửa, phát hành, ghi nhận thanh toán thủ công và xem **mọi** hóa đơn (kể cả `DRAFT`). `CUSTOMER` **xem** hóa đơn của Booking mình (IV5, IV6) và **thanh toán online** (IV11); chỉ **đã từng phát hành** (`issued_at IS NOT NULL`), không thấy `DRAFT` và `DRAFT` bị hủy; chỉ qua Booking Details; `GET /invoices` (IV4) trả `403`. Role nhân viên khác `403` ở mọi API hóa đơn (IV1–IV8, IV11–IV12). Server luôn kiểm tra role, không chỉ ẩn nút ở FE. |
 | R2  | **Người nhận:** luôn là `Customer` của Booking, lấy từ `Booking.customer_id`; request **không** có field người nhận.                                                                                                                                                                                                                                                                                                                                                       |
-| R3  | **Điều kiện lập theo loại** (UC-67; các trạng thái UC ghi là của `Transport`, không phải `Booking`). Mọi loại: `Booking.status = APPROVED` (khi đó mới có `Transport`), nếu không `409 INVALID_BOOKING_STATUS`. Theo `Transport.status`, nếu không `409 INVALID_TRANSPORT_STATUS`: `QUOTATION` và `SUPPLEMENTARY` — `≠ CANCELLED`; `DEPOSIT` — `∈ {CREATED, PLANNING, READY}` (trước khi chạy); `FINAL` — `= COMPLETED` (và R4). |
-| R4  | **Chống trùng (UC-67 EXC-04):** Booking đã có hóa đơn **cùng loại** ở `DRAFT`/`ISSUED`/`OVERDUE` → `409 INVOICE_ALREADY_EXISTS`. Riêng `FINAL`: đã có `FINAL` ở **bất kỳ** trạng thái ≠ `CANCELLED` (kể cả `PAID`) → `409 FINAL_INVOICE_ALREADY_EXISTS`; chỉ lập được `FINAL` mới khi mọi `FINAL` trước đã `CANCELLED`. `QUOTATION` đã `ISSUED` không được tạo trùng.                    |
+| R3  | **Điều kiện lập theo loại** (UC-18; các trạng thái UC ghi là của `Transport`, không phải `Booking`). Mọi loại: `Booking.status = APPROVED` (khi đó mới có `Transport`), nếu không `409 INVALID_BOOKING_STATUS`. Theo `Transport.status`, nếu không `409 INVALID_TRANSPORT_STATUS`: `QUOTATION` và `SUPPLEMENTARY` — `≠ CANCELLED`; `DEPOSIT` — `∈ {CREATED, PLANNING, READY}` (trước khi chạy); `FINAL` — `= COMPLETED` (và R4). |
+| R4  | **Chống trùng (UC-18 EXC-04):** Booking đã có hóa đơn **cùng loại** ở `DRAFT`/`ISSUED`/`OVERDUE` → `409 INVOICE_ALREADY_EXISTS`. Riêng `FINAL`: đã có `FINAL` ở **bất kỳ** trạng thái ≠ `CANCELLED` (kể cả `PAID`) → `409 FINAL_INVOICE_ALREADY_EXISTS`; chỉ lập được `FINAL` mới khi mọi `FINAL` trước đã `CANCELLED`. `QUOTATION` đã `ISSUED` không được tạo trùng.                    |
 | R5  | **Khấu trừ cọc (BR-003):** khi lập/sửa `FINAL`, BE tự thêm **một dòng cho mỗi `DEPOSIT` có `status = PAID`** của Booking: `itemType = OTHER`, `description = "Deposit deduction (INV-…)"`, `quantity = 1`, `price = −{totalAmount của DEPOSIT}` (số đã thanh toán, gồm thuế của chính `DEPOSIT`), `total = −{…}`, `note` giải thích tiền cọc không hoàn bằng tiền mặt. Client **không gửi, không sửa, không xóa** dòng này; BE bỏ qua dòng `isDepositDeduction` nếu FE lỡ gửi lại. Vì mỗi Booking chỉ có một `FINAL` chưa hủy (R4) nên một `DEPOSIT` không bị trừ hai lần. Dòng khấu trừ nằm trong tập dòng do server dựng của `FINAL` (R28). |
 | R7  | **Báo giá (BR-005):** `QUOTATION` không yêu cầu thanh toán, không sinh biên nhận, không bị `OVERDUE`; `isPaymentRequired = false`; `dueDate` đóng vai trò "hạn hiệu lực báo giá".                                                                                                                                                                                                                                                                                            |
-| R8  | **Dòng phí & tính tiền (server tính, không tin client; UC-67 AC-006):** mọi dòng LM nhập tay (chỉ `SUPPLEMENTARY` và `QUOTATION` từ 10 ngựa; các loại còn lại do server dựng, R28) có `quantity` là số nguyên `≥ 1` và `price` là số nguyên VND `> 0`, nếu không `400 VALIDATION_ERROR`. `total = quantity × price`. `subtotal = Σ total` các dòng LM nhập (**không** gồm dòng khấu trừ cọc). `discount = 0`. `tax = subtotal × 20%` làm tròn half-up về số nguyên VND (ví dụ `2,5 → 3`); **riêng `CREDIT_NOTE` không tính thuế: `tax = 0`**. `depositDeduction = Σ` dòng khấu trừ (≤ 0). `grandTotal = subtotal + tax + depositDeduction` (lưu ở `Invoice.total_amount`). Nhờ vậy `FINAL` giảm đúng bằng tiền cọc đã trả (UC-67 AC-002). |
-| R9  | **Khóa nội dung (UC-68 AC-004):** chỉ sửa được hóa đơn `DRAFT`; mọi trạng thái khác → `409 INVOICE_LOCKED` ở IV3. Phát hành đặt `status = ISSUED`, `issued_at = now()`, `employee_id = LM phát hành`.                                                                                                                                                                                                                                                                     |
+| R8  | **Dòng phí & tính tiền (server tính, không tin client; UC-18 AC-006):** mọi dòng LM nhập tay (chỉ `SUPPLEMENTARY` và `QUOTATION` từ 10 ngựa; các loại còn lại do server dựng, R28) có `quantity` là số nguyên `≥ 1` và `price` là số nguyên VND `> 0`, nếu không `400 VALIDATION_ERROR`. `total = quantity × price`. `subtotal = Σ total` các dòng LM nhập (**không** gồm dòng khấu trừ cọc). `discount = 0`. `tax = subtotal × 20%` làm tròn half-up về số nguyên VND (ví dụ `2,5 → 3`); **riêng `CREDIT_NOTE` không tính thuế: `tax = 0`**. `depositDeduction = Σ` dòng khấu trừ (≤ 0). `grandTotal = subtotal + tax + depositDeduction` (lưu ở `Invoice.total_amount`). Nhờ vậy `FINAL` giảm đúng bằng tiền cọc đã trả (UC-18 AC-002). |
+| R9  | **Khóa nội dung (UC-19 AC-004):** chỉ sửa được hóa đơn `DRAFT`; mọi trạng thái khác → `409 INVOICE_LOCKED` ở IV3. Phát hành đặt `status = ISSUED`, `issued_at = now()`, `employee_id = LM phát hành`.                                                                                                                                                                                                                                                                     |
 | R10 | **Chỉ thanh toán toàn phần (BR-006):** `amount` bằng đúng `grandTotal`; khác → `422 PARTIAL_PAYMENT_NOT_SUPPORTED`. Mỗi hóa đơn tối đa **một** `Receipt` `CONFIRMED`; thanh toán xong chuyển thẳng `PAID`. Không dùng `PARTIALLY_PAID`.                                                                                                                                                                                                                                  |
 | R12 | **`availableActions` theo người gọi:** *LM* — `EDIT`, `ISSUE` khi `DRAFT`; `RECORD_PAYMENT` khi `ISSUED`/`OVERDUE` và `type ≠ QUOTATION`; `CREATE_ANOTHER` luôn có. *Customer* — `PAY_NOW` khi `ISSUED`/`OVERDUE`, `type ∈ {DEPOSIT, FINAL, SUPPLEMENTARY}` và chưa có `Receipt` `CONFIRMED`; không thì `[]`.                                                                              |
-| R13 | **Quá hạn:** job nền `InvoiceOverdueWorker` chạy **mỗi giờ** (và ngay khi ứng dụng khởi động); hóa đơn `ISSUED`, `type ≠ QUOTATION`, `dueDate` **trước thời điểm hiện tại** (so nghiêm ngặt: đúng thời điểm hạn vẫn còn đúng hạn) → `OVERDUE`, ghi `InvoiceStatusHistory` `MARK_OVERDUE`, `changed_by_account_id = null`, `previous_status = ISSUED`. Mỗi lượt tối đa 100 hóa đơn, chạy lại không làm gì thêm. Thông báo: Customer (web `HIGH` + email), mọi LM đang hoạt động (web `HIGH`); **riêng `CREDIT_NOTE`** là khoản công ty chi trả nên chỉ báo LM, không báo và không gửi email cho Customer. Hóa đơn `OVERDUE` vẫn thanh toán được; nếu Booking bị hủy theo UC-10 thì hệ thống chuyển sang `CANCELLED`. Không phải API. Chi tiết: `BACKGROUND_JOBS.md`. |
+| R13 | **Quá hạn:** job nền `InvoiceOverdueWorker` chạy **mỗi giờ** (và ngay khi ứng dụng khởi động); hóa đơn `ISSUED`, `type ≠ QUOTATION`, `dueDate` **trước thời điểm hiện tại** (so nghiêm ngặt: đúng thời điểm hạn vẫn còn đúng hạn) → `OVERDUE`, ghi `InvoiceStatusHistory` `MARK_OVERDUE`, `changed_by_account_id = null`, `previous_status = ISSUED`. Mỗi lượt tối đa 100 hóa đơn, chạy lại không làm gì thêm. Thông báo: Customer (web `HIGH` + email), mọi LM đang hoạt động (web `HIGH`); **riêng `CREDIT_NOTE`** là khoản công ty chi trả nên chỉ báo LM, không báo và không gửi email cho Customer. Hóa đơn `OVERDUE` vẫn thanh toán được; nếu Booking bị hủy theo UC-12 thì hệ thống chuyển sang `CANCELLED`. Không phải API. Chi tiết: `BACKGROUND_JOBS.md`. |
 | R14 | **Atomic:** mỗi API ghi lưu `Invoice` + `InvoiceItem` + `Receipt` + `InvoiceStatusHistory` + `Notification`/`OutboxMessage` + hiệu ứng lên `TransportPlan` bằng **một** `SaveChanges`/transaction; lỗi thì rollback toàn bộ. `FlushAsync` đẩy SignalR chỉ chạy sau khi commit. `InvoiceStatusHistory` là append-only, không sửa/xóa.                                                                                                                         |
 | R15 | **Hiệu ứng lên chuyến:** khi `DEPOSIT` chuyển `PAID` (IV8 hoặc IV12) → `TransportPlan` chưa hủy mới nhất của Booking `DRAFT`/`PENDING` → `APPROVED`, `approved_at = now()`, `approved_by_employee_id` = LM gọi (IV8) hoặc `null` (IV12, hệ thống tự duyệt). Chưa có plan thì bỏ qua, không lỗi.                                                                                                                   |
 | R16 | **Dòng `EMERGENCY_COST`:** `FINAL` tự gồm **mỗi `EmergencyCostRequest` `APPROVED` của chuyến một dòng** (`itemType = EMERGENCY_COST`, `quantity = 1`, `price = approvedAmount`, `emergencyCostRequestId` = mã yêu cầu); còn yêu cầu chi phí `PENDING` thì chưa lập được `FINAL` (`422 PENDING_EMERGENCY_COSTS`). Mỗi yêu cầu chỉ nằm trong một hóa đơn `FINAL` chưa hủy; hủy `FINAL` nhả liên kết để lập lại được. Với `SUPPLEMENTARY` LM vẫn **nhập tay** dòng `EMERGENCY_COST` (`emergencyCostRequestId = null`). |
-| R17 | **Thanh toán online (UC-70):** chỉ `DEPOSIT`/`FINAL`/`SUPPLEMENTARY` ở `ISSUED`/`OVERDUE`. IV11 tạo `Receipt` `PENDING`; **chỉ webhook hợp lệ (IV12) mới chuyển `Receipt` → `CONFIRMED` và hóa đơn → `PAID`**; redirect về FE không đủ để xác nhận. Webhook phải xác thực bằng header `X-Secret-Key` (SePay IPN, auth `SECRET_KEY`) và idempotent. Webhook báo thất bại/hết hạn → `Receipt` `FAILED`, hóa đơn giữ nguyên để trả lại.                                                                                     |
-| R28 | **Công thức báo giá và dòng phí do server dựng:** `QUOTATION` (1–9 ngựa), `DEPOSIT`, `FINAL` **không nhận `items`** (gửi → `422 INVOICE_ITEMS_GENERATED`); server dựng dòng từ các dòng giá (`PriceListItem`) của **bảng giá đang active** trong DB (`PriceList`, quản lý qua UC-78, UC-79, xem `business/price-list.md`); bảng khởi tạo "Default price list" mang giá của `business/quotation.md`. **`QUOTATION`**: 9 dòng (với bảng mặc định) theo số ngựa `n` và số ngày vận chuyển `d`. `d` lấy từ `transitDays` client gửi (1–60); không có thì ngày đến − ngày đi + 1 của Booking (kẹp 1–60); không có nữa thì 2. Cước xe theo dòng xe S (1–3 ngựa), M (4–6), L (7–9) ×1; phụ phí khoang ×n; dinh dưỡng ×n×d; y tế ×n; dắt ngựa ×n; khử trùng xe ×1; hồ sơ ×1; khám BCP ×n; bảo hiểm ×n. `note` tự thêm câu cảnh báo "Additional costs may arise during the trip and will be added to the final invoice." **`DEPOSIT`**: **một dòng** `OTHER` "Deposit 40% of quotation INV-…" bằng 40% subtotal của `QUOTATION` đã phát hành (làm tròn số nguyên VND, tính trước thuế); thuế 20% cộng một lần ở hóa đơn cọc. (40% và 20% là `deposit_rate` và `tax_rate` của bảng giá active, mặc định 40 và 20.) **`FINAL`**: các dòng của `QUOTATION` đã phát hành, cộng dòng chi phí khẩn cấp đã duyệt (R16), cộng dòng khấu trừ cọc (R5). `DEPOSIT`/`FINAL` cần `QUOTATION` đã phát hành (`409 QUOTATION_REQUIRED`). **Từ 10 ngựa** công thức không phủ: IV1 trả `items = []` và `isLocked = false`; `QUOTATION` do LM nhập tay và **bắt buộc có `note`**; gửi `QUOTATION` không kèm `items` → `422 HORSE_COUNT_UNSUPPORTED`. `transitDays` ngoài 1–60 → `400 VALIDATION_ERROR`. IV7 **tính lại** `DEPOSIT`/`FINAL` và so với bản nháp: khác → `409 INVOICE_SOURCE_CHANGED`. Bảng giá, công thức đầy đủ và ví dụ số: `business/price-list.md`, `business/quotation.md`, `Backend.Everything/clear-flow/COST_ESTIMATION_PROPOSAL.md`. |
+| R17 | **Thanh toán online (UC-21):** chỉ `DEPOSIT`/`FINAL`/`SUPPLEMENTARY` ở `ISSUED`/`OVERDUE`. IV11 tạo `Receipt` `PENDING`; **chỉ webhook hợp lệ (IV12) mới chuyển `Receipt` → `CONFIRMED` và hóa đơn → `PAID`**; redirect về FE không đủ để xác nhận. Webhook phải xác thực bằng header `X-Secret-Key` (SePay IPN, auth `SECRET_KEY`) và idempotent. Webhook báo thất bại/hết hạn → `Receipt` `FAILED`, hóa đơn giữ nguyên để trả lại.                                                                                     |
+| R28 | **Công thức báo giá và dòng phí do server dựng:** `QUOTATION` (1–9 ngựa), `DEPOSIT`, `FINAL` **không nhận `items`** (gửi → `422 INVOICE_ITEMS_GENERATED`); server dựng dòng từ các dòng giá (`PriceListItem`) của **bảng giá đang active** trong DB (`PriceList`, quản lý qua UC-40, UC-41, xem `business/price-list.md`); bảng khởi tạo "Default price list" mang giá của `business/quotation.md`. **`QUOTATION`**: 9 dòng (với bảng mặc định) theo số ngựa `n` và số ngày vận chuyển `d`. `d` lấy từ `transitDays` client gửi (1–60); không có thì ngày đến − ngày đi + 1 của Booking (kẹp 1–60); không có nữa thì 2. Cước xe theo dòng xe S (1–3 ngựa), M (4–6), L (7–9) ×1; phụ phí khoang ×n; dinh dưỡng ×n×d; y tế ×n; dắt ngựa ×n; khử trùng xe ×1; hồ sơ ×1; khám BCP ×n; bảo hiểm ×n. `note` tự thêm câu cảnh báo "Additional costs may arise during the trip and will be added to the final invoice." **`DEPOSIT`**: **một dòng** `OTHER` "Deposit 40% of quotation INV-…" bằng 40% subtotal của `QUOTATION` đã phát hành (làm tròn số nguyên VND, tính trước thuế); thuế 20% cộng một lần ở hóa đơn cọc. (40% và 20% là `deposit_rate` và `tax_rate` của bảng giá active, mặc định 40 và 20.) **`FINAL`**: các dòng của `QUOTATION` đã phát hành, cộng dòng chi phí khẩn cấp đã duyệt (R16), cộng dòng khấu trừ cọc (R5). `DEPOSIT`/`FINAL` cần `QUOTATION` đã phát hành (`409 QUOTATION_REQUIRED`). **Từ 10 ngựa** công thức không phủ: IV1 trả `items = []` và `isLocked = false`; `QUOTATION` do LM nhập tay và **bắt buộc có `note`**; gửi `QUOTATION` không kèm `items` → `422 HORSE_COUNT_UNSUPPORTED`. `transitDays` ngoài 1–60 → `400 VALIDATION_ERROR`. IV7 **tính lại** `DEPOSIT`/`FINAL` và so với bản nháp: khác → `409 INVOICE_SOURCE_CHANGED`. Bảng giá, công thức đầy đủ và ví dụ số: `business/price-list.md`, `business/quotation.md`, `Backend.Everything/clear-flow/COST_ESTIMATION_PROPOSAL.md`. |
 | R29 | **Hạn thanh toán `dueDate`:** ngày giờ ISO 8601; request nhận `Z` hoặc offset (ví dụ `2026-11-15T17:00:00+07:00`), BE lưu và trả lại theo UTC. **Luôn gửi kèm múi giờ**: chuỗi chỉ có ngày (`2026-11-15`) hoặc không có offset được BE hiểu theo múi giờ của máy chủ nên không nên dùng. Phải `≥ thời điểm hiện tại` và `≤ hiện tại + 10 năm`, nếu không `400 VALIDATION_ERROR` (`dueDate`, "Due date must not be in the past."). Dữ liệu cũ (chỉ có ngày) đã được chuyển thành 23:59:59 UTC của ngày đó. `dueFrom`/`dueTo` của IV4 vẫn là ngày (khoảng ngày UTC). |
 | R30 | **Thứ tự hạn thanh toán giữa các hóa đơn của một booking:** `dueDate` phải **sau** hạn của hóa đơn đứng trước, so theo ngày UTC và nghiêm ngặt, chỉ tính hóa đơn chưa `CANCELLED` và đã có `dueDate`: `DEPOSIT` sau `QUOTATION`; `FINAL` sau `DEPOSIT` (không có `DEPOSIT` thì sau `QUOTATION`); `SUPPLEMENTARY` sau hạn lớn nhất của `QUOTATION` và `DEPOSIT`; `CREDIT_NOTE` sau `FINAL`. Trong chuỗi `QUOTATION` < `DEPOSIT` < `FINAL` còn kiểm chiều ngược lại: hạn của hóa đơn đứng trước phải **trước** hạn của hóa đơn đứng sau. Vi phạm thì `400 VALIDATION_ERROR` (`dueDate`, ví dụ "Due date must be after the DEPOSIT invoice due date (INV-…, 2026-11-15)." hoặc "Due date must be before …"). Áp dụng cho IV2 (tạo) và IV3 (sửa). |
 
@@ -1685,7 +1685,7 @@ Cấu trúc dưới đây bám **mẫu hóa đơn chuẩn** (các field `invoice
 `invoiceId`, `invoiceNumber`, `type`, `status`, `bookingId`, `bookingCode`, `transportPlanId` (nullable), `customerName`, `totalAmount`, `currency`, `dueDate`, `issuedAt` (nullable), `paidAt` (nullable), `createdAt`, `updatedAt`.
 
 
-### 6.5. Lập & sửa hóa đơn nháp (UC-67)
+### 6.5. Lập & sửa hóa đơn nháp (UC-18)
 
 | #   | API                                       | Method & Endpoint                                              | Role |
 | --- | ----------------------------------------- | -------------------------------------------------------------- | ---- |
@@ -1721,7 +1721,7 @@ Cấu trúc dưới đây bám **mẫu hóa đơn chuẩn** (các field `invoice
 
 #### IV1. Kiểm tra điều kiện & xem trước dòng phí
 
-UC-67 bước 3–4. FE gọi ngay khi LM chọn `type` trong form tạo, để (a) chặn sớm các lỗi R3/R4/R6, (b) lấy **dòng phí do server dựng** (R28) cho `QUOTATION`, `DEPOSIT`, `FINAL` và (c) biết có được sửa dòng hay không (`isLocked`). **Không ghi DB.** Với `SUPPLEMENTARY` và `CREDIT_NOTE`, `items` là `[]` vì LM tự nhập.
+UC-18 bước 3–4. FE gọi ngay khi LM chọn `type` trong form tạo, để (a) chặn sớm các lỗi R3/R4/R6, (b) lấy **dòng phí do server dựng** (R28) cho `QUOTATION`, `DEPOSIT`, `FINAL` và (c) biết có được sửa dòng hay không (`isLocked`). **Không ghi DB.** Với `SUPPLEMENTARY` và `CREDIT_NOTE`, `items` là `[]` vì LM tự nhập.
 
 `GET /api/v1/bookings/{bookingId}/invoices/suggestion?type=DEPOSIT`
 
@@ -1782,7 +1782,7 @@ UC-67 bước 3–4. FE gọi ngay khi LM chọn `type` trong form tạo, để 
 
 #### IV2. Tạo hóa đơn nháp
 
-UC-67 bước 5–8, ALT-01 → ALT-03. Một transaction (R14): sinh `invoiceNumber`, **dựng dòng phí của `QUOTATION`/`DEPOSIT`/`FINAL` ở server (R28)** hoặc nhận dòng LM nhập (`SUPPLEMENTARY`, `CREDIT_NOTE`, `QUOTATION` từ 10 ngựa), tính tiền (R8), lưu `Invoice` (`status = DRAFT`, `employee_id` = LM gọi) + `InvoiceItem`, thêm dòng khấu trừ cọc nếu `FINAL` (R5), ghi `InvoiceStatusHistory` `CREATE` (`previous_status = null`, `new_status = DRAFT`).
+UC-18 bước 5–8, ALT-01 → ALT-03. Một transaction (R14): sinh `invoiceNumber`, **dựng dòng phí của `QUOTATION`/`DEPOSIT`/`FINAL` ở server (R28)** hoặc nhận dòng LM nhập (`SUPPLEMENTARY`, `CREDIT_NOTE`, `QUOTATION` từ 10 ngựa), tính tiền (R8), lưu `Invoice` (`status = DRAFT`, `employee_id` = LM gọi) + `InvoiceItem`, thêm dòng khấu trừ cọc nếu `FINAL` (R5), ghi `InvoiceStatusHistory` `CREATE` (`previous_status = null`, `new_status = DRAFT`).
 
 `POST /api/v1/bookings/{bookingId}/invoices`
 
@@ -1937,7 +1937,7 @@ Lỗi riêng thêm (ngoài bảng dùng chung): `400 VALIDATION_ERROR` — `item
 
 #### IV3. Sửa hóa đơn nháp
 
-UC-67 ALT-04. Chỉ khi `status = DRAFT` (R9). `type` **không đổi** được (gửi giá trị khác `400 VALIDATION_ERROR`). Với `SUPPLEMENTARY`, `CREDIT_NOTE`, `QUOTATION` từ 10 ngựa, `items` là **thay thế toàn bộ**: dòng có `invoiceItemId` = giữ và cập nhật, dòng không có = thêm mới, dòng cũ vắng mặt = xóa. Với `QUOTATION` (1–9 ngựa), `DEPOSIT`, `FINAL`, **không gửi `items`** (`422 INVOICE_ITEMS_GENERATED`): BE **dựng lại** toàn bộ dòng theo báo giá, chi phí khẩn cấp đã duyệt và các `DEPOSIT` `PAID` tại thời điểm này (R28, R16, R5), nên bản nháp luôn phản ánh dữ liệu mới nhất; `transitDays` đổi được số ngày của `QUOTATION`. BE tính lại tiền (R8). Không ghi `InvoiceStatusHistory`; chỉ đổi `updated_at`.
+UC-18 ALT-04. Chỉ khi `status = DRAFT` (R9). `type` **không đổi** được (gửi giá trị khác `400 VALIDATION_ERROR`). Với `SUPPLEMENTARY`, `CREDIT_NOTE`, `QUOTATION` từ 10 ngựa, `items` là **thay thế toàn bộ**: dòng có `invoiceItemId` = giữ và cập nhật, dòng không có = thêm mới, dòng cũ vắng mặt = xóa. Với `QUOTATION` (1–9 ngựa), `DEPOSIT`, `FINAL`, **không gửi `items`** (`422 INVOICE_ITEMS_GENERATED`): BE **dựng lại** toàn bộ dòng theo báo giá, chi phí khẩn cấp đã duyệt và các `DEPOSIT` `PAID` tại thời điểm này (R28, R16, R5), nên bản nháp luôn phản ánh dữ liệu mới nhất; `transitDays` đổi được số ngày của `QUOTATION`. BE tính lại tiền (R8). Không ghi `InvoiceStatusHistory`; chỉ đổi `updated_at`.
 
 `PUT /api/v1/invoices/{invoiceId}`
 
@@ -1975,7 +1975,7 @@ Ví dụ sửa `FINAL` (BE dựng lại dòng): `{ "lastUpdatedAt": "2026-11-12T
 
 ---
 
-### 6.6. Xem hóa đơn (UC-69)
+### 6.6. Xem hóa đơn (UC-20)
 
 | #   | API                             | Method & Endpoint                          | Role                                                          |
 | --- | ------------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
@@ -1983,7 +1983,7 @@ Ví dụ sửa `FINAL` (BE dựng lại dòng): `{ "lastUpdatedAt": "2026-11-12T
 | IV5 | Danh sách hóa đơn của Booking   | `GET /bookings/{bookingId}/invoices`       | LM (mọi Booking), CUS (Booking của mình)                      |
 | IV6 | Chi tiết hóa đơn                | `GET /invoices/{invoiceId}`                | LM (mọi hóa đơn), CUS (hóa đơn đã phát hành của Booking mình) |
 
-**Mapping lối vào UC-69:**
+**Mapping lối vào UC-20:**
 
 | Lối vào                                                          | Role    | API                                                                          |
 | ---------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------- |
@@ -1998,9 +1998,9 @@ Ví dụ sửa `FINAL` (BE dựng lại dòng): `{ "lastUpdatedAt": "2026-11-12T
 | HTTP | errorCode           | Message                             | Dùng ở | Khi nào                                                                                       |
 | ---- | ------------------- | ----------------------------------- | ------ | --------------------------------------------------------------------------------------------- |
 | 404  | `BOOKING_NOT_FOUND` | Booking not found                   | IV5    | Không tồn tại, hoặc Customer gọi Booking không thuộc mình                                     |
-| 404  | `INVOICE_NOT_FOUND` | Invoice not found                   | IV6    | Không tồn tại, hoặc Customer gọi hóa đơn của Booking không thuộc mình (UC-69 EXC-01)          |
-| 403  | `FORBIDDEN`         | Customer cannot view draft invoices | IV6    | Customer gọi hóa đơn của **chính mình** nhưng chưa từng phát hành (UC-69 EXC-02)              |
-| 403  | `FORBIDDEN`         | Customer cannot access the invoice list | IV4 | Customer gọi `GET /invoices` (UC-69 EXC-03)                                                  |
+| 404  | `INVOICE_NOT_FOUND` | Invoice not found                   | IV6    | Không tồn tại, hoặc Customer gọi hóa đơn của Booking không thuộc mình (UC-20 EXC-01)          |
+| 403  | `FORBIDDEN`         | Customer cannot view draft invoices | IV6    | Customer gọi hóa đơn của **chính mình** nhưng chưa từng phát hành (UC-20 EXC-02)              |
+| 403  | `FORBIDDEN`         | Customer cannot access the invoice list | IV4 | Customer gọi `GET /invoices` (UC-20 EXC-03)                                                  |
 
 #### IV4. Danh sách hóa đơn toàn hệ thống
 
@@ -2092,7 +2092,7 @@ Query như IV4 nhưng chỉ `type`, `status`, `sortBy`, phân trang. **Customer:
 
 ---
 
-### 6.7. Phát hành hóa đơn (UC-68)
+### 6.7. Phát hành hóa đơn (UC-19)
 
 | #   | API                | Method & Endpoint                      | Role |
 | --- | ------------------ | -------------------------------------- | ---- |
@@ -2103,16 +2103,16 @@ Query như IV4 nhưng chỉ `type`, `status`, `sortBy`, phân trang. **Customer:
 | HTTP | errorCode                    | Message                                                                                         | Khi nào                                                                                           |
 | ---- | ---------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | 404  | `INVOICE_NOT_FOUND`          | Invoice not found                                                                               |                                                                                                   |
-| 409  | `INVALID_INVOICE_STATUS`     | Invoice must be in DRAFT status to be issued                                                    | Không phải `DRAFT` (UC-68 EXC-01)                                                                 |
+| 409  | `INVALID_INVOICE_STATUS`     | Invoice must be in DRAFT status to be issued                                                    | Không phải `DRAFT` (UC-19 EXC-01)                                                                 |
 | 409  | `INVOICE_MODIFIED`           | The invoice was just modified. Please reload the page                                           | `lastUpdatedAt` lệch                                                                              |
 | 409  | `DEPOSIT_DEDUCTION_CHANGED`  | The paid deposits changed after this draft was saved. Please open the draft and save it again   | `FINAL` nháp: tập `DEPOSIT` `PAID` khác với các dòng khấu trừ đang có                             |
 | 409  | `INVOICE_SOURCE_CHANGED`     | The quotation or emergency costs changed after this draft was saved. Please open the draft and save it again | `DEPOSIT`/`FINAL` nháp: tổng dòng tính lại khác với bản nháp (báo giá hoặc chi phí khẩn cấp đổi sau khi lưu) |
-| 422  | `EMPTY_INVOICE_ITEMS`        | The invoice must have at least one fee line before it can be issued                             | Không còn dòng phí nào ngoài dòng khấu trừ cọc (UC-68 EXC-02)                                     |
+| 422  | `EMPTY_INVOICE_ITEMS`        | The invoice must have at least one fee line before it can be issued                             | Không còn dòng phí nào ngoài dòng khấu trừ cọc (UC-19 EXC-02)                                     |
 | 422  | `INVOICE_TOTAL_NOT_POSITIVE` | Invoice total must be greater than 0                                                            | `grandTotal ≤ 0` (ví dụ tiền cọc lớn hơn tổng phí sau thuế)                                       |
 
 #### IV7. Phát hành hóa đơn
 
-UC-68. Một transaction (R14): `status = ISSUED`, `issued_at = now()`, `employee_id` = LM gọi; khóa nội dung (R9); ghi `InvoiceStatusHistory` `ISSUE` (`DRAFT → ISSUED`); `Queue` thông báo + `OutboxMessage` email cho Customer. Phát hành **không** đổi `TransportPlan` (R15). Với `QUOTATION`, **không** đặt lịch quá hạn (UC-68 ALT-01). Với `DEPOSIT` và `FINAL`, BE **tính lại** dòng phí từ báo giá và chi phí khẩn cấp hiện tại rồi so với bản nháp (R28); lệch → `409 INVOICE_SOURCE_CHANGED`. Hóa đơn phát hành xong có hạn `dueDate` (R29); quá hạn thì job R13 chuyển `OVERDUE`.
+UC-19. Một transaction (R14): `status = ISSUED`, `issued_at = now()`, `employee_id` = LM gọi; khóa nội dung (R9); ghi `InvoiceStatusHistory` `ISSUE` (`DRAFT → ISSUED`); `Queue` thông báo + `OutboxMessage` email cho Customer. Phát hành **không** đổi `TransportPlan` (R15). Với `QUOTATION`, **không** đặt lịch quá hạn (UC-19 ALT-01). Với `DEPOSIT` và `FINAL`, BE **tính lại** dòng phí từ báo giá và chi phí khẩn cấp hiện tại rồi so với bản nháp (R28); lệch → `409 INVOICE_SOURCE_CHANGED`. Hóa đơn phát hành xong có hạn `dueDate` (R29); quá hạn thì job R13 chuyển `OVERDUE`.
 
 `POST /api/v1/invoices/{invoiceId}/issue`
 
@@ -2145,9 +2145,9 @@ UC-68. Một transaction (R14): `status = ISSUED`, `issued_at = now()`, `employe
 
 ---
 
-### 6.8. Thanh toán & ghi nhận thanh toán (UC-70)
+### 6.8. Thanh toán & ghi nhận thanh toán (UC-21)
 
-UC-70 có hai hình thức:
+UC-21 có hai hình thức:
 
 | Hình thức                                  | Ai                  | API  | `Receipt`                                                         |
 | ------------------------------------------ | ------------------- | ---- | ----------------------------------------------------------------- |
@@ -2165,15 +2165,15 @@ UC-70 có hai hình thức:
 | HTTP | errorCode                        | Message                                                                                    | Dùng ở     | Khi nào                                                                          |
 | ---- | -------------------------------- | ------------------------------------------------------------------------------------------ | ---------- | -------------------------------------------------------------------------------- |
 | 404  | `INVOICE_NOT_FOUND`              | Invoice not found                                                                          | IV8, IV11  | Không tồn tại, hoặc Customer gọi hóa đơn không thuộc mình / chưa phát hành       |
-| 409  | `INVALID_INVOICE_STATUS`         | Cannot pay an invoice in status {status}                                                   | IV8, IV11  | `DRAFT`, `PAID`, `CANCELLED` (UC-70 EXC-02)                                      |
-| 422  | `UNPAYABLE_INVOICE_TYPE`         | This invoice type cannot be paid                                                           | IV8, IV11  | `QUOTATION` (UC-70 EXC-01), và `CREDIT_NOTE` ở IV11 (khoản chi ra, không online). Kiểm **trước** `INVALID_INVOICE_STATUS` |
-| 422  | `PARTIAL_PAYMENT_NOT_SUPPORTED`  | Only full payment of the invoice total is accepted                                         | IV8        | `amount ≠ grandTotal` (UC-70 EXC-03)                                             |
+| 409  | `INVALID_INVOICE_STATUS`         | Cannot pay an invoice in status {status}                                                   | IV8, IV11  | `DRAFT`, `PAID`, `CANCELLED` (UC-21 EXC-02)                                      |
+| 422  | `UNPAYABLE_INVOICE_TYPE`         | This invoice type cannot be paid                                                           | IV8, IV11  | `QUOTATION` (UC-21 EXC-01), và `CREDIT_NOTE` ở IV11 (khoản chi ra, không online). Kiểm **trước** `INVALID_INVOICE_STATUS` |
+| 422  | `PARTIAL_PAYMENT_NOT_SUPPORTED`  | Only full payment of the invoice total is accepted                                         | IV8        | `amount ≠ grandTotal` (UC-21 EXC-03)                                             |
 | 409  | `PAYMENT_IN_PROGRESS`            | A payment for this invoice is being processed                                              | IV9        | Đã chốt, (ghi ở Mục 8)                                                    |
 | 502  | `PAYMENT_GATEWAY_ERROR`          | Payment gateway is unavailable. Please try again later                                    | IV11       | Gọi cổng thất bại; không tạo `Receipt`                                           |
 
 #### IV8. Ghi nhận thanh toán thủ công
 
-UC-70 ALT-01. FE khóa `amount` = `grandTotal` (VND); server **vẫn kiểm lại** (R10). Một transaction (R14):
+UC-21 ALT-01. FE khóa `amount` = `grandTotal` (VND); server **vẫn kiểm lại** (R10). Một transaction (R14):
 
 1. Tạo `Receipt` `CONFIRMED`: `receiptCode` sinh tự động, `amount = grandTotal`, `confirmed_at = now()`. Các `Receipt` `PENDING` của hóa đơn (nếu có) **giữ nguyên**, không chuyển `FAILED`; webhook của chúng tới sau thì chỉ ghi log vì hóa đơn đã `PAID` (IV12).
 2. `Invoice.status = PAID`, `paid_at = now()`.
@@ -2181,7 +2181,7 @@ UC-70 ALT-01. FE khóa `amount` = `grandTotal` (VND); server **vẫn kiểm lạ
 4. Hiệu ứng (R15): `DEPOSIT` → `TransportPlan` `→ APPROVED` (`approved_by_employee_id` = LM gọi); `FINAL` → mở cổng lập `CREDIT_NOTE` (R6).
 5. `Queue` thông báo + `OutboxMessage` email cho Customer.
 
-Với `CREDIT_NOTE` (UC-70 mô tả công ty chi trả bồi thường), `paymentMethod` thường là `BANK_TRANSFER` và `transactionReference` là mã ủy nhiệm chi; `Receipt` thể hiện khoản chi ra cho Customer.
+Với `CREDIT_NOTE` (UC-21 mô tả công ty chi trả bồi thường), `paymentMethod` thường là `BANK_TRANSFER` và `transactionReference` là mã ủy nhiệm chi; `Receipt` thể hiện khoản chi ra cho Customer.
 
 `POST /api/v1/invoices/{invoiceId}/receipts`
 
@@ -2245,7 +2245,7 @@ Với `CREDIT_NOTE` (UC-70 mô tả công ty chi trả bồi thường), `paymen
 
 #### IV11. Thanh toán ngay (khởi tạo thanh toán online)
 
-UC-70 Main Flow bước 1–5. Customer nhấn **[Thanh toán ngay]**. Một transaction (R14), sau đó gọi cổng:
+UC-21 Main Flow bước 1–5. Customer nhấn **[Thanh toán ngay]**. Một transaction (R14), sau đó gọi cổng:
 
 1. Kiểm hóa đơn: thuộc Booking của Customer, đã phát hành, `status ∈ {ISSUED, OVERDUE}`, `type ∈ {DEPOSIT, FINAL, SUPPLEMENTARY}`, chưa có `Receipt` `CONFIRMED`.
 2. Tạo `Receipt` `PENDING`: `receiptCode` sinh tự động, `amount = grandTotal`, `currency` của hóa đơn, `paymentMethod = BANK_TRANSFER` (chuyển khoản/QR ngân hàng; phương thức khác của cổng thì `OTHER`), `transactionReference = null`. **Nếu hóa đơn đã có `Receipt` `PENDING`** thì bỏ bước tạo này: dùng lại `Receipt` đó, không tạo `Receipt` mới và **không** chuyển `PENDING` cũ sang `FAILED`. Chỉ dùng lại `Receipt` có `amount` và `currency` khớp `grandTotal` và tiền tệ hiện tại của hóa đơn; không khớp thì tạo `Receipt` mới. Có nhiều `PENDING` thì dùng cái mới nhất.
@@ -2288,7 +2288,7 @@ Không có body.
 
 #### IV12. Webhook cổng thanh toán
 
-UC-70 Main Flow bước 7–8, ALT-03, EXC-05. **Endpoint công khai: không có `Authorization: Bearer`**; xác thực bằng header `X-Secret-Key` khớp secret cấu hình ở SePay (R17). Đây là ngoại lệ duy nhất của Flow 1 so với quy ước 🔒.
+UC-21 Main Flow bước 7–8, ALT-03, EXC-05. **Endpoint công khai: không có `Authorization: Bearer`**; xác thực bằng header `X-Secret-Key` khớp secret cấu hình ở SePay (R17). Đây là ngoại lệ duy nhất của Flow 1 so với quy ước 🔒.
 
 `POST /api/v1/payments/webhook`
 
@@ -2301,8 +2301,8 @@ Header `X-Secret-Key` và body do SePay quy định (IPN; P-04). Chỉ nhận gi
 | `X-Secret-Key` sai/thiếu                                          | Không đổi dữ liệu, log cảnh báo bảo mật                                                                                                                                                                                         | `400 INVALID_SIGNATURE`           |
 | Không tìm thấy `Receipt` theo mã đơn                              | Không đổi dữ liệu (đề xuất, P-04)                                                                                                                                                                                            | `404 RECEIPT_NOT_FOUND`           |
 | Thành công, số tiền khớp `Receipt.amount`, `Receipt` `PENDING`    | Một transaction (R14): `Receipt` → `CONFIRMED`, `confirmed_at = now()`, `paid_at = now()`, lưu `transaction_reference`; `Invoice` → `PAID`, `paid_at = now()`; ghi `InvoiceStatusHistory` `RECORD_PAYMENT` với `changed_by_account_id = null`; hiệu ứng R15 (`DEPOSIT` → plan `APPROVED`, `approved_by_employee_id = null`); `Queue` thông báo + `OutboxMessage` email cho Customer | `200`                             |
-| Thành công nhưng `Receipt` đã `CONFIRMED` (cổng gửi trùng)        | Không làm gì (UC-70 AC-002)                                                                                                                                                                                                      | `200`                             |
-| Thất bại / hết hạn (UC-70 ALT-03)                                 | `Receipt` → `FAILED`; `Invoice` giữ nguyên `ISSUED`/`OVERDUE` để Customer trả lại                                                                                                                                                | `200`                             |
+| Thành công nhưng `Receipt` đã `CONFIRMED` (cổng gửi trùng)        | Không làm gì (UC-21 AC-002)                                                                                                                                                                                                      | `200`                             |
+| Thất bại / hết hạn (UC-21 ALT-03)                                 | `Receipt` → `FAILED`; `Invoice` giữ nguyên `ISSUED`/`OVERDUE` để Customer trả lại                                                                                                                                                | `200`                             |
 | Số tiền lệch `Receipt.amount`                                     | Không xác nhận, log (đề xuất, P-04)                                                                                                                                                                                          | `422 AMOUNT_MISMATCH`             |
 | Hóa đơn đã `PAID`/`CANCELLED` khi webhook thành công tới          | Không đổi hóa đơn, log để kế toán xử lý                                                                                                                                                                               | `200`                             |
 

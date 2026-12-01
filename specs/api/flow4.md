@@ -1,12 +1,12 @@
 # API Contract — Flow 4: Theo dõi hành trình, nhật ký sức khỏe ngựa & bàn giao chặng
 
-> **Căn cứ:** Physical ERD **V8** (`dbdiagram/racehorse_transport_physical_erd_final_v8.dbml`: `HorseHealthLog`, `HandoverRecord`, `Transport`, `TransportPlan`, `RoutePlan`, `RoutePlanRoute`, `RoutePlanRouteVehicle`, `Route`, `Location`, `TransportProvider`, `Vehicle`, `Employee`, `Customer`, `Account`, `Booking`, `BookingHorse`, `Horse`, `IncidentReport`, `ComplianceDossier`, `Notification`, `AccountNotification`, `OutboxMessage`) + UC-49, UC-51, UC-52, UC-53, UC-54 (`use-case/use-case-details/flow4/`) + UC-62 + `screen/flow4-flow62-screen-inventory.md` + **business rule BR-044 … BR-049** (`business/business-rules.md`) + quy ước của `api-contract/flow1.md`, `flow2.md`, `flow3.md`.
+> **Căn cứ:** Physical ERD **V8** (`dbdiagram/racehorse_transport_physical_erd_final_v8.dbml`: `HorseHealthLog`, `HandoverRecord`, `Transport`, `TransportPlan`, `RoutePlan`, `RoutePlanRoute`, `RoutePlanRouteVehicle`, `Route`, `Location`, `TransportProvider`, `Vehicle`, `Employee`, `Customer`, `Account`, `Booking`, `BookingHorse`, `Horse`, `IncidentReport`, `ComplianceDossier`, `Notification`, `AccountNotification`, `OutboxMessage`) + UC-63, UC-64, UC-65, UC-66, UC-67 (`use-case/use-case-details/flow4/`) + UC-72 + `screen/flow4-flow62-screen-inventory.md` + **business rule BR-044 … BR-049** (`business/business-rules.md`) + quy ước của `api-contract/flow1.md`, `flow2.md`, `flow3.md`.
 >
 > **Nguyên tắc:** DB V8 là nguồn chuẩn. **Mọi enum trong contract dùng đúng giá trị DB V8, không tự thêm giá trị.** Các trường mở rộng chưa có cột trong DB V8 được liệt kê tại [Ghi chú mở rộng DB (⏳)](#ghi-chú-mở-rộng-db-) và đánh dấu **⏳** ở mọi chỗ dùng.
 >
-> **Phạm vi:** UC-49 (xem tiến độ), UC-51 (ghi nhật ký sức khỏe), UC-52 (ảnh & ghi chú), UC-53 (vị trí GPS), UC-54 (xem sức khỏe ngựa), UC-55/56/57/60 (báo cáo, tiếp nhận và đóng sự cố), UC-62 (biên bản bàn giao chặng). Không nằm trong file này: UC-28a (nộp chứng từ kiểm dịch, Flow 2 mục 12), UC-67 (hóa đơn `FINAL`, Flow 1), Notification Inbox (Flow 8). Các nút trên Escort Home dẫn tới những UC này chỉ là điều hướng.
+> **Phạm vi:** UC-63 (xem tiến độ), UC-64 (ghi nhật ký sức khỏe), UC-65 (ảnh & ghi chú), UC-66 (vị trí GPS), UC-67 (xem sức khỏe ngựa), UC-68/69/70/71 (báo cáo, tiếp nhận và đóng sự cố), UC-72 (biên bản bàn giao chặng). Không nằm trong file này: UC-34 (nộp chứng từ kiểm dịch, Flow 2 mục 12), UC-18 (hóa đơn `FINAL`, Flow 1), Notification Inbox (Flow 8). Các nút trên Escort Home dẫn tới những UC này chỉ là điều hướng.
 >
-> **Đánh số Flow:** DB V8 đặt `HandoverRecord`, `HorseHealthLog` dưới nhãn "FLOW 3 - EXECUTION" và nhóm sự cố dưới "FLOW 4 - INCIDENT". Contract này theo **tên thư mục use case** (Flow 4 = UC-49…UC-57, UC-60 và UC-62).
+> **Đánh số Flow:** DB V8 đặt `HandoverRecord`, `HorseHealthLog` dưới nhãn "FLOW 3 - EXECUTION" và nhóm sự cố dưới "FLOW 4 - INCIDENT". Contract này theo **tên thư mục use case** (Flow 4 = UC-63…UC-72).
 >
 > **Thông báo:** Flow 4 không có endpoint thông báo. HL1, HL2, HO3, HO5, HO6, GP3 phải tự ghi `Notification`; xem [bảng Thông báo](#thông-báo-mà-be-tự-ghi-trong-các-api-không-có-endpoint).
 
@@ -21,12 +21,12 @@
 - [0. Quy ước chung](#0-quy-ước-chung)
 - [2. Quy tắc nghiệp vụ & state machine](#2-quy-tắc-nghiệp-vụ--state-machine)
 - [3. Object dùng chung](#3-object-dùng-chung)
-- [4. Xem tiến độ hành trình (UC-49)](#4-xem-tiến-độ-hành-trình-uc-49)
-- [5. Xem sức khỏe ngựa (UC-54)](#5-xem-sức-khỏe-ngựa-uc-54)
-- [6. Ghi nhật ký sức khỏe & ảnh (UC-51, UC-52)](#6-ghi-nhật-ký-sức-khỏe--ảnh-uc-51-uc-52)
-- [7. Theo dõi vị trí GPS (UC-53)](#7-theo-dõi-vị-trí-gps-uc-53)
-- [8. Biên bản bàn giao chặng (UC-62)](#8-biên-bản-bàn-giao-chặng-uc-62)
-- [9. Báo cáo & xử lý sự cố (UC-55, UC-56, UC-57, UC-60)](#9-báo-cáo--xử-lý-sự-cố-uc-55-uc-56-uc-57-uc-60)
+- [4. Xem tiến độ hành trình (UC-63)](#4-xem-tiến-độ-hành-trình-uc-63)
+- [5. Xem sức khỏe ngựa (UC-67)](#5-xem-sức-khỏe-ngựa-uc-67)
+- [6. Ghi nhật ký sức khỏe & ảnh (UC-64, UC-65)](#6-ghi-nhật-ký-sức-khỏe--ảnh-uc-64-uc-65)
+- [7. Theo dõi vị trí GPS (UC-66)](#7-theo-dõi-vị-trí-gps-uc-66)
+- [8. Biên bản bàn giao chặng (UC-72)](#8-biên-bản-bàn-giao-chặng-uc-72)
+- [9. Báo cáo & xử lý sự cố (UC-68, UC-69, UC-70, UC-71)](#9-báo-cáo--xử-lý-sự-cố-uc-68-uc-69-uc-70-uc-71)
 - [10. Mapping UC → API](#10-mapping-uc--api)
 
 ---
@@ -94,7 +94,7 @@ Các field dưới đây **không có cột riêng trong DB V8** (hoặc đổi 
 | `departureAt`                                                              | `Transport.actual_departure_at`; chưa có thì `planned_departure_at` của chặng `displayOrder = 1`                                                                                                                                      | `Transport`, `RoutePlanRoute`                                       |
 | `etaAt`                                                                    | `planned_arrival_at` của **chặng cuối** (đích). ETA theo vị trí xe do FE tính, BE không lưu GPS nên **không** tính                                                                                | `RoutePlanRoute`                                                    |
 | `horseCount`                                                               | Số dòng `BookingHorse` của `Transport.booking_id`                                                                                                                                                                                     | `BookingHorse`                                                      |
-| `horseHealthSummary`                                                       | Với mỗi ngựa của Transport lấy `HorseHealthLog` có `checked_at` mới nhất → đếm theo `health_status`; ngựa chưa có bản ghi → `noData`. Ví dụ UC-49 "5/5 bình thường" = `normal / total`                                                | `HorseHealthLog`, `BookingHorse`                                    |
+| `horseHealthSummary`                                                       | Với mỗi ngựa của Transport lấy `HorseHealthLog` có `checked_at` mới nhất → đếm theo `health_status`; ngựa chưa có bản ghi → `noData`. Ví dụ UC-63 "5/5 bình thường" = `normal / total`                                                | `HorseHealthLog`, `BookingHorse`                                    |
 | `latestLog` (HH1), `latestHealthStatus`                                    | Bản ghi `HorseHealthLog` có `checked_at` lớn nhất của (`transport_id`, `horse_id`); `null` nếu chưa có                                                                                                                              | `HorseHealthLog`                                                    |
 | `latestNote` (HH1)                                                         | `general_note`, nếu `null` thì `behavior_note` (bản Customer: bỏ qua phần ghi chú nội bộ)                                                                                                                              | `HorseHealthLog`                                                    |
 | `activeIncidents`, `activeIncidentCount`                                   | `IncidentReport` có `transport_id` = Transport và `status ∈ {REPORTED, PENDING}`                                                                                                                                                      | `IncidentReport`                                                    |
@@ -121,25 +121,25 @@ Dùng cùng cơ chế SignalR của BE như Flow 3 và Flow 1 (`NotificationServ
 
 | API gây ra                                                         | Người nhận                                                      | `Type`         | `Priority` | Title gợi ý                             | `ReferenceType`  | `ActionUrl`                                                  | Nguồn                                                                                             |
 | ------------------------------------------------------------------ | --------------------------------------------------------------- | -------------- | ---------- | --------------------------------------- | ---------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| HL1 / HL2 khi `healthStatus = CRITICAL` hoặc `veterinarianRequired = true` | Mọi LM `is_active`; RC được phân công Transport Plan (`EmployeeTransportPlan`); **Customer của booking** (thông báo `Your horse needs urgent attention` và email, chỉ nêu tên ngựa và tình trạng, không có `veterinarianNote`) | `HORSE_HEALTH` | `URGENT`   | Critical horse health alert             | `HorseHealthLog` | `/admin/ongoing-transports/{transportId}/health`              | UC-51 bước 7 (LM + RC), AC-004 (LM). HL2 chỉ gửi một thông báo cho cả loạt        |
+| HL1 / HL2 khi `healthStatus = CRITICAL` hoặc `veterinarianRequired = true` | Mọi LM `is_active`; RC được phân công Transport Plan (`EmployeeTransportPlan`); **Customer của booking** (thông báo `Your horse needs urgent attention` và email, chỉ nêu tên ngựa và tình trạng, không có `veterinarianNote`) | `HORSE_HEALTH` | `URGENT`   | Critical horse health alert             | `HorseHealthLog` | `/admin/ongoing-transports/{transportId}/health`              | UC-64 bước 7 (LM + RC), AC-004 (LM). HL2 chỉ gửi một thông báo cho cả loạt        |
 | HO3 với `startNow = false` (LM/RC/TS lên lịch)                        | Employee là bên giao và bên nhận                                | `HANDOVER`     | `NORMAL`   | Handover scheduled                      | `HandoverRecord` | `/crew/transports/{transportId}/handovers/{handoverRecordId}` | HO3 (`startNow = false`)                                                                          |
-| HO5 `PICKUP`                                                       | Customer                                                        | `TRANSPORT`    | `HIGH`     | Your horses have been picked up         | `HandoverRecord` | `/bookings/{bookingId}/transports/{transportId}`                             | UC-62 (`Transport → IN_TRANSIT`)                                                 |
+| HO5 `PICKUP`                                                       | Customer                                                        | `TRANSPORT`    | `HIGH`     | Your horses have been picked up         | `HandoverRecord` | `/bookings/{bookingId}/transports/{transportId}`                             | UC-72 (`Transport → IN_TRANSIT`)                                                 |
 | HO5 `PICKUP`                                                       | LM, RC                                                          | `TRANSPORT`    | `NORMAL`   | Transport started                       | `HandoverRecord` | `/admin/ongoing-transports/{transportId}`                    | HO5 `PICKUP`                                                                                      |
-| HO5 `TRANSFER` (và `BORDER_HANDOVER`, `CARRIER_HANDOVER` khi B-03 xong) | Driver, Escort của chặng `to` | `ROUTE` | `HIGH` | You can start your segment | `HandoverRecord` | `/crew/transports/{transportId}` | UC-62 bước 9; nội dung nhắc Driver `"Open the trip and turn on location sharing"` |
-| HO5 `DELIVERY` | Customer | `HANDOVER` | `HIGH` | Your horses have been delivered | `HandoverRecord` | `/bookings/{bookingId}/transports/{transportId}` | UC-62 bước 9 + Email qua `OutboxMessage` (kèm link tải e-POD `EP1`) |
+| HO5 `TRANSFER` (và `BORDER_HANDOVER`, `CARRIER_HANDOVER` khi B-03 xong) | Driver, Escort của chặng `to` | `ROUTE` | `HIGH` | You can start your segment | `HandoverRecord` | `/crew/transports/{transportId}` | UC-72 bước 9; nội dung nhắc Driver `"Open the trip and turn on location sharing"` |
+| HO5 `DELIVERY` | Customer | `HANDOVER` | `HIGH` | Your horses have been delivered | `HandoverRecord` | `/bookings/{bookingId}/transports/{transportId}` | UC-72 bước 9 + Email qua `OutboxMessage` (kèm link tải e-POD `EP1`) |
 | HO5 `DELIVERY` | LM | `HANDOVER` | `NORMAL` | `Chuyến TR-… đã hoàn tất: rà soát thu chi và lập hóa đơn FINAL` | `HandoverRecord` | `/admin/transports/{transportId}/financial-summary` | Khi `effects.hasDiscrepancy = true`, kèm cảnh báo rà soát ghi chú hiện trường trước khi lập `FINAL` |
 | HO5 `DELIVERY` | RC | `HANDOVER` | `NORMAL` | `Chuyến TR-… đã hoàn tất` | `HandoverRecord` | `/admin/ongoing-transports/{transportId}` | Kèm danh sách `effects.releasedVehicles` (`AVAILABLE` hoặc `MAINTENANCE`) |
 | HO5 `DELIVERY` | TS được phân công Transport Plan (`EmployeeTransportPlan`) | `TRANSPORT` | `NORMAL` | `Chuyến TR-… đã hoàn tất: rà soát hồ sơ pháp lý` | `HandoverRecord` | `/admin/transports/{transportId}` | Nhắc TS rà soát hồ sơ pháp lý sau khi chuyến hoàn tất |
-| HO6 (hủy mốc)                                                      | RC của Transport Plan; Employee là bên giao/nhận                | `HANDOVER`     | `HIGH`     | Handover cancelled                      | `HandoverRecord` | `/admin/ongoing-transports/{transportId}`                    | UC-62 ALT-03 bước 5 (RC lập mốc mới)                                                              |
-| GP3 (Driver từ chối quyền vị trí)                                  | RC được phân công                                               | `TRANSPORT`    | `HIGH`     | Driver GPS sharing is disabled          | `Transport`      | `/admin/ongoing-transports/{transportId}`                    | UC-53 EXC-01 bước 3                                                                               |
-| IN1 (sự cố xe)                                                                                                   | LM; RC, TS được phân công Transport Plan                                                                          | `INCIDENT`       | `URGENT` nếu `severity ∈ {HIGH, CRITICAL}` **hoặc** `incidentType = TEMPERATURE_CONTROL_FAILURE` **hoặc** `category = BOTH`; ngược lại `HIGH` | `[CẢNH BÁO SỰ CỐ XE] Mã: INC-… - Xe AB-123-CD`                                                                                                                        | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-55 bước 6; UC-57 phân cấp ưu tiên                      |
-| IN1 + email nếu `URGENT`                                                                                         | LM                                                                                                                | (email)          | —                                                                                                                                             | `[EMERGENCY ALERT - PEGAXUS] Vehicle incident - Transport TR-…`                                                                                                       | —                      | link vào hệ thống                                                                                                                      | UC-57 ALT-03 (qua `OutboxMessage`)                        |
-| IN1 với `category = BOTH`                                                                                        | Escort của chặng hiện tại                                                                                         | `INCIDENT`       | `URGENT`                                                                                                                                      | Vehicle incident may affect the horses, please add horse details                                                                                                      | `IncidentReport`       | `/crew/incidents/{id}`                                                                                                                 | UC-55 ALT-01 bước 3                                       |
-| IN2 / IN3                                                                                                        | LM; RC, TS được phân công Transport Plan                                                                          | `HORSE_HEALTH`   | `URGENT` (luôn)                                                                                                                               | `[CẢNH BÁO NGUY CẤP NGỰA ĐUA] Mã: INC-… - Ngựa: Pegasus Thunder`                                                                                                      | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-56 bước 6; BR-051                                      |
-| IN2 / IN3 + email                                                                                                | LM                                                                                                                | (email)          | —                                                                                                                                             | `[EMERGENCY ALERT - PEGAXUS] Horse health - Transport TR-…`                                                                                                           | —                      | link vào hệ thống                                                                                                                      | UC-57 ALT-03                                              |
-| IN4 (bổ sung thông tin xe)                                                                                       | LM, RC, TS được phân công                                                                                         | `INCIDENT`       | `NORMAL`                                                                                                                                      | Vehicle incident updated                                                                                                                                              | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-55 ALT-02 (ngoài UC nói thông báo)                     |
-| IN5 (cập nhật kết quả thú y)                                                                                     | LM, RC, TS được phân công                                                                                         | `HORSE_HEALTH`   | `HIGH`                                                                                                                                        | Horse incident follow-up                                                                                                                                              | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-56 ALT-02 bước 3                                       |
-| IN9 (đóng sự cố)                                                                                                 | RC, TS được phân công, Driver + Escort của chặng hiện tại, người báo (LM là người đóng nên không nhận)            | `INCIDENT`       | `NORMAL`                                                                                                                                      | `[SỰ CỐ ĐÃ ĐÓNG] Mã sự cố: INC-…`                                                                                                                                     | `IncidentReport`       | `/admin/incidents/{id}` (Back Office), `/crew/incidents/{id}` (Driver/Escort)                                                          | UC-60 bước 6                                              |
+| HO6 (hủy mốc)                                                      | RC của Transport Plan; Employee là bên giao/nhận                | `HANDOVER`     | `HIGH`     | Handover cancelled                      | `HandoverRecord` | `/admin/ongoing-transports/{transportId}`                    | UC-72 ALT-03 bước 5 (RC lập mốc mới)                                                              |
+| GP3 (Driver từ chối quyền vị trí)                                  | RC được phân công                                               | `TRANSPORT`    | `HIGH`     | Driver GPS sharing is disabled          | `Transport`      | `/admin/ongoing-transports/{transportId}`                    | UC-66 EXC-01 bước 3                                                                               |
+| IN1 (sự cố xe)                                                                                                   | LM; RC, TS được phân công Transport Plan                                                                          | `INCIDENT`       | `URGENT` nếu `severity ∈ {HIGH, CRITICAL}` **hoặc** `incidentType = TEMPERATURE_CONTROL_FAILURE` **hoặc** `category = BOTH`; ngược lại `HIGH` | `[CẢNH BÁO SỰ CỐ XE] Mã: INC-… - Xe AB-123-CD`                                                                                                                        | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-68 bước 6; UC-70 phân cấp ưu tiên                      |
+| IN1 + email nếu `URGENT`                                                                                         | LM                                                                                                                | (email)          | —                                                                                                                                             | `[EMERGENCY ALERT - PEGAXUS] Vehicle incident - Transport TR-…`                                                                                                       | —                      | link vào hệ thống                                                                                                                      | UC-70 ALT-03 (qua `OutboxMessage`)                        |
+| IN1 với `category = BOTH`                                                                                        | Escort của chặng hiện tại                                                                                         | `INCIDENT`       | `URGENT`                                                                                                                                      | Vehicle incident may affect the horses, please add horse details                                                                                                      | `IncidentReport`       | `/crew/incidents/{id}`                                                                                                                 | UC-68 ALT-01 bước 3                                       |
+| IN2 / IN3                                                                                                        | LM; RC, TS được phân công Transport Plan                                                                          | `HORSE_HEALTH`   | `URGENT` (luôn)                                                                                                                               | `[CẢNH BÁO NGUY CẤP NGỰA ĐUA] Mã: INC-… - Ngựa: Pegasus Thunder`                                                                                                      | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-69 bước 6; BR-051                                      |
+| IN2 / IN3 + email                                                                                                | LM                                                                                                                | (email)          | —                                                                                                                                             | `[EMERGENCY ALERT - PEGAXUS] Horse health - Transport TR-…`                                                                                                           | —                      | link vào hệ thống                                                                                                                      | UC-70 ALT-03                                              |
+| IN4 (bổ sung thông tin xe)                                                                                       | LM, RC, TS được phân công                                                                                         | `INCIDENT`       | `NORMAL`                                                                                                                                      | Vehicle incident updated                                                                                                                                              | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-68 ALT-02 (ngoài UC nói thông báo)                     |
+| IN5 (cập nhật kết quả thú y)                                                                                     | LM, RC, TS được phân công                                                                                         | `HORSE_HEALTH`   | `HIGH`                                                                                                                                        | Horse incident follow-up                                                                                                                                              | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-69 ALT-02 bước 3                                       |
+| IN9 (đóng sự cố)                                                                                                 | RC, TS được phân công, Driver + Escort của chặng hiện tại, người báo (LM là người đóng nên không nhận)            | `INCIDENT`       | `NORMAL`                                                                                                                                      | `[SỰ CỐ ĐÃ ĐÓNG] Mã sự cố: INC-…`                                                                                                                                     | `IncidentReport`       | `/admin/incidents/{id}` (Back Office), `/crew/incidents/{id}` (Driver/Escort)                                                          | UC-71 bước 6                                              |
 | IN10 (hủy sự cố)                                                                                                 | RC, TS được phân công, Driver + Escort của chặng hiện tại, người báo, người đề xuất các yêu cầu chi phí bị tự hủy | `INCIDENT`       | `NORMAL`                                                                                                                                      | `[SỰ CỐ ĐÃ HỦY] Mã sự cố: INC-…`                                                                                                                                      | `IncidentReport`       | `/admin/incidents/{id}`, `/crew/incidents/{id}`                                                                                        | Screen §2 (ngoài UC)                                      |
 | IN11 (crew tự xử lý xong)                                                                                        | LM, RC, TS được phân công                                                                                         | `INCIDENT`       | `HIGH` nếu `severity ∈ {HIGH, CRITICAL}`, ngược lại `NORMAL`                                                                                  | `[SỰ CỐ ĐÃ ĐƯỢC TỰ XỬ LÝ] Mã sự cố: INC-…`                                                                                                                            | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | |
 | IN12 (tăng mức độ)                                                                                               | LM, RC, TS được phân công                                                                                         | `INCIDENT`       | `URGENT` nếu mức mới ∈ {HIGH, CRITICAL}, ngược lại `NORMAL`                                                                                   | `[NÂNG MỨC SỰ CỐ] INC-… : MEDIUM → HIGH`                                                                                                                              | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | `URGENT` kèm email LM (R7)                       |
@@ -158,7 +158,7 @@ Kế thừa `api-contract/flow1.md`, `flow2.md`, `flow3.md`: Base URL `/api/v1`,
 - **Phân trang:** như flow3 (`pageIndex`, `pageSize` mặc định 20, `sortBy` dạng `departureAt:asc`; response `items`, `pageIndex`, `pageSize`, `totalItems`, `totalPages`). Danh sách rỗng trả `200` với `items: []`.
 - **Chống ghi đè:** API đổi trạng thái biên bản (HO5, HO6) gửi `lastUpdatedAt` (giá trị `updatedAt` FE đang giữ); lệch → `409 HANDOVER_MODIFIED` (BR-038).
 - **Mã tự sinh:** `handoverCode = HO-YYYYMMDD-XXXX` (BR-016); `XXXX` 4 chữ số, unique, retry tối đa 20 lần. Server sinh, client không gửi. `sequenceNo` do server cấp (R12).
-- **Không có kênh realtime theo chuyến:** FE polling OT3/OT4/HH1 mỗi 30 giây khi tab đang mở (Tab 4 dùng WebSocket theo `transportId`). Mọi API đọc trả thêm `serverTime` để FE hiển thị "Đang hiển thị dữ liệu lúc …" khi mất mạng (UC-49 EXC-01).
+- **Không có kênh realtime theo chuyến:** FE polling OT3/OT4/HH1 mỗi 30 giây khi tab đang mở (Tab 4 dùng WebSocket theo `transportId`). Mọi API đọc trả thêm `serverTime` để FE hiển thị "Đang hiển thị dữ liệu lúc …" khi mất mạng (UC-63 EXC-01).
 - **Tên field khác UC/screen:** `microchipNumber` (screen `microchip_code`), `passportNumber` (`passport_no`), `logType`/`healthStatus` (`horse_health_log_type`/`horse_health_status`), `providerReference` (`flight_no`/`ferry_ref`), `photos[]` (`photo_urls`).
 - **Actor viết tắt:** `LM` = Logistics Manager, `RC` = Fleet & Route Coordinator, `TS` = Transport Specialist, `DRV` = Driver, `ESC` = Escort, `CUS` = Customer.
 
@@ -199,7 +199,7 @@ Cuối mỗi chặng nội bộ: Biên bản TRANSFER (Driver chặng n → Driv
   → chặng n đến, chặng n+1 khởi hành
   ↓
 Chặng cuối: [ESC] POST_TRIP_CHECK → Biên bản DELIVERY: Employee → Customer      [HO3 → HO5]
-  → Transport COMPLETED; RoutePlan COMPLETED; mở lập hóa đơn FINAL (UC-67)
+  → Transport COMPLETED; RoutePlan COMPLETED; mở lập hóa đơn FINAL (UC-18)
 ```
 
 ### 2.1. Enum
@@ -222,7 +222,7 @@ Mọi enum dùng **đúng giá trị DB V8** (đã đối chiếu `racehorse_tra
 | `handover_party_type`   | `CUSTOMER, EMPLOYEE`                                                                                 | Cột `from_type`, `to_type`. **`PROVIDER` (BR-047) chưa có trong DB V8** ⏳ B-03: contract nhận làm giá trị định sẵn, BE từ chối tới khi DB thêm |
 | `incident_category`     | `VEHICLE, HORSE_HEALTH, BOTH, ROUTE_CHANGE`                                                          |                                                                                                             |
 | `incident_severity`     | `LOW, MEDIUM, HIGH, CRITICAL`                                                                        | Hiển thị cho nhân viên                                                                                      |
-| `incident_status`       | `REPORTED, PENDING, RESOLVED, CANCELLED`                                                             | `REPORTED`, `PENDING` = đang xử lý (UC-49)                                                                  |
+| `incident_status`       | `REPORTED, PENDING, RESOLVED, CANCELLED`                                                             | `REPORTED`, `PENDING` = đang xử lý (UC-63)                                                                  |
 | `compliance_dossier_status` | `DRAFT, IN_PREPARATION, READY_FOR_SUBMISSION, SUBMITTED, PENDING, APPROVED, REJECTED, CLOSED`    | Chỉ để hiển thị ở Tab 1                                                                                     |
 | `location_type`         | `CITY, BORDER_GATE, AIRPORT, SEAPORT, STABLE, REST_STOP, OTHER`                                      | `LocationBrief.locationType`                                                                                |
 | `employee_role`         | (gồm) `LOGISTICS_MANAGER, TRANSPORT_SPECIALIST, FLEET_ROUTE_COORDINATOR, DRIVER, ESCORT`             | Dùng cho `CrewMember.role`                                                                                  |
@@ -250,21 +250,21 @@ Mọi enum dùng **đúng giá trị DB V8** (đã đối chiếu `racehorse_tra
 | #   | Quy tắc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R1  | **Phân quyền (ma trận ở Mục 2.4).** Server luôn kiểm tra role và phạm vi, không chỉ ẩn nút ở FE. `LM`, `RC`, `TS` xem **mọi** Transport. `DRV`, `ESC` chỉ Transport được phân công (khi là `driver_employee_id` hoặc `escort_employee_id` của ít nhất một chặng không bị `superseded_at` mà chưa đi thuộc RoutePlan `CONFIRMED`/`ACTIVE`/`COMPLETED` của Transport đó). `CUS` chỉ Transport thuộc Booking của mình. Customer truy cập Transport của người khác → `404 TRANSPORT_NOT_FOUND`; DRV/ESC không được phân công → `403 FORBIDDEN`. |
-| R2  | **Trạng thái Transport được xem (UC-49 Precondition 2):** `READY`, `IN_TRANSIT`, `COMPLETED`. Transport `CREATED`, `PLANNING`, `CANCELLED` → `409 INVALID_TRANSPORT_STATUS` ở mọi API đọc theo `transportId` (kể cả Customer). RoutePlan phải `CONFIRMED`, `ACTIVE` hoặc `COMPLETED` (`READY` thì RoutePlan còn `CONFIRMED`). |
+| R2  | **Trạng thái Transport được xem (UC-63 Precondition 2):** `READY`, `IN_TRANSIT`, `COMPLETED`. Transport `CREATED`, `PLANNING`, `CANCELLED` → `409 INVALID_TRANSPORT_STATUS` ở mọi API đọc theo `transportId` (kể cả Customer). RoutePlan phải `CONFIRMED`, `ACTIVE` hoặc `COMPLETED` (`READY` thì RoutePlan còn `CONFIRMED`). |
 | R3  | **Lộ trình hiệu lực:** Tab 2, `currentSegment`, `HandoverBoundary` đều tính trên lộ trình hiệu lực (công thức ở bảng "Field BE tính"). Chặng `superseded_at` mà **chưa đi** thì ẩn; đã đi thì vẫn hiện với `status` như bình thường. |
-| R4  | **Ghi nhật ký sức khỏe (HL1, HL2):** chỉ `ESC` được phân công; Transport `READY` hoặc `IN_TRANSIT` (UC-51 Precondition 3), nếu không `409 INVALID_TRANSPORT_STATUS`. `horseId` phải thuộc `BookingHorse` của Booking (`422 HORSE_NOT_IN_TRANSPORT`). `logType`, `healthStatus`, `hydrationStatus` bắt buộc. `veterinarianNote` chỉ nhận khi `veterinarianRequired = true`, không thì `400 VALIDATION_ERROR`. Sinh hiệu ngoài khoảng (`temperatureCelsius` ∈ [30.0, 43.0]; `heartRateBpm` ∈ [10, 200]; `respiratoryRateBpm` ∈ [2, 100]) → `422 VITAL_SIGNS_OUT_OF_RANGE`. `checkedAt` mặc định `now()`; không được ở tương lai quá 5 phút. Mọi bản ghi `employee_id` = Escort gọi. |
-| R5  | **Cảnh báo khẩn cấp (UC-51 bước 7, AC-004):** `healthStatus = CRITICAL` **hoặc** `veterinarianRequired = true` → trong cùng transaction ghi `Notification` `URGENT` cho LM và RC (bảng Thông báo). Contract **không** tự tạo `IncidentReport`: khi `healthStatus = CRITICAL` response trả `effects.canReportIncident = true` để FE hiện nút sang UC-56 (Flow 4). |
-| R6  | **Bất biến:** `HorseHealthLog` không có API sửa/xóa (UC-51 NFR). `HandoverRecord` `COMPLETED` hoặc `CANCELLED` là chỉ đọc (BR-025). |
+| R4  | **Ghi nhật ký sức khỏe (HL1, HL2):** chỉ `ESC` được phân công; Transport `READY` hoặc `IN_TRANSIT` (UC-64 Precondition 3), nếu không `409 INVALID_TRANSPORT_STATUS`. `horseId` phải thuộc `BookingHorse` của Booking (`422 HORSE_NOT_IN_TRANSPORT`). `logType`, `healthStatus`, `hydrationStatus` bắt buộc. `veterinarianNote` chỉ nhận khi `veterinarianRequired = true`, không thì `400 VALIDATION_ERROR`. Sinh hiệu ngoài khoảng (`temperatureCelsius` ∈ [30.0, 43.0]; `heartRateBpm` ∈ [10, 200]; `respiratoryRateBpm` ∈ [2, 100]) → `422 VITAL_SIGNS_OUT_OF_RANGE`. `checkedAt` mặc định `now()`; không được ở tương lai quá 5 phút. Mọi bản ghi `employee_id` = Escort gọi. |
+| R5  | **Cảnh báo khẩn cấp (UC-64 bước 7, AC-004):** `healthStatus = CRITICAL` **hoặc** `veterinarianRequired = true` → trong cùng transaction ghi `Notification` `URGENT` cho LM và RC (bảng Thông báo). Contract **không** tự tạo `IncidentReport`: khi `healthStatus = CRITICAL` response trả `effects.canReportIncident = true` để FE hiện nút sang UC-69 (Flow 4). |
+| R6  | **Bất biến:** `HorseHealthLog` không có API sửa/xóa (UC-64 NFR). `HandoverRecord` `COMPLETED` hoặc `CANCELLED` là chỉ đọc (BR-025). |
 | R7  | **Tạo biên bản (HO3):** người tạo hợp lệ là LM, RC, TS (chỉ lên lịch `startNow = false`), hoặc Driver/Escort được phân công vào chặng `from` hoặc `to`. `transportId` phải `READY` (chỉ ranh giới đầu; đòi hỏi đã gán đủ Đợt 2 và `MAIN` `ComplianceDossier.status = APPROVED`, nếu `MAIN` chưa `APPROVED` → `409 DOSSIER_NOT_APPROVED`) hoặc `IN_TRANSIT` (các ranh giới còn lại), nếu không `409 INVALID_TRANSPORT_STATUS`. **Cặp chặng theo ranh giới:** ranh giới đầu — `fromRoutePlanRouteId = null`, `toRoutePlanRouteId` = chặng `displayOrder = 1` (loại `PICKUP`; `CARRIER_HANDOVER` ⏳ B-03 khi chặng 1 thuê ngoài); ranh giới giữa — cả hai có giá trị, liền kề trong lộ trình hiệu lực (R3) (loại `TRANSFER`, `BORDER_HANDOVER`, `CARRIER_HANDOVER` ⏳); ranh giới cuối — `fromRoutePlanRouteId` = chặng cuối, `toRoutePlanRouteId = null` (loại `DELIVERY`; `CARRIER_HANDOVER` ⏳ khi chặng cuối thuê ngoài); `OTHER` — tùy ý. Sai mẫu → `422 INVALID_SEGMENT_PAIR`. **Ranh giới giữa mà hai chặng cùng một Driver → `422 HANDOVER_NOT_REQUIRED`** (M2). Đã có bản ghi `status ≠ CANCELLED` cùng cặp chặng và loại → `409 HANDOVER_ALREADY_EXISTS` (`value.handoverRecordId`). **Hiệu ứng mở/đóng chuyến theo vị trí ranh giới** (đầu = mở chuyến, cuối = đóng chuyến), không theo tên loại (`DELIVERY` hoặc `CARRIER_HANDOVER` chặng cuối). |
 | R8  | **Các bên (DB ghi chú #12, #14; BR-047):** BE **tự suy ra** bên giao/nhận từ vị trí ranh giới và chặng; client không gửi (trừ `OTHER`). Ranh giới đầu: giao = `CUSTOMER` của Booking, nhận = Driver chặng 1 (`EMPLOYEE`) — hoặc `PROVIDER` của chặng 1 nếu thuê ngoài ⏳. `TRANSFER`/`BORDER_HANDOVER`: giao = Driver chặng `from`, nhận = Driver chặng `to` (`EMPLOYEE`). Ranh giới cuối: giao = Driver chặng cuối (`EMPLOYEE`) — hoặc `PROVIDER` của chặng cuối ⏳ — nhận = `CUSTOMER`. Ranh giới có chặng thuê ngoài ở giữa: `CARRIER_HANDOVER`, một bên `PROVIDER` ⏳. `OTHER`: client gửi `fromType`, `toType` và ID tương ứng. Quy tắc XOR: `*_type = CUSTOMER` thì chỉ `*_customer_id` có giá trị; `EMPLOYEE` thì chỉ `*_employee_id`; `PROVIDER` ⏳ thì chỉ `*_transport_provider_id`. Tạo `TRANSFER` ở ranh giới có chặng thuê ngoài → `422 OUTSOURCED_SEGMENT` (dùng `CARRIER_HANDOVER`); loại cần `PROVIDER` khi DB chưa có → `422 HANDOVER_TYPE_NOT_SUPPORTED` (B-03). |
-| R9  | **Hoàn tất (HO5) — bắt buộc:** `horseConditionNote`, `documentHandoverNote`, `equipmentHandoverNote` (mỗi trường ≥ 1 ký tự sau trim), cả hai chữ ký `senderSignature` và `receiverSignature` dạng `{ "publicId": "..." }` (thiếu → `400 SIGNATURE_REQUIRED`). `discrepancyNote` tùy chọn, **để trống/`null` nếu không có sai lệch**. Có `discrepancyNote` thì vẫn hoàn tất bình thường (UC-62 ALT-01). Người gọi: LM, RC, hoặc Driver/Escort được phân công vào chặng `from` hoặc `to`. **Chỉ khi biên bản `IN_PROGRESS`** (đã HO4, hoặc tạo `startNow = true`); `PLANNED` → `409 INVALID_HANDOVER_STATUS`. **Phải còn trong 500 m** quanh điểm bàn giao theo `latitude`/`longitude` gửi kèm (cùng bán kính với GP2), nếu không `422 NOT_IN_HANDOVER_RADIUS` (`OTHER` không kiểm bán kính). |
+| R9  | **Hoàn tất (HO5) — bắt buộc:** `horseConditionNote`, `documentHandoverNote`, `equipmentHandoverNote` (mỗi trường ≥ 1 ký tự sau trim), cả hai chữ ký `senderSignature` và `receiverSignature` dạng `{ "publicId": "..." }` (thiếu → `400 SIGNATURE_REQUIRED`). `discrepancyNote` tùy chọn, **để trống/`null` nếu không có sai lệch**. Có `discrepancyNote` thì vẫn hoàn tất bình thường (UC-72 ALT-01). Người gọi: LM, RC, hoặc Driver/Escort được phân công vào chặng `from` hoặc `to`. **Chỉ khi biên bản `IN_PROGRESS`** (đã HO4, hoặc tạo `startNow = true`); `PLANNED` → `409 INVALID_HANDOVER_STATUS`. **Phải còn trong 500 m** quanh điểm bàn giao theo `latitude`/`longitude` gửi kèm (cùng bán kính với GP2), nếu không `422 NOT_IN_HANDOVER_RADIUS` (`OTHER` không kiểm bán kính). |
 | R10 | **Hiệu ứng khi HO5 thành công**, trong **một** transaction (BR-038): bảng ở Mục 8.5. |
 | R11 | **Hủy (HO6):** chỉ LM hoặc RC; biên bản `PLANNED`/`IN_PROGRESS`; `cancellationReason` ≥ 10 ký tự sau trim. Hủy biên bản `PICKUP`/`TRANSFER` không đổi dữ liệu chặng (chưa có hiệu ứng nào). Biên bản `COMPLETED` không hủy được → `409 INVALID_HANDOVER_STATUS`. |
 | R12 | **`sequenceNo`:** server cấp `max(sequence_no) + 1` của Transport (kể cả bản ghi đã hủy, để tôn trọng unique `(transport_id, sequence_no)`); retry khi trùng. Thứ tự này là **thứ tự tạo**, không nhất thiết trùng thứ tự địa lý (FE sắp theo `sequenceNo` ở HO1, còn Tab 2 sắp theo chặng). |
 | R13 | **Atomic:** mỗi API ghi lưu `HorseHealthLog`/`HandoverRecord` + hiệu ứng lên `Transport`/`RoutePlan`/`RoutePlanRoute`/`TransportPlan`/`Vehicle` + `Notification`/`OutboxMessage` bằng **một** `SaveChanges`/transaction; `FlushAsync` đẩy SignalR sau khi commit. Lỗi thì rollback toàn bộ. |
 | R14 | **Tải tệp:** với ảnh sức khỏe (HL1–HL3), lưu file trước, ghi URL vào `photo_url`; lỗi ghi DB thì xóa tệp mồ côi; sai định dạng/dung lượng → `400 INVALID_IMAGE` ("Only JPG, JPEG, PNG images up to 10MB are accepted. Please try again."). Với chữ ký (HO5), client upload ảnh PNG thật ≤ 200 KB qua `POST /uploads/signature` → Cloudinary → `POST /uploads/confirm` trước khi gửi `publicId` trong JSON của HO5. |
 | R15 | **Customer:** chỉ thấy biên bản `PICKUP` và `DELIVERY` của Booking mình (screen §13); các loại khác không xuất hiện ở HO1 và HO2/EP1 trả `404 HANDOVER_RECORD_NOT_FOUND`. Các trường nội bộ bị ẩn với `CUS`: `veterinarianNote`, `phone` của Driver/Escort, `note` và `vehicles` của chặng; ở OT3, `activeIncidents` luôn trả `[]` cho `CUS`. |
-| R16 | **Tab 4 / GPS (UC-53):** chỉ `LM`, `RC`, `TS`, `CUS`. `DRV`/`ESC` không gọi GP1 (`403 FORBIDDEN`) để tránh tải bản đồ trên di động (UC-53 AC-002). Server cũng chặn, không chỉ ẩn tab ở FE. |
+| R16 | **Tab 4 / GPS (UC-66):** chỉ `LM`, `RC`, `TS`, `CUS`. `DRV`/`ESC` không gọi GP1 (`403 FORBIDDEN`) để tránh tải bản đồ trên di động (UC-66 AC-002). Server cũng chặn, không chỉ ẩn tab ở FE. |
 | R17 | **Mốc thời gian chặng (M1–M9):** giờ ký (HO5) ghi đè giờ đến của chặng `from` và giờ đi của chặng `to`; GP2 chỉ ghi giờ đến tạm khi còn `null` **và chỉ ở ranh giới miễn biên bản** (cùng Driver), ghi luôn giờ đi chặng kế; ranh giới cần biên bản GP2 không ghi gì; HO7 cho Driver ghi đè giờ đến khi miễn biên bản và còn trong 500 m. Chi tiết: [Mốc thời gian chặng & bàn giao](#mốc-thời-gian-chặng--bàn-giao). |
 
 ### 2.4. Ma trận quyền
@@ -393,7 +393,7 @@ Một ranh giới bàn giao giữa hai chặng hiệu lực (hoặc đầu/cuố
 | `locationDescription`                     | string \| null  | ≤ 500 ký tự                                                                                             |
 | `gpsCoordinates`                          | object \| null  | ⏳ **B-05** — luôn `null`; dạng định sẵn `{ latitude, longitude }`                                      |
 | `photos`                                  | array           | `{ photoUrl, latitude, longitude, capturedAt, caption }`. Hiện **tối đa 1 phần tử**; `latitude`, `longitude`, `capturedAt`, `caption` ⏳ **B-04** luôn `null` |
-| `generalNote`                             | string \| null  | `general_note` — "Mô tả chi tiết tình trạng" của UC-52                                                  |
+| `generalNote`                             | string \| null  | `general_note` — "Mô tả chi tiết tình trạng" của UC-65                                                  |
 | `createdAt`, `updatedAt`                  | string          |                                                                                                         |
 
 ### 3.9. `HandoverRecord` (chi tiết — HO2; trả về của HO3, HO4, HO5, HO6)
@@ -450,7 +450,7 @@ Mọi `...Id` là `uuid` (string). Tái sử dụng: `EmployeeBrief` (Flow 3 m�
 | Field                               | Type                                                           | Mô tả                                                                                                                                                                               |
 | ----------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `description`                       | string                                                         |                                                                                                                                                                                     |
-| `immediateAction`                   | string \| null                                                 | Hành động xử lý ngay (UC-55) / sơ cứu (UC-56)                                                                                                                                       |
+| `immediateAction`                   | string \| null                                                 | Hành động xử lý ngay (UC-68) / sơ cứu (UC-69)                                                                                                                                       |
 | `resolutionSummary`, `resolvedAt`   | string \| null                                                 |                                                                                                                                                                                     |
 | `cancelledAt`, `cancellationReason` | string \| null                                                 | Chỉ đọc                                                                                                                                                                             |
 | `reportedBy`                        | `EmployeeBrief`                                                | Có `phone`                                                                                                                                                                          |
@@ -501,7 +501,7 @@ Mọi `...Id` là `uuid` (string). Tái sử dụng: `EmployeeBrief` (Flow 3 m�
 
 ---
 
-## 4. Xem tiến độ hành trình (UC-49)
+## 4. Xem tiến độ hành trình (UC-63)
 
 | #   | API                                        | Method & Endpoint                          | Role                         |
 | --- | ------------------------------------------ | ------------------------------------------ | ---------------------------- |
@@ -630,7 +630,7 @@ Dùng cho Escort Mobile Home Menu (screen §8) và Driver Home: hiển thị tê
 
 ### OT3. Tab 1: Tổng quan
 
-Screen §2, UC-49 bước 3. Một lần gọi cho cả thẻ chặng hiện tại, tóm tắt sức khỏe, hồ sơ pháp lý và sự cố đang xử lý.
+Screen §2, UC-63 bước 3. Một lần gọi cho cả thẻ chặng hiện tại, tóm tắt sức khỏe, hồ sơ pháp lý và sự cố đang xử lý.
 
 `GET /api/v1/transports/{transportId}/overview`
 
@@ -711,17 +711,17 @@ Screen §2, UC-49 bước 3. Một lần gọi cho cả thẻ chặng hiện t�
 }
 ```
 
-- `canViewGpsTab`: `true` cho `LM`, `RC`, `TS`, `CUS`; `false` cho `DRV`, `ESC` (UC-53 AC-002). FE dựa vào cờ này để dựng 3 hay 4 tab, không tự suy từ role.
-- `currentSegment`: chặng thuê ngoài thì `driver`/`escort` là `null`, `provider` có giá trị (UC-49 ALT-03). `null` nếu chưa có chặng. Đây là **Active `RoutePlanRoute`** (BR-046).
+- `canViewGpsTab`: `true` cho `LM`, `RC`, `TS`, `CUS`; `false` cho `DRV`, `ESC` (UC-66 AC-002). FE dựa vào cờ này để dựng 3 hay 4 tab, không tự suy từ role.
+- `currentSegment`: chặng thuê ngoài thì `driver`/`escort` là `null`, `provider` có giá trị (UC-63 ALT-03). `null` nếu chưa có chặng. Đây là **Active `RoutePlanRoute`** (BR-046).
 - `routeType`, `routePlan`: của `currentSegment`.
 - `complianceDossiers`: mảng hồ sơ pháp lý của Transport (BR-048), `MAIN` trước rồi `EXTRA` (kèm nhãn "Bổ sung (quay đầu)"); mỗi hồ sơ một dòng `dossierCode` + `status`. **⏳ B-07:** `dossierType` luôn `null` và mảng có tối đa 1 phần tử tới khi DB đổi. Mảng rỗng nếu chưa có hồ sơ.
-- Khi `activeIncidents = []` FE hiển thị nhãn xanh "Hành trình an toàn, không có sự cố ghi nhận." (UC-49 bước 3).
+- Khi `activeIncidents = []` FE hiển thị nhãn xanh "Hành trình an toàn, không có sự cố ghi nhận." (UC-63 bước 3).
 - `CUS`: `driver.phone`, `escort.phone`, `vehicles`, `note` bị ẩn (`phone: null`, `vehicles: []`, `note: null`); `activeIncidents` luôn trả `[]` (Customer xem chi tiết sự cố từ thông báo khi được phép).
 - `etaAt` là `planned_arrival_at` chặng cuối (kế hoạch). ETA theo vị trí xe thuộc Tab 4 và do FE tính. `transport.actualDepartureAt` = thời điểm hoàn tất biên bản `PICKUP` (BR-045); `actualArrivalAt` = giờ ký biên bản `DELIVERY` (M7; GPS không ghi giờ này).
 
 ### OT4. Tab 2: Các chặng + ranh giới bàn giao
 
-Screen §3. Mọi chặng của lộ trình hiệu lực (R3), kèm các ranh giới để hiển thị nút **[Create Handover Record]** / **[Xem biên bản bàn giao]** (UC-62).
+Screen §3. Mọi chặng của lộ trình hiệu lực (R3), kèm các ranh giới để hiển thị nút **[Create Handover Record]** / **[Xem biên bản bàn giao]** (UC-72).
 
 `GET /api/v1/transports/{transportId}/segments`
 
@@ -811,7 +811,7 @@ Screen §3. Mọi chặng của lộ trình hiệu lực (R3), kèm các ranh gi
 - Mảng `segments` rỗng → `200` với `segments: []`, `handoverBoundaries: []`.
 
 ---
-## 5. Xem sức khỏe ngựa (UC-54)
+## 5. Xem sức khỏe ngựa (UC-67)
 
 | #   | API                                  | Method & Endpoint                                            | Role                      |
 | --- | ------------------------------------ | ------------------------------------------------------------ | ------------------------- |
@@ -867,7 +867,7 @@ Screen §5. Một dòng mỗi ngựa của Transport (`BookingHorse`), kể cả
 }
 ```
 
-- Màu tiêu đề Accordion theo `latestHealthStatus`: `NORMAL` xanh lá, `OBSERVATION_REQUIRED` vàng hổ phách, `AT_RISK` cam, `CRITICAL` đỏ; `null` = xám trung tính "Chưa có dữ liệu kiểm tra. Đang chờ ghi nhận mốc xuất phát." (UC-54 EXC-01). Mỗi màu đi kèm biểu tượng + nhãn chữ (UC-54 NFR).
+- Màu tiêu đề Accordion theo `latestHealthStatus`: `NORMAL` xanh lá, `OBSERVATION_REQUIRED` vàng hổ phách, `AT_RISK` cam, `CRITICAL` đỏ; `null` = xám trung tính "Chưa có dữ liệu kiểm tra. Đang chờ ghi nhận mốc xuất phát." (UC-67 EXC-01). Mỗi màu đi kèm biểu tượng + nhãn chữ (UC-67 NFR).
 - `currentEscort`: `escort` của chặng hiện tại; `null` nếu chặng thuê ngoài hoặc chưa có chặng hiện tại. Với `CUS`, `phone` là `null`.
 - `latestLog.checkedBy` là "Người cập nhật gần nhất"; `currentEscort` là "Người phụ trách hiện tại" (khác nhau khi đổi ca).
 - Vị trí: `locationDescription` là văn bản; `gpsCoordinates` ⏳ B-05 nên **không** có trong `latestLog`.
@@ -875,14 +875,14 @@ Screen §5. Một dòng mỗi ngựa của Transport (`BookingHorse`), kể cả
 
 ### HH2. Lịch sử kiểm tra của một ngựa
 
-Screen §6 (danh sách). Sắp **mới nhất lên đầu**, không đổi được (UC-54 AC-003).
+Screen §6 (danh sách). Sắp **mới nhất lên đầu**, không đổi được (UC-67 AC-003).
 
 `GET /api/v1/transports/{transportId}/horses/{horseId}/health-logs`
 
 | Query           | Type   | Bắt buộc | Mô tả                                                                                                    |
 | --------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------- |
 | `logType`       | string | No       | CSV `horse_health_log_type`                                                                              |
-| `healthStatus`  | string | No       | CSV `horse_health_status`. "Chỉ xem bất thường" = `OBSERVATION_REQUIRED,AT_RISK,CRITICAL` (UC-54 ALT-01) |
+| `healthStatus`  | string | No       | CSV `horse_health_status`. "Chỉ xem bất thường" = `OBSERVATION_REQUIRED,AT_RISK,CRITICAL` (UC-67 ALT-01) |
 | `pageIndex`, `pageSize` | number | No | Mặc định `0`, `20`                                                                                    |
 
 **`200 OK`**
@@ -963,11 +963,11 @@ Screen §6 (Row Detail — modal/drawer, chỉ đọc). `value` là [`HealthLog`
 }
 ```
 
-FE hiển thị ảnh bằng Lightbox toàn màn hình (UC-54 bước 5). Sinh hiệu bình thường để FE đánh dấu: nhiệt độ 37.5–38.5 °C, nhịp tim 28–44 bpm, nhịp thở 8–16 bpm (UC-51); đây là mốc **hiển thị**, không phải ngưỡng chặn. `CUS`: `veterinarianNote` là `null`.
+FE hiển thị ảnh bằng Lightbox toàn màn hình (UC-67 bước 5). Sinh hiệu bình thường để FE đánh dấu: nhiệt độ 37.5–38.5 °C, nhịp tim 28–44 bpm, nhịp thở 8–16 bpm (UC-64); đây là mốc **hiển thị**, không phải ngưỡng chặn. `CUS`: `veterinarianNote` là `null`.
 
 ---
 
-## 6. Ghi nhật ký sức khỏe & ảnh (UC-51, UC-52)
+## 6. Ghi nhật ký sức khỏe & ảnh (UC-64, UC-65)
 
 | #   | API                                         | Method & Endpoint                                                           | Role |
 | --- | ------------------------------------------- | --------------------------------------------------------------------------- | ---- |
@@ -988,7 +988,7 @@ FE hiển thị ảnh bằng Lightbox toàn màn hình (UC-54 bước 5). Sinh h
 
 ### HL1. Ghi nhật ký sức khỏe một ngựa
 
-UC-51 Main Flow bước 5–8 và UC-52 Main Flow bước 7–8 (ảnh đi cùng bản ghi, không có bước lưu ảnh riêng). Một transaction (R13): lưu `HorseHealthLog` (`employee_id` = Escort gọi), lưu ảnh vào `photo_url`, ghi `Notification` nếu R5.
+UC-64 Main Flow bước 5–8 và UC-65 Main Flow bước 7–8 (ảnh đi cùng bản ghi, không có bước lưu ảnh riêng). Một transaction (R13): lưu `HorseHealthLog` (`employee_id` = Escort gọi), lưu ảnh vào `photo_url`, ghi `Notification` nếu R5.
 
 `POST /api/v1/transports/{transportId}/horse-health-logs` · `Content-Type: multipart/form-data`
 
@@ -1007,7 +1007,7 @@ UC-51 Main Flow bước 5–8 và UC-52 Main Flow bước 7–8 (ảnh đi cùng
 | `veterinarianRequired` | boolean  | No       | Mặc định `false`                                                                                                              |
 | `veterinarianNote`     | string   | Khi `veterinarianRequired = true` | ≤ 2000 ký tự. Gửi khi `veterinarianRequired = false` → `400`                                                  |
 | `locationDescription`  | string   | No       | ≤ 500 ký tự. B-05: FE ghi tên địa điểm (có thể kèm tọa độ dạng chữ); BE không parse                                           |
-| `generalNote`          | string   | No       | ≤ 2000 ký tự — "Mô tả chi tiết tình trạng" của ảnh (UC-52 bước 5)                                                             |
+| `generalNote`          | string   | No       | ≤ 2000 ký tự — "Mô tả chi tiết tình trạng" của ảnh (UC-65 bước 5)                                                             |
 | `files`                | file[]   | No       | JPG/JPEG/PNG ≤ 10 MB mỗi ảnh. **Hiện BE chỉ nhận ảnh đầu tiên** (B-04); dạng đích là 1–5 ảnh ⏳                                   |
 | `photoCaptions`, `photoLatitudes`, `photoLongitudes`, `photoCapturedAts` | string[] | No | ⏳ B-04: lặp form field theo thứ tự cùng `files` (phần tử thứ i thuộc ảnh thứ i). BE bỏ qua tới khi có bảng ảnh                  |
 | `latitude`, `longitude` | number  | No       | ⏳ B-05: tọa độ GPS lúc kiểm tra (WGS84). BE bỏ qua tới khi có cột                                                              |
@@ -1057,11 +1057,11 @@ Ví dụ (các form field, minh họa dạng JSON):
 }
 ```
 
-`effects.emergencyNotified = true` khi R5 kích hoạt thông báo `URGENT`. `effects.canReportIncident = true` khi `healthStatus = CRITICAL`: FE hiện nút đỏ **[Chuyển sang Báo cáo Sự Cố Y Tế Khẩn Cấp]** (UC-51 ALT-02, Flow 4 UC-56). Gửi lại cùng bản ghi trả `200 OK` với bản ghi cũ và `effects` đều `false`.
+`effects.emergencyNotified = true` khi R5 kích hoạt thông báo `URGENT`. `effects.canReportIncident = true` khi `healthStatus = CRITICAL`: FE hiện nút đỏ **[Chuyển sang Báo cáo Sự Cố Y Tế Khẩn Cấp]** (UC-64 ALT-02, Flow 4 UC-69). Gửi lại cùng bản ghi trả `200 OK` với bản ghi cũ và `effects` đều `false`.
 
 ### HL2. Đánh dấu tất cả bình thường
 
-UC-51 ALT-01, screen §9 **[Đánh dấu tất cả bình thường]**. Tạo **một bản ghi cho mỗi ngựa** của Transport, `healthStatus = NORMAL`, `hydrationStatus = NORMAL`, không có sinh hiệu, trong **một** transaction. Một ảnh toàn cảnh (nếu có) được lưu vào `photo_url` của mọi bản ghi.
+UC-64 ALT-01, screen §9 **[Đánh dấu tất cả bình thường]**. Tạo **một bản ghi cho mỗi ngựa** của Transport, `healthStatus = NORMAL`, `hydrationStatus = NORMAL`, không có sinh hiệu, trong **một** transaction. Một ảnh toàn cảnh (nếu có) được lưu vào `photo_url` của mọi bản ghi.
 
 `POST /api/v1/transports/{transportId}/horse-health-logs/mark-all-normal` · `Content-Type: multipart/form-data`
 
@@ -1106,7 +1106,7 @@ Lỗi riêng: `422 NO_HORSES_IN_TRANSPORT` khi Booking không có ngựa. Không
 
 ### HL3. ⏳ Bổ sung ảnh vào bản ghi đã lưu
 
-UC-52 ALT-01. **Chưa xài được: chờ B-04** (BR-049 đã cho phép nhiều URL ảnh nhưng DB V8 chỉ có một `photo_url`, nên chưa thêm được ảnh vào bản ghi). FE vẫn làm nút **[Bổ sung ảnh / Ghi chú hiện trường]** bằng mock tới khi DB xong. Dạng đích:
+UC-65 ALT-01. **Chưa xài được: chờ B-04** (BR-049 đã cho phép nhiều URL ảnh nhưng DB V8 chỉ có một `photo_url`, nên chưa thêm được ảnh vào bản ghi). FE vẫn làm nút **[Bổ sung ảnh / Ghi chú hiện trường]** bằng mock tới khi DB xong. Dạng đích:
 
 `POST /api/v1/transports/{transportId}/horse-health-logs/{horseHealthLogId}/photos` · `multipart/form-data`
 
@@ -1120,7 +1120,7 @@ Chỉ chính Escort đã tạo bản ghi được gọi. Không sửa/xóa ảnh
 
 ---
 
-## 7. Theo dõi vị trí GPS (UC-53)
+## 7. Theo dõi vị trí GPS (UC-66)
 
 > **Không bị chặn bởi DB.** Theo BR-046, Driver gửi tọa độ mỗi **15 giây** và hệ thống **không lưu GPS vào CSDL**. BE nhận `latitude`/`longitude` ở GP2 để chạy các thủ tục nghiệp vụ (geofence bán kính 500 m, ghi `actual_arrival_at`), giữ **điểm mới nhất trong bộ nhớ** và **phát lại cho người đang xem qua WebSocket** (Mục 7.3). Vì vậy **không có `breadcrumb` trong API**: FE tự vẽ vệt từ các điểm nhận được từ lúc mở Tab 4 (Mục 7.4).
 
@@ -1131,7 +1131,7 @@ Chỉ chính Escort đã tạo bản ghi được gọi. Không sửa/xóa ảnh
 | GP3 | Driver từ chối quyền vị trí               | `POST /transports/{transportId}/locations/permission-denied` | DRV                       | ✅                   |
 | —   | Luồng vị trí realtime (WebSocket)         | Theo chuyến, Mục 7.3                                         | LM, RC, TS, CUS (của mình), DRV/ESC được gán | ✅                   |
 
-Quy tắc: không dùng cảm biến IoT; vị trí do trình duyệt Driver gửi qua `navigator.geolocation.watchPosition` (UC-53 AC-001); Tab 4 **chỉ Desktop** (R16). `DRV`/`ESC` **được gán vào chuyến** (có chặng nội bộ của chuyến đó) được gọi GP1 và nối luồng WebSocket; `DRV`/`ESC` không được gán vẫn nhận `403 FORBIDDEN`.
+Quy tắc: không dùng cảm biến IoT; vị trí do trình duyệt Driver gửi qua `navigator.geolocation.watchPosition` (UC-66 AC-001); Tab 4 **chỉ Desktop** (R16). `DRV`/`ESC` **được gán vào chuyến** (có chặng nội bộ của chuyến đó) được gọi GP1 và nối luồng WebSocket; `DRV`/`ESC` không được gán vẫn nhận `403 FORBIDDEN`.
 
 ### GP1. Tab 4: dữ liệu bản đồ (snapshot)
 
@@ -1181,7 +1181,7 @@ Không có `breadcrumb`, `gpsSignal`, `distanceRemainingKm` (xem 7.4). `CUS`: GP
 
 ### GP2. Driver gửi vị trí
 
-UC-53 Main Flow bước 1. Gọi **mỗi 15 giây** khi chia sẻ vị trí đang bật (BR-046). **Không có gửi bù khi mất mạng**: điểm lỡ bị bỏ, khi có mạng lại FE gửi điểm hiện tại (UC-53 ALT-01: vẽ tiếp từ điểm có tín hiệu, không nội suy). BE **không lưu** điểm; tác dụng gồm: (1) phát tới người xem qua WebSocket, (2) giữ điểm mới nhất trong bộ nhớ, (3) chạy geofence bán kính 500 m, BE tự tính và tự điền, có thể ghi `RoutePlanRoute.actual_arrival_at` / `Transport.actual_arrival_at` (BR-045).
+UC-66 Main Flow bước 1. Gọi **mỗi 15 giây** khi chia sẻ vị trí đang bật (BR-046). **Không có gửi bù khi mất mạng**: điểm lỡ bị bỏ, khi có mạng lại FE gửi điểm hiện tại (UC-66 ALT-01: vẽ tiếp từ điểm có tín hiệu, không nội suy). BE **không lưu** điểm; tác dụng gồm: (1) phát tới người xem qua WebSocket, (2) giữ điểm mới nhất trong bộ nhớ, (3) chạy geofence bán kính 500 m, BE tự tính và tự điền, có thể ghi `RoutePlanRoute.actual_arrival_at` / `Transport.actual_arrival_at` (BR-045).
 
 `POST /api/v1/transports/{transportId}/locations`
 
@@ -1206,7 +1206,7 @@ Nếu người gọi là Driver được phân công vào Transport nhưng **kh�
 
 ### GP3. Driver từ chối quyền vị trí
 
-UC-53 EXC-01. BE ghi `Notification` cho RC (bảng Thông báo), không lưu bảng nào; mỗi (Transport, Driver) chỉ gửi một lần trong 10 phút.
+UC-66 EXC-01. BE ghi `Notification` cho RC (bảng Thông báo), không lưu bảng nào; mỗi (Transport, Driver) chỉ gửi một lần trong 10 phút.
 
 `POST /api/v1/transports/{transportId}/locations/permission-denied` — không có body. **`200 OK`** — `{ notified: true }`.
 
@@ -1232,13 +1232,13 @@ Customer chỉ nhận chuyến của mình; DRV/ESC không nối được. Paylo
 ### 7.4. Quy ước phía FE (không phải API)
 
 - **Tín hiệu GPS:** FE tính từ `recordedAt` của điểm mới nhất và giờ hiện tại: `LIVE` (< 15 giây, xanh), `DELAYED` (15–30 giây, vàng), `LOST` (> 30 giây hoặc chưa có điểm nào, xám). Chưa có điểm nào: `LOST` + "Chưa có tín hiệu". Đây là giá trị hiển thị, không phải enum API/DB.
-- **Vệt đường (nét đứt xanh nhạt):** FE nối các điểm nhận được từ lúc mở Tab 4; **không lưu, không có API lịch sử** (BR-046). Khi mất tín hiệu rồi có lại, bắt đầu nét mới từ điểm đầu tiên nhận lại, không nối thẳng qua đoạn mất sóng (UC-53 ALT-01).
+- **Vệt đường (nét đứt xanh nhạt):** FE nối các điểm nhận được từ lúc mở Tab 4; **không lưu, không có API lịch sử** (BR-046). Khi mất tín hiệu rồi có lại, bắt đầu nét mới từ điểm đầu tiên nhận lại, không nối thẳng qua đoạn mất sóng (UC-66 ALT-01).
 - **Khoảng cách còn lại và ETA (HUD):** FE tính từ vị trí xe hiện tại tới `nextStop` và đích bằng Geoapify routing; BE chỉ trả `etaAt` kế hoạch.
 - **Customer (ALT-02):** cùng dữ liệu, không có ghi chú nội bộ.
 
 ---
 
-## 8. Biên bản bàn giao chặng (UC-62)
+## 8. Biên bản bàn giao chặng (UC-72)
 
 | #   | API                                   | Method & Endpoint                                  | Role                            |
 | --- | ------------------------------------- | -------------------------------------------------- | ------------------------------- |
@@ -1383,7 +1383,7 @@ Lỗi riêng: `404 HANDOVER_RECORD_NOT_FOUND` (kể cả `CUS` mở biên bản 
 
 ### HO3. Tạo biên bản (Create Handover Record)
 
-UC-62 bước 1–2. Chạy một transaction: kiểm R7, suy ra bên giao/nhận (R8), điền sẵn địa điểm theo ranh giới, sinh `handoverCode` và `sequenceNo` (R12), lưu với `status = IN_PROGRESS` (`startNow = true`) hoặc `PLANNED` (`startNow = false`). Chưa có hiệu ứng lên chuyến (chỉ HO5 mới có).
+UC-72 bước 1–2. Chạy một transaction: kiểm R7, suy ra bên giao/nhận (R8), điền sẵn địa điểm theo ranh giới, sinh `handoverCode` và `sequenceNo` (R12), lưu với `status = IN_PROGRESS` (`startNow = true`) hoặc `PLANNED` (`startNow = false`). Chưa có hiệu ứng lên chuyến (chỉ HO5 mới có).
 
 `POST /api/v1/transports/{transportId}/handover-records`
 
@@ -1413,7 +1413,7 @@ Lỗi riêng: `422 VEHICLE_STILL_ON_ANOTHER_TRIP` (khi loại biên bản là `P
 
 ### HO4. Bắt đầu xử lý biên bản `PLANNED`
 
-Screen §12 "Từ Handover Record List → nhấn vào bản ghi `PLANNED` để bắt đầu xử lý" (UC-62 bước 1: `PLANNED → IN_PROGRESS`). Không có body.
+Screen §12 "Từ Handover Record List → nhấn vào bản ghi `PLANNED` để bắt đầu xử lý" (UC-72 bước 1: `PLANNED → IN_PROGRESS`). Không có body.
 
 `POST /api/v1/handover-records/{handoverRecordId}/start`
 
@@ -1421,7 +1421,7 @@ Screen §12 "Từ Handover Record List → nhấn vào bản ghi `PLANNED` để
 
 ### HO5. Hoàn tất bàn giao (Complete Handover)
 
-UC-62 bước 3–9. Chỉ khi biên bản `IN_PROGRESS` và thiết bị còn trong 500 m quanh điểm bàn giao (R9). Lưu nội dung kiểm đếm, hai chữ ký đã upload trước (presigned Cloudinary), đặt `status = COMPLETED`, `actual_handover_at = completed_at = now()` (**giờ ký, mốc chuyển trách nhiệm**, M6) và áp **hiệu ứng theo `handoverType`** (Mục 8.5), ghi đè giờ đi/giờ đến mà GPS hoặc Driver đã ghi, tất cả trong một transaction (R10, R13).
+UC-72 bước 3–9. Chỉ khi biên bản `IN_PROGRESS` và thiết bị còn trong 500 m quanh điểm bàn giao (R9). Lưu nội dung kiểm đếm, hai chữ ký đã upload trước (presigned Cloudinary), đặt `status = COMPLETED`, `actual_handover_at = completed_at = now()` (**giờ ký, mốc chuyển trách nhiệm**, M6) và áp **hiệu ứng theo `handoverType`** (Mục 8.5), ghi đè giờ đi/giờ đến mà GPS hoặc Driver đã ghi, tất cả trong một transaction (R10, R13).
 
 `POST /api/v1/handover-records/{handoverRecordId}/complete` · `Content-Type: application/json` *(gửi `multipart/form-data` trả `415 Unsupported Media Type`)*
 
@@ -1435,7 +1435,7 @@ UC-62 bước 3–9. Chỉ khi biên bản `IN_PROGRESS` và thiết bị còn t
 | `equipmentHandoverNote`                 | string  | Yes      | Danh mục trang thiết bị bàn giao                                                                        |
 | `discrepancyNote`                       | string  | No       | Sai lệch / bất thường; bỏ trống nếu không có (R9)                                                        |
 | `locationName`, `address`, `country`    | string  | No       | Ghi đè địa điểm tại hiện trường                                                                         |
-| `fromPartyName`, `fromContactName`, `fromContactPhone`, `toPartyName`, `toContactName`, `toContactPhone` | string | No | Hiệu chỉnh snapshot người đại diện thực tế (UC-62 bước 2)                          |
+| `fromPartyName`, `fromContactName`, `fromContactPhone`, `toPartyName`, `toContactName`, `toContactPhone` | string | No | Hiệu chỉnh snapshot người đại diện thực tế (UC-72 bước 2)                          |
 | `senderSignature`                       | object  | Yes      | `{ "publicId": "..." }` — ảnh chữ ký bên giao (PNG thật ≤ 200 KB) đã upload qua `POST /uploads/signature` → Cloudinary → `POST /uploads/confirm` |
 | `receiverSignature`                     | object  | Yes      | `{ "publicId": "..." }` — ảnh chữ ký bên nhận (PNG thật ≤ 200 KB) đã upload trước tương tự `senderSignature` |
 
@@ -1502,7 +1502,7 @@ Với `DELIVERY`:
 
 ### HO6. Hủy mốc bàn giao (Cancel Handover)
 
-UC-62 ALT-03. Chỉ LM/RC; `PLANNED`/`IN_PROGRESS` (R11).
+UC-72 ALT-03. Chỉ LM/RC; `PLANNED`/`IN_PROGRESS` (R11).
 
 `POST /api/v1/handover-records/{handoverRecordId}/cancel`
 
@@ -1558,7 +1558,7 @@ Lỗi riêng: `404 SEGMENT_NOT_FOUND`, `409 SEGMENT_NOT_STARTED`, `409 ARRIVAL_L
 
 ### EP1. Tải biên bản e-POD (PDF)
 
-UC-62 / tải chứng từ e-POD điện tử sau khi hoàn tất bàn giao. Quy ước file nhị phân tương tự xuất PDF ở Flow 3. Chỉ áp dụng cho biên bản `COMPLETED` (đã đủ hai chữ ký). Nội dung PDF gồm: mã biên bản/chuyến/đơn, hai bên giao nhận, địa điểm, thời điểm ký (`completed_at`, đóng dấu thời gian), danh sách ngựa của Booking, `horseConditionNote`, `documentHandoverNote`, `equipmentHandoverNote`, `discrepancyNote`, hai ảnh chữ ký. **Customer** chỉ nhận PDF với các field được phép xem như HO2 (R15) và chỉ tải được `PICKUP`/`DELIVERY` của Booking mình (mở loại khác hoặc của Booking khác → `404 HANDOVER_RECORD_NOT_FOUND`).
+UC-72 / tải chứng từ e-POD điện tử sau khi hoàn tất bàn giao. Quy ước file nhị phân tương tự xuất PDF ở Flow 3. Chỉ áp dụng cho biên bản `COMPLETED` (đã đủ hai chữ ký). Nội dung PDF gồm: mã biên bản/chuyến/đơn, hai bên giao nhận, địa điểm, thời điểm ký (`completed_at`, đóng dấu thời gian), danh sách ngựa của Booking, `horseConditionNote`, `documentHandoverNote`, `equipmentHandoverNote`, `discrepancyNote`, hai ảnh chữ ký. **Customer** chỉ nhận PDF với các field được phép xem như HO2 (R15) và chỉ tải được `PICKUP`/`DELIVERY` của Booking mình (mở loại khác hoặc của Booking khác → `404 HANDOVER_RECORD_NOT_FOUND`).
 
 `GET /api/v1/handover-records/{handoverRecordId}/epod?format=pdf`
 
@@ -1590,7 +1590,7 @@ Thứ tự thời gian luôn đúng vì `T` là giờ hiện tại của server,
 
 ---
 
-## 9. Báo cáo & xử lý sự cố (UC-55, UC-56, UC-57, UC-60)
+## 9. Báo cáo & xử lý sự cố (UC-68, UC-69, UC-70, UC-71)
 
 ### 9.0. Enum, State machine, Quy tắc & Ma trận quyền sự cố
 
@@ -1641,19 +1641,19 @@ Yêu cầu chi phí (EmergencyCostRequest)
 | #   | Quy tắc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | R1  | **Phân quyền (ma trận ở Mục 2.4).** Server luôn kiểm tra role và phạm vi, không chỉ ẩn nút ở FE. `LM` xem/ghi mọi sự cố. `RC`, `TS` xem mọi sự cố (Flow 4 R1: "LM, RC, TS xem mọi Transport"); `RC` chỉ **ghi** trên Transport mình được phân công Transport Plan. `DRV`, `ESC` chỉ Transport được phân công; ngoài ra xem được sự cố do chính mình báo. `CUS` chỉ gọi được **IN8** (ẩn chi phí / nút / SĐT) cho sự cố `HIGH` / `CRITICAL` của Booking mình; mọi API khác `403`. Người ngoài phạm vi: DRV/ESC `403`; sự cố ngoài phạm vi đọc: `404 INCIDENT_NOT_FOUND`.                                                                                                                                                                                                                                                                                                                                                                                                            |
-| R2  | **Điều kiện Transport:** tạo sự cố (IN1, IN2) và yêu cầu chi phí (CO1) chỉ khi `Transport.status = IN_TRANSIT` (UC-55/56/59 Precondition), nếu không `409 INVALID_TRANSPORT_STATUS`. Bổ sung sự cố (IN3, IN4, IN5), quyết định chi phí (CO5), hủy yêu cầu (CO4), đóng sự cố (IN9) và hủy sự cố (IN10) **không** đòi `IN_TRANSIT` (vì có thể sau khi `COMPLETED`), chỉ đòi trạng thái sự cố/yêu cầu hợp lệ.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| R3  | **Trạng thái sự cố:** mọi API ghi trên sự cố `RESOLVED`/`CANCELLED` (trừ đọc) → `422 INVALID_INCIDENT_STATUS`. Tạo yêu cầu chi phí chỉ khi sự cố `REPORTED`/`PENDING` (UC-59 EXC-01).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| R4  | **Sự cố xe (IN1):** `vehicleId` phải là xe của **chặng hiện tại** (`IN_TRANSIT`: có `actual_departure_at`, chưa có `actual_arrival_at`; mục C8 ở đầu file) hoặc một chặng đã/đang gán cho Transport (`RoutePlanRouteVehicle`), nếu không `422 VEHICLE_NOT_IN_TRANSPORT`. **Sửa 27/10: IN1 không đổi `Vehicle.status`** (`effects.vehicleStatusChanged` luôn `false`, `vehicle.status` trong response giữ trạng thái hiện có, thường `IN_USE`). Xe chỉ sang `OUT_OF_SERVICE` ở CO5, khi LM `APPROVE` chi phí `REPLACEMENT_VEHICLE` của sự cố báo `vehicleOperable = false` **và** `replacementVehicleRequired = true` (cùng transaction, khóa dòng xe); từ chối, xe còn chạy được, hoặc chi phí loại khác thì xe giữ nguyên. Xe **không** tự trở lại `AVAILABLE` khi sự cố đóng; RC dùng API trạng thái xe của Flow 3 (VH, UC-46). `category = BOTH` → `severity` ép `CRITICAL` (E6). `incidentType = TEMPERATURE_CONTROL_FAILURE` luôn `URGENT` về thông báo. `description` ≥ 10 ký tự (UC-55 EXC-02).                                                                                                                                                                                                                                                                                                                       |
+| R2  | **Điều kiện Transport:** tạo sự cố (IN1, IN2) và yêu cầu chi phí (CO1) chỉ khi `Transport.status = IN_TRANSIT` (UC-68/69/60 Precondition), nếu không `409 INVALID_TRANSPORT_STATUS`. Bổ sung sự cố (IN3, IN4, IN5), quyết định chi phí (CO5), hủy yêu cầu (CO4), đóng sự cố (IN9) và hủy sự cố (IN10) **không** đòi `IN_TRANSIT` (vì có thể sau khi `COMPLETED`), chỉ đòi trạng thái sự cố/yêu cầu hợp lệ.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| R3  | **Trạng thái sự cố:** mọi API ghi trên sự cố `RESOLVED`/`CANCELLED` (trừ đọc) → `422 INVALID_INCIDENT_STATUS`. Tạo yêu cầu chi phí chỉ khi sự cố `REPORTED`/`PENDING` (UC-60 EXC-01).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| R4  | **Sự cố xe (IN1):** `vehicleId` phải là xe của **chặng hiện tại** (`IN_TRANSIT`: có `actual_departure_at`, chưa có `actual_arrival_at`; mục C8 ở đầu file) hoặc một chặng đã/đang gán cho Transport (`RoutePlanRouteVehicle`), nếu không `422 VEHICLE_NOT_IN_TRANSPORT`. **Sửa 27/10: IN1 không đổi `Vehicle.status`** (`effects.vehicleStatusChanged` luôn `false`, `vehicle.status` trong response giữ trạng thái hiện có, thường `IN_USE`). Xe chỉ sang `OUT_OF_SERVICE` ở CO5, khi LM `APPROVE` chi phí `REPLACEMENT_VEHICLE` của sự cố báo `vehicleOperable = false` **và** `replacementVehicleRequired = true` (cùng transaction, khóa dòng xe); từ chối, xe còn chạy được, hoặc chi phí loại khác thì xe giữ nguyên. Xe **không** tự trở lại `AVAILABLE` khi sự cố đóng; RC dùng API trạng thái xe của Flow 3 (VH, UC-56). `category = BOTH` → `severity` ép `CRITICAL` (E6). `incidentType = TEMPERATURE_CONTROL_FAILURE` luôn `URGENT` về thông báo. `description` ≥ 10 ký tự (UC-68 EXC-02).                                                                                                                                                                                                                                                                                                                       |
 | R5  | **Sự cố ngựa (IN2, IN3):** mỗi `horses[].horseId` phải thuộc `BookingHorse` của Booking (`422 HORSE_NOT_IN_TRANSPORT`) và không trùng nhau trong cùng request. `conditionDescription` ≥ 10 ký tự. Ảnh **không bắt buộc**, ≤ 5. Sinh hiệu: chặn ngoài khoảng (`422 VITAL_SIGNS_OUT_OF_RANGE`); trong khoảng chặn nhưng ngoài ngưỡng bình thường BR-050 (thân nhiệt `37.5–38.5`, nhịp tim `28–44`, nhịp thở `8–16`) → vẫn lưu, trả `vitalWarnings[]`. `severity` nhận cả 4 mức. `isolationRequired` (screen §4) chưa có cột: . `horseTransportable` tri-state: `true`, `false`, `null` (cần theo dõi thêm). Mỗi detail tạo một `HorseHealthLog`. Thông báo sự cố ngựa luôn `URGENT` (BR-051, R7).                                                                                                                                                                                                                     |
 | R6  | **Bất biến hồ sơ y tế (BR-051):** không có API xóa. IN5 không sửa sinh hiệu, `symptoms`, `conditionDescription`, `incidentType`, `firstAidProvided`, `veterinarianRequired`: gửi các field này → `422 IMMUTABLE_MEDICAL_RECORD`. `outcomeNote`, `medicationGiven`, `veterinarianInstruction` **chỉ nối thêm**. `veterinarianContactedAt` chỉ đặt được khi đang `null`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| R7  | **Mức ưu tiên thông báo:** IN1 → `URGENT` nếu `severity ∈ {HIGH, CRITICAL}` hoặc `incidentType = TEMPERATURE_CONTROL_FAILURE` hoặc `category = BOTH`, ngược lại `HIGH`; IN2/IN3 → `URGENT`; CO1 → `HIGH`; RT2 → `URGENT`. `URGENT` đồng thời ghi `OutboxMessage` email cho LM (UC-57 ALT-03). Người nhận nội bộ theo bảng Thông báo.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| R7  | **Mức ưu tiên thông báo:** IN1 → `URGENT` nếu `severity ∈ {HIGH, CRITICAL}` hoặc `incidentType = TEMPERATURE_CONTROL_FAILURE` hoặc `category = BOTH`, ngược lại `HIGH`; IN2/IN3 → `URGENT`; CO1 → `HIGH`; RT2 → `URGENT`. `URGENT` đồng thời ghi `OutboxMessage` email cho LM (UC-70 ALT-03). Người nhận nội bộ theo bảng Thông báo.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | R8  | **Atomic:** mỗi API ghi lưu `IncidentReport` + detail + `HorseHealthLog` + `Vehicle.status` + `EmergencyCostRequest`/`CostApprovalDecision` + `Notification`/`AccountNotification`/`OutboxMessage` bằng **một** `SaveChanges`/transaction; lỗi thì rollback toàn bộ. Tệp ảnh lưu trước, lỗi ghi DB thì xóa tệp mồ côi (như Flow 4 R14). `FlushAsync` đẩy SignalR chỉ chạy sau commit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | R9  | **Vị trí sự cố:** `locationId` hoặc (`latitude` + `longitude`) bắt buộc một trong hai; thiếu cả hai → `400 VALIDATION_ERROR`. `locationId` không tồn tại/xóa mềm → `404 LOCATION_NOT_FOUND`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| R10 | **Yêu cầu chi phí (CO1):** người tạo `DRV`/`ESC` (được phân công) hoặc `RC` (được phân công). `requestedAmount` số nguyên VND `> 0`; `description`, `justification` ≥ 10 ký tự. Một sự cố nhiều yêu cầu (N-1) và **không** giới hạn số lần/loại (UC-59 ALT-01). Mọi yêu cầu vào `PENDING`, chờ LM.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| R10 | **Yêu cầu chi phí (CO1):** người tạo `DRV`/`ESC` (được phân công) hoặc `RC` (được phân công). `requestedAmount` số nguyên VND `> 0`; `description`, `justification` ≥ 10 ký tự. Một sự cố nhiều yêu cầu (N-1) và **không** giới hạn số lần/loại (UC-60 ALT-01). Mọi yêu cầu vào `PENDING`, chờ LM.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | R11 | **Quyết định chi phí (CO5):** chỉ `LM`. `APPROVE`: `approvedAmount` số nguyên `> 0` và `≤ requestedAmount` (mặc định = `requestedAmount` nếu không gửi); nhỏ hơn thì bắt buộc `decisionReason` ≥ 10 ký tự (UC-61 ALT-02). `REJECT`: `decisionReason` ≥ 10 ký tự, `approvedAmount = 0`. Request đã `APPROVED`/`REJECTED`/`CANCELLED` hoặc đã có `CostApprovalDecision` → `409 EMERGENCY_COST_ALREADY_DECIDED` (kèm `decidedBy`, `decidedAt`). Sự cố đã `RESOLVED`/`CANCELLED` → `422 INVALID_INCIDENT_STATUS`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | R12 | **Hủy yêu cầu (CO4):** chỉ người đề xuất và chỉ khi `PENDING`; `cancellationReason` ≥ 10 ký tự. Khác `PENDING` → `409 INVALID_EMERGENCY_COST_STATUS`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| R13 | **Đóng sự cố (IN9):** chỉ `LM`; DRV / ESC tự xử lý xong dùng IN11 (R19). Sự cố `REPORTED`/`PENDING`. Còn ≥ 1 yêu cầu `PENDING` → `422 UNRESOLVED_EMERGENCY_COSTS` (kèm `value.pendingRequests[]`). `resolutionSummary` ≥ **20** ký tự; `emergencySettlementConfirmed` phải `true`. Transport `IN_TRANSIT` hoặc `COMPLETED`. Cùng transaction: `status = RESOLVED`, `emergency_settlement_required = false`, `resolution_summary`, `resolved_at = now()`. Sự cố không có yêu cầu chi phí vẫn đóng được (UC-60 ALT-01). |
-| R14 | **Chuyển lộ trình khẩn cấp (UC-58):** **tuyệt đối không vẽ tuyến thủ công dọc đường**; mọi phương án là RoutePlan chuẩn hóa (`PRIMARY`/`BACKUP`/`RETURN`) của Flow 3. **Chỉ `LM` kích hoạt** (EC2/EC3); `RC`, `DRV` gọi kích hoạt → `403 FORBIDDEN` (UC-58 AC-003). Flow 4 không tạo, không kích hoạt RoutePlan; RT1 chỉ đọc, RT2 chỉ thông báo, RT3 chỉ ghi quyết định chờ. `RETURN`: hồ sơ `MAIN` không bao giờ về `DRAFT`, BE tạo `EXTRA` (BR-048, Flow 3 EC2).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| R13 | **Đóng sự cố (IN9):** chỉ `LM`; DRV / ESC tự xử lý xong dùng IN11 (R19). Sự cố `REPORTED`/`PENDING`. Còn ≥ 1 yêu cầu `PENDING` → `422 UNRESOLVED_EMERGENCY_COSTS` (kèm `value.pendingRequests[]`). `resolutionSummary` ≥ **20** ký tự; `emergencySettlementConfirmed` phải `true`. Transport `IN_TRANSIT` hoặc `COMPLETED`. Cùng transaction: `status = RESOLVED`, `emergency_settlement_required = false`, `resolution_summary`, `resolved_at = now()`. Sự cố không có yêu cầu chi phí vẫn đóng được (UC-71 ALT-01). |
+| R14 | **Chuyển lộ trình khẩn cấp (UC-59):** **tuyệt đối không vẽ tuyến thủ công dọc đường**; mọi phương án là RoutePlan chuẩn hóa (`PRIMARY`/`BACKUP`/`RETURN`) của Flow 3. **Chỉ `LM` kích hoạt** (EC2/EC3); `RC`, `DRV` gọi kích hoạt → `403 FORBIDDEN` (UC-59 AC-003). Flow 4 không tạo, không kích hoạt RoutePlan; RT1 chỉ đọc, RT2 chỉ thông báo, RT3 chỉ ghi quyết định chờ. `RETURN`: hồ sơ `MAIN` không bao giờ về `DRAFT`, BE tạo `EXTRA` (BR-048, Flow 3 EC2).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | R15 | **`availableActions` (IN8) theo người gọi:** `ADD_HORSE_DETAIL` (IN3) — `ESC` được phân công, `category ∈ {HORSE_HEALTH, BOTH}`, sự cố hoạt động; `SUPPLEMENT_VEHICLE` (IN4) — `DRV`/`ESC` người báo, `RC`, `LM`, `category ∈ {VEHICLE, BOTH}`; `FOLLOW_UP_HORSE` (IN5) — `ESC` được phân công, `DRV` người báo, `RC`, `LM`, có horse detail; `REQUEST_COST` (CO1) — `DRV`/`ESC`/`RC` và `Transport = IN_TRANSIT`; `PROPOSE_REROUTE` (EC1) và `ESCALATE_REROUTE` (RT2) — `RC` và `Transport = IN_TRANSIT`; `HOLD_ROUTE` (RT3), `DECIDE_COST` (CO5, khi còn `PENDING`) — `LM`; `RESOLVE` (IN9) — `LM` và `canResolve`; `SELF_RESOLVE` (IN11) — `DRV`/`ESC` được phân công, sự cố `REPORTED`, không có chi phí `PENDING`/`APPROVED`, `Transport = IN_TRANSIT`; `RAISE_SEVERITY` (IN12) — `LM`, `RC`, `DRV`, `ESC` (được phân công), sự cố hoạt động, `severity` chưa là `CRITICAL`; `LOWER_SEVERITY` — chỉ `LM`, sự cố hoạt động, `severity` chưa là `LOW`; `CANCEL_INCIDENT` (IN10) — `LM`, sự cố hoạt động; **và** `DRV`/`ESC` được phân công khi sự cố còn `REPORTED` và không có chi phí `PENDING`/`APPROVED`. Khác thì không có phần tử đó. `CUS` không nhận `availableActions`. |
 | R16 | **Tạm dừng chờ (RT3):** chỉ `LM`; `Transport = IN_TRANSIT`; sự cố hoạt động; `holdMinutes` ∈ [15, 240]. Đã có hold `ACTIVE` → `409 HOLD_ALREADY_ACTIVE`. Hold **không** đổi trạng thái Transport (DB không có trạng thái tạm dừng, như Flow 3 mục 12). Hold hết hạn là sự kiện thông báo, không tự đổi dữ liệu; LM/RC quyết định bước tiếp (BACKUP hoặc RETURN).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | R19 | **Crew tự xử lý xong.** (Đánh số tiếp R19 vì R18 là quy tắc nước của Flow 3.) Chỉ `DRV` / `ESC` được phân công Transport. Sự cố phải `REPORTED` (khác → `422 INVALID_INCIDENT_STATUS`, hướng dẫn nhờ LM đóng bằng IN9); không có yêu cầu chi phí nào `PENDING` hoặc `APPROVED` (→ `422 HAS_OPEN_EMERGENCY_COSTS`); `Transport` `IN_TRANSIT` (→ `409 INVALID_TRANSPORT_STATUS`); `resolutionSummary` ≥ 20 ký tự. Cùng transaction: `status = RESOLVED`, `resolved_at = now()`, `resolution_summary`, `emergency_settlement_required = false`, **`severity` giữ nguyên**. Không hoàn tác `Vehicle.status`, `HorseHealthLog`.                                                                                                                                                                                                                                                                                                                                                             |
@@ -1683,7 +1683,7 @@ Yêu cầu chi phí (EmergencyCostRequest)
 ---
 
 
-### 9.1. Báo cáo sự cố (UC-55, UC-56)
+### 9.1. Báo cáo sự cố (UC-68, UC-69)
 
 | #    | API                                   | Method & Endpoint                                                                 | Role                                           |
 | ---- | ------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -1711,7 +1711,7 @@ Yêu cầu chi phí (EmergencyCostRequest)
 
 #### IN1. Báo cáo sự cố xe / giao thông
 
-UC-55 Main Flow bước 2–7, ALT-01. FE đã có `transportId`, `currentSegment.vehicles` từ Flow 4 OT2/OT3 nên không gọi API riêng để điền sẵn (UC-55 bước 2: các trường chỉ đọc). Một transaction (R8): sinh `incidentCode`, tạo `IncidentReport` (`status = REPORTED`, `employee_id` = người gọi, `reported_at = now()`) + `VehicleIncidentDetail`, cập nhật `Vehicle.status` nếu R4, ghi `Notification` + email nếu `URGENT` (R7).
+UC-68 Main Flow bước 2–7, ALT-01. FE đã có `transportId`, `currentSegment.vehicles` từ Flow 4 OT2/OT3 nên không gọi API riêng để điền sẵn (UC-68 bước 2: các trường chỉ đọc). Một transaction (R8): sinh `incidentCode`, tạo `IncidentReport` (`status = REPORTED`, `employee_id` = người gọi, `reported_at = now()`) + `VehicleIncidentDetail`, cập nhật `Vehicle.status` nếu R4, ghi `Notification` + email nếu `URGENT` (R7).
 
 `POST /api/v1/incidents/vehicle` · `Content-Type: application/json`
 
@@ -1861,15 +1861,15 @@ Ví dụ:
 }
 ```
 
-- `effects.canAddHorseDetails = true` khi `category = BOTH`: FE nhắc Driver phối hợp Escort; Escort nhận thông báo và mở IN3 (UC-55 ALT-01).
-- `safety` luôn có (UC-55 bước 7); `emergencyContacts` giống IN6.
+- `effects.canAddHorseDetails = true` khi `category = BOTH`: FE nhắc Driver phối hợp Escort; Escort nhận thông báo và mở IN3 (UC-68 ALT-01).
+- `safety` luôn có (UC-68 bước 7); `emergencyContacts` giống IN6.
 - Gửi lại cùng sự cố trả `200 OK` với bản cũ, `effects` đều `false`.
 
 Lỗi riêng: `422 VEHICLE_NOT_IN_TRANSPORT` ("The vehicle is not assigned to this transport").
 
 #### IN2. Báo cáo sự cố sức khỏe ngựa khẩn cấp
 
-UC-56 Main Flow bước 3–7, ALT-01. Một request tạo **một** `IncidentReport` (`category = HORSE_HEALTH`) và **một `HorseHealthIncidentDetail` cho mỗi ngựa** trong `horses[]` (quan hệ 1-N, ALT-01), cộng một `HorseHealthLog` mỗi ngựa. Danh sách ngựa của chuyến lấy từ Flow 4 HH1.
+UC-69 Main Flow bước 3–7, ALT-01. Một request tạo **một** `IncidentReport` (`category = HORSE_HEALTH`) và **một `HorseHealthIncidentDetail` cho mỗi ngựa** trong `horses[]` (quan hệ 1-N, ALT-01), cộng một `HorseHealthLog` mỗi ngựa. Danh sách ngựa của chuyến lấy từ Flow 4 HH1.
 
 `POST /api/v1/incidents/horse-health` · `Content-Type: application/json`
 
@@ -1877,7 +1877,7 @@ UC-56 Main Flow bước 3–7, ALT-01. Một request tạo **một** `IncidentRe
 | --------------------------------------------------------------------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `transportId`                                                               | uuid     | Yes      | Phải `IN_TRANSIT`                                                                                                                      |
 | `severity`                                                                  | string   | Yes      | `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. FE gợi ý `CRITICAL` khi sốt cao hoặc Colic cấp (screen §4)                          |
-| `title`                                                                     | string   | No       | ≤ 200 ký tự. Screen §4 coi là bắt buộc nên FE luôn gửi. Bỏ trống thì BE sinh `[SỰ CỐ Y TẾ] Ngựa {tên} - {incidentType}` (UC-56 bước 6) |
+| `title`                                                                     | string   | No       | ≤ 200 ký tự. Screen §4 coi là bắt buộc nên FE luôn gửi. Bỏ trống thì BE sinh `[SỰ CỐ Y TẾ] Ngựa {tên} - {incidentType}` (UC-69 bước 6) |
 | `immediateAction`                                                           | string   | No       | Bỏ trống thì lấy `firstAidProvided` của ngựa đầu tiên                                                                                  |
 | `emergencySettlementRequired`                                               | boolean  | No       | Mặc định `false`                                                                                                                       |
 | `occurredAt`                                                                | string   | No       | Như IN1                                                                                                                      |
@@ -1992,15 +1992,15 @@ UC-56 Main Flow bước 3–7, ALT-01. Một request tạo **một** `IncidentRe
 }
 ```
 
-- `effects.firstAidGuide`: danh sách `incidentType` để FE hiển thị sổ tay sơ cứu tương ứng (nội dung tĩnh ở FE, UC-56 bước 7).
-- `vitalWarnings` chỉ cảnh báo, không chặn (R5). Giá trị ngoài khoảng chặn → `422 VITAL_SIGNS_OUT_OF_RANGE` ("Body temperature is outside the biological range of a racehorse (35°C - 43°C). Please check the thermometer and enter the value again.", UC-56 EXC-01).
+- `effects.firstAidGuide`: danh sách `incidentType` để FE hiển thị sổ tay sơ cứu tương ứng (nội dung tĩnh ở FE, UC-69 bước 7).
+- `vitalWarnings` chỉ cảnh báo, không chặn (R5). Giá trị ngoài khoảng chặn → `422 VITAL_SIGNS_OUT_OF_RANGE` ("Body temperature is outside the biological range of a racehorse (35°C - 43°C). Please check the thermometer and enter the value again.", UC-69 EXC-01).
 - Gửi lại cùng sự cố trả `200 OK` với bản cũ.
 
 Lỗi riêng: `422 HORSE_NOT_IN_TRANSPORT`, `422 VITAL_SIGNS_OUT_OF_RANGE`, `400 TOO_MANY_IMAGES` ("At most 5 photos are accepted").
 
 #### IN3. Thêm chi tiết ngựa vào sự cố đã có
 
-UC-55 ALT-01 bước 3 (Driver báo `BOTH`, Escort bổ sung) và UC-56 ALT-01 (thêm ngựa vào cùng báo cáo). Điều kiện: sự cố `REPORTED`/`PENDING`, `category ∈ {HORSE_HEALTH, BOTH}` (không thì `422 INCIDENT_CATEGORY_MISMATCH`). Escort được phân công vào Transport của sự cố (không cần là người báo). Driver không dùng IN3 (Driver báo sự cố ngựa bằng IN2 của chính mình). Mỗi ngựa chỉ có **một** detail trên một sự cố (ngựa đã có → `409 HORSE_DETAIL_ALREADY_EXISTS`, dùng IN5 để cập nhật).
+UC-68 ALT-01 bước 3 (Driver báo `BOTH`, Escort bổ sung) và UC-69 ALT-01 (thêm ngựa vào cùng báo cáo). Điều kiện: sự cố `REPORTED`/`PENDING`, `category ∈ {HORSE_HEALTH, BOTH}` (không thì `422 INCIDENT_CATEGORY_MISMATCH`). Escort được phân công vào Transport của sự cố (không cần là người báo). Driver không dùng IN3 (Driver báo sự cố ngựa bằng IN2 của chính mình). Mỗi ngựa chỉ có **một** detail trên một sự cố (ngựa đã có → `409 HORSE_DETAIL_ALREADY_EXISTS`, dùng IN5 để cập nhật).
 
 `POST /api/v1/incidents/{incidentReportId}/horse-details` · `Content-Type: application/json`
 
@@ -2014,7 +2014,7 @@ Lỗi riêng: `409 HORSE_DETAIL_ALREADY_EXISTS` (`value.horseId`), `422 HORSE_NO
 
 #### IN4. Bổ sung thông tin / ảnh sự cố xe
 
-UC-55 ALT-02. Thợ sửa/xe cứu hộ tới hiện trường: Driver bổ sung biên lai, chi phí thực tế, ghi chú sửa chữa. `VehicleIncidentDetail` **không bất biến** (chỉ hồ sơ y tế bất biến, BR-051), nhưng mọi lần sửa đều đẩy `updatedAt` và thông báo `NORMAL` cho LM, RC.
+UC-68 ALT-02. Thợ sửa/xe cứu hộ tới hiện trường: Driver bổ sung biên lai, chi phí thực tế, ghi chú sửa chữa. `VehicleIncidentDetail` **không bất biến** (chỉ hồ sơ y tế bất biến, BR-051), nhưng mọi lần sửa đều đẩy `updatedAt` và thông báo `NORMAL` cho LM, RC.
 
 `PATCH /api/v1/incidents/{incidentReportId}/vehicle-detail` · `Content-Type: application/json`
 
@@ -2036,7 +2036,7 @@ Lỗi riêng: `422 INCIDENT_CATEGORY_MISMATCH` (sự cố không có `VehicleInc
 
 #### IN5. Cập nhật kết quả khám thú y
 
-UC-56 ALT-02. Bác sĩ thú y địa phương tới khám, Escort ghi chẩn đoán chính thức. **Chỉ nối thêm**.
+UC-69 ALT-02. Bác sĩ thú y địa phương tới khám, Escort ghi chẩn đoán chính thức. **Chỉ nối thêm**.
 
 `PATCH /api/v1/incidents/{incidentReportId}/horse-details/{horseHealthIncidentDetailId}` · `Content-Type: application/json`
 
@@ -2066,7 +2066,7 @@ Lỗi riêng: `404 HORSE_DETAIL_NOT_FOUND`, `422 IMMUTABLE_MEDICAL_RECORD`, `409
 
 #### IN6. Số điện thoại khẩn cấp của chuyến
 
-UC-55 bước 7, UC-55 EXC-01, UC-56 EXC-02: số hotline hiện cho Driver/Escort sau khi gửi hoặc khi mất sóng. FE gọi và **cache** khi vào màn Báo cáo sự cố. Chỉ nhân viên nội bộ, không trả cho Customer.
+UC-68 bước 7, UC-68 EXC-01, UC-69 EXC-02: số hotline hiện cho Driver/Escort sau khi gửi hoặc khi mất sóng. FE gọi và **cache** khi vào màn Báo cáo sự cố. Chỉ nhân viên nội bộ, không trả cho Customer.
 
 `GET /api/v1/transports/{transportId}/emergency-contacts`
 
@@ -2177,14 +2177,14 @@ Lỗi riêng:
 
 ---
 
-### 9.2. Xem và tiếp nhận sự cố (UC-57)
+### 9.2. Xem và tiếp nhận sự cố (UC-70)
 
-UC-57 là **nhận cảnh báo thời gian thực** của LM/RC/TS. Phần thông báo (danh sách, đếm chưa đọc, `AcknowledgeDelivered`, đánh dấu đã đọc, "Mark all as read", SignalR, Fallback Polling) **thuộc Flow 8**, xem mục D5. Flow 4 cung cấp:
+UC-70 là **nhận cảnh báo thời gian thực** của LM/RC/TS. Phần thông báo (danh sách, đếm chưa đọc, `AcknowledgeDelivered`, đánh dấu đã đọc, "Mark all as read", SignalR, Fallback Polling) **thuộc Flow 8**, xem mục D5. Flow 4 cung cấp:
 
 - Dữ liệu `Notification` do các API ghi tự sinh (bảng Thông báo ở đầu file), `ActionUrl` mở đúng màn.
 - Hai API đọc dưới đây: **IN7** (bảng điều hành sự cố, tab "Sự cố" của Notification Center, danh sách của Driver/Escort) và **IN8** (đích của `ActionUrl`, nguồn dữ liệu cho Emergency Modal).
 
-**Phía FE (không phải API):** Emergency Modal toàn màn hình + âm thanh lặp lại khi `priority = URGENT` (autoplay bị chặn → hiện banner yêu cầu bật âm thanh, UC-57 EXC-02); Toast cam 15 giây khi `HIGH`; khi bấm **[Xử Lý Ngay]** FE gọi `PATCH /notifications/{id}/read` (Flow 8) rồi điều hướng tới `ActionUrl`, sau đó IN8 để lấy `incidentCode`, biển số, tên ngựa, `occurredAt`, vị trí cho Modal. Mất WebSocket → FE tự kết nối lại (2s, 4s, 8s…) và polling `unread-count` mỗi 15 giây.
+**Phía FE (không phải API):** Emergency Modal toàn màn hình + âm thanh lặp lại khi `priority = URGENT` (autoplay bị chặn → hiện banner yêu cầu bật âm thanh, UC-70 EXC-02); Toast cam 15 giây khi `HIGH`; khi bấm **[Xử Lý Ngay]** FE gọi `PATCH /notifications/{id}/read` (Flow 8) rồi điều hướng tới `ActionUrl`, sau đó IN8 để lấy `incidentCode`, biển số, tên ngựa, `occurredAt`, vị trí cho Modal. Mất WebSocket → FE tự kết nối lại (2s, 4s, 8s…) và polling `unread-count` mỗi 15 giây.
 
 | #   | API             | Method & Endpoint                   | Role                 |
 | --- | --------------- | ----------------------------------- | -------------------- |
@@ -2273,7 +2273,7 @@ Phạm vi theo role (R1): `LM`, `RC`, `TS` thấy mọi sự cố; `DRV`, `ESC` 
 
 #### IN8. Chi tiết sự cố
 
-Đích của `ActionUrl` `/admin/incidents/{id}` và `/crew/incidents/{id}`; cũng là màn hình hồ sơ để UC-58/59/60/61 làm việc.
+Đích của `ActionUrl` `/admin/incidents/{id}` và `/crew/incidents/{id}`; cũng là màn hình hồ sơ để UC-59/60/71/61 làm việc.
 
 `GET /api/v1/incidents/{incidentReportId}`
 
@@ -2505,7 +2505,7 @@ FE Customer: mở từ `action_url` của thông báo (`/bookings/{bookingId}/tr
 
 #### IN9. Đóng sự cố
 
-UC-60 Main Flow bước 2–7, ALT-01; screen §9. FE hiển thị bảng đối soát từ IN8 (`costRequests[]`, `costSummary`), người dùng nhập `resolutionSummary`, tick xác nhận quyết toán, bấm **[Đóng Sự Cố & Hoàn Tất Quyết Toán]**. Quy tắc R13.
+UC-71 Main Flow bước 2–7, ALT-01; screen §9. FE hiển thị bảng đối soát từ IN8 (`costRequests[]`, `costSummary`), người dùng nhập `resolutionSummary`, tick xác nhận quyết toán, bấm **[Đóng Sự Cố & Hoàn Tất Quyết Toán]**. Quy tắc R13.
 
 `POST /api/v1/incidents/{incidentReportId}/resolve` · `Content-Type: application/json`
 
@@ -2555,7 +2555,7 @@ Lỗi riêng:
 
 | HTTP | errorCode                    | Message                                                                                                                                                                                                                                                   |
 | ---- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 422  | `UNRESOLVED_EMERGENCY_COSTS` | Cannot close the incident while emergency cost request {requestCode} has not been approved or rejected. Please finish the approval first (UC-60 EXC-01). `value.pendingRequests[]` = `{ emergencyCostRequestId, requestCode, category, requestedAmount }` |
+| 422  | `UNRESOLVED_EMERGENCY_COSTS` | Cannot close the incident while emergency cost request {requestCode} has not been approved or rejected. Please finish the approval first (UC-71 EXC-01). `value.pendingRequests[]` = `{ emergencyCostRequestId, requestCode, category, requestedAmount }` |
 | 422  | `INVALID_INCIDENT_STATUS`    | The incident is already resolved or cancelled                                                                                                                                                                                                             |
 | 409  | `INVALID_TRANSPORT_STATUS`   | The transport must be IN_TRANSIT or COMPLETED to close an incident                                                                                                                                                                                        |
 | 409  | `INCIDENT_MODIFIED`          | The incident was just modified. Please reload the page                                                                                                                                                                                                    |
@@ -2658,15 +2658,15 @@ Lỗi riêng:
 
 | UC    | API                                                                                                                                  |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| UC-49 | OT1, OT2, OT3, OT4 (+ HH1–HH3 cho Tab 3, GP1 và luồng WebSocket cho Tab 4, HO1/`handoverBoundaries` cho nút bàn giao ở Tab 2)            |
-| UC-51 | OT2 (chọn chuyến), HH1 (danh sách ngựa + badge), HL1, HL2                                                                            |
-| UC-52 | HL1 (ảnh đi cùng bản ghi), HL3 ⏳ (bổ sung ảnh, chờ B-04)                                                                            |
-| UC-53 | GP1, GP2, GP3 + luồng WebSocket vị trí (Mục 7.3)                                                                                     |
-| UC-54 | HH1, HH2, HH3                                                                                                                        |
-| UC-55 | IN1 (+ IN6; OT2/OT3), IN3, IN4, IN9, IN10, IN11, IN12 |
-| UC-56 | IN2 (+ IN6; HH1), IN3, IN5, IN9, IN10, IN11, IN12 |
-| UC-57 | IN7, IN8 |
-| UC-60 | IN9, IN11 (đóng sự cố sau khi xử lý xong chi phí hoặc tự xử lý tại hiện trường) |
-| UC-62 | OT4 (`handoverBoundaries`), HO1, HO2, HO3, HO4, HO5, HO6, HO7, EP1                                                                   |
+| UC-63 | OT1, OT2, OT3, OT4 (+ HH1–HH3 cho Tab 3, GP1 và luồng WebSocket cho Tab 4, HO1/`handoverBoundaries` cho nút bàn giao ở Tab 2)            |
+| UC-64 | OT2 (chọn chuyến), HH1 (danh sách ngựa + badge), HL1, HL2                                                                            |
+| UC-65 | HL1 (ảnh đi cùng bản ghi), HL3 ⏳ (bổ sung ảnh, chờ B-04)                                                                            |
+| UC-66 | GP1, GP2, GP3 + luồng WebSocket vị trí (Mục 7.3)                                                                                     |
+| UC-67 | HH1, HH2, HH3                                                                                                                        |
+| UC-68 | IN1 (+ IN6; OT2/OT3), IN3, IN4, IN9, IN10, IN11, IN12 |
+| UC-69 | IN2 (+ IN6; HH1), IN3, IN5, IN9, IN10, IN11, IN12 |
+| UC-70 | IN7, IN8 |
+| UC-71 | IN9, IN11 (đóng sự cố sau khi xử lý xong chi phí hoặc tự xử lý tại hiện trường) |
+| UC-72 | OT4 (`handoverBoundaries`), HO1, HO2, HO3, HO4, HO5, HO6, HO7, EP1                                                                   |
 
 **Tổng endpoint:** Mục 4–8 có **20 endpoint dùng được** (một số field/loại bàn giao vẫn ⏳ trả `null` hoặc từ chối, xem [Ghi chú mở rộng DB (⏳)](#ghi-chú-mở-rộng-db-)) và một luồng WebSocket; Mục 9 bổ sung **12 endpoint sự cố** (IN1–IN12). **Một endpoint ⏳** (HL3, chờ B-04). Không có API lịch sử cập nhật chặng.

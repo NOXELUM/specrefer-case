@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Khách (Guest), tôi muốn đăng ký tài khoản trực tuyến qua Email/Mật khẩu (xác thực OTP 6 số) hoặc qua Tài khoản Google (Google OAuth 2.0) trên ứng dụng Web responsive để có thể truy cập hệ thống và khởi tạo các yêu cầu vận chuyển ngựa đua trong khu vực Châu Âu & Vương quốc Anh.
-- **Context**: UC-01 phục vụ Khách hàng (Guest $\rightarrow$ Customer) đăng ký tài khoản trên nền tảng Responsive Web App (BR-004) trong phạm vi 27 quốc gia EU + Vương quốc Anh (`GB`, mã ISO 3166-1 alpha-2) và giao diện Tiếng Anh (BR-005). Hệ thống hỗ trợ hai hình thức đăng ký (BR-001): (1) Email/Mật khẩu kèm xác thực OTP 6 số lưu trong Redis (hiệu lực 5 phút, tối đa 5 lần nhập sai, gửi lại tối thiểu sau 60 giây), và (2) Đăng nhập/đăng ký nhanh qua Google OAuth 2.0. Khi tạo mới, hệ thống khởi tạo 1 `Account` (`account_type = CUSTOMER`) và 1 `Customer` kèm mã định danh `CUS-XXXX-XXX` (BR-016). Nhân sự nội bộ không tự đăng ký mà do Logistics Manager cấp phát (BR-002, UC-05-b).
+- **Context**: UC-01 phục vụ Khách hàng (Guest $\rightarrow$ Customer) đăng ký tài khoản trên nền tảng Responsive Web App (BR-004) trong phạm vi 27 quốc gia EU + Vương quốc Anh (`GB`, mã ISO 3166-1 alpha-2) và giao diện Tiếng Anh (BR-005). Hệ thống hỗ trợ hai hình thức đăng ký (BR-001): (1) Email/Mật khẩu kèm xác thực OTP 6 số lưu trong Redis (hiệu lực 5 phút, tối đa 5 lần nhập sai, gửi lại tối thiểu sau 60 giây), và (2) Đăng nhập/đăng ký nhanh qua Google OAuth 2.0. Khi tạo mới, hệ thống khởi tạo 1 `Account` (`account_type = CUSTOMER`) và 1 `Customer` kèm mã định danh `CUS-XXXX-XXX` (BR-016). Nhân sự nội bộ không tự đăng ký mà do Logistics Manager cấp phát (BR-002, UC-06).
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Review
@@ -32,7 +32,7 @@
    - `fullName` (Họ và tên, tối đa 150 ký tự)
    - `email` (Địa chỉ email đăng nhập, duy nhất trong toàn hệ thống)
    - `password` và `confirmPassword` (Mật khẩu tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt - BR-011)
-   - `phone` (Số điện thoại liên hệ, tối đa 30 ký tự - tùy chọn khi đăng ký nhanh, bổ sung được ở UC-05-a)
+   - `phone` (Số điện thoại liên hệ, tối đa 30 ký tự - tùy chọn khi đăng ký nhanh, bổ sung được ở UC-05)
    - `address` (Địa chỉ, tối đa 500 ký tự - tùy chọn khi đăng ký nhanh)
    - `country` (Quốc gia thuộc 27 nước EU hoặc Vương quốc Anh `GB` theo chuẩn ISO 3166-1 alpha-2 - BR-005 - tùy chọn khi đăng ký nhanh)
 3. Khách hàng nhấn nút **"Create Account"**.
@@ -139,5 +139,5 @@
 ## Out of Scope
 
 - Phát triển ứng dụng di động độc lập (Native/Hybrid Mobile App - BR-004).
-- Tự đăng ký cho nhân sự nội bộ (do Logistics Manager cấp phát tại UC-05-b - BR-002).
+- Tự đăng ký cho nhân sự nội bộ (do Logistics Manager cấp phát tại UC-06 - BR-002).
 - Xác thực đăng ký bằng OTP SMS hoặc cuộc gọi điện thoại.

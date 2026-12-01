@@ -1,24 +1,24 @@
 # API Contract — Flow 2: Quản lý Hồ sơ Pháp lý & Kiểm dịch Thông quan
 
-> **Căn cứ:** UC-16 → UC-31 (bao gồm UC-28a/b, UC-29a/b) + Physical ERD Final V7 (`ComplianceRequirement`, `DossierTemplate`, `DossierTemplateItem`, `ComplianceDossier`, `DossierRequirement`, `ComplianceDocument`, `DocumentVersion`, `DocumentAttachment`, `DocumentReview`, `DocumentRequest`, `AuthoritySubmission`, `AuthoritySubmissionEvidenceFile`, `QuarantineProof`, `CustomsClearanceProof`, `AuditDossier`) + `screen/flow2-screen-inventory.md` + `screen/flow2-screen-data-llm-only`. Kênh thông báo Flow 2 là Email + Web Notification, không có native push.
+> **Căn cứ:** UC-22 → UC-39 + Physical ERD Final V7 (`ComplianceRequirement`, `DossierTemplate`, `DossierTemplateItem`, `ComplianceDossier`, `DossierRequirement`, `ComplianceDocument`, `DocumentVersion`, `DocumentAttachment`, `DocumentReview`, `DocumentRequest`, `AuthoritySubmission`, `AuthoritySubmissionEvidenceFile`, `QuarantineProof`, `CustomsClearanceProof`, `AuditDossier`) + `screen/flow2-screen-inventory.md` + `screen/flow2-screen-data-llm-only`. Kênh thông báo Flow 2 là Email + Web Notification, không có native push.
 
 ## Mục lục
 
 - [0. Quy ước chung](#0-quy-ước-chung)
 - [2. Quy tắc nghiệp vụ](#2-quy-tắc-nghiệp-vụ)
-- [3. Danh mục ComplianceRequirement (UC-16)](#3-danh-mục-compliancerequirement-uc-16)
-- [4. DossierTemplate (UC-17)](#4-dossiertemplate-uc-17)
-- [5. Khởi tạo ComplianceDossier từ Template (UC-18)](#5-khởi-tạo-compliancedossier-từ-template-uc-18)
-- [6. Quản lý DossierRequirement trong CDos (UC-19)](#6-quản-lý-dossierrequirement-trong-cdos-uc-19)
-- [7. Xem ComplianceDossier (UC-20)](#7-xem-compliancedossier-uc-20)
-- [8. Nộp & Cập nhật ComplianceDocument (UC-21, UC-22)](#8-nộp--cập-nhật-compliancedocument-uc-21-uc-22)
-- [9. Thẩm định giấy tờ — DocumentReview & DocumentRequest (UC-23, UC-24)](#9-thẩm-định-giấy-tờ--documentreview--documentrequest-uc-23-uc-24)
-- [10. Nhắc nộp bổ sung (UC-25)](#10-nhắc-nộp-bổ-sung-uc-25)
-- [11. Nộp & Cập nhật kết quả cơ quan chức năng — AuthoritySubmission (UC-26, UC-27)](#11-nộp--cập-nhật-kết-quả-cơ-quan-chức-năng--authoritysubmission-uc-26-uc-27)
-- [12. Kiểm dịch BCP (UC-28a, UC-28b)](#12-kiểm-dịch-bcp-uc-28a-uc-28b)
-- [13. Thông quan Hải quan (UC-29a, UC-29b)](#13-thông-quan-hải-quan-uc-29a-uc-29b)
-- [14. Dashboard theo dõi tiến độ (UC-30)](#14-dashboard-theo-dõi-tiến-độ-uc-30)
-- [15. Lịch sử kiểm toán (UC-31)](#15-lịch-sử-kiểm-toán-uc-31)
+- [3. Danh mục ComplianceRequirement (UC-22)](#3-danh-mục-compliancerequirement-uc-22)
+- [4. DossierTemplate (UC-23)](#4-dossiertemplate-uc-23)
+- [5. Khởi tạo ComplianceDossier từ Template (UC-24)](#5-khởi-tạo-compliancedossier-từ-template-uc-24)
+- [6. Quản lý DossierRequirement trong CDos (UC-25)](#6-quản-lý-dossierrequirement-trong-cdos-uc-25)
+- [7. Xem ComplianceDossier (UC-26)](#7-xem-compliancedossier-uc-26)
+- [8. Nộp & Cập nhật ComplianceDocument (UC-27, UC-28)](#8-nộp--cập-nhật-compliancedocument-uc-27-uc-28)
+- [9. Thẩm định giấy tờ — DocumentReview & DocumentRequest (UC-29, UC-30)](#9-thẩm-định-giấy-tờ--documentreview--documentrequest-uc-29-uc-30)
+- [10. Nhắc nộp bổ sung (UC-31)](#10-nhắc-nộp-bổ-sung-uc-31)
+- [11. Nộp & Cập nhật kết quả cơ quan chức năng — AuthoritySubmission (UC-32, UC-33)](#11-nộp--cập-nhật-kết-quả-cơ-quan-chức-năng--authoritysubmission-uc-32-uc-33)
+- [12. Kiểm dịch BCP (UC-34, UC-35)](#12-kiểm-dịch-bcp-uc-34-uc-35)
+- [13. Thông quan Hải quan (UC-36, UC-37)](#13-thông-quan-hải-quan-uc-36-uc-37)
+- [14. Dashboard theo dõi tiến độ (UC-38)](#14-dashboard-theo-dõi-tiến-độ-uc-38)
+- [15. Lịch sử kiểm toán (UC-39)](#15-lịch-sử-kiểm-toán-uc-39)
 - [17. Quản lý Bảng Giá Định Mức (PriceList)](#17-quản-lý-bảng-giá-định-mức-pricelist-management--thay-thế-danh-mục-sản-phẩm)
 
 ---
@@ -32,7 +32,7 @@ Kế thừa toàn bộ quy ước của `api-contract/flow1.md` (Base URL `/api/
 | `Authorization`      | Bắt buộc cho mọi API 🔒 trong file này (không có API public)                                                    |
 | Upload file           | `Content-Type: multipart/form-data`. Field chứa file luôn đặt tên `files` (mảng, hỗ trợ nhiều file — BR-039) |
 | Actor viết tắt        | `CUS` = Customer, `TS` = Transport Specialist, `LM` = Logistics Manager, `DRV` = Driver, `ESC` = Escort        |
-| Giới hạn dung lượng | Giấy tờ pháp lý (CDoc): PDF/JPG/JPEG/PNG, ≤ 10MB/file (UC-21 EXC-01/02). Ảnh proof BCP/Hải quan: ≤ 10MB/file  |
+| Giới hạn dung lượng | Giấy tờ pháp lý (CDoc): PDF/JPG/JPEG/PNG, ≤ 10MB/file (UC-27 EXC-01/02). Ảnh proof BCP/Hải quan: ≤ 10MB/file  |
 
 **Lỗi chung của Flow 2** (áp dụng cho mọi endpoint, không lặp lại ở từng bảng lỗi bên dưới):
 
@@ -78,10 +78,10 @@ Kế thừa toàn bộ quy ước của `api-contract/flow1.md` (Base URL `/api/
 - **R2 — Soft delete `CR`, `DT` và Optional `DR`:** `is_deleted = true` + `deleted_at`/`deleted_by_account_id`; API danh sách mặc định chỉ trả bản ghi chưa xóa và không cung cấp thao tác khôi phục. ERD V7 đã có 3 cột soft-delete trên `DossierRequirement`; audit sửa CR ghi vào `CatalogAuditLog`.
 - **R3 — Xử lý khi đã tham chiếu:** CR đã gắn ≥1 DTI/DR **vẫn được Edit**, nhưng trước khi lưu FE phải hiển thị số template/hồ sơ đang liên kết, cảnh báo thay đổi có thể ảnh hưởng dữ liệu đang dùng và yêu cầu TS xác nhận chịu trách nhiệm. BE đếm lại tại thời điểm cập nhật, chỉ cho lưu khi request có xác nhận rõ ràng và ghi audit actor + before/after vào `CatalogAuditLog`. **Delete CR vẫn bị chặn** và hướng người dùng sang `INACTIVE`. DT đã tạo ≥1 CDos vẫn bị chặn Edit/Delete như cũ.
 - **R4 — Progress % của CDos:** `(số DR mandatory có status SATISFIED hoặc WAIVED) / (tổng số DR mandatory)`, tính trên cả DR chung lẫn theo ngựa. DR optional không xuất hiện ở cả tử số lẫn mẫu số.
-- **R5 — Trạng thái CDos:** CDos là bộ hồ sơ TS chuẩn bị trước chuyến. Luồng chính: `DRAFT` (TS bấm "Confirm and Create CDos" ở Apply Template; chỉ làm được khi `TransportPlan` của Booking đã `APPROVED` tức đã đặt cọc; TS vẫn thêm/sửa/xoá DR được, nhưng **Customer chưa thấy và chưa upload được**) → `IN_PREPARATION` (TS thẩm định RoutePlan khả thi qua Flow 3 RP7 `legal-review`: khả thi → CDos `IN_PREPARATION` và RoutePlan tự `CONFIRMED`, Customer từ đây mới thấy và upload được; không khả thi → CDos và RoutePlan giữ `DRAFT`, RC sửa lộ trình rồi TS thẩm định lại) → `READY_FOR_SUBMISSION` → `SUBMITTED`/`PENDING` → `APPROVED` hoặc bị cơ quan bắt buộc từ chối theo UC-26/27. `RETURNED` đưa CDos về `IN_PREPARATION`. `APPROVED` là trạng thái hoàn tất bình thường. `CLOSED` dùng khi (a) Booking bị hủy qua ngoại lệ hotline, hoặc (b) cơ quan bắt buộc **từ chối hẳn** (`REJECTED` ở S3) — hệ thống **cancel luôn CDos** (đặt `rejectedAt`, `rejectionReason`, `closedAt`), không mở lại. Nếu TS chọn **trả về để sửa** (`RETURNED`) thì CDos về `IN_PREPARATION` và được nộp lại (R25). **Kết quả kiểm dịch/hải quan không được cập nhật vào cột này.**
-- **R6 — Mapping trạng thái DR:** `MISSING` chưa nhắc → `PENDING`; đã nhắc (UC-25) → `REQUESTED`; `UPLOADED` → `PROVIDED`; `VERIFIED` → `SATISFIED`; `REJECTED` giữ nguyên; miễn trừ (dùng cột `waived_reason` có sẵn) → `WAIVED`.
+- **R5 — Trạng thái CDos:** CDos là bộ hồ sơ TS chuẩn bị trước chuyến. Luồng chính: `DRAFT` (TS bấm "Confirm and Create CDos" ở Apply Template; chỉ làm được khi `TransportPlan` của Booking đã `APPROVED` tức đã đặt cọc; TS vẫn thêm/sửa/xoá DR được, nhưng **Customer chưa thấy và chưa upload được**) → `IN_PREPARATION` (TS thẩm định RoutePlan khả thi qua Flow 3 RP7 `legal-review`: khả thi → CDos `IN_PREPARATION` và RoutePlan tự `CONFIRMED`, Customer từ đây mới thấy và upload được; không khả thi → CDos và RoutePlan giữ `DRAFT`, RC sửa lộ trình rồi TS thẩm định lại) → `READY_FOR_SUBMISSION` → `SUBMITTED`/`PENDING` → `APPROVED` hoặc bị cơ quan bắt buộc từ chối theo UC-32/33. `RETURNED` đưa CDos về `IN_PREPARATION`. `APPROVED` là trạng thái hoàn tất bình thường. `CLOSED` dùng khi (a) Booking bị hủy qua ngoại lệ hotline, hoặc (b) cơ quan bắt buộc **từ chối hẳn** (`REJECTED` ở S3) — hệ thống **cancel luôn CDos** (đặt `rejectedAt`, `rejectionReason`, `closedAt`), không mở lại. Nếu TS chọn **trả về để sửa** (`RETURNED`) thì CDos về `IN_PREPARATION` và được nộp lại (R25). **Kết quả kiểm dịch/hải quan không được cập nhật vào cột này.**
+- **R6 — Mapping trạng thái DR:** `MISSING` chưa nhắc → `PENDING`; đã nhắc (UC-31) → `REQUESTED`; `UPLOADED` → `PROVIDED`; `VERIFIED` → `SATISFIED`; `REJECTED` giữ nguyên; miễn trừ (dùng cột `waived_reason` có sẵn) → `WAIVED`.
 - **R7 — Mapping trạng thái ComplianceDocument:** có version chờ duyệt → `PROVIDED`; review mới nhất `APPROVED`/`REJECTED` → tương ứng; `expiry_date` quá hạn → `EXPIRED` (batch job hàng ngày, không phải API riêng).
-- **R10 — Không xoá được DR mandatory** — chỉ soft-delete DR optional (UC-19 EXC-01); DR đã có `ComplianceDocument` cũng bị chặn xóa để bảo toàn lịch sử.
+- **R10 — Không xoá được DR mandatory** — chỉ soft-delete DR optional (UC-25 EXC-01); DR đã có `ComplianceDocument` cũng bị chặn xóa để bảo toàn lịch sử.
 - **R11 — DR theo phạm vi áp dụng:** `horseId = null` = chung cả chuyến; có giá trị = riêng 1 con ngựa. ERD V7 có `DossierRequirement.horse_id` và `DossierTemplateItem.applies_per_horse`. Lúc Apply Template, BE nhân DTI có `appliesPerHorse = true` cho **từng ngựa** trong `BookingHorse` (VD 5 ngựa × 5 DTI đều bật cờ = 25 DR); DTI `appliesPerHorse = false` chỉ tạo 1 DR chung (`horseId = null`).
 
 **File & version (BR-039, BR-040)**
@@ -91,9 +91,9 @@ Kế thừa toàn bộ quy ước của `api-contract/flow1.md` (Base URL `/api/
 
 **Điều kiện chuyển bước & tích hợp liên Flow**
 
-- **R14 — Điều kiện tiên quyết:** tạo CDos cần `Booking.status = APPROVED` và `TransportPlan` của Booking đã `APPROVED` (đã đặt cọc, Flow 3 R3); thêm/xoá/sửa DR cần CDos đang `DRAFT`/`IN_PREPARATION`/`READY_FOR_SUBMISSION` (bị khoá nếu `SUBMITTED` hoặc `APPROVED` — UC-19 EXC-02); chuyển `READY_FOR_SUBMISSION` cần 100% DR mandatory `SATISFIED`/`WAIVED`; ghi nhận nộp cơ quan cần CDos đang `READY_FOR_SUBMISSION`; **chuyển `Transport = READY` và khởi hành `PICKUP` (UC-62) yêu cầu `MAIN` CDos đang `APPROVED`** (cùng `RoutePlan PRIMARY CONFIRMED` và đủ phân công Đợt 2); nộp proof BCP cần CDos đang `APPROVED`; nộp proof Hải quan cần kết quả kiểm dịch mới nhất `PASSED`/`PASSED_WITH_CONDITIONS`.
-- **R15 — Ba nhóm trạng thái tách riêng cho một chuyến:** (1) `ComplianceDossier.status` phản ánh bộ hồ sơ trước chuyến và việc nộp hồ sơ ở UC-26/27; (2) kết quả kiểm dịch tại BCP nằm ở `QuarantineProof.status`; (3) kết quả hải quan nằm ở `CustomsClearanceProof.status`. `FAILED`, `HELD` hoặc `REJECTED` tại cửa khẩu tuyệt đối không ghi đè `ComplianceDossier.status`. Flow 3, Flow 4 và Flow 1 phải đọc cả ba nguồn.
-- **R16 — Ngoại lệ Booking sau phê duyệt:** D2 kiểm tra `Booking.status = APPROVED` trong cùng transaction khởi tạo CDos. Customer không được tự hủy Booking `APPROVED`; nếu gọi hotline và được Logistics Manager chấp thuận (UC-10 ALT-02, B12), Flow 1 commit `CANCELLED` rồi gọi D2I: CDos (`MAIN` và `EXTRA`) chuyển sang `CLOSED`, ghi lý do/audit và khóa write vĩnh viễn. Flow 2 phát Web Notification và tín hiệu real-time để FE cảnh báo TS. Không dùng DB trigger và không sử dụng trạng thái `DRAFT` trên Booking.
+- **R14 — Điều kiện tiên quyết:** tạo CDos cần `Booking.status = APPROVED` và `TransportPlan` của Booking đã `APPROVED` (đã đặt cọc, Flow 3 R3); thêm/xoá/sửa DR cần CDos đang `DRAFT`/`IN_PREPARATION`/`READY_FOR_SUBMISSION` (bị khoá nếu `SUBMITTED` hoặc `APPROVED` — UC-25 EXC-02); chuyển `READY_FOR_SUBMISSION` cần 100% DR mandatory `SATISFIED`/`WAIVED`; ghi nhận nộp cơ quan cần CDos đang `READY_FOR_SUBMISSION`; **chuyển `Transport = READY` và khởi hành `PICKUP` (UC-72) yêu cầu `MAIN` CDos đang `APPROVED`** (cùng `RoutePlan PRIMARY CONFIRMED` và đủ phân công Đợt 2); nộp proof BCP cần CDos đang `APPROVED`; nộp proof Hải quan cần kết quả kiểm dịch mới nhất `PASSED`/`PASSED_WITH_CONDITIONS`.
+- **R15 — Ba nhóm trạng thái tách riêng cho một chuyến:** (1) `ComplianceDossier.status` phản ánh bộ hồ sơ trước chuyến và việc nộp hồ sơ ở UC-32/33; (2) kết quả kiểm dịch tại BCP nằm ở `QuarantineProof.status`; (3) kết quả hải quan nằm ở `CustomsClearanceProof.status`. `FAILED`, `HELD` hoặc `REJECTED` tại cửa khẩu tuyệt đối không ghi đè `ComplianceDossier.status`. Flow 3, Flow 4 và Flow 1 phải đọc cả ba nguồn.
+- **R16 — Ngoại lệ Booking sau phê duyệt:** D2 kiểm tra `Booking.status = APPROVED` trong cùng transaction khởi tạo CDos. Customer không được tự hủy Booking `APPROVED`; nếu gọi hotline và được Logistics Manager chấp thuận (UC-12 ALT-02, B12), Flow 1 commit `CANCELLED` rồi gọi D2I: CDos (`MAIN` và `EXTRA`) chuyển sang `CLOSED`, ghi lý do/audit và khóa write vĩnh viễn. Flow 2 phát Web Notification và tín hiệu real-time để FE cảnh báo TS. Không dùng DB trigger và không sử dụng trạng thái `DRAFT` trên Booking.
 - **R17 — Thông báo (Flow 8):** hành động nghiệp vụ tạo `Notification` + `AccountNotification`; Flow 8 phát Email và hiển thị Web Notification/inbox. Không có native mobile push trong phạm vi Flow 2.
 - **R18 — Kích hoạt Flow 4:** `QuarantineProof.status = FAILED` hoặc `CustomsClearanceProof.status = REJECTED` **và** `isFinalized = true` (X4 `FINALIZE`) → tạo `Notification` mức `URGENT` cho LM; không thay đổi CDos.
 - **R19 — Bất biến sau Finalize:** `QuarantineProof`/`CustomsClearanceProof` sau Finalize đặt `isFinalized = true`, mọi sửa sau đó → `409 RECORD_LOCKED`. `AuthoritySubmission` sau khi có quyết định cũng không cho sửa file/reference đã nộp.
@@ -105,7 +105,7 @@ Kế thừa toàn bộ quy ước của `api-contract/flow1.md` (Base URL `/api/
 
 ---
 
-## 3. Danh mục ComplianceRequirement (UC-16)
+## 3. Danh mục ComplianceRequirement (UC-22)
 
 | #      | API                                                     | Method & Endpoint                                | Auth | Role |
 | ------- | -------------------------------------------------------- | -------------------------------------------------- | ---- | ---- |
@@ -282,7 +282,7 @@ Kế thừa toàn bộ quy ước của `api-contract/flow1.md` (Base URL `/api/
 
 ### C5. Đổi trạng thái CR
 
-Deactivate: hiển thị cảnh báo "sẽ ẩn khỏi DossierTemplate setup mới, không ảnh hưởng DT/CDos đã tồn tại" (UC-16 ALT-01) — hiển thị phía FE, không cần field riêng.
+Deactivate: hiển thị cảnh báo "sẽ ẩn khỏi DossierTemplate setup mới, không ảnh hưởng DT/CDos đã tồn tại" (UC-22 ALT-01) — hiển thị phía FE, không cần field riêng.
 
 `PATCH /api/v1/compliance-requirements/{crId}/status`
 
@@ -298,7 +298,7 @@ Deactivate: hiển thị cảnh báo "sẽ ẩn khỏi DossierTemplate setup m�
 
 ### C6. Xoá CR
 
-Soft delete (R2). Chặn nếu đã tham chiếu (R3, UC-16 EXC-03); quyền sửa có cảnh báo không làm thay đổi quy tắc chặn xóa này.
+Soft delete (R2). Chặn nếu đã tham chiếu (R3, UC-22 EXC-03); quyền sửa có cảnh báo không làm thay đổi quy tắc chặn xóa này.
 
 `DELETE /api/v1/compliance-requirements/{crId}`
 
@@ -314,7 +314,7 @@ Soft delete (R2). Chặn nếu đã tham chiếu (R3, UC-16 EXC-03); quyền s�
 
 ---
 
-## 4. DossierTemplate (UC-17)
+## 4. DossierTemplate (UC-23)
 
 | #      | API                                                | Method & Endpoint                       | Auth | Role |
 | ------- | ----------------------------------------------------- | ------------------------------------------ | ---- | ---- |
@@ -333,7 +333,7 @@ Danh sách quản trị thông thường:
 
 `GET /api/v1/dossier-templates?pageIndex=1&pageSize=20&status=ACTIVE&country=GB&search=UK-EU`
 
-Danh sách gợi ý cho `SCR-F2-007`/UC-18:
+Danh sách gợi ý cho `SCR-F2-007`/UC-24:
 
 `GET /api/v1/dossier-templates?pageIndex=1&pageSize=20&bookingId=e1ce73bd-d58a-432f-95c4-20e1a23cf245&sortBy=recommendation:desc`
 
@@ -341,7 +341,7 @@ Danh sách gợi ý cho `SCR-F2-007`/UC-18:
 - BE join `DossierTemplateItem → ComplianceRequirement`, chỉ xét template `ACTIVE`, chưa hết hiệu lực và chưa soft-delete.
 - Xếp hạng: khớp CR country với **cả hai** đầu tuyến → khớp **một** đầu tuyến → template chỉ gồm CR dùng chung → các template active còn lại.
 - `ComplianceRequirement.country = null` nghĩa là dùng chung, vẫn hiển thị trong preview nhưng không được tính là một country match.
-- `country` vẫn là filter một quốc gia cho màn hình quản trị UC-17; `bookingId` mới là chế độ recommendation của UC-18. Không thêm country trùng lặp vào `DossierTemplate`.
+- `country` vẫn là filter một quốc gia cho màn hình quản trị UC-23; `bookingId` mới là chế độ recommendation của UC-24. Không thêm country trùng lặp vào `DossierTemplate`.
 
 **Quy tắc chế độ gợi ý:**
 
@@ -494,7 +494,7 @@ Chặn sửa nếu `isReferenced = true` (R3):
 { "status": "ACTIVE" }
 ```
 
-Chuyển sang `ACTIVE` yêu cầu: đã có ≥ 1 DTI, `effectiveFrom`/`effectiveTo` hợp lệ (UC-17 ALT-01 bước 3).
+Chuyển sang `ACTIVE` yêu cầu: đã có ≥ 1 DTI, `effectiveFrom`/`effectiveTo` hợp lệ (UC-23 ALT-01 bước 3).
 
 **`200 OK`**
 
@@ -508,7 +508,7 @@ Chuyển sang `ACTIVE` yêu cầu: đã có ≥ 1 DTI, `effectiveFrom`/`effectiv
 
 ### T6. Xoá DT
 
-Soft delete (R2), chặn nếu `isReferenced = true` (UC-17 EXC-04): `409 TEMPLATE_IN_USE` kèm số lượng `ComplianceDossier` tham chiếu (`value.referenceCount.complianceDossierCount`).
+Soft delete (R2), chặn nếu `isReferenced = true` (UC-23 EXC-04): `409 TEMPLATE_IN_USE` kèm số lượng `ComplianceDossier` tham chiếu (`value.referenceCount.complianceDossierCount`).
 
 `DELETE /api/v1/dossier-templates/{templateId}`
 
@@ -520,7 +520,7 @@ Soft delete (R2), chặn nếu `isReferenced = true` (UC-17 EXC-04): `409 TEMPLA
 
 ---
 
-## 5. Khởi tạo ComplianceDossier từ Template (UC-18)
+## 5. Khởi tạo ComplianceDossier từ Template (UC-24)
 
 | #      | API                                                                  | Method & Endpoint                                    | Auth | Role |
 | ------- | ----------------------------------------------------------------------- | -------------------------------------------------------- | ---- | ---- |
@@ -538,7 +538,7 @@ Dùng để FE biết hiển thị nút "Apply DossierTemplate" hay chuyển th�
 
 **`200 OK`** (đã có CDos) — trả tóm tắt của CDos `MAIN`: `{ complianceDossierId, dossierCode, dossierType: "MAIN", status, ... }` (giữ các field tổng quan cũ) kèm `complianceDossiers[]` liệt kê mọi CDos của Booking: `[{ complianceDossierId, dossierCode, dossierType: "MAIN" | "EXTRA", status }]`. Customer không thấy CDos `DRAFT` (→ `404 DOSSIER_NOT_FOUND`).
 
-**`404 NOT_FOUND`** (chưa có CDos) — UC-18 precondition / UC-20 EXC-02: `"ComplianceDossier has not been initialized. Waiting for transport booking approval."`
+**`404 NOT_FOUND`** (chưa có CDos) — UC-24 precondition / UC-26 EXC-02: `"ComplianceDossier has not been initialized. Waiting for transport booking approval."`
 
 ### D2. Khởi tạo CDos từ Template / thủ công
 
@@ -546,7 +546,7 @@ Dùng để FE biết hiển thị nút "Apply DossierTemplate" hay chuyển th�
 
 | Field                        | Type    | Bắt buộc | Mô tả                                                                 |
 | ------------------------------ | ------- | -------- | ------------------------------------------------------------------------ |
-| `dossierTemplateId`          | uuid/number | No   | Bỏ trống = tạo thủ công (UC-18 ALT-01)                                |
+| `dossierTemplateId`          | uuid/number | No   | Bỏ trống = tạo thủ công (UC-24 ALT-01)                                |
 | `selectedTemplateItemIds`    | array   | No*      | Danh sách UUID `dossierTemplateItemId` được tick chọn (nếu có `dossierTemplateId`) |
 | `items`                      | array   | No*      | Mảng `{ complianceRequirementId, isMandatory, appliesPerHorse, instruction }`. Dùng khi không dùng template hoặc ghi đè/bổ sung yêu cầu (nếu gửi cả hai, `items` thắng). `manualRequirements` (kèm `dueDate`/`horseId`) chưa được BE hỗ trợ |
 
@@ -653,7 +653,7 @@ Flow 1 gọi endpoint này **sau khi đã commit** thay đổi Booking do quy tr
 | 400  | `INVALID_BOOKING_STATUS` | Unsupported bookingStatus |
 | 401/403 | `FORBIDDEN` | Service authentication failed |
 
-## 6. Quản lý DossierRequirement trong CDos (UC-19)
+## 6. Quản lý DossierRequirement trong CDos (UC-25)
 
 | #      | API                                                       | Method & Endpoint                                                       | Auth | Role |
 | ------- | -------------------------------------------------------------- | --------------------------------------------------------------------------- | ---- | ---- |
@@ -753,7 +753,7 @@ Không nằm trong UC gốc nhưng cột `waived_reason` đã có sẵn trong ER
 
 ---
 
-## 7. Xem ComplianceDossier (UC-20)
+## 7. Xem ComplianceDossier (UC-26)
 
 | #      | API                                              | Method & Endpoint                                          | Auth | Role |
 | ------- | --------------------------------------------------- | -------------------------------------------------------------- | ---- | ---- |
@@ -901,11 +901,11 @@ Nếu DR chưa có giấy tờ được nộp thì `document = null`. Nếu khô
 | 403 | `FORBIDDEN` | You do not have access to this ComplianceDossier |
 | 404 | `DOSSIER_NOT_FOUND` | ComplianceDossier not found |
 
-> **Phân quyền hiển thị nút hành động** (UC-20 AC-003, xử lý ở FE dựa theo `role` trong token, server vẫn enforce ở API ghi tương ứng): Customer thấy "Upload" (Mục 8); TS thấy "Add/Remove DR" (Mục 6), "Review" (Mục 9).
+> **Phân quyền hiển thị nút hành động** (UC-26 AC-003, xử lý ở FE dựa theo `role` trong token, server vẫn enforce ở API ghi tương ứng): Customer thấy "Upload" (Mục 8); TS thấy "Add/Remove DR" (Mục 6), "Review" (Mục 9).
 
 ---
 
-## 8. Nộp & Cập nhật ComplianceDocument (UC-21, UC-22)
+## 8. Nộp & Cập nhật ComplianceDocument (UC-27, UC-28)
 
 > **Cập nhật Kiến trúc RESTful Phân cấp (Implementation-Led):** Mã nguồn Backend (`ComplianceDossiersController.Documents.cs`) và Frontend (`features/dossier/services.ts`) đã chuẩn hóa toàn bộ các thao tác tài liệu lồng trực tiếp theo bộ hồ sơ và yêu cầu cụ thể: `/api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/...`.
 
@@ -934,7 +934,7 @@ Nếu DR chưa có giấy tờ được nộp thì `document = null`. Nếu khô
 
 > **R21:** ngày hết hạn không hợp lệ bị chặn cứng. FE validate trước để phản hồi sớm, BE vẫn bắt buộc kiểm tra lại; không có luồng override.
 >
-> **Điều kiện CDos cho phép nộp** (UC-21/22 ghi "`IN_PREPARATION` hoặc `REJECTED`"): contract này chỉ chấp nhận `IN_PREPARATION`. CDos bị cơ quan từ chối hẳn thì `CLOSED` (không nộp được nữa); CDos bị trả về (`RETURNED`) quay lại `IN_PREPARATION` nên Customer nộp bổ sung được (R25).
+> **Điều kiện CDos cho phép nộp** (UC-27/28 ghi "`IN_PREPARATION` hoặc `REJECTED`"): contract này chỉ chấp nhận `IN_PREPARATION`. CDos bị cơ quan từ chối hẳn thì `CLOSED` (không nộp được nữa); CDos bị trả về (`RETURNED`) quay lại `IN_PREPARATION` nên Customer nộp bổ sung được (R25).
 
 **Xử lý:** tạo `ComplianceDocument` (`documentCode` tự sinh — R20, `dossierRequirementId = drId`) + `DocumentVersion` `v1` chứa file primary + N-1 dòng `DocumentAttachment` (BR-039/R8) → DR chuyển `PROVIDED` (R6).
 
@@ -1048,7 +1048,7 @@ Khi version mới được nộp, `DocumentRequest` đang `OPEN` của DR (nếu
 
 ### U4. Sửa metadata only
 
-Dùng khi version hiện tại vẫn rõ, chỉ cần đính chính số liệu (UC-22 ALT-01). Chỉ cho phép khi phiên bản mới nhất **chưa được duyệt** (giống điều kiện edit-in-place ở R9); nếu đã duyệt/từ chối thì dùng U3.
+Dùng khi version hiện tại vẫn rõ, chỉ cần đính chính số liệu (UC-28 ALT-01). Chỉ cho phép khi phiên bản mới nhất **chưa được duyệt** (giống điều kiện edit-in-place ở R9); nếu đã duyệt/từ chối thì dùng U3.
 
 `PATCH /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/document/metadata`
 
@@ -1072,7 +1072,7 @@ BE áp dụng cùng validation ngày hết hạn như U1/R21. **`200 OK`** chỉ
 
 ---
 
-## 9. Thẩm định giấy tờ — DocumentReview & DocumentRequest (UC-23, UC-24)
+## 9. Thẩm định giấy tờ — DocumentReview & DocumentRequest (UC-29, UC-30)
 
 > **Cập nhật Backend:** Backend phân tách rõ ràng thành các action riêng biệt trong `ComplianceDossiersController.Reviews.cs` (`V1` Approve, `V2` Reject, và `V4` Ready for submission qua `POST`). Bản ghi `DocumentReview` và chứng từ đã duyệt Đạt là **bất biến (`Immutable`)**, không cung cấp API thu hồi (`Revoke`).
 
@@ -1133,7 +1133,7 @@ BE áp dụng cùng validation ngày hết hạn như U1/R21. **`200 OK`** chỉ
 | `documentRequest.message`          | string | Yes      | Tối thiểu 15 ký tự (EXC-01)                                                 |
 | `documentRequest.dueDate`          | date   | No       |                                                                                |
 
-**Xử lý:** tạo `DocumentReview` (`result`) + tạo `DocumentRequest` (`requested_by_account_id` = TS hiện tại, `requestCode` tự sinh — R20) → `ComplianceDocument.status = REJECTED` → DR chuyển `REJECTED` → CDos chuyển về `IN_PREPARATION` nếu đang khác (R5). UC-24 còn wording "IN_PREPARATION (hoặc REJECTED)"; contract chọn luôn `IN_PREPARATION`.
+**Xử lý:** tạo `DocumentReview` (`result`) + tạo `DocumentRequest` (`requested_by_account_id` = TS hiện tại, `requestCode` tự sinh — R20) → `ComplianceDocument.status = REJECTED` → DR chuyển `REJECTED` → CDos chuyển về `IN_PREPARATION` nếu đang khác (R5). UC-30 còn wording "IN_PREPARATION (hoặc REJECTED)"; contract chọn luôn `IN_PREPARATION`.
 
 Endpoint phân cấp: `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/reject`.
 
@@ -1163,7 +1163,7 @@ Endpoint phân cấp: `POST /api/v1/compliance-dossiers/{dossierId}/requirements
 
 ### V4. Chuyển CDos sang READY_FOR_SUBMISSION
 
-TS chủ động bấm sau khi review xong DR mandatory cuối cùng (UC-23 bước 9 — hệ thống **không** tự động chuyển).
+TS chủ động bấm sau khi review xong DR mandatory cuối cùng (UC-29 bước 9 — hệ thống **không** tự động chuyển).
 
 `POST /api/v1/compliance-dossiers/{dossierId}/ready-for-submission`
 
@@ -1182,7 +1182,7 @@ Request không có body. Thành công đặt `ready_for_submission_at = now` và
 
 ---
 
-## 10. Nhắc nộp bổ sung (UC-25)
+## 10. Nhắc nộp bổ sung (UC-31)
 
 | #      | API                                      | Method & Endpoint                                       | Auth | Role |
 | ------- | ------------------------------------------- | ----------------------------------------------------------- | ---- | ---- |
@@ -1213,11 +1213,11 @@ Request không có body. Thành công đặt `ready_for_submission_at = now` và
 
 `dueDate` (tùy chọn ở request; trong DB `MissingDocumentReminder.due_date` là `not null` nên nếu TS bỏ trống, BE tự điền hạn mặc định theo ngày khởi hành dự kiến/hạn yêu cầu) được ghi vào `DossierRequirement.due_date` của các DR được nhắc; `note` (tùy chọn) đưa vào nội dung Notification/Email gửi Customer. DR không còn ở trạng thái `PENDING`/`REQUESTED` bị bỏ qua, `remindedCount` là số DR thực sự được nhắc.
 
-> **UC-25 ALT-01** (cron job tự động nhắc theo lịch 21/60 ngày) là tác vụ nền (scheduler), không phải API do FE gọi — không đưa vào contract này, chỉ note để BE tạo background job riêng dùng lại đúng logic "chuyển `PENDING → REQUESTED`" ở trên.
+> **UC-31 ALT-01** (cron job tự động nhắc theo lịch 21/60 ngày) là tác vụ nền (scheduler), không phải API do FE gọi — không đưa vào contract này, chỉ note để BE tạo background job riêng dùng lại đúng logic "chuyển `PENDING → REQUESTED`" ở trên.
 
 ---
 
-## 11. Nộp & Cập nhật kết quả cơ quan chức năng — AuthoritySubmission (UC-26, UC-27)
+## 11. Nộp & Cập nhật kết quả cơ quan chức năng — AuthoritySubmission (UC-32, UC-33)
 
 | #      | API                                                      | Method & Endpoint                                                    | Auth | Role |
 | ------- | --------------------------------------------------------- | --------------------------------------------------------------------- | ---- | ---- |
@@ -1315,7 +1315,7 @@ Lần nộp đầu yêu cầu `ComplianceDossier.status = READY_FOR_SUBMISSION`;
 
 **Mapping (R5):**
 
-- `APPROVED` → submission hiện tại `APPROVED`; chỉ đặt CDos `APPROVED` khi **tất cả** submission `isRequired = true` đều `APPROVED` (khi `MAIN` đạt `APPROVED`, nếu `RoutePlan PRIMARY` đã `CONFIRMED` và đủ nhân sự Đợt 2 thì mở khóa chuyển `Transport = READY` / `PICKUP` ở UC-62), nếu chưa đủ các cơ quan bắt buộc thì CDos `PENDING` (trả `200` với `dossierStatus = "PENDING"`, không phải lỗi).
+- `APPROVED` → submission hiện tại `APPROVED`; chỉ đặt CDos `APPROVED` khi **tất cả** submission `isRequired = true` đều `APPROVED` (khi `MAIN` đạt `APPROVED`, nếu `RoutePlan PRIMARY` đã `CONFIRMED` và đủ nhân sự Đợt 2 thì mở khóa chuyển `Transport = READY` / `PICKUP` ở UC-72), nếu chưa đủ các cơ quan bắt buộc thì CDos `PENDING` (trả `200` với `dossierStatus = "PENDING"`, không phải lỗi).
 - File `decisionFile` lưu ở `AuthoritySubmissionEvidenceFile` (`uploaded_by_employee_id` = TS hiện tại) với `evidenceType`: `APPROVED` → `ACCEPTANCE`, `REJECTED` → `REJECTION`, `RETURNED` → `ADDITIONAL_INFORMATION`.
 - `REJECTED` (**TS chọn** khi từ chối hẳn) → submission hiện tại `REJECTED`; nếu là submission bắt buộc thì **đóng vĩnh viễn CDos** (`CLOSED`, ghi `rejectedAt`, `rejectionReason`, `closedAt`; R5/R25 — không giữ trạng thái `REJECTED` trên CDos), `value.dossierStatus = "CLOSED"`. Nếu là submission không bắt buộc thì CDos giữ nguyên trạng thái.
 - `RETURNED` (**TS chọn** khi cho sửa và nộp lại; không giới hạn số lần) → submission hiện tại `RETURNED`, CDos về `IN_PREPARATION` để sửa/bổ sung hồ sơ rồi nộp lại (R25).
@@ -1336,7 +1336,7 @@ Lần nộp đầu yêu cầu `ComplianceDossier.status = READY_FOR_SUBMISSION`;
 
 ---
 
-## 12. Kiểm dịch BCP (UC-28a, UC-28b)
+## 12. Kiểm dịch BCP (UC-34, UC-35)
 
 > ERD V7 lưu toàn bộ bằng chứng và kết quả kiểm dịch trong `QuarantineProof`. Bảng này liên kết tới CDos để đối chiếu chuyến đi, nhưng mọi kết quả `PASSED`, `PASSED_WITH_CONDITIONS`, `HOLDBACK`, `FAILED` hoặc `REJECTED` chỉ cập nhật `QuarantineProof.status`, không cập nhật `ComplianceDossier.status`.
 
@@ -1498,7 +1498,7 @@ Thông báo gửi TS khi Q1 thành công mở thẳng trang duyệt `/quarantine
 
 ---
 
-## 13. Thông quan Hải quan (UC-29a, UC-29b)
+## 13. Thông quan Hải quan (UC-36, UC-37)
 
 > ERD V7 lưu toàn bộ bằng chứng và kết quả hải quan trong `CustomsClearanceProof`. Kết quả `CLEARED`, `HELD` hoặc `REJECTED` không ghi đè `ComplianceDossier.status`.
 
@@ -1626,7 +1626,7 @@ Yêu cầu kết quả kiểm dịch mới nhất (Mục 12) = `PASSED`/`PASSED_
 | `action`           | string | Yes      | `FINALIZE` \| `REJECT_PROOF`                                    |
 | `mrnNumber`        | string | Yes nếu `FINALIZE` |                                                        |
 | `customsLane`      | string | Yes nếu `FINALIZE` | `GREEN_LANE` \| `ORANGE_LANE` \| `RED_LANE`            |
-| `ataCarnetExpiryDate` | date | No    | Lưu `CustomsClearanceProof.ata_carnet_expiry_date`; ngày hết hạn ATA Carnet để đối chiếu ở SCR-F2-022/UC-29b |
+| `ataCarnetExpiryDate` | date | No    | Lưu `CustomsClearanceProof.ata_carnet_expiry_date`; ngày hết hạn ATA Carnet để đối chiếu ở SCR-F2-022/UC-37 |
 | `status`           | string | Yes nếu `FINALIZE` | `CLEARED` \| `HELD` \| `REJECTED`                     |
 | `verificationNote` | string | No       | Ghi chú thẩm định; dùng để mô tả lý do giữ xe nếu `HELD`          |
 | `rejectionReason`  | string | Yes nếu `status = REJECTED` hoặc `action = REJECT_PROOF` |                                    |
@@ -1659,7 +1659,7 @@ Yêu cầu kết quả kiểm dịch mới nhất (Mục 12) = `PASSED`/`PASSED_
 
 ---
 
-## 14. Dashboard theo dõi tiến độ (UC-30)
+## 14. Dashboard theo dõi tiến độ (UC-38)
 
 | #      | API                                        | Method & Endpoint                     | Auth | Role |
 | ------- | --------------------------------------------- | ---------------------------------------- | ---- | ---- |
@@ -1736,7 +1736,7 @@ Không có kết quả khớp filter: `value.items = []` (EXC-01, FE tự hiện
 
 ---
 
-## 15. Lịch sử kiểm toán (UC-31)
+## 15. Lịch sử kiểm toán (UC-39)
 
 | #      | API                              | Method & Endpoint                                       | Auth | Role |
 | ------- | ----------------------------------- | ------------------------------------------------------------ | ---- | ---- |

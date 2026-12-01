@@ -7,10 +7,10 @@
   - UC-50 là nghiệp vụ cốt lõi cập nhật tiến độ vận hành tuyến đường của Flow 4.
   - **Màn hình chính của Tài xế (Driver Mobile Home Menu)**: Thiết kế **Mobile-first**, ưu tiên tính trực quan tối đa với các **nút bấm kích thước lớn (Big Touch Buttons)**, **tuyệt đối không dùng hiệu ứng hoạt họa (Animation) phức tạp** để đảm bảo tốc độ tải nhanh, tránh giật lag và dễ bấm kể cả khi đeo găng tay hoặc ở ngoài trời.
     - Nút 1: **[Ghi nhận trạng thái chặng]** (Mở form ghi nhận của UC-50).
-    - Nút 2: **[Ghi nhận giấy tờ hải quan]** (Nộp nhanh bằng chứng thông quan/Sổ ATA Carnet - UC-29a).
-    - Nút 3: **[Báo cáo sự cố khẩn cấp]** (Báo cáo sự cố xe hoặc ách tắc giao thông - UC-55).
+    - Nút 2: **[Ghi nhận giấy tờ hải quan]** (Nộp nhanh bằng chứng thông quan/Sổ ATA Carnet - UC-36).
+    - Nút 3: **[Báo cáo sự cố khẩn cấp]** (Báo cáo sự cố xe hoặc ách tắc giao thông - UC-68).
     - Nút 4: **[Thông báo]** (Xem danh sách thông báo điều phối từ quản lý).
-    - Nút 5: **[Xem chặng]** (Xem tiến độ hành trình và trạng thái các chặng - UC-49).
+    - Nút 5: **[Xem chặng]** (Xem tiến độ hành trình và trạng thái các chặng - UC-63).
   - Thao tác cập nhật chặng thu nhận tọa độ GPS thực tế và lưu vào lịch sử cập nhật chặng (`LegStatusHistory`), đồng thời cập nhật trạng thái của bản ghi `RoutePlanRoute`   actual_departure_at (trước khi khởi hành) và actual_arrival_at (khi bàn giao)
 - **Sprint**: 3
 - **Priority**: Must
@@ -101,7 +101,7 @@ sequenceDiagram
 9. Hệ thống gửi yêu cầu lên máy chủ:
    - Lưu bản ghi mới vào lịch sử cập nhật chặng (`LegStatusHistory`).
    - Cập nhật trường trạng thái và mốc thời gian thực tế (`actual_departure_at` hoặc `actual_arrival_at`) trong bảng `RoutePlanRoute`.
-   - Nếu chặng đạt trạng thái kết thúc (`DELIVERED`), hệ thống mở điều kiện kích hoạt chặng tiếp theo hoặc quy trình bàn giao cuối (UC-62).
+   - Nếu chặng đạt trạng thái kết thúc (`DELIVERED`), hệ thống mở điều kiện kích hoạt chặng tiếp theo hoặc quy trình bàn giao cuối (UC-72).
    - Phát sự kiện thời gian thực (WebSocket / SSE) tới màn hình giám sát của Back Office (Logistics Manager, Route Coordinator).
 10. Màn hình di động hiển thị thông báo thành công: *"Đã ghi nhận trạng thái chặng thành công!"* và tự động điều hướng về Màn hình chính của Tài xế.
 
@@ -150,7 +150,7 @@ sequenceDiagram
 ### AC-004: Ghi nhận lịch sử và đồng bộ dữ liệu thời gian thực
 - **Given**: Tài xế gửi thông tin trạng thái chặng thành công.
 - **When**: Yêu cầu được lưu vào CSDL.
-- **Then**: Bản ghi mới xuất hiện trong `LegStatusHistory`, cập nhật trạng thái `RoutePlanRoute`, và gửi thông báo cập nhật về màn hình View Ongoing Transport (UC-49) trong vòng 2 giây.
+- **Then**: Bản ghi mới xuất hiện trong `LegStatusHistory`, cập nhật trạng thái `RoutePlanRoute`, và gửi thông báo cập nhật về màn hình View Ongoing Transport (UC-63) trong vòng 2 giây.
 
 ---
 
@@ -166,9 +166,9 @@ sequenceDiagram
 - **BR-035**: Ghi chép nhật ký hành trình kèm ảnh chụp hiện trường có gắn thẻ thời gian và định vị GPS.
 
 ### Dependencies
-- **UC-49**: Xem tiến độ hành trình (hiển thị dữ liệu do UC-50 tạo ra).
-- **UC-29a**: Nộp nhanh bằng chứng thông quan hải quan (nút trên menu Driver).
-- **UC-55**: Báo cáo sự cố phương tiện/giao thông (nút trên menu Driver).
+- **UC-63**: Xem tiến độ hành trình (hiển thị dữ liệu do UC-50 tạo ra).
+- **UC-36**: Nộp nhanh bằng chứng thông quan hải quan (nút trên menu Driver).
+- **UC-68**: Báo cáo sự cố phương tiện/giao thông (nút trên menu Driver).
 
 ---
 

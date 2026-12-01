@@ -28,8 +28,8 @@
 * **Điều chỉnh & Cảnh báo:** Điều chỉnh lịch trình và gửi cảnh báo khi phát sinh sự cố giao thông, thời tiết xấu hoặc tắc nghẽn cửa khẩu.
 
 #### 2.4 Driver (`DRIVER` - Tài xế)
-* **Lịch trình & Tiến độ:** Xem lịch trình chặng hành trình trên trình duyệt di động (`UC-49`), bật chia sẻ tọa độ GPS thời gian thực (`UC-53`) và thực hiện biên bản bàn giao chặng (`UC-62`).
-* **Bằng chứng cửa khẩu & Sự cố:** Nộp bằng chứng kiểm dịch/hải quan tại hiện trường (`UC-28a`/`UC-29a`) và gửi báo cáo sự cố khẩn cấp (`UC-55`) về trung tâm điều hành.
+* **Lịch trình & Tiến độ:** Xem lịch trình chặng hành trình trên trình duyệt di động (`UC-63`), bật chia sẻ tọa độ GPS thời gian thực (`UC-66`) và thực hiện biên bản bàn giao chặng (`UC-72`).
+* **Bằng chứng cửa khẩu & Sự cố:** Nộp bằng chứng kiểm dịch/hải quan tại hiện trường (`UC-34`/`UC-36`) và gửi báo cáo sự cố khẩn cấp (`UC-68`) về trung tâm điều hành.
 
 #### 2.5 Escort (Nhân viên đi kèm)
 * **Nhật ký trạng thái ngựa:** Ghi nhận nhật ký trạng thái của ngựa trong suốt chuyến đi (*Sức khỏe ổn định, Bỏ ăn, Căng thẳng, Khí hậu thay đổi*) bằng văn bản và hình ảnh.
@@ -60,5 +60,5 @@
 * **Không áp dụng Trí tuệ Nhân tạo (AI):** Hệ thống không bao gồm bất kỳ tính năng AI nào.
 * **Phương thức liên lạc hạn chế:** Hệ thống không kết nối với Dịch vụ SMS (SMS Service) hay hỗ trợ gọi điện thoại. Các thông báo của hệ thống được gửi qua Email và Thông báo Web (Web Notification / SignalR Inbox); không có Native Mobile Push Notification.
 * **Không phát triển Mobile App:** Hệ thống chỉ phát triển duy nhất dưới dạng Ứng dụng Web đáp ứng (Responsive Web Application), hoạt động trên trình duyệt của máy tính, điện thoại và máy tính bảng. Hệ thống không phát triển ứng dụng di động riêng (Native / Hybrid Mobile App).
-* **Không cho phép các tác nhân bên ngoài truy cập trực tiếp:** Bác sĩ thú y bên ngoài (External Veterinarians), Cơ quan Hải quan (Customs Authorities), Đơn vị Kiểm dịch và Cơ quan Pháp lý nhà nước không có tài khoản và không truy cập trực tiếp vào hệ thống. Khách hàng (`Customer`) trực tiếp tải lên các giấy tờ lý lịch/y tế của ngựa theo yêu cầu (`UC-21`/`UC-22`); mọi thao tác thẩm định giấy tờ, nộp hồ sơ lên cổng cơ quan chức năng và ghi nhận/chốt kết quả kiểm dịch, thông quan đều do nhân sự nội bộ của hệ thống (`Transport Specialist`, `Logistics Manager`, `Driver`, `Escort`) thực hiện.
+* **Không cho phép các tác nhân bên ngoài truy cập trực tiếp:** Bác sĩ thú y bên ngoài (External Veterinarians), Cơ quan Hải quan (Customs Authorities), Đơn vị Kiểm dịch và Cơ quan Pháp lý nhà nước không có tài khoản và không truy cập trực tiếp vào hệ thống. Khách hàng (`Customer`) trực tiếp tải lên các giấy tờ lý lịch/y tế của ngựa theo yêu cầu (`UC-27`/`UC-28`); mọi thao tác thẩm định giấy tờ, nộp hồ sơ lên cổng cơ quan chức năng và ghi nhận/chốt kết quả kiểm dịch, thông quan đều do nhân sự nội bộ của hệ thống (`Transport Specialist`, `Logistics Manager`, `Driver`, `Escort`) thực hiện.
 

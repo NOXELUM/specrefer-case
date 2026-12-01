@@ -13,7 +13,7 @@
   * **Bảo mật liên kết Google OAuth với tài khoản chưa xác thực (Account Takeover Guard):** Nếu Email từ Google khớp với một tài khoản Email/Mật khẩu **chưa xác thực** (`email_verified_at == null`), hệ thống bắt buộc ghi đè `password_hash` sang giá trị ngẫu nhiên an toàn, thu hồi toàn bộ `RefreshToken` cũ, lưu Google `subject` và đánh dấu `email_verified_at` trước khi cấp token.
 
 ### BR-002: Cấp phát Tài khoản Nhân sự Nội bộ & Mã Nhân viên EMP-CODE
-* **Mô tả:** Nhân sự nội bộ không tự đăng ký tài khoản trên hệ thống, được Logistics Manager (`LOGISTICS_MANAGER`) cấp phát tài khoản (`UC-05-b`) kèm mã định danh nhân viên bất biến `EMP-XXXX-XXX`.
+* **Mô tả:** Nhân sự nội bộ không tự đăng ký tài khoản trên hệ thống, được Logistics Manager (`LOGISTICS_MANAGER`) cấp phát tài khoản (`UC-06`) kèm mã định danh nhân viên bất biến `EMP-XXXX-XXX`.
 * **Chi tiết:** 
   * Các vai trò bao gồm `LOGISTICS_MANAGER`, `TRANSPORT_SPECIALIST`, `FLEET_ROUTE_COORDINATOR`, `DRIVER`, `ESCORT` bắt buộc phải được Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) cấp phát tài khoản trực tiếp trên bảng quản trị (không dùng chung vai trò khác; truy cập từ Employee khác bị trả `403 FORBIDDEN`).
   * **Quy chuẩn Mã Nhân viên (`EMP-CODE`):** Tất cả nhân sự nội bộ được cấp một mã nhân viên duy nhất theo định dạng `EMP-XXXX-XXX` (ví dụ: `EMP-2026-102`), không thể chỉnh sửa sau khi tạo.
@@ -63,7 +63,7 @@
 
 ### BR-012: Quy định Bảo vệ Trường Định danh Hồ sơ (Read-only Profile Fields)
 * **Mô tả:** Bảo vệ tính toàn vẹn của dữ liệu định danh hệ thống trong hồ sơ người dùng.
-* **Chi tiết:** Vai trò (`Role`), loại tài khoản (`AccountType`), và mã nhân viên (`EmployeeCode`) trong hồ sơ cá nhân (`UC-05-a`) hiển thị ở chế độ chỉ đọc (`Read-only`), không cho phép người dùng tự thay đổi từ trang thông tin cá nhân. Riêng địa chỉ **Email** được phép cập nhật thông qua quy trình xác thực OTP 6 số tới Email mới (`BR-083`).
+* **Chi tiết:** Vai trò (`Role`), loại tài khoản (`AccountType`), và mã nhân viên (`EmployeeCode`) trong hồ sơ cá nhân (`UC-05`) hiển thị ở chế độ chỉ đọc (`Read-only`), không cho phép người dùng tự thay đổi từ trang thông tin cá nhân. Riêng địa chỉ **Email** được phép cập nhật thông qua quy trình xác thực OTP 6 số tới Email mới (`BR-083`).
 
 ### BR-013: Quy định Định dạng & Dung lượng Ảnh đại diện (Avatar Image Policy)
 * **Mô tả:** Ràng buộc tệp tin ảnh đại diện tải lên hệ thống.
@@ -154,7 +154,7 @@
     * Đảm bảo LM nắm bắt ngay các thông tin vừa thay đổi mà không cần tải lại trang.
   * **Xử lý sau khi Đơn hàng đã Phê duyệt (`APPROVED`):**
     * Khi đơn hàng đã chuyển sang trạng thái "Đã duyệt" (`APPROVED`), khách hàng **KHÔNG ĐƯỢC** tự ý chỉnh sửa hoặc hủy trực tiếp trên giao diện hệ thống, và hệ thống **không hỗ trợ thao tác mở khóa/hoàn nguyên Booking về `DRAFT`**.
-    * Nếu có thay đổi bắt buộc trước khi xe khởi hành (`IN_TRANSIT`), khách hàng phải liên hệ bộ phận Chăm sóc khách hàng (CS) / Logistics Manager để xử lý hủy chuyến theo đàm phán (`UC-10 ALT-02`, `PATCH /bookings/{bookingId}/negotiated-status` với `status = CANCELLED`, áp dụng Cascade Cancellation BR-078), sau đó tạo yêu cầu đặt chuyến mới.
+    * Nếu có thay đổi bắt buộc trước khi xe khởi hành (`IN_TRANSIT`), khách hàng phải liên hệ bộ phận Chăm sóc khách hàng (CS) / Logistics Manager để xử lý hủy chuyến theo đàm phán (`UC-12 ALT-02`, `PATCH /bookings/{bookingId}/negotiated-status` với `status = CANCELLED`, áp dụng Cascade Cancellation BR-078), sau đó tạo yêu cầu đặt chuyến mới.
 
 ### BR-021: Quy định Hủy Yêu cầu Vận chuyển từ Khách hàng
 * **Mô tả:** Ràng buộc khi khách hàng chủ động hủy yêu cầu vận chuyển.
@@ -169,7 +169,7 @@
 * **Chi tiết:** 
   * Chỉ người dùng có vai trò Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) mới có quyền phê duyệt đơn hàng.
   * Đơn hàng chỉ đủ điều kiện phê duyệt khi đang ở trạng thái `PENDING` và có từ **1 đến 9 con ngựa đua** trong danh sách (`1 <= total_racehorses <= 9`).
-  * Khi phê duyệt thành công (`POST /bookings/{bookingId}/approve`), đơn hàng chuyển sang trạng thái `APPROVED` và hệ thống tự động tạo duy nhất thực thể `Transport` ở trạng thái `CREATED` (`TR-YYYYMMDD-XXXX`); sau đó LM lập `TransportPlan` (`UC-34`), khách hàng thanh toán cọc `DEPOSIT` (`PAID`) để mở phân công Đợt 1 cho Flow 2 & Flow 3 (tuân thủ BR-044 & BR-052).
+  * Khi phê duyệt thành công (`POST /bookings/{bookingId}/approve`), đơn hàng chuyển sang trạng thái `APPROVED` và hệ thống tự động tạo duy nhất thực thể `Transport` ở trạng thái `CREATED` (`TR-YYYYMMDD-XXXX`); sau đó LM lập `TransportPlan` (`UC-44`), khách hàng thanh toán cọc `DEPOSIT` (`PAID`) để mở phân công Đợt 1 cho Flow 2 & Flow 3 (tuân thủ BR-044 & BR-052).
 
 ### BR-023: Quy định Từ chối Yêu cầu Vận chuyển
 * **Mô tả:** Điều kiện và thủ tục từ chối tiếp nhận đơn vận chuyển.
@@ -182,7 +182,7 @@
 * **Mô tả:** Đảm bảo an toàn và bảo mật dữ liệu đơn hàng giữa các khách hàng.
 * **Chi tiết:** 
   * Khách hàng (`CUSTOMER`) chỉ có quyền truy xuất danh sách, chi tiết, lịch sử của các yêu cầu (`Booking`) và danh sách ngựa (`Horse`) do chính tài khoản đó sở hữu (`created_by = Current Customer ID` / `Horse.customer_id`). Hệ thống chặn mọi hành vi truy cập chéo dữ liệu giữa các khách hàng ở cả tầng Giao diện và API Backend, trả về **HTTP `404 Not Found` (`BOOKING_NOT_FOUND` / `HORSE_NOT_FOUND`)** để không làm lộ sự tồn tại của mã/ID thuộc khách hàng khác (`Flow 1 R14`).
-  * Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) được xem và xử lý toàn bộ các yêu cầu vận chuyển trên hệ thống; `TRANSPORT_SPECIALIST` và `FLEET_ROUTE_COORDINATOR` xem các đơn `APPROVED` được phân công qua Flow 3 (`UC-32`).
+  * Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) được xem và xử lý toàn bộ các yêu cầu vận chuyển trên hệ thống; `TRANSPORT_SPECIALIST` và `FLEET_ROUTE_COORDINATOR` xem các đơn `APPROVED` được phân công qua Flow 3 (`UC-42`).
 
 ### BR-025: Quy định Nhật ký Lịch sử Trạng thái & Tính Bất biến (Immutable BookingStatusHistory Policy)
 * **Mô tả:** Quy định ghi vết và bảo toàn lịch sử chuyển trạng thái đơn hàng vào bảng `BookingStatusHistory` theo chuẩn DB V9.
@@ -210,7 +210,7 @@
 * **Chi tiết:**
   * Khi đơn hàng đang ở trạng thái `PENDING`, khách hàng thực hiện chỉnh sửa thông tin hoặc danh sách ngựa (tối đa 9 con) thì đơn hàng **vẫn giữ nguyên trạng thái `PENDING`**, hệ thống cập nhật dữ liệu và `updated_at` trực tiếp trong bảng `Booking` mà không thay đổi trạng thái (tuân thủ BR-016 & BR-020).
   * Khi đơn hàng ở trạng thái `PENDING`, nếu khách hàng bấm Hủy (`Cancel`), hệ thống yêu cầu nhập lý do hủy ($\ge 10$ ký tự) và chuyển thẳng sang trạng thái `CANCELLED` (tuân thủ BR-021).
-  * Khi đơn hàng đã chuyển sang trạng thái `APPROVED`, khách hàng không thể tự sửa/hủy trực tiếp mà phải liên hệ bộ phận Chăm sóc khách hàng (CS) / Logistics Manager để xử lý hủy theo đàm phán sang `CANCELLED` (UC-10 ALT-02, BR-078) trước khi xe lăn bánh (`IN_TRANSIT`), không mở khóa về `DRAFT`.
+  * Khi đơn hàng đã chuyển sang trạng thái `APPROVED`, khách hàng không thể tự sửa/hủy trực tiếp mà phải liên hệ bộ phận Chăm sóc khách hàng (CS) / Logistics Manager để xử lý hủy theo đàm phán sang `CANCELLED` (UC-12 ALT-02, BR-078) trước khi xe lăn bánh (`IN_TRANSIT`), không mở khóa về `DRAFT`.
 
 ### BR-038: Quy định Xử lý Xung đột Đồng thời & Giao dịch khi Gửi Yêu cầu (Multi-Device Concurrency & Transaction Control)
 * **Mô tả:** Ràng buộc xử lý kỹ thuật khi 1 tài khoản truy cập từ nhiều thiết bị và gửi thao tác/yêu cầu cùng một thời điểm.
@@ -231,7 +231,7 @@
 
 ### BR-039: Quy định Nộp Nhiều Tài Liệu / Ảnh Rời trong Một Phiên Bản DocumentVersion (Multi-File Attachment Policy per DocumentVersion)
 * **Mô tả:** Quy định về việc đính kèm nhiều tệp tin hoặc ảnh chụp trang rời rạc trong cùng một lần khởi tạo phiên bản tệp tin (`DocumentVersion`).
-* **Context (Bối cảnh Nghiệp vụ - UC-21):** 
+* **Context (Bối cảnh Nghiệp vụ - UC-27):** 
   * Khi hệ thống yêu cầu nộp một `DossierRequirement` (DR) trong bộ hồ sơ pháp lý (`ComplianceDossier`), Khách hàng (`Customer`) thực hiện nộp loại giấy tờ tương ứng (`ComplianceDocument` - CDoc).
   * Thực tế, một chứng từ pháp lý hoặc hồ sơ y tế (như Hộ chiếu ngựa `Horse Passport`, Giấy chứng nhận sức khỏe / kiểm dịch `Health Certificate`, Kết quả xét nghiệm Coggins test) thường gồm nhiều trang hoặc nhiều bức ảnh chụp góc/mặt rời rạc (ví dụ: trang thông tin phả hệ, trang tiêm phòng, trang mã vi mạch microchip).
 * **Chi tiết Quy tắc Nghiệp vụ:**
@@ -249,7 +249,7 @@
 
 ### BR-040: Quy định Điều Kiện Tăng Số Hiệu Phiên Bản DocumentVersion (DocumentVersion Version Increment & Edit-in-Place Policy)
 * **Mô tả:** Quy định điều kiện kích hoạt tăng số hiệu phiên bản (`DocumentVersion` v1 $\rightarrow$ v2 $\rightarrow$ v3...) và cơ chế cập nhật đè tại chỗ (Edit-in-place) khi Chuyên viên Pháp lý chưa thực hiện thẩm định.
-* **Context (Bối cảnh Nghiệp vụ - UC-22):** 
+* **Context (Bối cảnh Nghiệp vụ - UC-28):** 
   * Khi Khách hàng (`Customer`) tải lên giấy tờ (`ComplianceDocument`), hệ thống sinh ra bản ghi tệp tin `DocumentVersion` v1.
   * Trong thời gian chờ Chuyên viên Pháp lý (`Transport Specialist` - TS) duyệt, Khách hàng có thể chủ động chỉnh sửa thông tin, thay tệp scan rõ hơn hoặc bổ sung thêm trang/ảnh chụp rời.
 * **Chi tiết Quy tắc Nghiệp vụ:**
@@ -269,7 +269,7 @@
   * **Khóa thao tác sửa đổi trên `MAIN` khi có Return:** Khi chuyến đi gặp sự cố cần quay đầu (`RETURN`), Chuyên viên Pháp lý (TS) không được can thiệp hay sửa đổi trực tiếp lên bộ hồ sơ `ComplianceDossier` chính (`MAIN`) đã được cấp phép.
   * **Cơ chế Phân loại `dossier_type` [MAIN, EXTRA] & Ràng buộc Composite Unique:**
     * Trong CSDL V9/V10, bảng `ComplianceDossier` có cột `dossier_type` nhận giá trị từ `Enum dossier_type { MAIN, EXTRA }` và ràng buộc duy nhất phức hợp `(transport_id, dossier_type) [unique]`.
-    * Mỗi chuyến vận chuyển có tối đa **1 hồ sơ `MAIN`** (do TS khởi tạo qua `UC-18` / D2) và tối đa **1 hồ sơ `EXTRA`** (do hệ thống tự động khởi tạo ở trạng thái `DRAFT` khi LM phê duyệt đề xuất quay đầu `RETURN` ở `EC2`, kế thừa danh sách `DossierRequirement` của `MAIN` ở trạng thái `PENDING`).
+    * Mỗi chuyến vận chuyển có tối đa **1 hồ sơ `MAIN`** (do TS khởi tạo qua `UC-24` / D2) và tối đa **1 hồ sơ `EXTRA`** (do hệ thống tự động khởi tạo ở trạng thái `DRAFT` khi LM phê duyệt đề xuất quay đầu `RETURN` ở `EC2`, kế thừa danh sách `DossierRequirement` của `MAIN` ở trạng thái `PENDING`).
     * Phía Frontend **không có trường nhập liệu** loại hồ sơ này; D2 chỉ tạo `MAIN`, còn `EXTRA` chỉ được sinh tự động bởi `EC2` khi duyệt `RETURN`.
     * Bộ hồ sơ `EXTRA` phải trải qua đầy đủ vòng đời kiểm duyệt thông thường (`DRAFT` $\rightarrow$ `IN_PREPARATION` qua `RP7` $\rightarrow$ `READY_FOR_SUBMISSION` $\rightarrow$ `SUBMITTED` / `PENDING` $\rightarrow$ `APPROVED`), và LM chỉ được kích hoạt chạy tuyến `RETURN` (`EC3`) sau khi `EXTRA` đã đạt `APPROVED`.
   * **Tổng hợp Hồ sơ Chuyến Return:** Khi xe thực hiện chặng quay đầu, chuyến đi hợp lệ chỉ khi có đồng thời cả 2 bộ hồ sơ: **`MAIN` (chứng minh nguồn gốc xuất phát) + `EXTRA` (phê duyệt cho hành trình quay về)** đều ở trạng thái `APPROVED`.
@@ -290,7 +290,7 @@
     * *(Ghi chú: Các giá trị `PENDING`, `REJECTED`, `IN_TRANSIT`, `ON_HOLD` còn sót lại trong schema CSDL là các trạng thái lỗi thời/unreachable, tuyệt đối không sử dụng trong logic nghiệp vụ).*
   * **Cơ chế Phê duyệt Lộ trình (TS Review RP7 / Dossier IN_PREPARATION):** 
     * Khi Chuyên viên Pháp lý (`Transport Specialist` - TS) thẩm định lộ trình khả thi về mặt giấy tờ pháp lý/cửa khẩu BCP (API RP7, với `MAIN` `ComplianceDossier` đang ở `DRAFT`), hệ thống tự động chuyển `ComplianceDossier` sang `IN_PREPARATION` (mở upload cho Customer) và cập nhật `RoutePlan.status` từ `DRAFT` sang `CONFIRMED`.
-  * **Điều kiện Mở Phân công Đợt 2 (Driver & Escort) vs Khởi hành (`READY` / `PICKUP`):** Khi `RoutePlan` đạt trạng thái `CONFIRMED`, hệ thống chính thức mở quyền cho Logistics Manager thực hiện Phân công Nhân sự Đợt 2 (gán `Driver` và `Escort` cho các chặng vận chuyển nội bộ). Chặn tuyệt đối gán tài xế khi RoutePlan còn ở `DRAFT`. Tuy nhiên, chuyến vận chuyển (`Transport`) chỉ chuyển sang `READY` và được phép thực hiện bàn giao xuất phát (`PICKUP` - UC-62) khi đã gán đủ Đợt 2 **và hồ sơ chính `MAIN` `ComplianceDossier` đã đạt `APPROVED`**.
+  * **Điều kiện Mở Phân công Đợt 2 (Driver & Escort) vs Khởi hành (`READY` / `PICKUP`):** Khi `RoutePlan` đạt trạng thái `CONFIRMED`, hệ thống chính thức mở quyền cho Logistics Manager thực hiện Phân công Nhân sự Đợt 2 (gán `Driver` và `Escort` cho các chặng vận chuyển nội bộ). Chặn tuyệt đối gán tài xế khi RoutePlan còn ở `DRAFT`. Tuy nhiên, chuyến vận chuyển (`Transport`) chỉ chuyển sang `READY` và được phép thực hiện bàn giao xuất phát (`PICKUP` - UC-72) khi đã gán đủ Đợt 2 **và hồ sơ chính `MAIN` `ComplianceDossier` đã đạt `APPROVED`**.
 
 ### BR-042: Quy định Quan hệ Thực thể giữa Booking, Transport, TransportPlan & RoutePlan (Entity Relationships & Cancellation Propagation)
 * **Mô tả:** Đảm bảo quan hệ 1-1 giữa Booking và Transport, quan hệ 1-N giữa TransportPlan và RoutePlan, và cơ chế lan truyền trạng thái hủy theo chuẩn CSDL V9.
@@ -394,7 +394,7 @@
 ### BR-052: Quy định Phân công Nhân sự Hai Đợt (Two-Phase Personnel Assignment Policy)
 * **Mô tả:** Quy định chuẩn hóa quy trình phân công nhân sự theo 2 giai đoạn bắt buộc.
 * **Chi tiết:**
-  * **Đợt 1 (Sau khi `TransportPlan` đạt `APPROVED` / `DEPOSIT PAID`):** Sau khi Booking được duyệt (`APPROVED`), LM tạo `TransportPlan` (`DRAFT` ở UC-34) và Khách hàng hoàn tất thanh toán hóa đơn cọc `DEPOSIT` (`PAID` ở Flow 1 — BR-044), `TransportPlan` chuyển sang `APPROVED` cho phép LM phân công `Transport Specialist` (TS) và `Fleet & Route Coordinator` (RC) lập hồ sơ pháp lý và xây dựng lộ trình.
+  * **Đợt 1 (Sau khi `TransportPlan` đạt `APPROVED` / `DEPOSIT PAID`):** Sau khi Booking được duyệt (`APPROVED`), LM tạo `TransportPlan` (`DRAFT` ở UC-44) và Khách hàng hoàn tất thanh toán hóa đơn cọc `DEPOSIT` (`PAID` ở Flow 1 — BR-044), `TransportPlan` chuyển sang `APPROVED` cho phép LM phân công `Transport Specialist` (TS) và `Fleet & Route Coordinator` (RC) lập hồ sơ pháp lý và xây dựng lộ trình.
   * **Đợt 2 (Sau RoutePlan CONFIRMED):** Chỉ sau khi `RoutePlan` đạt trạng thái `CONFIRMED` (TS xác nhận khả thi pháp lý), Manager mới được phép phân công `Driver` (`DRIVER`) và `Escort` (`ESCORT`) cho từng chặng vận chuyển nội bộ (việc chuyển `Transport = READY` và khởi hành `PICKUP` vẫn đòi hỏi `MAIN` `ComplianceDossier = APPROVED`).
   * **Ràng buộc phân công Đợt 2:** Hệ thống chặn gán Driver/Escort khi `RoutePlan` chưa ở trạng thái `CONFIRMED`.
   * **Kiểm tra xung đột lịch làm việc:** Hệ thống tự động kiểm tra tài xế không bị trùng lịch chuyến khác trong cùng khoảng thời gian.
@@ -455,7 +455,7 @@
     * Thuế suất VAT cố định: `tax_rate = 20%`.
     * Số tiền thuế được làm tròn đến hàng đơn vị nguyên gần nhất: `tax_amount = (long) Math.Round(subtotal * 0.20m, MidpointRounding.AwayFromZero)`.
   * **Không có khuyến mãi / chiết khấu:** `discount_amount` luôn luôn bằng `0`.
-  * **Chi phí khẩn cấp (Emergency Cost):** Chi phí được duyệt tại UC-61-a có thể được đưa vào hóa đơn `FINAL` theo thỏa thuận với Khách hàng.
+  * **Chi phí khẩn cấp (Emergency Cost):** Chi phí được duyệt tại UC-61 có thể được đưa vào hóa đơn `FINAL` theo thỏa thuận với Khách hàng.
   * **Công thức tổng tiền:** `total_amount = subtotal + tax_amount` (đối với hóa đơn `FINAL`, hệ thống tự động trừ thêm dòng cấn trừ đặt cọc `DEPOSIT` nếu có).
   * Dòng phí do Manager nhập thủ công phải có `quantity > 0` và `unit_price > 0` (ngoại trừ dòng cấn trừ đặt cọc tự động do hệ thống sinh).
 
@@ -465,12 +465,12 @@
   * **Danh mục trạng thái:** `DRAFT` -> `ISSUED` -> `PAID` / `OVERDUE` / `CANCELLED`.
   * **Khóa nội dung sau khi phát hành:** Sau khi hóa đơn chuyển sang `ISSUED`, nội dung `Invoice` và `InvoiceItem` là **bất biến** – không ai được thêm/sửa/xóa dòng phí (lỗi `409 INVOICE_LOCKED`).
   * **Hóa đơn `QUOTATION`:** Không phát sinh nghĩa vụ thanh toán; không bị tự động đánh dấu quá hạn (`OVERDUE`).
-  * **Hóa đơn `OVERDUE`:** Hóa đơn đã `ISSUED` quá hạn thanh toán mà chưa thanh toán. Có thể chuyển sang `PAID`; nếu Booking bị hủy theo UC-10 thì hệ thống chuyển sang `CANCELLED`.
+  * **Hóa đơn `OVERDUE`:** Hóa đơn đã `ISSUED` quá hạn thanh toán mà chưa thanh toán. Có thể chuyển sang `PAID`; nếu Booking bị hủy theo UC-12 thì hệ thống chuyển sang `CANCELLED`.
   * **Hóa đơn `DRAFT` bị hủy:** Customer **hoàn toàn không thấy** hóa đơn đó và không nhận thông báo hủy.
   * Mọi hành động thay đổi trạng thái hóa đơn đều được ghi vào `InvoiceStatusHistory` (Immutable Audit Trail).
 
 ### BR-060: Hủy hóa đơn chưa thanh toán khi Booking bị hủy (Invoice Cancellation on Booking Cancellation)
-* **Mô tả:** Khi LM hủy Booking theo UC-10, hệ thống tự chuyển các hóa đơn chưa thanh toán sang `CANCELLED` trong cùng quy trình hủy; hóa đơn đã `PAID` và biên nhận vẫn được giữ để đối soát.
+* **Mô tả:** Khi LM hủy Booking theo UC-12, hệ thống tự chuyển các hóa đơn chưa thanh toán sang `CANCELLED` trong cùng quy trình hủy; hóa đơn đã `PAID` và biên nhận vẫn được giữ để đối soát.
 * **Chi tiết:** Không có thao tác hủy hóa đơn độc lập trong phạm vi hiện tại. Lý do hủy lấy từ Booking và lịch sử trạng thái hóa đơn được ghi bất biến.
 
 ### BR-061: Quy định Thanh toán Toàn phần (Full Payment Only Policy)
@@ -522,7 +522,7 @@
 
 ### BR-065: Quy định Phân Cấp Cảnh Báo Khẩn Cấp theo Mức Độ Nghiêm Trọng & Thông Báo Cho Khách Hàng (Incident Alert Severity Tiering & Customer Notification Policy)
 * **Mô tả:** Phân cấp cơ chế phát thông báo cảnh báo thời gian thực dựa trên mức độ nghiêm trọng (`severity`) của sự cố và bảo mật nội bộ đối với khách hàng.
-* **Hướng dẫn phân loại mức độ:** [Incident Reporting Manual](incident_manual.md) áp dụng cho UC-55 và UC-56 ở Flow 4.
+* **Hướng dẫn phân loại mức độ:** [Incident Reporting Manual](incident_manual.md) áp dụng cho UC-68 và UC-69 ở Flow 4.
 * **Chi tiết:**
   * **Mọi mức độ (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`):** hệ thống đều sinh bản ghi `Notification` gửi đích danh tới `LOGISTICS_MANAGER`; `FLEET_ROUTE_COORDINATOR` và `TRANSPORT_SPECIALIST` được phân công vào kế hoạch vận chuyển của chuyến (quyết định 20/10). Mức `LOW` không còn là "lưu âm thầm".
   * **Mức ưu tiên:**
@@ -536,12 +536,12 @@
 * **Mô tả:** Quy chuẩn quy trình xử lý chuyển sang lộ trình quay đầu (`RETURN`) khi xảy ra sự cố nghiêm trọng, cơ chế chỉ đạo tạm chờ (`Hold & Wait`) kèm ghi chú của LM và thẩm quyền tự kích hoạt RETURN trực tiếp của LM.
 * **Chi tiết:**
   * **1. Đề xuất RETURN từ Điều phối viên (RC):**
-    * Khi Tài xế (Driver) báo cáo sự cố (UC-55 / UC-56), RC phân tích hiện trường và nhận định sự cố này đáng lo ngại, lộ trình dự phòng `BACKUP` không thể xử lý được, RC gửi yêu cầu kích hoạt `RETURN` lên Quản lý Logistics (LM). Kế hoạch lộ trình RETURN được chuyển sang `RoutePlan.status = PENDING_MANAGER_APPROVAL`.
+    * Khi Tài xế (Driver) báo cáo sự cố (UC-68 / UC-69), RC phân tích hiện trường và nhận định sự cố này đáng lo ngại, lộ trình dự phòng `BACKUP` không thể xử lý được, RC gửi yêu cầu kích hoạt `RETURN` lên Quản lý Logistics (LM). Kế hoạch lộ trình RETURN được chuyển sang `RoutePlan.status = PENDING_MANAGER_APPROVAL`.
   * **2. Quyết định của Logistics Manager (LM):**
     * **Nếu LM Phê duyệt (`APPROVED`):** Tuyến `RETURN` được kích hoạt ngay (`RoutePlan.status = ACTIVE`). Toàn bộ chặng chưa đi của tuyến cũ được đánh dấu `RoutePlanRoute.superseded_at = now()` (chấm dứt hiệu lực theo chuẩn DB v9 mà không cần sửa đổi enum `route_segment_status`), và lộ trình cũ chuyển `RoutePlan.status = CANCELLED`. Bộ hồ sơ `ComplianceDossier (MAIN)` được giữ nguyên, hệ thống tự động khởi tạo hồ sơ bổ sung loại `EXTRA` theo BR-048 (`dossier_type = 'EXTRA'`). Thông báo lộ trình quay đầu được gửi tới Driver và Escort.
     * **Nếu LM Không Phê duyệt (`REJECTED_BY_MANAGER` / Chỉ đạo Chờ):** Kế hoạch RETURN được cập nhật `RoutePlan.status = REJECTED_BY_MANAGER`. LM bắt buộc nhập văn bản chỉ đạo chi tiết vào trường ghi chú `RoutePlan.route_note` (hiển thị trên UI là `LM Note / decision_note`). Hệ thống tự động gửi thông báo trực tiếp tới Driver và Escort (nhúng nội dung `route_note` vào `Notification.message`): **Yêu cầu tạm dừng chờ đợi (Hold & Wait) và nghiêm túc làm theo hướng dẫn trong NOTE do LM ghi cho đến khi có cập nhật mới**.
   * **3. Thẩm quyền Tự kích hoạt RETURN trực tiếp của LM (Direct LM Return Activation):**
-    * Nếu RC không gửi yêu cầu muốn return mà tự bản thân LM nhận thấy nên return (khi tiếp nhận thông báo sự cố qua UC-57), LM có toàn quyền **chủ động tự kích hoạt RETURN ngay lập tức** mà không cần đợi RC gửi đề xuất trước (`RoutePlan.status = ACTIVE`, sinh `ComplianceDossier (EXTRA)`, đánh dấu `RoutePlanRoute.superseded_at = now()`).
+    * Nếu RC không gửi yêu cầu muốn return mà tự bản thân LM nhận thấy nên return (khi tiếp nhận thông báo sự cố qua UC-70), LM có toàn quyền **chủ động tự kích hoạt RETURN ngay lập tức** mà không cần đợi RC gửi đề xuất trước (`RoutePlan.status = ACTIVE`, sinh `ComplianceDossier (EXTRA)`, đánh dấu `RoutePlanRoute.superseded_at = now()`).
 
 ### BR-067: Quy định Quyền Tự Đánh Dấu Đã Xử Lý Sự Cố Tức Thời Tại Hiện Trường của Tổ Lái (On-site Zero-Cost Incident Self-Resolution Policy)
 * **Mô tả:** Cho phép nhân viên hiện trường (Driver và Escort) tự đánh dấu sự cố là đã xử lý xong khi có giải pháp can thiệp tức thời không phát sinh chi phí.
@@ -636,14 +636,14 @@
   * **Độ chính xác Số thập phân:** Tọa độ địa lý khi có giá trị phải lưu trữ kiểu số thực với độ chính xác 4 chữ số thập phân (**`decimal(10,4)`**) theo chuẩn Physical ERD V10 và BR-018.
 
 ### BR-082: Quy định Điều kiện Tiên quyết Bật Vị trí khi Nhận Bàn giao Chặng Đầu (Driver First Leg Pickup Location Sharing Prerequisite)
-* **Nguồn trích xuất từ Code & Biên bản Handover:** `HandoverRecordsController.cs`, `handover.md`, `flow5-be-viec-can-sua-flow3-flow4.md`, `UC-53 ALT-03`, `UC-62`.
+* **Nguồn trích xuất từ Code & Biên bản Handover:** `HandoverRecordsController.cs`, `handover.md`, `flow5-be-viec-can-sua-flow3-flow4.md`, `UC-66 ALT-03`, `UC-72`.
 * **Mô tả:** Ràng buộc an ninh bắt buộc tài xế phải kích hoạt chia sẻ vị trí thực tế trước khi nhận bàn giao ngựa và phương tiện tại điểm xuất phát.
 * **Chi tiết nghiệp vụ:**
   * **Khóa Biên bản PICKUP khi Thiếu Vị trí:** Tại chặng đầu tiên (`PICKUP`), nút bấm tạo hoặc ký biên bản bàn giao của tài xế trên giao diện di động bị khóa cho đến khi thiết bị di động của tài xế cấp quyền và kích hoạt thành công dịch vụ chia sẻ vị trí GPS (`location-sharing`).
   * **Kiểm tra Phương tiện Đang Bận (`VEHICLE_STILL_ON_ANOTHER_TRIP`):** Hệ thống kiểm tra phương tiện được phân công. Nếu xe đó vẫn đang nằm trong một biên bản bàn giao chưa hoàn tất hoặc một chuyến vận chuyển khác chưa đóng, hệ thống chặn tạo biên bản PICKUP với mã lỗi `409 Conflict` (`VEHICLE_STILL_ON_ANOTHER_TRIP`). Điều phối viên (RC) bắt buộc phải giải phóng xe hoặc thực hiện đổi xe qua `PATCH /vehicles` trước khi tài xế có thể tiếp tục.
 
 ### BR-083: Quy định Xác thực Email qua OTP 6 Số khi Cập nhật Hồ sơ (Email Verification on Profile Update)
-* **Mô tả:** Cho phép người dùng (`CUSTOMER` hoặc `EMPLOYEE`) tự thay đổi địa chỉ Email trong trang hồ sơ cá nhân (`UC-05-a`) nhưng bắt buộc xác thực sở hữu Email mới trước khi áp dụng chính thức.
+* **Mô tả:** Cho phép người dùng (`CUSTOMER` hoặc `EMPLOYEE`) tự thay đổi địa chỉ Email trong trang hồ sơ cá nhân (`UC-05`) nhưng bắt buộc xác thực sở hữu Email mới trước khi áp dụng chính thức.
 * **Chi tiết nghiệp vụ:**
   * Khi gửi `email` mới khác email hiện tại qua `PATCH /api/v1/customers/me` hoặc `PATCH /api/v1/employees/me`, hệ thống kiểm tra tính duy nhất của email (`409 EMAIL_ALREADY_EXISTS`), giữ nguyên `Account.email` cũ và lưu email mới vào trạng thái chờ (`pendingEmail` trong Redis), đồng thời lưu các trường hồ sơ khác bình thường.
   * Hệ thống gửi mã **OTP 6 số** (`purpose = EMAIL_CHANGE`, lưu Redis TTL 5 phút, tối đa 5 lần thử sai, cooldown gửi lại 60 giây) tới địa chỉ email mới.

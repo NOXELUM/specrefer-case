@@ -1054,7 +1054,7 @@
 
 # 46. `QuarantineProof`
 
-**Ý nghĩa bảng:** QuarantineProof: Bằng chứng và kết quả kiểm dịch tại trạm BCP do Driver hoặc Escort nộp và Transport Specialist xác minh. Đây là entity riêng cho UC-28a/UC-28b; mọi kết quả đạt, tạm giữ, thất bại hoặc từ chối đều lưu tại đây và không ghi vào trạng thái CDos.
+**Ý nghĩa bảng:** QuarantineProof: Bằng chứng và kết quả kiểm dịch tại trạm BCP do Driver hoặc Escort nộp và Transport Specialist xác minh. Đây là entity riêng cho UC-34/UC-35; mọi kết quả đạt, tạm giữ, thất bại hoặc từ chối đều lưu tại đây và không ghi vào trạng thái CDos.
 
 **Nhiều file:** Các file của proof được lưu ở bảng `ProofAttachment`, không lưu trực tiếp trong bảng này.
 
@@ -1084,7 +1084,7 @@
 
 # 47. `CustomsClearanceProof`
 
-**Ý nghĩa bảng:** CustomsClearanceProof: Bằng chứng và kết quả thông quan hải quan do Driver nộp và Transport Specialist xác minh. Đây là entity riêng cho UC-29a/UC-29b; kết quả thông quan, tạm giữ hoặc từ chối đều lưu tại đây và không ghi vào trạng thái CDos.
+**Ý nghĩa bảng:** CustomsClearanceProof: Bằng chứng và kết quả thông quan hải quan do Driver nộp và Transport Specialist xác minh. Đây là entity riêng cho UC-36/UC-37; kết quả thông quan, tạm giữ hoặc từ chối đều lưu tại đây và không ghi vào trạng thái CDos.
 
 **Nhiều file:** Các file của proof được lưu ở bảng `ProofAttachment`, không lưu trực tiếp trong bảng này.
 

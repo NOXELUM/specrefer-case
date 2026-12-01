@@ -45,8 +45,8 @@
     - **Logistics Manager** (`LOGISTICS_MANAGER` - Trần Anh Tuấn) $\rightarrow$ Trang quản lý Logistics (Bảng điều phối tổng thể, phê duyệt yêu cầu & quản lý nhân sự)
     - **Transport Specialist** (`TRANSPORT_SPECIALIST` - Lê Minh Hương) $\rightarrow$ Trang quản lý Thủ tục & Kiểm dịch (Quản lý hồ sơ pháp lý & kiểm dịch)
     - **Fleet & Route Coordinator** (`FLEET_ROUTE_COORDINATOR` - Phạm Hoàng Nam) $\rightarrow$ Trang điều phối Đội xe & Lộ trình (Lập lộ trình & điều phối phương tiện)
-    - **Driver** (`DRIVER` - Nguyễn Văn Hùng) $\rightarrow$ Trang tác nghiệp Tài xế trên trình duyệt di động (Xem chặng hành trình [UC-49], bật chia sẻ GPS [UC-53], ký biên bản bàn giao [UC-62] và báo cáo sự cố [UC-55])
-    - **Escort** (`ESCORT` - Đặng Thái Bình) $\rightarrow$ Trang nhật ký Nhân viên đi kèm trên trình duyệt di động (Xem chặng [UC-49], ghi nhật ký sức khỏe ngựa [UC-51], ký bàn giao [UC-62] và báo cáo sự cố y tế [UC-56])
+    - **Driver** (`DRIVER` - Nguyễn Văn Hùng) $\rightarrow$ Trang tác nghiệp Tài xế trên trình duyệt di động (Xem chặng hành trình [UC-63], bật chia sẻ GPS [UC-66], ký biên bản bàn giao [UC-72] và báo cáo sự cố [UC-68])
+    - **Escort** (`ESCORT` - Đặng Thái Bình) $\rightarrow$ Trang nhật ký Nhân viên đi kèm trên trình duyệt di động (Xem chặng [UC-63], ghi nhật ký sức khỏe ngựa [UC-64], ký bàn giao [UC-72] và báo cáo sự cố y tế [UC-69])
 12. Hệ thống hiển thị thông báo "Login successful. Welcome back!" và tải dữ liệu bảng điều khiển tương ứng (BR-005).
 
 ### Alternative Flow
