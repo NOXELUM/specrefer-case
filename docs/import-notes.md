@@ -26,6 +26,7 @@
 | — | `specs/requirements/` | 0 (nguồn không có tài liệu requirement riêng) |
 
 Tổng: 107 file (118 lúc import, bỏ 11 file business-rules ngày 2026-12-01).
+Hiện tại (nhánh `fill-ids`): 86 file, xem mục "Sau import: thu phạm vi flow 1–4 và đánh lại ID" bên dưới.
 
 ## Quyết định
 
@@ -34,6 +35,7 @@ Tổng: 107 file (118 lúc import, bỏ 11 file business-rules ngày 2026-12-01)
   `specs/use-cases/use-case-details/flow1/` như các file flow1 khác; bỏ bản ở gốc nguồn
   `UC-07-create-transport-booking.md` (373 dòng). Lý do: theo xác nhận của chủ tài liệu.
   - Quyết định trước đó (đã thay thế): giữ bản 373 dòng ở `specs/use-cases/`, bỏ bản flow1.
+  - Sau khi đánh lại ID (commit `b006f12`): file này là `UC-08-create-transport-booking.md`.
 - **UC-50**: giữ `use-case-details/flow4/NOT_USE_UC-50-update-leg-status.md`, nguyên tên và đường dẫn,
   vì 6 file khác trong import còn nhắc tới UC-50: `usecase-catalog.md`, `usecase-catalog-english.md`,
   `UC-49-view-transport-progress.md`, `UC-53-track-realtime-location.md`, `api/flow4.md`,
@@ -51,6 +53,119 @@ Tổng: 107 file (118 lúc import, bỏ 11 file business-rules ngày 2026-12-01)
   `price-list.md` (api/flow6.md), `Role_Permission_Matrix_And_RACI.md` (api/flow5.md, api/flow6.md),
   `VEHICLE_REPLACEMENT_MID_TRIP_FLOW.md` (UC-61-b, api/incident-severity-cancel-vehicle-lock.md,
   api/route-plan-change-vehicles.md).
+
+## Sau import: thu phạm vi flow 1–4 và đánh lại ID
+
+### Commit của nhóm trên `import-pool` (2026-12-01)
+
+| Commit | Nội dung |
+|---|---|
+| `f70545c` | Gộp và dọn API flow 1–4. Xóa `api/flow5.md`, `api/flow6.md`, `incident-severity-cancel-vehicle-lock.md`, `route-plan-change-vehicles.md`, `be-thay-doi-04-11-cho-fe.md`, `datetime-utc-convention.md`, `dossier-template-recommendation.md`, `flow5-be-viec-can-sua-flow3-flow4.md`. `specs/api/` còn 4 file. |
+| `40d06d9` | Thu phạm vi về flow 1–4. Chuyển 15 UC từ flow5/flow6 vào flow1–4 (hóa đơn → flow1, bảng giá → flow2, sự cố/chi phí khẩn cấp/đổi xe → flow3, báo sự cố/cảnh báo/bàn giao → flow4). Xóa `flow5-tom-tat-use-case.md`, UC-63…66, UC-71…75, UC-77 (flow6) và `flow7/AI-001.md`. |
+| `b006f12` | Đánh lại UC liên tục `UC-01`…`UC-72` theo thứ tự flow (flow1 = 01–21, flow2 = 22–41, flow3 = 42–62, flow4 = 63–72), bỏ hậu tố a/b. Sửa tham chiếu trong catalog, API, business-rules, overview, data dictionary. |
+
+### Nhánh `fill-ids` (tạo từ `b006f12`)
+
+- `NOT_USE_UC-50-update-leg-status.md` chuyển ra `archive/` (ngoài `specs/`), vì UC-50 nay là `UC-50-cancel-draft-route-plan`.
+- Thêm ID vào H1 của 5 file chưa có ID (giữ tên file vì đang được nhắc/link: `overall.md` trong 5 UC và `memo.md`,
+  link `(incident_manual.md)` ở `business-rules.md`):
+
+  | File | ID |
+  |---|---|
+  | `00-overview/overall.md` | `OV-01` |
+  | `00-overview/personas.md` | `OV-02` |
+  | `00-overview/entities.md` | `OV-03` |
+  | `00-overview/memo.md` | `OV-04` |
+  | `business-rules/incident_manual.md` | `MAN-01` |
+
+- `tools/check_links.py` lấy ID từ heading có sẵn, không đặt ID cho cả file chứa:
+  - File đơn (UC, OV, MAN): ID ở đầu H1. Riêng UC: tên file phải bắt đầu bằng ID.
+  - `business-rules.md`: ID con `BR-…` từ heading `### BR-…:` (73, gồm `BR-BOOKING-02`).
+  - `api/flow*.md`: ID con `API-<mã>` từ heading `###`/`####` hoặc cột đầu bảng endpoint (175; `K3`, `U2b`, `V5` chỉ có dòng bảng).
+  - Data dictionary v10: ID con `ENT-<tên bảng>` từ heading `` # n. `Bảng` `` (58).
+  - Không quét: 2 file catalog UC, file `.dbml`. Front matter chỉ dùng cho `links:`, không bắt buộc.
+  - Endpoint nhắc trong văn bản nhưng không có mã (uploads, notifications, `compliance-dossier/preview`) không có ID; link tới mã cha.
+  - Kết quả trên `fill-ids`: 77 tài liệu, 306 ID con, 0 lỗi. Danh sách đầy đủ: [docs/inventory.md](inventory.md).
+- Còn nhắc nhưng không có định nghĩa: `BR-PL-01`…`BR-PL-04` (UC-40), `BR-PL-05` (UC-41); định nghĩa cũ nằm trong `price-list.md` đã bỏ.
+
+### Ánh xạ UC cũ → mới
+
+ID cũ là ID lúc import (trước `b006f12`); cột Flow là thư mục trước khi đánh lại.
+
+| ID mới | ID cũ | Flow | File hiện tại |
+|---|---|---|---|
+| UC-01 | UC-01 | flow1 | `UC-01-register-customer-account.md` |
+| UC-02 | UC-02 | flow1 | `UC-02-login-and-authorization.md` |
+| UC-03 | UC-03 | flow1 | `UC-03-forgot-reset-password.md` |
+| UC-04 | UC-04 | flow1 | `UC-04-change-password.md` |
+| UC-05 | UC-05-a | flow1 | `UC-05-update-profile.md` |
+| UC-06 | UC-05-b | flow1 | `UC-06-manage-user-accounts.md` |
+| UC-07 | UC-06 | flow1 | `UC-07-logout.md` |
+| UC-08 | UC-07 | flow1 | `UC-08-create-transport-booking.md` |
+| UC-09 | UC-08-a | flow1 | `UC-09-manage-owned-horses.md` |
+| UC-10 | UC-08-b | flow1 | `UC-10-manage-booking-horses.md` |
+| UC-11 | UC-09 | flow1 | `UC-11-update-transport-booking.md` |
+| UC-12 | UC-10 | flow1 | `UC-12-cancel-transport-booking.md` |
+| UC-13 | UC-11 | flow1 | `UC-13-view-transport-bookings-list.md` |
+| UC-14 | UC-12 | flow1 | `UC-14-view-transport-booking-details.md` |
+| UC-15 | UC-13 | flow1 | `UC-15-approve-transport-booking.md` |
+| UC-16 | UC-14 | flow1 | `UC-16-reject-transport-booking.md` |
+| UC-17 | UC-15 | flow1 | `UC-17-view-booking-status-history.md` |
+| UC-18 | UC-67 | flow1 (trước đó flow6) | `UC-18-create-invoice.md` |
+| UC-19 | UC-68 | flow1 (trước đó flow6) | `UC-19-issue-invoice.md` |
+| UC-20 | UC-69 | flow1 (trước đó flow6) | `UC-20-view-invoice.md` |
+| UC-21 | UC-70 | flow1 (trước đó flow6) | `UC-21-record-payment.md` |
+| UC-22 | UC-16 | flow2 | `UC-22-manage-regulatory-catalog.md` |
+| UC-23 | UC-17 | flow2 | `UC-23-manage-document-templates.md` |
+| UC-24 | UC-18 | flow2 | `UC-24-apply-document-template-to-booking.md` |
+| UC-25 | UC-19 | flow2 | `UC-25-manage-route-legal-requirements.md` |
+| UC-26 | UC-20 | flow2 | `UC-26-view-booking-legal-dossier.md` |
+| UC-27 | UC-21 | flow2 | `UC-27-upload-legal-medical-documents.md` |
+| UC-28 | UC-22 | flow2 | `UC-28-update-replace-uploaded-documents.md` |
+| UC-29 | UC-23 | flow2 | `UC-29-verify-approve-document.md` |
+| UC-30 | UC-24 | flow2 | `UC-30-request-document-revision.md` |
+| UC-31 | UC-25 | flow2 | `UC-31-request-missing-documents.md` |
+| UC-32 | UC-26 | flow2 | `UC-32-record-dossier-submission-to-authorities.md` |
+| UC-33 | UC-27 | flow2 | `UC-33-update-authority-review-result.md` |
+| UC-34 | UC-28a | flow2 | `UC-34-submit-bcp-quarantine-inspection-proof.md` |
+| UC-35 | UC-28b | flow2 | `UC-35-verify-record-quarantine-inspection-result.md` |
+| UC-36 | UC-29a | flow2 | `UC-36-submit-customs-clearance-proof.md` |
+| UC-37 | UC-29b | flow2 | `UC-37-verify-record-customs-clearance-result.md` |
+| UC-38 | UC-30 | flow2 | `UC-38-track-dossier-completion-progress.md` |
+| UC-39 | UC-31 | flow2 | `UC-39-view-dossier-audit-history.md` |
+| UC-40 | UC-78 | flow2 (trước đó flow6) | `UC-40-manage-price-list.md` |
+| UC-41 | UC-79 | flow2 (trước đó flow6) | `UC-41-manage-price-list-item.md` |
+| UC-42 | UC-32 | flow3 | `UC-42-view-approved-transport-bookings.md` |
+| UC-43 | UC-33 | flow3 | `UC-43-create-route-plan.md` |
+| UC-44 | UC-34 | flow3 | `UC-44-create-overall-transport-plan.md` |
+| UC-45 | UC-35 | flow3 | `UC-45-edit-overall-transport-plan.md` |
+| UC-46 | UC-36 | flow3 | `UC-46-assign-personnel.md` |
+| UC-47 | UC-37 | flow3 | `UC-47-manage-contingency-route-plans.md` |
+| UC-48 | UC-38 | flow3 | `UC-48-view-route-plan.md` |
+| UC-49 | UC-39 | flow3 | `UC-49-update-route-plan.md` |
+| UC-50 | UC-40 | flow3 | `UC-50-cancel-draft-route-plan.md` |
+| UC-51 | UC-41 | flow3 | `UC-51-manage-transport-providers.md` |
+| UC-52 | UC-42 | flow3 | `UC-52-select-outsource-transport-services.md` |
+| UC-53 | UC-43 | flow3 | `UC-53-view-specialized-vehicles.md` |
+| UC-54 | UC-44 | flow3 | `UC-54-add-specialized-vehicle.md` |
+| UC-55 | UC-45 | flow3 | `UC-55-update-vehicle-information.md` |
+| UC-56 | UC-46 | flow3 | `UC-56-update-vehicle-status.md` |
+| UC-57 | UC-47 | flow3 | `UC-57-approve-route-plan-before-departure.md` |
+| UC-58 | UC-48 | flow3 | `UC-58-approve-route-plan-change-during-transit.md` |
+| UC-59 | UC-58 | flow3 (trước đó flow5) | `UC-59-manual-route-decision-incident.md` |
+| UC-60 | UC-59 | flow3 (trước đó flow5) | `UC-60-submit-emergency-cost-request.md` |
+| UC-61 | UC-61-a | flow3 (trước đó flow5) | `UC-61-approve-emergency-cost.md` |
+| UC-62 | UC-61-b | flow3 (trước đó flow5) | `UC-62-change-vehicle-mid-trip.md` |
+| UC-63 | UC-49 | flow4 | `UC-63-view-transport-progress.md` |
+| UC-64 | UC-51 | flow4 | `UC-64-record-horse-health-log.md` |
+| UC-65 | UC-52 | flow4 | `UC-65-add-horse-condition-notes-and-photos.md` |
+| UC-66 | UC-53 | flow4 | `UC-66-track-realtime-location.md` |
+| UC-67 | UC-54 | flow4 | `UC-67-view-horse-health-status.md` |
+| UC-68 | UC-55 | flow4 (trước đó flow5) | `UC-68-report-vehicle-traffic-incident.md` |
+| UC-69 | UC-56 | flow4 (trước đó flow5) | `UC-69-report-horse-health-incident.md` |
+| UC-70 | UC-57 | flow4 (trước đó flow5) | `UC-70-receive-emergency-alerts.md` |
+| UC-71 | UC-60 | flow4 (trước đó flow5) | `UC-71-record-emergency-cost-utilization.md` |
+| UC-72 | UC-62 | flow4 (trước đó flow6) | `UC-72-process-final-handover-record.md` |
 
 ## File đã bỏ và lý do
 
