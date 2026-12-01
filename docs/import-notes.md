@@ -1,0 +1,73 @@
+# Ghi chú import case specs (Pegaxus)
+
+## Nguồn
+
+- Thư mục nguồn: `pegaxus-document` (bản cục bộ của nhóm, chỉ đọc).
+- Commit nguồn: `d2a8c28da728cbc52ae2da75748f0d16736b5f1c`, ngày `2026-11-11T15:25:47+07:00`.
+- File được chép từ **working tree** của nguồn tại ngày import (2026-12-01), không phải từ HEAD:
+  - 169 file khác HEAD **chỉ ở ký tự xuống dòng** (CRLF/LF); `git diff --ignore-cr-at-eol` rỗng.
+  - `UC-07-create-transport-booking.md` ở gốc nguồn **chưa được commit** (untracked).
+- Bản lưu trữ đầy đủ, chưa anonymize: nhánh `source-full`, thư mục `source/pegaxus-document/`
+  (232 file; bỏ `.git`, `.vscode`, `.gitignore`). Không merge nhánh đó.
+- Nội dung file trong `specs/` được chép nguyên byte; thay đổi duy nhất sau đó là commit `anon:`.
+
+## Ánh xạ
+
+| Nguồn | Đích | Số file |
+|---|---|---|
+| `overview/*` | `specs/00-overview/` | 4 |
+| `business/*.md` (trừ `estimate.md`) | `specs/business-rules/` | 11 |
+| `Backend.Everything/BOOKING_CANCELLATION_CASCADE.md`, `VEHICLE_REPLACEMENT_MID_TRIP_FLOW.md` | `specs/business-rules/` | 2 |
+| `use-case/usecase-catalog.md`, `usecase-catalog-english.md` | `specs/use-cases/` | 2 |
+| `use-case/use-case-details/flow1..7/` (trừ UC-07 bản cũ) | `specs/use-cases/use-case-details/` | 84 |
+| `UC-07-create-transport-booking.md` (gốc nguồn) | `specs/use-cases/` | 1 |
+| `api-contract/*.md` | `specs/api/` | 12 |
+| `dbdiagram/racehorse_transport_physical_erd_final_v10.dbml` | `specs/entities/` | 1 |
+| `dbdiagram/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md` | `specs/entities/dictionaryDB-Pegaxus/` | 1 |
+| — | `specs/requirements/` | 0 (nguồn không có tài liệu requirement riêng) |
+
+Tổng: 118 file.
+
+## Quyết định
+
+- **UC-07**: giữ bản mới (373 dòng, gốc nguồn) tại `specs/use-cases/UC-07-create-transport-booking.md`.
+  Không chép bản cũ `use-case/use-case-details/flow1/UC-07-create-transport-booking.md` (105 dòng).
+- **UC-50**: giữ `use-case-details/flow4/NOT_USE_UC-50-update-leg-status.md`, nguyên tên và đường dẫn,
+  vì 6 file khác trong import còn nhắc tới UC-50: `usecase-catalog.md`, `usecase-catalog-english.md`,
+  `UC-49-view-transport-progress.md`, `UC-53-track-realtime-location.md`, `api/flow4.md`,
+  `business-rules/Role_Permission_Matrix_And_RACI.md`.
+
+## File đã bỏ (116) và lý do
+
+| File | Lý do |
+|---|---|
+| `use-case/use-case-details/flow1/UC-07-create-transport-booking.md` | Bản cũ của UC-07, thay bằng bản mới |
+| `business/estimate.md` | Trùng nội dung với `estimate.md` (ước lượng công việc, không phải spec) |
+| `estimate.md` | Ước lượng công việc, không phải spec |
+| `business/process-human-only.docx` | File nhị phân |
+| `business/state-machine/*.png` (12 file: authority-submission, booking-status, claim, compliance-document, dossier-requirement, emergency-receipt, handover, incident, route-plan, segment, transport-plan, transport-status) | Ảnh; thư mục không có md |
+| `api-contract/1792946129070_…_0ef9cca3d257f2f9e268669837e6714c.jpg` | Ảnh |
+| `api-contract/validation-limits.json` | Không phải md |
+| `dbdiagram/racehorse_transport_physical_erd_final_v2.dbml` … `_v9.dbml` (8 file) | Chỉ giữ v10 |
+| `dbdiagram/racehorse_transport_physical_erd_final_v2.dbdiagram` | File cấu hình view rỗng, không phải v10 |
+| `dbdiagram/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v5.md` | Chỉ giữ v10 |
+| `dbdiagram/Conceptual/Pegaxus_Conceptual_ERD_v2.drawio` | ERD conceptual v2, không phải v10 |
+| `dbdiagram/Conceptual/Pegaxus_Conceptual_ERD_v2.xml` | Trùng nội dung với file `.drawio` |
+| `screen/` (17 file: `flow2-frontend-task-assignment.md`, `flow2-screen-data-llm-only`, `flow2-screen-inventory.md`, `flow3-frontend-task-assignment.md`, `flow3-screen-inventory.md`, `flow4-flow62-screen-inventory.md`, `flow4-frontend-task-assignment.md`, `flow4-screen-inventory.md` (rỗng), `flow5-frontend-task-assignment.md`, `flow5-screen-inventory.md`, `flow6-frontend-task-assignment.md`, `flow6-screen-inventory.md`, `PLAYWRIGHT-DEMO.md`, `PLAYWRIGHT.md`, `price-list-frontend-task-assignment.md`, `price-list-screen.md`, `update-2026-10-27-frontend-task-assignment.md`) | Màn hình / task FE, ngoài phạm vi thí nghiệm |
+| `data/` (6 file: `README.md`, `compliance_requirements_master_json.md`, `locations.json`, `locations-camelcase.json`, `locations-300-backup.json`, `locations-camelcase-300-backup.json`) | Dữ liệu seed, không phải spec |
+| `Backend.Everything/clear-flow/` (10 file: `BACKGROUND_JOBS.md`, `COST_ESTIMATION_PROPOSAL.md`, `E2E_FLOW_GUIDE.md`, `EMAIL_SYSTEM.md`, `GEOFENCE_RADIUS_CHECK.md`, `GOOGLE_LOGIN_FLOW.md`, `SEPAY_IPN_FLOW.md`, `SEPAY_PAYMENT_IMPLEMENTATION_SPEC.md`, `SEPAY_PAYMENT_INTEGRATION.md`, `SIGNALR_NOTIFICATION.md`) | Chi tiết triển khai BE |
+| `Backend.Everything/fix-bug/` (4 file: `FE_API_CHANGES_2026-10-18.md`, `flow5-be-viec-can-sua-flow3-flow4.md`, `HUY_WORK_LOG_2026-10-16.md`, `VALIDATION_UX_AUDIT.md`) | Nhật ký sửa lỗi BE |
+| `Backend.Everything/tasks/` (2 file: `task-flow3-backend-dotnet.md`, `task-flow4-backend-dotnet.md`) | Phân task BE |
+| `handover.md` | Biên bản bàn giao validation, không lấy theo quyết định |
+| `BE-handover.md` | Biên bản bàn giao BE |
+| `fe-fix-transport-audit-schema.md` | Hướng dẫn sửa lỗi FE |
+| `alignment.md` | Báo cáo kiểm toán FE/BE so với tài liệu |
+| `202610161705handover.md`, `20261061705handover.md` | Rà soát enum DB v8→v9; hai file trùng nhau |
+| `caythumuc.txt` | Cây thư mục, không phải spec |
+| `present.md` | Tài liệu thuyết trình |
+| `demo-checklist-horse-left-behind.md` | Checklist demo |
+| `swp391-pegaxus-deprecated/` (29 file) | Tài liệu cũ, đã deprecated |
+| `template/` (4 file: `template-SystemTest.md`, `template-TDD.md`, `template-UnitTest.md`, `template-US.md`) | Khuôn mẫu |
+| `report/Copy of Template0_AI Usage Report.xlsx` | Báo cáo, file nhị phân |
+| `README.md`, `LICENSE` | File meta của repo nguồn (có trong `source-full`) |
+| `.gitignore`, `.vscode/settings.json` | Cấu hình repo/editor của nguồn |

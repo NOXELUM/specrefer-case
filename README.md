@@ -1,5 +1,8 @@
 # specrefer-case
 
+Nhánh `import-pool`: tài liệu đặc tả Pegaxus (vận chuyển ngựa đua) được import vào `specs/`.
+Nguồn, ánh xạ, file đã bỏ và các quyết định: xem [docs/import-notes.md](docs/import-notes.md).
+
 Kho đặc tả dùng làm **case study** cho đề tài SpecRefer (NCKH FU HCM SRC 2026).
 Miền: quản lý trung tâm thể thao (đặt sân, lớp học, hội viên, báo cáo).
 
