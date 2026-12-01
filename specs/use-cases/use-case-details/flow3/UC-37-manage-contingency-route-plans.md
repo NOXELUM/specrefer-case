@@ -38,8 +38,8 @@
    - Các chặng trước điểm rẽ nhánh giữ nguyên thuộc tính của tuyến chính (`routeType = PRIMARY`).
    - Các chặng thay thế từ điểm rẽ nhánh được đánh dấu `routeType = BACKUP`.
 5. Coordinator nhấn "Lưu Lộ trình Dự phòng".
-6. Hệ thống kiểm tra tính hợp lệ (điểm neo đầu/cuối, tính liên tục của tọa độ) và lưu `RoutePlan` mới vào CSDL ở trạng thái `DRAFT` (hoặc gắn các segment `BACKUP`).
-7. Hệ thống tự động gửi thông báo cho Transport Specialist (TS) để kiểm tra sẵn các loại giấy tờ pháp lý cần thiết cho tuyến dự phòng (S7 trong quy trình nghiệp vụ).
+6. Hệ thống kiểm tra tính hợp lệ (điểm neo đầu/cuối, tính liên tục của tọa độ) và lưu `RoutePlan` mới vào CSDL ở trạng thái `DRAFT` (gắn các segment `BACKUP`).
+7. Theo quy tắc BR-048, lộ trình dự phòng `BACKUP` **dùng chung hồ sơ `MAIN`** của chuyến đi và **không làm thay đổi trạng thái `ComplianceDossier`**, không yêu cầu TS thẩm định lại hồ sơ; các `BACKUP` đang `DRAFT` sẽ tự động được chuyển `CONFIRMED` cùng lúc khi `RoutePlan` chính (`PRIMARY`) đạt `CONFIRMED` ở `RP7` (nếu `BACKUP` được lập sau khi `PRIMARY` đã `CONFIRMED`, TS xác nhận qua `RP7` cho riêng `BACKUP` mà không đụng `ComplianceDossier`).
 
 ### Alternative Flow
 
@@ -62,10 +62,10 @@
 - **When**: Coordinator tạo lộ trình dự phòng chọn cửa khẩu Dunkirk làm tuyến thay thế từ điểm rẽ nhánh (branch location) và nhấn Lưu.
 - **Then**: Hệ thống lưu thành công `RoutePlan` dự phòng có cùng điểm xuất phát (Paris) và điểm đích (London), các chặng thay thế có `routeType = BACKUP`. Hệ thống gửi thông báo cho TS rà soát hồ sơ pháp lý dự phòng.
 
-### AC-002: TS lập sẵn giấy tờ cho cả tuyến chính và tuyến dự phòng
-- **Given**: Lộ trình dự phòng được tạo thành công.
-- **When**: TS chuẩn bị bộ hồ sơ (`ComplianceDossier`).
-- **Then**: Bộ hồ sơ tự động bao gồm phần giấy tờ chung + phần riêng cho tuyến chính + phần riêng cho tuyến dự phòng (S7 trong quy trình nghiệp vụ).
+### AC-002: Lộ trình dự phòng dùng chung hồ sơ chính (MAIN) và đồng bộ trạng thái
+- **Given**: Lộ trình dự phòng `BACKUP` được tạo thành công ở trạng thái `DRAFT`.
+- **When**: TS xác nhận tính khả thi pháp lý cho `RoutePlan` chính (`PRIMARY`) qua `RP7` (hoặc gọi `RP7` cho `BACKUP` nếu lập sau).
+- **Then**: Các `BACKUP` chuyển sang `CONFIRMED` cùng `PRIMARY`, dùng chung `ComplianceDossier` `MAIN` và không tạo hồ sơ `EXTRA` hay đưa `ComplianceDossier` quay lại `DRAFT`.
 
 ## References
 

@@ -98,27 +98,30 @@
 | **ComplianceRequirement** | - | - | R.A | CRUD.A | - | - | - |
 | **DossierTemplate** | - | - | R.A | CRUD.A | - | - | - |
 | **ComplianceDossier** | - | R.O | R.A | CRU.A | - | - | - |
-| **DossierRequirement** | - | R.O | R.A | CRU.A | - | - | - |
-| **ComplianceDocument** | - | CRU.O | R.A | CRU.A | - | - | - |
+| **DossierRequirement** | - | R.O | R.A | CRUD.A | - | - | - |
+| **ComplianceDocument** | - | CRU.O | R.A | R.A | - | - | - |
 | **DocumentReview** | - | R.O | R.A | CR.A | - | - | - |
-| **DocumentRequest** | - | R.O, U.P | R.A | CRU.A | - | - | - |
+| **DocumentRequest** | - | R.O | R.A | CRU.A | - | - | - |
 | **AuthoritySubmission** | - | R.O | R.A | CRU.A | - | - | - |
+| **QuarantineProof** | - | R.O | R.A | RU.A | - | CR.P | CR.P |
+| **CustomsClearanceProof** | - | R.O | R.A | RU.A | - | CR.P | - |
 
 #### 💡 Ghi chú giải thích nghiệp vụ Flow 2:
 
 - **ComplianceRequirement & DossierTemplate (Danh mục quy định & Bộ hồ sơ mẫu)**:
-  - TS có toàn quyền `CRUD.A` để tạo, cập nhật, xem và xóa các quy định pháp lý, kiểm dịch hải quan và bộ mẫu giấy tờ (UC-16, UC-17). LM có quyền xem `R.A` để giám sát.
+  - TS có toàn quyền `CRUD.A` để tạo, cập nhật, xem và xóa mềm các quy định pháp lý, kiểm dịch hải quan và bộ mẫu giấy tờ (UC-16, UC-17). LM có quyền xem `R.A` để giám sát.
 - **ComplianceDossier & DossierRequirement (Hồ sơ chuyến đi & Yêu cầu giấy tờ)**:
-  - TS thực hiện `CRU.A` khi áp dụng mẫu cho chuyến đi (UC-18), bổ sung các giấy tờ đặc thù của tuyến/chuyến (UC-19) và theo dõi tiến độ (UC-30, UC-31). `ComplianceDossier` tuyệt đối không được chuyển ngược trạng thái về `DRAFT`. Khi chuyến đi phát sinh sự cố quay đầu (`RETURN`), hệ thống tự động sinh thêm hồ sơ bổ sung loại `EXTRA` (BR-048) để tiến hành xét duyệt và kiểm tra hồ sơ đồng thời `MAIN + EXTRA`, TS không can thiệp sửa đổi trực tiếp trên hồ sơ cũ.
-  - CUS có quyền `R.O` để xem checklist tình trạng hồ sơ chuyến vận chuyển của mình (UC-20).
+  - TS thực hiện `CRU.A` trên `ComplianceDossier` (khởi tạo ở UC-18, chuyển sẵn sàng nộp ở UC-23, theo dõi tiến độ/lịch sử ở UC-30, UC-31) và `CRUD.A` trên `DossierRequirement` (thêm/sửa/miễn trừ/xóa mềm mục tùy chọn ở UC-19). `ComplianceDossier` tuyệt đối không được chuyển ngược trạng thái về `DRAFT`. Lộ trình dự phòng `BACKUP` dùng chung hồ sơ `MAIN`; chỉ khi chuyến đi phát sinh sự cố quay đầu (`RETURN`), hệ thống tự động sinh thêm hồ sơ bổ sung loại `EXTRA` (BR-048) để xét duyệt song song `MAIN + EXTRA`.
+  - CUS có quyền `R.O` để xem checklist tình trạng hồ sơ chuyến vận chuyển của mình (UC-20; ẩn hồ sơ `DRAFT`).
 - **ComplianceDocument (Giấy tờ do khách hàng cung cấp)**:
-  - CUS được `CRU.O` để tải lên (UC-21 - hỗ trợ đính kèm nhiều tệp/ảnh rời trong 1 DocumentVersion theo BR-039) hoặc cập nhật/thay thế giấy tờ mới khi file bị sai/hết hạn (UC-22 - cập nhật đè tại chỗ khi chưa duyệt theo BR-040) cho các chuyến đi của mình.
-  - TS có quyền `CRU.A` để kiểm tra, xác nhận hoặc quản lý tệp đính kèm.
+  - CUS là vai trò **duy nhất** được `CRU.O` để tải lên (UC-21 - hỗ trợ đính kèm nhiều tệp/ảnh rời trong 1 DocumentVersion theo BR-039) hoặc cập nhật/thay thế giấy tờ mới khi file bị sai/hết hạn (UC-22 - cập nhật đè tại chỗ khi chưa duyệt theo BR-040) cho các chuyến đi của mình.
+  - TS **không được nộp/sửa giấy tờ thay Customer** (chỉ có quyền đọc `R.A` để thẩm định và tạo `DocumentReview` / `DocumentRequest`).
 - **DocumentReview & DocumentRequest (Kiểm duyệt & Yêu cầu bổ sung)**:
-  - TS ghi nhận đánh giá hợp lệ (`CR.A` - UC-23) hoặc phát yêu cầu chỉnh sửa/bổ sung giấy tờ (`CRU.A` - UC-24, UC-25).
-  - CUS xem kết quả kiểm duyệt (`R.O`) và cập nhật trạng thái xử lý (`U.P`) khi cung cấp lại giấy tờ theo yêu cầu.
-- **AuthoritySubmission (Nộp hồ sơ cho cơ quan thẩm quyền)**:
-  - TS có quyền `CRU.A` ghi nhận nộp hồ sơ tới Hải quan/Kiểm dịch (UC-26) và cập nhật kết quả xét duyệt, thông quan (UC-27, UC-28b, UC-29b). CUS và LM xem kết quả ở mức `R.O` và `R.A`.
+  - TS ghi nhận đánh giá bất biến (`CR.A` - UC-23, không có thu hồi/sửa xóa) hoặc phát yêu cầu chỉnh sửa/bổ sung giấy tờ (`CRU.A` - UC-24, UC-25).
+  - CUS xem kết quả kiểm duyệt (`R.O`) và xem yêu cầu bổ sung (`R.O`; trạng thái `DocumentRequest` tự động chuyển `FULFILLED` khi CUS tải lên phiên bản mới qua UC-22).
+- **AuthoritySubmission, QuarantineProof & CustomsClearanceProof (Cơ quan chức năng, Kiểm dịch BCP & Hải quan)**:
+  - TS có quyền `CRU.A` ghi nhận nộp hồ sơ tới Hải quan/Kiểm dịch và cập nhật kết quả xét duyệt (UC-26, UC-27). CUS và LM xem kết quả ở mức `R.O` và `R.A`.
+  - DRV và ESC nộp nhanh bằng chứng kiểm dịch tại BCP (`CR.P` trên `QuarantineProof`, UC-28a); DRV nộp nhanh bằng chứng thông quan hải quan (`CR.P` trên `CustomsClearanceProof`, UC-29a) cho chuyến được phân công. TS thẩm định, xác minh và chốt bất biến (`RU.A`, UC-28b, UC-29b). LM có quyền xem `R.A`.
 
 ### 🚚 BẢNG PHÂN QUYỀN FLOW 3: LẬP KẾ HOẠCH LỘ TRÌNH & ĐIỀU PHỐI PHƯƠNG TIỆN
 
@@ -266,7 +269,7 @@
 | **UC-16** | Quản lý danh mục quy định | - | I | A/R | - | - | - | SYS: - |
 | **UC-17** | Quản lý các bộ hồ sơ mẫu | - | I | A/R | - | - | - | SYS: - |
 | **UC-18** | Áp dụng bộ hồ sơ mẫu cho chuyến vận chuyển | I | I | A/R | I | - | - | SYS: - |
-| **UC-19** | Quản lý bộ hồ sơ pháp lý của tuyến vận chuyển | I | I | A/R | C | - | - | SYS: - |
+| **UC-19** | Quản lý danh sách giấy tờ của hồ sơ chuyến đi | I | I | A/R | - | - | - | SYS: - |
 | **UC-20** | Xem bộ hồ sơ pháp lý của chuyến vận chuyển | R (Own) | R | A/R | I | - | - | SYS: - |
 | **UC-21** | Tải lên giấy tờ pháp lý / y tế | R/A | I | C (Reviewer) | - | - | - | SYS: - |
 | **UC-22** | Cập nhật hoặc thay thế giấy tờ đã tải lên | R/A | I | C | - | - | - | SYS: - |
@@ -276,11 +279,11 @@
 | **UC-26** | Ghi nhận nộp bộ hồ sơ tới cơ quan chức năng | I | I | A/R | I | - | - | SYS: - |
 | **UC-27** | Cập nhật kết quả xét duyệt hồ sơ | I | I | A/R | I | - | - | SYS: - |
 | **UC-28a** | Nộp nhanh bằng chứng kiểm dịch tại trạm | - | I | C | - | R | R | SYS: - |
-| **UC-28b** | Phê duyệt & Chốt bản ghi kiểm dịch | I | I | A/R | I | I | I | SYS: - |
+| **UC-28b** | Phê duyệt & Chốt bản ghi kiểm dịch | - | I | A/R | I | I | I | SYS: - (Customer xem tham chiếu qua Flow 2/Flow 5) |
 | **UC-29a** | Nộp nhanh bằng chứng thông quan hải quan | - | I | C | - | R | - | SYS: - |
-| **UC-29b** | Phê duyệt & Chốt bản ghi thông quan | I | I | A/R | I | I | - | SYS: - |
-| **UC-30** | Theo dõi tiến độ hoàn thiện hồ sơ | I | R | A/R | I | - | - | SYS: - |
-| **UC-31** | Xem lịch sử xử lý hồ sơ | R (Own) | R | A/R | I | - | - | SYS: - |
+| **UC-29b** | Phê duyệt & Chốt bản ghi thông quan | - | I | A/R | I | I | - | SYS: - (Customer xem tham chiếu qua Flow 2/Flow 5) |
+| **UC-30** | Theo dõi tiến độ hoàn thiện hồ sơ | - | R | A/R | - | - | - | SYS: - (Chỉ TS, LM) |
+| **UC-31** | Xem lịch sử xử lý hồ sơ | - | R | A/R | - | - | - | SYS: - (Chỉ TS, LM; Customer bị chặn 403) |
 
 ---
 

@@ -41,14 +41,14 @@
    - Giữ lại các mục giấy tờ bằng danh sách `selectedTemplateItemIds`.
    - Hoặc chỉnh sửa, bổ sung các yêu cầu ngoài template bằng danh sách `items[]` (`[{ complianceRequirementId, isMandatory, appliesPerHorse, instruction }]`). Nếu gửi cả hai, hệ thống ưu tiên áp dụng `items[]`.
 6. Transport Specialist chọn "Xác nhận & Khởi tạo Hồ sơ".
-7. Hệ thống tiến hành xử lý trong cùng một giao dịch (API D2: `POST /api/v1/bookings/{bookingId}/compliance-dossier`):
+7. Hệ thống tiến hành xử lý trong cùng một giao dịch (API D2: `POST /api/v1/transports/{transportId}/compliance-dossier`):
    - Tạo mới `ComplianceDossier` cho chuyến đi với mã tự động sinh duy nhất (ví dụ: `CD-20260925-7731`) và đặt loại hồ sơ `dossier_type = MAIN` (BR-048).
    - Với mỗi mục yêu cầu được xác định:
      - **Nếu quy định áp dụng riêng từng con ngựa (`appliesPerHorse = true`)**: Hệ thống tự động nhân bản thành các `DossierRequirement` riêng biệt cho từng con ngựa trong `BookingHorse` (ví dụ: Chuyến đi 3 con ngựa × 2 mục giấy tờ riêng = 6 mục yêu cầu riêng).
      - **Nếu quy định áp dụng chung cả chuyến đi (`appliesPerHorse = false`)**: Hệ thống tạo 1 `DossierRequirement` duy nhất cho toàn bộ chuyến xe (`horseId = null`).
    - Nếu loại giấy tờ có yêu cầu về thời hạn hiệu lực, hệ thống tự động tính toán hạn chót hiệu lực cho từng mục giấy tờ dựa trên quy định số ngày hiệu lực tiêu chuẩn.
-8. Hệ thống chuyển trạng thái của `ComplianceDossier` sang đang chuẩn bị (`IN_PREPARATION`), đồng thời tự động cập nhật `RoutePlan.status` từ `DRAFT` sang `CONFIRMED` (theo BR-041).
-9. Hệ thống gửi thông báo cho Khách hàng (`Customer`) về danh sách các giấy tờ cần nộp và hiển thị thông báo thành công: "Bộ hồ sơ pháp lý chính (MAIN) đã được khởi tạo thành công."
+8. Hệ thống khởi tạo `ComplianceDossier` ở trạng thái bản nháp (`DRAFT` — ẩn với Customer để TS rà soát/bổ sung thêm mục nếu cần). Hồ sơ chỉ chuyển sang đang chuẩn bị (`IN_PREPARATION`) và `RoutePlan.status` chuyển từ `DRAFT` sang `CONFIRMED` sau khi Transport Specialist thẩm định tính khả thi pháp lý của `RoutePlan` qua Flow 3 (`RP7`, theo BR-041).
+9. Hệ thống hiển thị thông báo thành công: "Bộ hồ sơ pháp lý chính (MAIN) đã được khởi tạo ở trạng thái Nháp (DRAFT). Vui lòng thẩm định pháp lý Route Plan để mở quyền nộp giấy tờ cho Khách hàng." (Thông báo nhắc Customer nộp giấy tờ sẽ được gửi qua Email + Web Notification ngay khi RP7 hoàn tất chuyển `IN_PREPARATION`).
 
 ### Alternative Flow
 
@@ -73,9 +73,9 @@
 #### EXC-03: Đơn vận chuyển bị hủy qua quy trình đàm phán / hotline CS (B12)
 
 1. Trong quá trình khởi tạo hoặc sau khi vừa khởi tạo hồ sơ, đơn vận chuyển đã duyệt (`APPROVED`) được Logistics Manager hủy theo đàm phán/hotline (`CANCELLED`, UC-10 ALT-02).
-2. Hệ thống tự động đồng bộ trạng thái:
-   - `ComplianceDossier` (`MAIN` và `EXTRA`) tự động chuyển sang trạng thái đã đóng (`CLOSED`), lưu lý do hủy (`closedAt`, `reason`) và khóa vĩnh viễn mọi thao tác ghi của Customer và Transport Specialist. *(Ghi chú: Hệ thống không sử dụng trạng thái `DRAFT` trên Booking).*
-3. Hệ thống hiển thị cảnh báo real-time cho Transport Specialist: "Trạng thái Đơn vận chuyển liên quan đã thay đổi. Hồ sơ pháp lý đã được tự động đồng bộ."
+2. Hệ thống tự động đồng bộ trạng thái (D2I):
+   - `ComplianceDossier` (`MAIN` và `EXTRA` nếu có) tự động chuyển sang trạng thái đã đóng (`CLOSED`), lưu lý do hủy (`closedAt`, `reason`), hủy các `DocumentRequest` đang `OPEN` sang `CANCELLED`, và khóa vĩnh viễn mọi thao tác ghi của Customer và Transport Specialist qua cơ chế write guard (không xóa mềm `DossierRequirement`). *(Ghi chú: Hệ thống không sử dụng trạng thái `DRAFT` trên Booking).*
+3. Hệ thống gửi thông báo (Email + Web Notification) và cảnh báo real-time cho Transport Specialist: "Trạng thái Đơn vận chuyển liên quan đã thay đổi. Hồ sơ pháp lý đã được tự động đồng bộ."
 
 ## Acceptance Criteria
 

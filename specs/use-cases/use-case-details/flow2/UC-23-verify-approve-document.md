@@ -14,10 +14,10 @@
 
 ## Conditions
 
-  - **Quy chuẩn Thẩm định & Thu hồi Review (Review Actions & Revocation - BR-079)**:
+  - **Quy chuẩn Thẩm định Bất biến (Immutable Review Actions - BR-079)**:
     - Phê duyệt Đạt: `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/approve`.
     - Từ chối Yêu cầu nộp lại: `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/reject`.
-    - **Thu hồi Đánh giá Review (Revoke)**: Nếu phát hiện sai sót sau khi đã duyệt, TS có quyền thu hồi quyết định review qua endpoint `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/reviews/{reviewId}/revoke`.
+    - Bản ghi `DocumentReview` và chứng từ đã duyệt Đạt có tính chất **bất biến (`Immutable / Read-only`)**, không có API thu hồi (`Revoke`).
     - Đánh dấu Sẵn sàng nộp: Khi các yêu cầu bắt buộc đã hoàn tất, TS bấm chuyển trạng thái dossier qua `POST /api/v1/compliance-dossiers/{dossierId}/ready-for-submission`.
 
 ### Preconditions

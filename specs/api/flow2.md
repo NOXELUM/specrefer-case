@@ -104,7 +104,7 @@ Contract đã được đối chiếu với `dbdiagram/racehorse_transport_physi
 
 **Điều kiện chuyển bước & tích hợp liên Flow**
 
-- **R14 — Điều kiện tiên quyết:** tạo CDos cần `Booking.status = APPROVED` và `TransportPlan` của Booking đã `APPROVED` (đã đặt cọc, Flow 3 R3); thêm/xoá/sửa DR cần CDos đang `DRAFT`/`IN_PREPARATION`/`READY_FOR_SUBMISSION` (bị khoá nếu `SUBMITTED` hoặc `APPROVED` — UC-19 EXC-02); chuyển `READY_FOR_SUBMISSION` cần 100% DR mandatory `SATISFIED`/`WAIVED`; ghi nhận nộp cơ quan cần CDos đang `READY_FOR_SUBMISSION`; nộp proof BCP cần CDos đang `APPROVED`; nộp proof Hải quan cần kết quả kiểm dịch mới nhất `PASSED`/`PASSED_WITH_CONDITIONS`.
+- **R14 — Điều kiện tiên quyết:** tạo CDos cần `Booking.status = APPROVED` và `TransportPlan` của Booking đã `APPROVED` (đã đặt cọc, Flow 3 R3); thêm/xoá/sửa DR cần CDos đang `DRAFT`/`IN_PREPARATION`/`READY_FOR_SUBMISSION` (bị khoá nếu `SUBMITTED` hoặc `APPROVED` — UC-19 EXC-02); chuyển `READY_FOR_SUBMISSION` cần 100% DR mandatory `SATISFIED`/`WAIVED`; ghi nhận nộp cơ quan cần CDos đang `READY_FOR_SUBMISSION`; **chuyển `Transport = READY` và khởi hành `PICKUP` (UC-62) yêu cầu `MAIN` CDos đang `APPROVED`** (cùng `RoutePlan PRIMARY CONFIRMED` và đủ phân công Đợt 2); nộp proof BCP cần CDos đang `APPROVED`; nộp proof Hải quan cần kết quả kiểm dịch mới nhất `PASSED`/`PASSED_WITH_CONDITIONS`.
 - **R15 — Ba nhóm trạng thái tách riêng cho một chuyến (đã xác nhận):** (1) `ComplianceDossier.status` phản ánh bộ hồ sơ trước chuyến và việc nộp hồ sơ ở UC-26/27; (2) kết quả kiểm dịch tại BCP nằm ở `QuarantineProof.status`; (3) kết quả hải quan nằm ở `CustomsClearanceProof.status`. `FAILED`, `HELD` hoặc `REJECTED` tại cửa khẩu tuyệt đối không ghi đè `ComplianceDossier.status`. Flow 3, Flow 5 và Flow 6 phải đọc cả ba nguồn.
 - **R16 — Ngoại lệ Booking sau phê duyệt:** D2 kiểm tra `Booking.status = APPROVED` trong cùng transaction khởi tạo CDos. Customer không được tự hủy Booking `APPROVED`; nếu gọi hotline và được Logistics Manager chấp thuận (UC-10 ALT-02, B12), Flow 1 commit `CANCELLED` rồi gọi D2I: CDos (`MAIN` và `EXTRA`) chuyển sang `CLOSED`, ghi lý do/audit và khóa write vĩnh viễn. Flow 2 phát Web Notification và tín hiệu real-time để FE cảnh báo TS. Không dùng DB trigger và không sử dụng trạng thái `DRAFT` trên Booking.
 - **R17 — Thông báo (Flow 8):** hành động nghiệp vụ tạo `Notification` + `AccountNotification`; Flow 8 phát Email và hiển thị Web Notification/inbox. Không có native mobile push trong phạm vi Flow 2.
@@ -619,7 +619,7 @@ Tùy biến / Thủ công (gửi `items[]`):
 
 **Hợp đồng BE thực tế của D2 (cập nhật 26/10/2026)**
 
-- Endpoint: `POST /api/v1/bookings/{bookingId}/compliance-dossier` (xem trước: `POST /api/v1/transports/{transportId}/compliance-dossier/preview`). Id là UUID.
+- Endpoint: `POST /api/v1/transports/{transportId}/compliance-dossier` (xem trước: `POST /api/v1/transports/{transportId}/compliance-dossier/preview`). Id là UUID. *(Lưu ý: `flow3.md` đã chuẩn hóa D2 nhận `transportId`, bỏ endpoint cũ `/bookings/{bookingId}/compliance-dossier`).*
 - Từ template: gửi `dossierTemplateId` và **một trong hai**:
   - `selectedTemplateItemIds`: mảng UUID của `DossierTemplateItem` được giữ lại. Id không thuộc template trả `400 TEMPLATE_ITEM_INVALID`. Mảng rỗng, id trùng hoặc id rỗng trả `400`.
   - `items`: mảng `{ complianceRequirementId, isMandatory, appliesPerHorse, instruction }`. Dùng khi cần ghi đè `isMandatory`/`instruction` hoặc thêm yêu cầu ngoài template. **Nếu gửi cả hai thì `items` được dùng, `selectedTemplateItemIds` bị bỏ qua.**
@@ -934,7 +934,7 @@ Nếu DR chưa có giấy tờ được nộp thì `document = null`. Nếu khô
 
 ### U1. Nộp giấy tờ lần đầu (v1)
 
-`POST /api/v1/compliance-dossiers/{dossierId}/requirements/{drId}/documents` · `Content-Type: multipart/form-data`
+`POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/document` · `Content-Type: multipart/form-data`
 
 | Field              | Type       | Bắt buộc | Mô tả                                             |
 | -------------------- | ---------- | -------- | ---------------------------------------------------- |
@@ -979,7 +979,7 @@ Nếu DR chưa có giấy tờ được nộp thì `document = null`. Nếu khô
 
 ### U2. Chi tiết CDoc + lịch sử version
 
-`GET /api/v1/compliance-documents/{documentId}`
+`GET /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/document/versions` *(kèm `U2b` lấy link xem trước có chữ ký: `GET /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/preview`)*
 
 **`200 OK`** — object `ComplianceDocument` đầy đủ + mảng `versions[]` (mới nhất trước), mỗi version kèm `files[]` đã hợp nhất từ file primary và `DocumentAttachment` (`fileName`, `fileUrl`, `mimeType`, `fileSizeBytes`, `sortOrder`) và `review` (nếu có): `{ documentReviewId, result, reviewComment, reviewedBy, reviewedAt }`.
 
@@ -1030,7 +1030,7 @@ Nếu DR chưa có giấy tờ được nộp thì `document = null`. Nếu khô
 
 Một endpoint duy nhất, BE tự quyết định hành vi theo **R9 (BR-040)** — FE không cần biết trước là edit-in-place hay version mới.
 
-`POST /api/v1/compliance-documents/{documentId}/versions` · `multipart/form-data`
+`POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/document/versions` · `multipart/form-data`
 
 Body giống U1 (`files`, `documentNumber`, `issuingAuthority`, `issuedDate`, `expiryDate`) + `uploadNote` (string, optional — ghi chú phản hồi TS).
 
@@ -1063,7 +1063,7 @@ Khi version mới được nộp, `DocumentRequest` đang `OPEN` của DR (nếu
 
 Dùng khi version hiện tại vẫn rõ, chỉ cần đính chính số liệu (UC-22 ALT-01). Chỉ cho phép khi phiên bản mới nhất **chưa được duyệt** (giống điều kiện edit-in-place ở R9); nếu đã duyệt/từ chối thì dùng U3.
 
-`PATCH /api/v1/compliance-documents/{documentId}`
+`PATCH /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/document/metadata`
 
 ```json
 { "documentNumber": "PP-2026-00981", "issuedDate": "2025-03-01", "expiryDate": "2027-03-01" }
@@ -1087,18 +1087,17 @@ BE áp dụng cùng validation ngày hết hạn như U1/R21. **`200 OK`** chỉ
 
 ## 9. Thẩm định giấy tờ — DocumentReview & DocumentRequest (UC-23, UC-24)
 
-> **Cập nhật Backend:** Backend phân tách rõ ràng thành các action riêng biệt trong `ComplianceDossiersController.Reviews.cs` và đã hiện thực hóa đầy đủ tính năng Thu hồi Review (`V3` Revoke) cùng endpoint đánh dấu sẵn sàng nộp (`V4` Ready for submission qua `POST`).
+> **Cập nhật Backend:** Backend phân tách rõ ràng thành các action riêng biệt trong `ComplianceDossiersController.Reviews.cs` (`V1` Approve, `V2` Reject, và `V4` Ready for submission qua `POST`). Bản ghi `DocumentReview` và chứng từ đã duyệt Đạt là **bất biến (`Immutable`)**, không cung cấp API thu hồi (`Revoke`).
 
 | #      | API                                                        | Method & Endpoint                                        | Auth | Role |
 | ------- | --------------------------------------------------------------- | -------------------------------------------------------------- | ---- | ---- |
 | **V1** | [Duyệt Đạt (Approve)](#v1-duyệt-đạt-approve)                 | `POST /compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/approve` | 🔒   | TS   |
 | **V2** | [Từ chối (Reject) + Tạo DocumentRequest](#v2-từ-chối)        | `POST /compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/reject`  | 🔒   | TS   |
-| **V3** | [Thu hồi Đánh giá Review (Revoke)](#v3-thu-hồi-đánh-giá)    | `POST /compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/reviews/{reviewId}/revoke` | 🔒 | TS |
 | **V4** | [Chuyển CDos sang READY_FOR_SUBMISSION](#v4-chuyển-cdos)    | `POST /compliance-dossiers/{dossierId}/ready-for-submission`   | 🔒   | TS   |
 
 ### V1. Duyệt Đạt (Approve)
 
-`POST /api/v1/compliance-documents/{documentId}/versions/{versionId}/reviews`
+`POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/approve`
 
 ```json
 { "result": "APPROVED", "reviewComment": "Signature and stamp verified against OV register" }
@@ -1149,7 +1148,7 @@ BE áp dụng cùng validation ngày hết hạn như U1/R21. **`200 OK`** chỉ
 
 **Xử lý:** tạo `DocumentReview` (`result`) + tạo `DocumentRequest` (`requested_by_account_id` = TS hiện tại, `requestCode` tự sinh — R20) → `ComplianceDocument.status = REJECTED` → DR chuyển `REJECTED` → CDos chuyển về `IN_PREPARATION` nếu đang khác (R5). UC-24 còn wording "IN_PREPARATION (hoặc REJECTED)"; contract chọn luôn `IN_PREPARATION`.
 
-Endpoint giống V1: `POST /api/v1/compliance-documents/{documentId}/versions/{versionId}/reviews`.
+Endpoint phân cấp: `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/reject`.
 
 **`201 Created`**
 
@@ -1179,9 +1178,9 @@ Endpoint giống V1: `POST /api/v1/compliance-documents/{documentId}/versions/{v
 
 TS chủ động bấm sau khi review xong DR mandatory cuối cùng (UC-23 bước 9 — hệ thống **không** tự động chuyển).
 
-`PATCH /api/v1/compliance-dossiers/{dossierId}/ready-for-submission`
+`POST /api/v1/compliance-dossiers/{dossierId}/ready-for-submission`
 
-**`200 OK`** (server tự kiểm tra R4 = 100% trước khi chuyển)
+**`200 OK`** (server tự kiểm tra R4 = 100% trước khi chuyển; trả `DossierReadinessResponse` hoặc `null`)
 
 ```json
 { "isSuccess": true, "code": 200, "message": "ComplianceDossier is now READY_FOR_SUBMISSION", "value": null }
@@ -1225,7 +1224,7 @@ Request không có body. Thành công đặt `ready_for_submission_at = now` và
 | 400  | `NO_MISSING_DR`     | All selected DossierRequirements already have uploaded documents (EXC-01) |
 | 409  | `DOSSIER_LOCKED`    | Cannot send reminders unless the ComplianceDossier is IN_PREPARATION       |
 
-`dueDate` (tùy chọn) được ghi vào `DossierRequirement.due_date` của các DR được nhắc; `note` (tùy chọn) đưa vào nội dung Notification/Email gửi Customer. DR không còn ở trạng thái `PENDING`/`REQUESTED` bị bỏ qua, `remindedCount` là số DR thực sự được nhắc.
+`dueDate` (tùy chọn ở request; trong DB `MissingDocumentReminder.due_date` là `not null` nên nếu TS bỏ trống, BE tự điền hạn mặc định theo ngày khởi hành dự kiến/hạn yêu cầu) được ghi vào `DossierRequirement.due_date` của các DR được nhắc; `note` (tùy chọn) đưa vào nội dung Notification/Email gửi Customer. DR không còn ở trạng thái `PENDING`/`REQUESTED` bị bỏ qua, `remindedCount` là số DR thực sự được nhắc.
 
 > **UC-25 ALT-01** (cron job tự động nhắc theo lịch 21/60 ngày) là tác vụ nền (scheduler), không phải API do FE gọi — không đưa vào contract này, chỉ note để BE tạo background job riêng dùng lại đúng logic "chuyển `PENDING → REQUESTED`" ở trên.
 
@@ -1329,9 +1328,9 @@ Lần nộp đầu yêu cầu `ComplianceDossier.status = READY_FOR_SUBMISSION`;
 
 **Mapping (R5):**
 
-- `APPROVED` → submission hiện tại `APPROVED`; chỉ đặt CDos `APPROVED` khi **tất cả** submission `isRequired = true` đều `APPROVED`, nếu chưa đủ thì CDos `PENDING` (trả `200` với `dossierStatus = "PENDING"`, không phải lỗi).
+- `APPROVED` → submission hiện tại `APPROVED`; chỉ đặt CDos `APPROVED` khi **tất cả** submission `isRequired = true` đều `APPROVED` (khi `MAIN` đạt `APPROVED`, nếu `RoutePlan PRIMARY` đã `CONFIRMED` và đủ nhân sự Đợt 2 thì mở khóa chuyển `Transport = READY` / `PICKUP` ở UC-62), nếu chưa đủ các cơ quan bắt buộc thì CDos `PENDING` (trả `200` với `dossierStatus = "PENDING"`, không phải lỗi).
 - File `decisionFile` lưu ở `AuthoritySubmissionEvidenceFile` (`uploaded_by_employee_id` = TS hiện tại) với `evidenceType`: `APPROVED` → `ACCEPTANCE`, `REJECTED` → `REJECTION`, `RETURNED` → `ADDITIONAL_INFORMATION`.
-- `REJECTED` (**TS chọn** khi từ chối hẳn) → submission hiện tại `REJECTED`; nếu là submission bắt buộc thì **cancel luôn CDos** (`CLOSED`, ghi `rejectedAt`, `rejectionReason`, `closedAt`; R5/R25), `value.dossierStatus = "CLOSED"`. Nếu là submission không bắt buộc thì CDos giữ nguyên trạng thái.
+- `REJECTED` (**TS chọn** khi từ chối hẳn) → submission hiện tại `REJECTED`; nếu là submission bắt buộc thì **đóng vĩnh viễn CDos** (`CLOSED`, ghi `rejectedAt`, `rejectionReason`, `closedAt`; R5/R25 — không giữ trạng thái `REJECTED` trên CDos), `value.dossierStatus = "CLOSED"`. Nếu là submission không bắt buộc thì CDos giữ nguyên trạng thái.
 - `RETURNED` (**TS chọn** khi cho sửa và nộp lại; không giới hạn số lần) → submission hiện tại `RETURNED`, CDos về `IN_PREPARATION` để sửa/bổ sung hồ sơ rồi nộp lại (R25).
 
 **`200 OK`**

@@ -36,7 +36,7 @@
    - Số `ComplianceDossier` rủi ro cao: Có ngày khởi hành dự kiến trong vòng 7 ngày tới nhưng tiến độ hoàn thành các `DossierRequirement` bắt buộc chưa đạt 100%.
 3. Hệ thống hiển thị bảng danh sách các `ComplianceDossier` gồm các thông tin: Mã Transport / TransportPlan, Mã `ComplianceDossier`, Tên `Customer`, Quốc gia đi/đến, Ngày khởi hành dự kiến, Tiến độ hoàn thành (%) tính trên các `DossierRequirement` bắt buộc, Trạng thái `ComplianceDossier`, và Cảnh báo rủi ro (nếu thuộc nhóm rủi ro cao).
 4. Transport Specialist / Logistics Manager có thể tìm kiếm (theo mã TransportPlan, mã `ComplianceDossier`, tên `Customer`) và áp dụng các bộ lọc:
-   - Lọc theo Trạng thái `ComplianceDossier` (Nháp, Đang chuẩn bị, Sẵn sàng nộp, Đã nộp, Chờ phê duyệt, Đã phê duyệt, Bị từ chối, Đã đóng).
+   - Lọc theo Trạng thái `ComplianceDossier` (Nháp `DRAFT`, Đang chuẩn bị `IN_PREPARATION`, Sẵn sàng nộp `READY_FOR_SUBMISSION`, Đã nộp `SUBMITTED`, Chờ các cơ quan còn lại `PENDING`, Đã phê duyệt `APPROVED`, Đã đóng `CLOSED` — bao gồm trường hợp cơ quan từ chối hẳn).
    - Lọc theo Mức độ rủi ro (Rủi ro cao khẩn cấp hoặc Bình thường).
    - Lọc theo Loại tuyến đường (Quốc nội hoặc Xuyên biên giới).
 5. Người dùng có thể nhấp chọn một `ComplianceDossier` trong danh sách để xem chi tiết danh sách các `DossierRequirement` và xử lý nghiệp vụ.

@@ -16,8 +16,8 @@
 
   - **Quy chuẩn Nhắc nhở Nộp Giấy tờ Còn thiếu (Missing Document Reminders - BR-079)**:
     - TS gửi thông báo và email nhắc nhở Khách hàng qua endpoint `POST /api/v1/compliance-dossiers/{dossierId}/missing-document-reminders`.
-    - Lấy danh sách các yêu cầu còn thiếu để hiển thị trên dashboard: `GET /api/v1/compliance-dossiers/{dossierId}/missing-requirements`.
-    - Hệ thống lưu vết lịch sử nhắc nhở vào bảng `MissingDocumentReminder` phục vụ kiểm toán.
+    - Lấy danh sách các yêu cầu còn thiếu để hiển thị trên màn hình hồ sơ: `GET /api/v1/compliance-dossiers/{dossierId}/requirements?status=PENDING` (API D8, hoặc lọc `REQUESTED`).
+    - Hệ thống lưu vết lịch sử nhắc nhở vào bảng `MissingDocumentReminder` phục vụ kiểm toán (`due_date` bắt buộc ở mức CSDL: nếu TS không nhập tay thì mặc định lấy theo ngày khởi hành dự kiến hoặc hạn hợp lệ của yêu cầu).
 
 ### Preconditions
 

@@ -41,7 +41,7 @@
 6. Hệ thống xác thực dữ liệu:
    - Hồ sơ phải đang ở trạng thái sẵn sàng nộp (với lần nộp đầu).
    - Mã tham chiếu không được trùng lặp với hồ sơ chuyến đi khác trên hệ thống.
-7. Hệ thống cập nhật trạng thái `ComplianceDossier` thành trạng thái đã nộp, tạo bản ghi `AuthoritySubmission`, lưu lịch sử lần nộp và gửi thông báo cho Logistics Manager và Customer.
+7. Hệ thống cập nhật trạng thái `ComplianceDossier` thành trạng thái đã nộp (`SUBMITTED`), tạo bản ghi `AuthoritySubmission`, lưu lịch sử lần nộp và gửi thông báo (Email + Web Notification) cho Logistics Manager và Customer.
 8. Hệ thống hiển thị thông báo thành công: "Đã ghi nhận thông tin nộp hồ sơ tới cơ quan chức năng thành công."
 
 ### Alternative Flow

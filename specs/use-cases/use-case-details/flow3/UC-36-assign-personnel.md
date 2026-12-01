@@ -4,8 +4,8 @@
 
 - **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn phân công nhân sự phụ trách thực hiện chuyến đi theo 2 giai đoạn chuẩn mực (Giai đoạn 1: TS & Coordinator; Giai đoạn 2: Driver & Escort sau khi chốt lộ trình & hồ sơ), đồng thời xử lý gán ProviderID đối với các chặng thuê bên thứ 3 để đảm bảo quy trình vận hành và pháp lý diễn ra chính xác.
 - **Context**: UC-36 thuộc Flow 3. Quy trình phân công nhân sự tuân thủ nghiêm ngặt mô hình 2 đợt:
-  1. **Đợt 1 (Sau khi Khách hàng Duyệt Báo giá)**: Kế tiếp quá trình tạo Transport Plan (UC-34), khi khách hàng đã đồng ý báo giá, Manager phân công Chuyên viên Pháp lý (`Transport Specialist` - TS) và Điều phối viên Lộ trình (`Fleet & Route Coordinator` - RC) để lập hồ sơ mẫu và xây dựng lộ trình. TS và RC lúc này sẽ có quyền truy cập xem các thông tin của Booking và Transport Plan.
-  2. **Đợt 2 (Sau khi Duyệt Lộ trình & Hồ sơ Pháp lý hoàn chỉnh - UC-47)**: Sau khi Lộ trình và Bộ hồ sơ được thẩm định "ok xin được hết" và chốt chính thức, Manager mới phân công Tài xế (`Driver` - `DRIVER`) và Nhân viên đi kèm chăm sóc ngựa (`Escort`) cho chuyến đi.
+  1. **Đợt 1 (Sau khi Khách hàng Duyệt Báo giá / Thanh toán cọc `DEPOSIT PAID`)**: Kế tiếp quá trình tạo Transport Plan (UC-34), khi `TransportPlan` đạt `APPROVED`, Manager phân công Chuyên viên Pháp lý (`Transport Specialist` - TS) và Điều phối viên Lộ trình (`Fleet & Route Coordinator` - RC) để khởi tạo `ComplianceDossier` (`DRAFT` ở UC-18) và xây dựng lộ trình (`UC-33`). TS và RC lúc này sẽ có quyền truy cập xem các thông tin của Booking và Transport Plan.
+  2. **Đợt 2 (Sau khi `RoutePlan` đạt `CONFIRMED`)**: Sau khi Lộ trình được TS thẩm định khả thi pháp lý qua `RP7` (`RoutePlan` chuyển `CONFIRMED` và `ComplianceDossier` chuyển `IN_PREPARATION` mở cho Khách hàng nộp giấy tờ), Manager được phép phân công Tài xế (`Driver` - `DRIVER`) và Nhân viên đi kèm chăm sóc ngựa (`Escort`) cho chuyến đi. *(Lưu ý: Phân công Đợt 2 mở ngay khi `RoutePlan = CONFIRMED`, còn việc chuyển `Transport = READY` và bàn giao khởi hành `PICKUP` ở UC-62 sẽ kiểm tra thêm điều kiện `MAIN` `ComplianceDossier = APPROVED`).*
   3. **Quy tắc Thuê ngoài Bên thứ 3 (3rd Party Provider Mapping)**: Nếu chặng vận chuyển sử dụng bên thứ 3 (hãng hàng không, đơn vị xe tải thuê ngoài), hệ thống **không quản lý chi tiết đơn hàng/tài xế bên thứ 3**, cặp `driver_id` + `escort_id` được thay thế bằng `provider_id`. Hệ thống gắn `provider_id` và tuyến đường (`Route`) trực tiếp với nhau.
 - **Sprint**: 3
 - **Priority**: Must
@@ -89,9 +89,9 @@
 
 ### AC-001: Phân công đúng 2 giai đoạn nghiệp vụ
 
-- **Given**: Booking vừa duyệt, chưa có Lộ trình `ACTIVE`.
+- **Given**: Booking vừa duyệt, chưa có Lộ trình `CONFIRMED`.
 - **When**: Manager mở màn hình phân công.
-- **Then**: Hệ thống chỉ cho phép gán TS và Coordinator (Đợt 1), khóa giao diện chọn Driver và Escort cho đến khi Lộ trình & Hồ sơ được phê duyệt (Đợt 2).
+- **Then**: Hệ thống chỉ cho phép gán TS và Coordinator (Đợt 1), khóa giao diện chọn Driver và Escort cho đến khi Route Plan đạt `CONFIRMED` qua thẩm định pháp lý RP7 (Đợt 2).
 
 ### AC-002: Xử lý đúng chặng thuê ngoài 3rd Party Provider
 
@@ -119,7 +119,7 @@
 ### Rules
 
 - BR-002: Mã nhân viên `EMP-XXXX-XXX`
-- Quy tắc 2 Đợt phân công: Đợt 1 (TS + Coordinator) ngay sau duyệt booking; Đợt 2 (Driver + Escort) sau khi chốt Route Plan & Dossier.
+- Quy tắc 2 Đợt phân công: Đợt 1 (TS + Coordinator) sau khi `TransportPlan` `APPROVED`; Đợt 2 (Driver + Escort) sau khi `RoutePlan` `CONFIRMED` (`RP7`); khởi hành `PICKUP` sau khi `MAIN` `ComplianceDossier` `APPROVED`.
 - Quy tắc 3rd Party Provider: `escort_id` + `driver_id` $\rightarrow$ `provider_id`, không quản lý chi tiết tài xế bên thứ 3.
 
 ### Dependencies

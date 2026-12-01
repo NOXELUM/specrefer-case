@@ -16,7 +16,7 @@
 
 ### Preconditions
 
-- Đã có bản ghi bằng chứng kiểm dịch ở trạng thái Chờ thẩm định từ UC-28a (hoặc Transport Specialist tự nhập trực tiếp chứng từ nhận từ cơ quan chức năng).
+- Đã có bản ghi bằng chứng kiểm dịch ở trạng thái `PENDING_VERIFICATION` hoặc `HOLDBACK` do Escort/Driver nộp từ UC-28a.
 - Transport Specialist đang trong phiên làm việc trên ứng dụng Web.
 
 ### Trigger
@@ -61,10 +61,10 @@
 
 #### EXC-01: Kết quả kiểm dịch BCP không Đạt
 
-1. Giấy tờ BCP thể hiện kết quả kiểm dịch không Đạt (do phát hiện nghi ngờ dịch bệnh hoặc vi phạm quy định thú y).
-2. Transport Specialist chọn kết quả "Không Đạt", nhập lý do chính thức và đính kèm văn bản từ chối của BCP.
-3. Hệ thống cập nhật kết quả kiểm dịch BCP thành "Không Đạt", chốt bản ghi QuarantineProof bất biến và giữ nguyên trạng thái ComplianceDossier của chuyến đi.
-4. Hệ thống phát cảnh báo khẩn cấp tới Logistics Manager và Customer, đồng thời kích hoạt Quy trình xử lý sự cố (Flow 5) để xử lý phương án cho xe/ngựa.
+1. Giấy tờ BCP thể hiện kết quả kiểm dịch không Đạt (do phát hiện nghi ngờ dịch bệnh hoặc vi phạm quy định thú y). *(Lưu ý: nếu ảnh chụp tờ khai từ chối chưa rõ hoặc thiếu, TS chọn từ chối tệp ảnh `REJECT_PROOF` theo ALT-02 để tổ lái chụp bổ sung qua UC-28a trước khi chốt kết quả chính thức).*
+2. Transport Specialist chọn kết quả "Không Đạt" (`FAILED`), nhập lý do từ chối chính thức (`rejectionReason` / `verificationNote`), đối chiếu đủ 100% mã vi mạch ngựa và chọn Chốt kết quả (`FINALIZE`).
+3. Hệ thống cập nhật kết quả kiểm dịch BCP thành `FAILED`, chốt bản ghi `QuarantineProof` bất biến (`isFinalized = true`) và giữ nguyên trạng thái `ComplianceDossier` của chuyến đi.
+4. Hệ thống phát cảnh báo mức độ khẩn cấp (`URGENT` Notification - Email + Web Notification) tới **Logistics Manager** (R18) để kích hoạt Quy trình xử lý sự cố (Flow 5) và xử lý phương án cho xe/ngựa (thông báo tới Customer tuân thủ quy tắc bảo mật/làm sạch của Flow 5 BR-065, không gửi cảnh báo kỹ thuật trực tiếp từ Flow 2).
 
 ## Acceptance Criteria
 

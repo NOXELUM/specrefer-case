@@ -50,7 +50,7 @@ Chỉ áp dụng cho Booking `APPROVED` bị LM hủy. Customer hủy Booking `P
 |---|---|---|
 | Booking | `CANCELLED` | Ghi `cancelledAt`, `cancellationReason`, lịch sử |
 | Transport | `CANCELLED` | Ghi `cancelledAt`, `cancellationReason` (đã có từ trước) |
-| Dossier `MAIN` | `CLOSED` | Mọi DossierRequirement bị xóa mềm (đã có từ trước) |
+| Dossier `MAIN` | `CLOSED` | Khóa ghi vĩnh viễn qua write guard của CDos/Booking (không xóa mềm `DossierRequirement`) |
 | Dossier `EXTRA` | `CLOSED` | Mới. Cùng cách xử lý với MAIN |
 | DocumentRequest đang `OPEN` | `CANCELLED` | Mới. Ghi lý do và giờ hủy |
 | TransportPlan (chưa `COMPLETED`/`CANCELLED`) | `CANCELLED` | Mới. Trước đây không có chỗ nào đặt trạng thái này |

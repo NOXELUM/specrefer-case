@@ -10,7 +10,7 @@
   - **Logistics Manager hủy theo đàm phán/hotline (B12 - Cascade Cancellation)**: Áp dụng khi yêu cầu vận chuyển đã ở trạng thái "Đã duyệt" (`APPROVED`) nhưng chuyến vận chuyển (`Transport`) **chưa khởi hành** (chưa ở trạng thái `IN_TRANSIT` hoặc `COMPLETED`). Khi LM thực hiện hủy (`PATCH /api/v1/bookings/{bookingId}/negotiated-status`), hệ thống tự động đóng toàn bộ theo thác (cascade) trong cùng 1 database transaction:
     - `Booking` chuyển `CANCELLED` (ghi `cancelled_at`, `cancellation_reason`).
     - `Transport` chuyển `CANCELLED`.
-    - `ComplianceDossier` (`MAIN` và `EXTRA`) chuyển `CLOSED`, xóa mềm các `DossierRequirement`.
+    - `ComplianceDossier` (`MAIN` và `EXTRA` nếu đã khởi tạo) chuyển `CLOSED` và khóa ghi vĩnh viễn qua cơ chế write guard (không xóa mềm `DossierRequirement`).
     - `DocumentRequest` đang `OPEN` chuyển `CANCELLED`.
     - `TransportPlan` chuyển `CANCELLED`.
     - `RoutePlan` chưa hoàn tất chuyển `CANCELLED` (ghi chú lý do vào `routeNote`).
@@ -80,7 +80,7 @@
    - Chuyến `Transport` chưa khởi hành (không ở trạng thái `IN_TRANSIT` hoặc `COMPLETED`).
 7. Hệ thống thực hiện Cascade Cancellation trong 1 transaction duy nhất (`PATCH /api/v1/bookings/{bookingId}/negotiated-status` với `{ "status": "CANCELLED", "reason": "..." }`):
    - `Booking` và `Transport` $\rightarrow$ `CANCELLED`.
-   - `ComplianceDossier` $\rightarrow$ `CLOSED` (xóa mềm `DossierRequirement`), `DocumentRequest` đang `OPEN` $\rightarrow$ `CANCELLED`.
+   - `ComplianceDossier` (nếu đã khởi tạo) $\rightarrow$ `CLOSED` (khóa ghi vĩnh viễn, không xóa mềm `DossierRequirement`), `DocumentRequest` đang `OPEN` $\rightarrow$ `CANCELLED`.
    - `TransportPlan` và `RoutePlan` chưa hoàn thành $\rightarrow$ `CANCELLED`.
    - Các biên bản bàn giao `PLANNED` / `IN_PROGRESS` $\rightarrow$ `CANCELLED`.
    - Hóa đơn `DRAFT` / `ISSUED` / `OVERDUE` chưa thanh toán $\rightarrow$ `CANCELLED`.

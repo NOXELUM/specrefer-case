@@ -42,8 +42,8 @@
 
 #### ALT-01: Xem đối chiếu lịch sử các phiên bản giấy tờ (DocumentVersion History)
 
-1. Tại chi tiết một giấy tờ pháp lý (`ComplianceDocument`), Transport Specialist hoặc Logistics Manager nhấp chọn "Xem lịch sử phiên bản".
-2. Hệ thống truy vấn chi tiết `ComplianceDocument` và hiển thị danh sách các phiên bản `DocumentVersion` (v1, v2...) kèm thông tin các tệp đính kèm và kết quả thẩm định `DocumentReview` của từng phiên bản.
+1. Tại chi tiết một giấy tờ pháp lý (`ComplianceDocument`), Transport Specialist hoặc Logistics Manager nhấp chọn "Xem lịch sử phiên bản" (sử dụng API `U2` của UC-22).
+2. Hệ thống truy vấn chi tiết `ComplianceDocument` và hiển thị danh sách các phiên bản `DocumentVersion` (v1, v2...) kèm thông tin các tệp đính kèm và kết quả thẩm định `DocumentReview` của từng phiên bản, song song với các sự kiện được ghi nhận trong `AuditDossier`.
 
 ### Exception Flow
 

@@ -52,7 +52,7 @@
      - Hoặc có thể do nhân sự thuộc **Bên nhận (Receiver)** tạo: ví dụ Driver/Escort chặng tiếp theo (`to_route_plan_route_id`) bấm **[Create Handover Record]** để tiếp nhận ngựa từ tài xế trước, hoặc Driver đến điểm hẹn đón ngựa (`PICKUP`) bấm **[Create Handover Record]** để tiếp nhận ngựa từ Khách hàng.
      - Hoặc nhân sự quản trị: `LOGISTICS_MANAGER` hoặc `FLEET_ROUTE_COORDINATOR` tạo từ trang quản lý điều hành.
    - **Khách hàng (`CUSTOMER`)**: KHÔNG có nút và không được quyền bấm **[Create Handover Record]**; Khách hàng chỉ phối hợp đối soát thực tế, rà soát thông tin và ký xác nhận điện tử trực tiếp trên thiết bị của Employee tại mốc `PICKUP` và `DELIVERY` (không dùng link xác nhận từ xa).
-2. Chuyến vận chuyển (`Transport`) đang ở trạng thái `IN_TRANSIT` (hoặc `READY` đối với mốc `PICKUP` đầu chuyến).
+2. Chuyến vận chuyển (`Transport`) đang ở trạng thái `IN_TRANSIT` (hoặc `READY` đối với mốc `PICKUP` đầu chuyến — đòi hỏi `RoutePlan PRIMARY` đã `CONFIRMED`, đã phân công đủ Driver/Escort Đợt 2, **và hồ sơ pháp lý chính `MAIN` `ComplianceDossier` đã đạt trạng thái `APPROVED`**).
 3. Chặng trước đó (`from_route_plan_route_id`) đã hoàn thành di chuyển và phương tiện đã đến điểm bàn giao (`actual_arrival_at` đã được ghi nhận), trừ mốc `PICKUP` đầu chuyến có `from_route_plan_route_id = null`.
 4. Bản ghi `HandoverRecord` tương ứng với mốc chuyển tiếp (`sequence_no`) được khởi tạo qua hành động **[Create Handover Record]** (hoặc mở bản ghi đã được sinh sẵn ở trạng thái `PLANNED` để bắt đầu xử lý).
 5. Cả bên giao (Sender) và bên nhận (Receiver) đều có mặt tại địa điểm bàn giao (`location_name`, `address`).

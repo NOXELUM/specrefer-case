@@ -39,7 +39,7 @@
 6. Hệ thống tự động xác định cơ chế xử lý:
    - **Nếu phiên bản trước chưa từng được thẩm định**: Hệ thống ghi đè tệp tin và thông tin mới vào chính `DocumentVersion` hiện tại mà không tăng số phiên bản.
    - **Nếu phiên bản trước đã qua thẩm định và bị từ chối**: Hệ thống tạo một `DocumentVersion` mới với số hiệu tăng dần (ví dụ: Phiên bản 2), đồng thời lưu giữ bản scan cũ trong lịch sử.
-7. Hệ thống chuyển trạng thái mục giấy tờ `DossierRequirement` về trạng thái đã nộp (chờ thẩm định) và gửi thông báo cho Transport Specialist.
+7. Hệ thống chuyển trạng thái mục giấy tờ `DossierRequirement` về trạng thái đã nộp (`PROVIDED` - chờ thẩm định), tự động hoàn tất `DocumentRequest` đang `OPEN` (`FULFILLED`) nếu có, và gửi thông báo (Email + Web Notification) cho Transport Specialist.
 8. Hệ thống hiển thị thông báo thành công: "Chứng từ đã được cập nhật thành công. Đang chờ nhân viên chuyên trách thẩm định."
 
 ### Alternative Flow

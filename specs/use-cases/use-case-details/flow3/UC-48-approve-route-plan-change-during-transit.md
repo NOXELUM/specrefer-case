@@ -91,21 +91,18 @@ ightarrow$ `422 REPLACEMENT_COST_NOT_APPROVED`).
    - Khi Driver báo cáo sự cố (UC-55 / UC-56) cho RC, RC đánh giá phân tích và nhận định sự cố này đặc biệt đáng lo ngại, tuyến đường dự phòng (`BACKUP`) không thể khắc phục hay xử lý được, bắt buộc phải chuyển sang phương án quay đầu (`RETURN`).
    - RC gửi yêu cầu kích hoạt lộ trình `RETURN` lên Quản lý Logistics (LM) kèm giải trình đánh giá rủi ro.
 2. **Quyết định của Quản lý Logistics (LM)**:
-   - **Trường hợp A: LM Phê duyệt RETURN**:
-     - LM chấp thuận đề xuất quay đầu xe.
-     - Hệ thống kích hoạt tuyến `RETURN`, cập nhật các chặng chính chưa đi thành `SUPERSEDED` (`superseded_at = now()`).
-     - **Quy chuẩn xử lý Hồ sơ Pháp lý khi Return (BR-048)**:
-       - Bộ hồ sơ `ComplianceDossier` ban đầu (`type = MAIN`) **tuyệt đối không bị chuyển ngược về `DRAFT`** và giữ nguyên toàn bộ lịch sử.
-       - Hệ thống tự động khởi tạo một bản ghi `ComplianceDossier` mới với `type = EXTRA` (phục vụ kiểm dịch/hải quan chiều quay về).
-       - Khi kiểm tra hồ sơ của chuyến xe quay đầu (`RETURN`), hệ thống tổng hợp song song cả hai: **`MAIN` + `EXTRA`**.
-     - Gửi thông báo lộ trình quay về và hướng dẫn trạm kiểm dịch cho Driver và Escort.
+   - **Trường hợp A: LM Phê duyệt đề xuất RETURN (`EC2`) & Kích hoạt sau khi đủ hồ sơ `EXTRA` (`EC3`)**:
+     - Bước A1 — LM duyệt đề xuất `RETURN` (`EC2`): Kiểm tra `MAIN` `ComplianceDossier.status = APPROVED`. Bộ hồ sơ `MAIN` **tuyệt đối không bị chuyển ngược về `DRAFT`** và giữ nguyên trạng thái `APPROVED` (BR-048). Hệ thống tự động khởi tạo một bản ghi `ComplianceDossier` mới với `dossier_type = EXTRA` ở trạng thái `DRAFT` (kế thừa danh sách `DossierRequirement` từ `MAIN`, chưa sao chép tệp chứng từ); lúc này `RoutePlan` `RETURN` vẫn giữ `DRAFT`.
+     - Bước A2 — TS thẩm định pháp lý `RETURN` (`RP7`) & Khách hàng hoàn thiện `EXTRA`: TS xác nhận khả thi cho `RETURN` đưa `RoutePlan` `RETURN` sang `CONFIRMED` và `EXTRA` sang `IN_PREPARATION`; Khách hàng nộp chứng từ cho `EXTRA`, TS thẩm định, miễn trừ mục không cần thiết (`D6`), nộp cơ quan chức năng và cập nhật kết quả tới khi `EXTRA` đạt `APPROVED` (đủ vòng đời Flow 2).
+     - Bước A3 — LM kích hoạt chạy `RETURN` (`EC3`): Chỉ khi `RoutePlan` `RETURN` ở `CONFIRMED` **và `ComplianceDossier` `EXTRA` đã đạt `APPROVED`** (chưa đạt sẽ chặn `422 RETURN_DOSSIER_NOT_APPROVED`), LM mới kích hoạt tuyến `RETURN` sang `ACTIVE`, đánh dấu các chặng chính chưa đi thành `SUPERSEDED` (`superseded_at = now()`) và gửi thông báo lộ trình quay về cho Driver và Escort.
+     - Khi kiểm tra hồ sơ của chuyến xe quay đầu (`RETURN`), hệ thống tổng hợp song song cả hai: **`MAIN` + `EXTRA`** (mục trùng ưu tiên bản của `EXTRA`).
    - **Trường hợp B: LM Không duyệt RETURN (Chỉ đạo Tạm Chờ - Hold & Wait)**:
      - LM nhận định chưa đến mức phải hủy chuyến quay đầu hoặc cần chờ thêm hỗ trợ hiện trường.
      - LM từ chối đề xuất RETURN và nhập văn bản chỉ đạo chi tiết vào trường **`LM Note`** (ví dụ: *"Yêu cầu tấp xe vào trạm dừng km45 nghỉ ngơi cho ngựa uống nước, đợi đội cứu hộ đối tác đến tiếp cận trong 40 phút, nghiêm cấm tự ý quay đầu"*).
      - Hệ thống gửi thông báo đẩy khẩn cấp tức thời tới Driver và Escort trên hiện trường: **Yêu cầu tạm dừng xe, chờ đợi và nghiêm túc làm theo hướng dẫn trong NOTE do LM ghi** cho đến khi có thông báo cập nhật mới.
-3. **Thẩm quyền Tự kích hoạt RETURN trực tiếp của LM (Direct LM Return Activation)**:
+3. **Thẩm quyền Tự khởi phát/kích hoạt RETURN trực tiếp của LM (Direct LM Return Activation)**:
    - Trong trường hợp RC chưa hoặc không gửi đề xuất RETURN, nhưng khi LM nhận được thông báo sự cố khẩn cấp (UC-57), tự bản thân LM nhận thấy sự cố quá nghiêm trọng (ví dụ: ngựa nguy kịch hoặc xe hư hỏng nặng bất khả kháng) cần phải quay đầu ngay để bảo vệ an toàn cho đàn ngựa.
-   - LM có toàn quyền **chủ động tự kích hoạt lộ trình `RETURN` ngay lập tức** mà không cần chờ đề xuất từ RC. Hệ thống tự động thực thi các bước tạo hồ sơ EXTRA (BR-048) và điều phối tương tự như trường hợp được duyệt.
+   - LM có thể chủ động khởi phát quy trình `RETURN` ngay (lập/duyệt đề xuất `RETURN` sinh `EXTRA` ở `EC2`, và sau khi `EXTRA` hoàn tất vòng đời đạt `APPROVED` qua TS/Customer thì kích hoạt `EC3` chạy ngay theo quy trình trên).
 
 ## Acceptance Criteria
 
@@ -124,7 +121,7 @@ ightarrow$ `422 REPLACEMENT_COST_NOT_APPROVED`).
 ### AC-003: Xử lý đề xuất RETURN và cơ chế Hold & Wait kèm LM Note
 - **Given**: RC gửi đề xuất kích hoạt lộ trình RETURN do sự cố nghiêm trọng không dùng được BACKUP.
 - **When**:
-  - Nếu LM phê duyệt: Hệ thống kích hoạt tuyến RETURN, hủy các chặng cũ chưa đi (`superseded_at`), và tự động sinh `ComplianceDossier` loại `EXTRA` theo BR-048.
+  - Nếu LM phê duyệt đề xuất (`EC2`): Hệ thống tự động sinh `ComplianceDossier` loại `EXTRA` (`DRAFT`, giữ `MAIN` ở `APPROVED`); sau khi TS duyệt `RP7` (`EXTRA` sang `IN_PREPARATION`) và `EXTRA` đạt `APPROVED`, LM kích hoạt tuyến `RETURN` (`EC3`) và đánh dấu các chặng cũ chưa đi (`superseded_at`).
   - Nếu LM không phê duyệt: Hệ thống gửi thông báo khẩn yêu cầu Driver và Escort tạm dừng chờ đợi (`Hold & Wait`) và nghiêm túc làm theo hướng dẫn chi tiết trong `LM Note`.
 - **Then**: Khi tự bản thân LM nhận thấy cần quay đầu khi nhận cảnh báo sự cố, LM có thể trực tiếp tự kích hoạt RETURN mà không cần chờ RC đề xuất.
 

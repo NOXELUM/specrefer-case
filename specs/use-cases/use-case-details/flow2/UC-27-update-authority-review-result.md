@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Transport Specialist, tôi muốn cập nhật kết quả phản hồi chính thức từ cơ quan chức năng (Phê duyệt, Từ chối hẳn, hoặc Trả về yêu cầu sửa đổi) để cập nhật trạng thái pháp lý chính thức của chuyến đi.
-- **Context**: Sau khi nộp `ComplianceDossier` tới cơ quan kiểm dịch/hải quan chính phủ, cơ quan chức năng sẽ đưa ra văn bản trả lời. Transport Specialist tiếp nhận và ghi nhận kết quả lên hệ thống vào entity `AuthoritySubmission` kèm tệp minh chứng văn bản (`AuthoritySubmissionEvidenceFile`). Nếu được Phê duyệt, chuyến đi đạt điều kiện pháp lý để khởi hành (`ComplianceDossier` chuyển sang đã phê duyệt). Nếu bị Trả về, hồ sơ quay lại trạng thái đang chuẩn bị để Customer bổ sung và nộp lại. Nếu bị Cơ quan từ chối hẳn, toàn bộ `ComplianceDossier` của chuyến đi sẽ bị Đóng vĩnh viễn và không được nộp lại.
+- **Context**: Sau khi nộp `ComplianceDossier` tới cơ quan kiểm dịch/hải quan chính phủ, cơ quan chức năng sẽ đưa ra văn bản trả lời. Transport Specialist tiếp nhận và ghi nhận kết quả lên hệ thống vào entity `AuthoritySubmission` kèm tệp minh chứng văn bản (`AuthoritySubmissionEvidenceFile`). Nếu tất cả các cơ quan bắt buộc đều Phê duyệt, `ComplianceDossier` chuyển sang `APPROVED` (nếu mới duyệt một phần cơ quan bắt buộc, hồ sơ chuyển `PENDING` chờ các cơ quan còn lại). Khi hồ sơ chính (`MAIN`) đạt `APPROVED`, chuyến vận chuyển đủ điều kiện pháp lý để chuyển `Transport.status = READY` và thực hiện bàn giao xuất phát (`PICKUP` ở UC-62). Nếu bị Trả về, hồ sơ quay lại trạng thái `IN_PREPARATION` để Customer bổ sung và nộp lại. Nếu bị Cơ quan bắt buộc từ chối hẳn, toàn bộ `ComplianceDossier` sẽ bị chuyển sang trạng thái Đóng vĩnh viễn (`CLOSED`) và không được nộp lại.
 - **Sprint**: 2
 - **Priority**: Must
 - **Status**: Todo
@@ -37,8 +37,8 @@
    - Ghi chú thẩm định.
 4. Transport Specialist chọn kết quả "Phê duyệt Đạt", nhập số giấy phép và tải lên bản scan văn bản phê duyệt.
 5. Transport Specialist chọn "Lưu kết quả xét duyệt".
-6. Hệ thống kiểm tra: Nếu tất cả các cơ quan chức năng bắt buộc đều đã Phê duyệt Đạt, hệ thống cập nhật trạng thái `ComplianceDossier` sang trạng thái đã phê duyệt.
-7. Hệ thống tự động gửi thông báo cho Logistics Manager và Bộ phận Điều xe để sẵn sàng sắp xếp phương tiện.
+6. Hệ thống kiểm tra: Nếu tất cả các cơ quan chức năng bắt buộc đều đã Phê duyệt Đạt, hệ thống cập nhật trạng thái `ComplianceDossier` sang trạng thái đã phê duyệt (`APPROVED`); nếu vẫn còn cơ quan bắt buộc khác đang chờ quyết định, hồ sơ chuyển sang trạng thái `PENDING`.
+7. Khi `ComplianceDossier` đạt `APPROVED`: hệ thống tự động gửi thông báo (Email + Web Notification) cho Logistics Manager, Route Coordinator và Customer; đồng thời mở khóa điều kiện cho phép `Transport` chuyển sang `READY` và thực hiện bàn giao xuất phát (`PICKUP` - UC-62) nếu RoutePlan đã `CONFIRMED` và Đợt 2 đã phân công đủ Driver/Escort (việc phân công Driver/Escort/Xe ở UC-36 đã mở từ lúc RoutePlan `CONFIRMED`).
 8. Hệ thống hiển thị thông báo thành công: "Đã ghi nhận kết quả Phê duyệt thành công. Hồ sơ Pháp lý đã sẵn sàng 100%."
 
 ### Alternative Flow
@@ -56,8 +56,8 @@
 
 1. Tại bước 4, cơ quan chức năng ban hành văn bản từ chối cấp phép (do khu vực khởi hành bùng phát dịch bệnh nghiêm trọng).
 2. Transport Specialist chọn "Từ chối hẳn", nhập Lý do từ chối chính thức và đính kèm văn bản từ chối.
-3. Hệ thống cập nhật kết quả `AuthoritySubmission` thành Từ chối, đồng thời tự động chuyển `ComplianceDossier` sang trạng thái đã đóng vĩnh viễn, ghi nhận ngày đóng và khóa vĩnh viễn không cho nộp lại.
-4. Hệ thống phát cảnh báo khẩn cấp cho Logistics Manager và Customer để tiến hành xử lý hủy/hoãn chuyến đi.
+3. Hệ thống cập nhật kết quả `AuthoritySubmission` thành Từ chối (`REJECTED`). Nếu đây là cơ quan bắt buộc (`is_required = true`), hệ thống tự động chuyển `ComplianceDossier` sang trạng thái đã đóng vĩnh viễn (`CLOSED`, lưu `rejectedAt`, `rejectionReason`, `closedAt`) và khóa vĩnh viễn không cho nộp lại.
+4. Hệ thống phát cảnh báo khẩn cấp (Email + Web Notification) cho Logistics Manager và Customer để tiến hành xử lý hủy/hoãn chuyến đi.
 
 #### EXC-02: Thiếu tệp tin văn bản quyết định chính thức
 

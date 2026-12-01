@@ -16,9 +16,9 @@
 
 ### Preconditions
 
-- Xe chở ngựa đã đến trạm kiểm soát BCP.
-- `ComplianceDossier` của chuyến đi đã được phê duyệt hoàn tất.
-- Escort hoặc Driver được phân công đúng chuyến đi và đã đăng nhập ứng dụng Web di động.
+- Xe chở ngựa đã đến trạm kiểm soát BCP (`Transport` đang `IN_TRANSIT`).
+- `ComplianceDossier` (`MAIN`) của chuyến đi đã được phê duyệt hoàn tất (`APPROVED`).
+- Escort hoặc Driver được phân công đúng chuyến đi và đã đăng nhập hệ thống trên trình duyệt Web di động (Responsive Web App, BR-004).
 
 ### Trigger
 
@@ -39,7 +39,7 @@
 5. Hệ thống xác thực tệp ảnh hợp lệ (không vượt quá 10MB/tệp) và tài khoản nộp thuộc đúng chuyến đi được phân công.
 6. Hệ thống lưu bản ghi entity `QuarantineProof` ở trạng thái chờ xác minh — hoặc trạng thái bị giữ kiểm tra nếu có đánh dấu giữ xe.
 7. Trạng thái tổng thể của `ComplianceDossier` chuyến đi không bị thay đổi.
-8. Hệ thống phát cảnh báo cho Transport Specialist trên ứng dụng Web để tiến hành thẩm định chính thức.
+8. Hệ thống phát cảnh báo (Email + Web Notification) cho Transport Specialist trên ứng dụng Web để tiến hành thẩm định chính thức.
 9. Màn hình di động hiển thị thông báo: "Đã gửi bằng chứng kiểm dịch thành công. Đang chờ nhân viên chuyên trách thẩm định."
 
 ### Alternative Flow
@@ -82,10 +82,11 @@
 ### TDDs
 
 - TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-- TDD-005: Ứng dụng di động cho Driver & Escort
+- TDD-005: Giao diện Web Responsive tối ưu thao tác di động cho Driver & Escort
 
 ### Rules
 
+- BR-004: Quy định nền tảng Web đáp ứng (Responsive Web App Only)
 - BR-019: Quy định định danh và mã microchip ngựa
 - BR-034: Quy định thông quan tại trạm biên giới
 

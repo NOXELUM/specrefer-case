@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Transport Specialist, tôi muốn thêm mới các mục giấy tờ phát sinh hoặc loại bỏ các mục giấy tờ tùy chọn không cần thiết trong `ComplianceDossier` của chuyến đi để đảm bảo phù hợp với thực tế vận chuyển.
-- **Context**: Khi một `ComplianceDossier` được tạo, có thể phát hiện thêm các yêu cầu đặc thù của tuyến đường (như bổ sung mẫu xác nhận kiểm dịch riêng khi xe đi qua trạm kiểm soát trung gian). Transport Specialist có quyền thêm `DossierRequirement` mới hoặc loại bỏ các mục tùy chọn. Chỉ được thực hiện khi hồ sơ đang trong giai đoạn chuẩn bị hoặc sẵn sàng nộp; hệ thống nghiêm cấm xóa các giấy tờ bắt buộc theo luật định hoặc giấy tờ mà Customer đã gửi tệp đính kèm lên.
+- **Context**: Khi một `ComplianceDossier` được tạo (ở trạng thái `DRAFT`, `IN_PREPARATION` hoặc `READY_FOR_SUBMISSION`), có thể phát hiện thêm các yêu cầu đặc thù của tuyến đường (như bổ sung mẫu xác nhận kiểm dịch riêng khi xe đi qua trạm kiểm soát trung gian). Transport Specialist có quyền thêm `DossierRequirement` mới, chỉnh sửa thông số yêu cầu chưa có chứng từ (`D4`), miễn trừ yêu cầu không áp dụng (`Waive - D6`), hoặc loại bỏ các mục tùy chọn (`D5`). Thao tác quản lý này thực hiện trực tiếp trên `ComplianceDossier` của chuyến đi (không gắn vào bảng danh mục `Route`); hệ thống nghiêm cấm xóa các giấy tờ bắt buộc theo luật định hoặc giấy tờ mà Customer đã gửi tệp đính kèm lên.
 - **Sprint**: 2
 - **Priority**: Should
 - **Status**: Todo
@@ -17,12 +17,12 @@
 ### Preconditions
 
 - Chuyến đi đã được khởi tạo `ComplianceDossier` (UC-18).
-- `ComplianceDossier` đang ở trạng thái đang chuẩn bị hoặc sẵn sàng nộp.
+- `ComplianceDossier` đang ở trạng thái bản nháp (`DRAFT`), đang chuẩn bị (`IN_PREPARATION`), hoặc sẵn sàng nộp (`READY_FOR_SUBMISSION`).
 - Transport Specialist đang xem trang quản lý `ComplianceDossier` của đơn vận chuyển.
 
 ### Trigger
 
-- Transport Specialist bấm chọn "Thêm mục giấy tờ cho chuyến đi" hoặc chọn "Xóa mục giấy tờ tùy chọn".
+- Transport Specialist bấm chọn "Thêm mục giấy tờ cho chuyến đi", "Chỉnh sửa mục giấy tờ", "Miễn trừ nộp (Waive)", hoặc "Xóa mục giấy tờ tùy chọn".
 
 ## Flow
 
@@ -38,14 +38,14 @@
    - Nhập nội dung hướng dẫn chi tiết cho Customer.
 4. Transport Specialist hoàn tất thông tin và bấm chọn "Thêm vào hồ sơ".
 5. Hệ thống kiểm tra điều kiện:
-   - `ComplianceDossier` phải đang ở trạng thái đang chuẩn bị hoặc sẵn sàng nộp (nếu hồ sơ đã nộp cơ quan chức năng hoặc đã phê duyệt sẽ bị chặn).
+   - `ComplianceDossier` phải đang ở trạng thái bản nháp (`DRAFT`), đang chuẩn bị (`IN_PREPARATION`) hoặc sẵn sàng nộp (`READY_FOR_SUBMISSION`) (nếu hồ sơ đã nộp cơ quan chức năng hoặc đã phê duyệt/đóng sẽ bị chặn).
    - `DossierRequirement` thêm mới không bị trùng lặp với mục giấy tờ đã có sẵn cho cùng con ngựa hoặc cho toàn chuyến.
-6. Hệ thống lưu `DossierRequirement` mới vào hồ sơ, cập nhật lại tiến độ hoàn thành và gửi thông báo cho Customer.
+6. Hệ thống lưu `DossierRequirement` mới vào hồ sơ, cập nhật lại tiến độ hoàn thành và gửi thông báo (Email + Web Notification) cho Customer (nếu hồ sơ đã mở `IN_PREPARATION`/`READY_FOR_SUBMISSION`; khi còn `DRAFT` Customer chưa thấy hồ sơ).
 7. Hệ thống hiển thị thông báo thành công: "Mục giấy tờ mới đã được thêm vào hồ sơ thành công."
 
 ### Alternative Flow
 
-#### ALT-01: Loại bỏ một mục giấy tờ tùy chọn
+#### ALT-01: Loại bỏ một mục giấy tờ tùy chọn (D5)
 
 1. Transport Specialist chọn một `DossierRequirement` tùy chọn (không bắt buộc) không thực sự cần thiết cho chuyến đi.
 2. Transport Specialist chọn "Xóa mục giấy tờ".
@@ -53,7 +53,19 @@
    - `DossierRequirement` phải thuộc loại Tùy chọn.
    - `DossierRequirement` **chưa từng có tệp tin nào được nộp lên** bởi Customer.
 4. Transport Specialist chọn "Xác nhận xóa".
-5. Hệ thống ẩn `DossierRequirement` khỏi hồ sơ và tính toán lại tỷ lệ hoàn thành hồ sơ.
+5. Hệ thống ẩn (soft-delete) `DossierRequirement` khỏi hồ sơ và tính toán lại tỷ lệ hoàn thành hồ sơ.
+
+#### ALT-02: Chỉnh sửa thông tin mục giấy tờ (D4)
+
+1. Transport Specialist chọn một `DossierRequirement` hiện có chưa được Customer nộp `ComplianceDocument` và bấm "Chỉnh sửa".
+2. Transport Specialist cập nhật mức độ bắt buộc (`isMandatory`), ngày hạn nộp (`dueDate`) hoặc hướng dẫn (`instruction`) và bấm "Lưu".
+3. Hệ thống kiểm tra `DossierRequirement` chưa có chứng từ đính kèm (`DR_HAS_DOCUMENT` nếu đã nộp) và lưu thay đổi, tính toán lại tiến độ nếu có thay đổi cờ bắt buộc.
+
+#### ALT-03: Miễn trừ yêu cầu giấy tờ không áp dụng (Waive - D6)
+
+1. Với các yêu cầu có sẵn trên hồ sơ (bao gồm yêu cầu kế thừa từ `MAIN` sang `EXTRA` khi quay đầu hoặc yêu cầu được miễn theo quy định thú y), Transport Specialist chọn "Miễn trừ nộp (Waive)".
+2. Transport Specialist nhập bắt buộc Lý do miễn trừ (`waivedReason`) và xác nhận.
+3. Hệ thống chuyển trạng thái `DossierRequirement` sang Được miễn nộp (`WAIVED`), lưu `waivedReason` và tính mục này vào tỷ lệ hoàn thành hồ sơ.
 
 ### Exception Flow
 

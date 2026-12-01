@@ -7,7 +7,7 @@
 > - Tính khả thi và hiệu lực của tuyến đường được quản lý tập trung thông qua **Thẩm định pháp lý của Chuyên viên Pháp lý (TS)** trên hồ sơ tuân thủ `ComplianceDossier` (RP7: `POST /api/v1/route-plans/{routePlanId}/legal-review`
 > - **Cổng Nộp Thẩm định Pháp lý (Submission Gate - BR-074):** Transport Specialist (TS) chỉ có thể thẩm định khi Điều phối viên (RC) đã chính thức bấm nộp duyệt (`submittedForReviewAt IS NOT NULL`). Nếu chưa nộp, hệ thống trả về lỗi `409 Conflict` (`ROUTE_PLAN_NOT_SUBMITTED`). Khi kế hoạch bị từ chối (`isFeasible = false`), trường `note` bắt buộc phải có nội dung giải trình. Kế hoạch `RETURN` không bắt buộc bước submit này do được LM trực tiếp kích hoạt.
 > - **Sự kiện Realtime Hủy Kế hoạch:** Khi RoutePlan bị hủy qua `POST /route-plans/{id}/cancel`, hệ thống tự động phát sự kiện SignalR `RoutePlanCancelled` tới TS được phân công trên hub `/hubs/notifications` để tự động làm mới giao diện.).
-> - Khi TS duyệt pháp lý ("xin được hết"), hệ thống tự động cập nhật `RoutePlan.status` từ `DRAFT` sang **`CONFIRMED`** (theo BR-041), hồ sơ chuyển sang `IN_PREPARATION` cho phép Khách hàng tải giấy tờ và mở quyền phân công Đợt 2 cho Driver/Escort (UC-36).
+> - Khi TS duyệt pháp lý ("xin được hết"), hệ thống tự động cập nhật `RoutePlan.status` từ `DRAFT` sang **`CONFIRMED`** (theo BR-041), hồ sơ chuyển sang `IN_PREPARATION` cho phép Khách hàng tải giấy tờ và mở quyền phân công Đợt 2 cho Driver/Escort (UC-36). *(Việc chuyển `Transport = READY` và bàn giao khởi hành `PICKUP` ở UC-62 tiếp tục kiểm tra điều kiện `MAIN` `ComplianceDossier = APPROVED`).*
 > - Logistics Manager chỉ phê duyệt lộ trình trong trường hợp **thay đổi lộ trình khẩn cấp khi xe đang di chuyển trên đường** (tại **UC-48**).
 
 ## Metadata

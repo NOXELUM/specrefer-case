@@ -225,8 +225,9 @@
 
 ## 📜 3. Nhóm Quy Tắc Quản Lý Hồ Sơ Pháp Lý & Kiểm Dịch (Compliance & Quarantine Management)
 
-### BR-032: Xử lý giấy tờ pháp lý
-* Tất cả các loại giấy tờ (còn hạn, hết hạn, hợp lệ, không hợp lệ, đầy đủ hay thiếu) sẽ được chuyên viên pháp lý review và xử lý. Hệ thống không cần xử lý.
+### BR-032: Xử lý giấy tờ pháp lý & Kiểm tra hiệu lực (R21)
+* Chuyên viên pháp lý (`TRANSPORT_SPECIALIST`) chịu trách nhiệm thẩm định tính hợp lệ pháp lý, mộc dấu, chữ ký và nội dung của giấy tờ do Khách hàng tải lên (`DocumentReview`).
+* **Kiểm soát ngày hết hạn (R21):** Khi Khách hàng tạo mới, thay thế hoặc sửa metadata chứng từ (và khi TS duyệt), hệ thống **chặn cứng (`hard-block`)** nếu `expiryDate` đã hết hạn, sớm hơn ngày khởi hành dự kiến hoặc không đáp ứng `DossierRequirement.validUntil`; đồng thời hệ thống tự động đánh dấu chứng từ quá hạn thành `EXPIRED` qua batch job hàng ngày.
 
 ### BR-039: Quy định Nộp Nhiều Tài Liệu / Ảnh Rời trong Một Phiên Bản DocumentVersion (Multi-File Attachment Policy per DocumentVersion)
 * **Mô tả:** Quy định về việc đính kèm nhiều tệp tin hoặc ảnh chụp trang rời rạc trong cùng một lần khởi tạo phiên bản tệp tin (`DocumentVersion`).
@@ -261,16 +262,17 @@
     * Mọi thao tác cập nhật đè ở trạng thái chưa duyệt sẽ cập nhật mốc thời gian `updated_at`. Khi TS mở phiên `DocumentReview`, hệ thống hiển thị chính xác bản tệp và thông tin mới nhất do Khách hàng vừa chỉnh sửa.
 
 ### BR-048: Quy định Vòng Đời Bất biến ComplianceDossier & Cơ chế Tạo Dossier EXTRA khi Return (Return Compliance Lifecycle & Extra Dossier Policy)
-* **Mô tả:** Quy định việc bất biến trạng thái của bộ hồ sơ pháp lý, không cho phép quay ngược lại `DRAFT`, và quy chuẩn xử lý hồ sơ khi chuyến đi phát sinh sự cố quay đầu (`RETURN`) hoặc chuyển hướng sang lộ trình dự phòng (`BACKUP`).
+* **Mô tả:** Quy định việc bất biến trạng thái của bộ hồ sơ pháp lý, không cho phép quay ngược lại `DRAFT`, việc `BACKUP` dùng chung hồ sơ `MAIN`, và quy chuẩn xử lý hồ sơ bổ sung `EXTRA` khi chuyến đi phát sinh sự cố quay đầu (`RETURN`).
 * **Chi tiết:**
   * **Không quay ngược lại DRAFT:** Bản ghi `ComplianceDossier` tuyệt đối không được chuyển trạng thái ngược trở lại `DRAFT` trong bất kỳ tình huống nào, kể cả khi phát sinh sự cố cần quay đầu (`RETURN`).
-  * **Khóa thao tác sửa đổi khi có Return:** Khi chuyến đi gặp sự cố cần quay đầu (`RETURN`), Chuyên viên Pháp lý (TS) không được can thiệp hay sửa đổi trực tiếp lên bộ hồ sơ `ComplianceDossier` chính (`MAIN`) đã được cấp phép.
+  * **Lộ trình dự phòng (`BACKUP`) dùng chung hồ sơ `MAIN`:** Việc lập hoặc kích hoạt lộ trình dự phòng `BACKUP` dùng chung bộ hồ sơ `MAIN`, không sinh hồ sơ `EXTRA` và không làm thay đổi trạng thái `ComplianceDossier`.
+  * **Khóa thao tác sửa đổi trên `MAIN` khi có Return:** Khi chuyến đi gặp sự cố cần quay đầu (`RETURN`), Chuyên viên Pháp lý (TS) không được can thiệp hay sửa đổi trực tiếp lên bộ hồ sơ `ComplianceDossier` chính (`MAIN`) đã được cấp phép.
   * **Cơ chế Phân loại `dossier_type` [MAIN, EXTRA] & Ràng buộc Composite Unique:**
-    * Trong CSDL V9, bảng `ComplianceDossier` có cột `dossier_type` nhận giá trị từ `Enum dossier_type { MAIN, EXTRA }` và ràng buộc duy nhất phức hợp `(transport_id, dossier_type) [unique]`.
-    * Mỗi chuyến vận chuyển có tối đa **1 hồ sơ `MAIN`** (hồ sơ chính ban đầu) và tối đa **1 hồ sơ `EXTRA`** (hồ sơ bổ sung khi kích hoạt đổi tuyến đường/quay đầu khẩn cấp).
-    * Phía Frontend **không có trường nhập liệu** loại hồ sơ này. Khi khởi tạo hồ sơ, hệ thống tự động xác định: Nếu chuyến chưa có hồ sơ `MAIN`, gán `MAIN`; nếu đã có `MAIN` và chuyến kích hoạt đổi tuyến/quay đầu (Flow 3 UC-48), hệ thống tự động sinh hồ sơ `EXTRA`.
-    * Bộ hồ sơ `EXTRA` phải trải qua đầy đủ vòng đời kiểm duyệt thông thường (`DRAFT` $\rightarrow$ `IN_PREPARATION` $\rightarrow$ `READY_FOR_SUBMISSION` $\rightarrow$ `SUBMITTED` $\rightarrow$ `APPROVED`).
-  * **Tổng hợp Hồ sơ Chuyến Return:** Khi xe thực hiện chặng quay đầu hoặc chặng dự phòng mới, chuyến đi hợp lệ chỉ khi có đồng thời cả 2 bộ hồ sơ: **`MAIN` (chứng minh nguồn gốc xuất phát) + `EXTRA` (phê duyệt cho hành trình quay về)** đều ở trạng thái `APPROVED`.
+    * Trong CSDL V9/V10, bảng `ComplianceDossier` có cột `dossier_type` nhận giá trị từ `Enum dossier_type { MAIN, EXTRA }` và ràng buộc duy nhất phức hợp `(transport_id, dossier_type) [unique]`.
+    * Mỗi chuyến vận chuyển có tối đa **1 hồ sơ `MAIN`** (do TS khởi tạo qua `UC-18` / D2) và tối đa **1 hồ sơ `EXTRA`** (do hệ thống tự động khởi tạo ở trạng thái `DRAFT` khi LM phê duyệt đề xuất quay đầu `RETURN` ở `EC2`, kế thừa danh sách `DossierRequirement` của `MAIN` ở trạng thái `PENDING`).
+    * Phía Frontend **không có trường nhập liệu** loại hồ sơ này; D2 chỉ tạo `MAIN`, còn `EXTRA` chỉ được sinh tự động bởi `EC2` khi duyệt `RETURN`.
+    * Bộ hồ sơ `EXTRA` phải trải qua đầy đủ vòng đời kiểm duyệt thông thường (`DRAFT` $\rightarrow$ `IN_PREPARATION` qua `RP7` $\rightarrow$ `READY_FOR_SUBMISSION` $\rightarrow$ `SUBMITTED` / `PENDING` $\rightarrow$ `APPROVED`), và LM chỉ được kích hoạt chạy tuyến `RETURN` (`EC3`) sau khi `EXTRA` đã đạt `APPROVED`.
+  * **Tổng hợp Hồ sơ Chuyến Return:** Khi xe thực hiện chặng quay đầu, chuyến đi hợp lệ chỉ khi có đồng thời cả 2 bộ hồ sơ: **`MAIN` (chứng minh nguồn gốc xuất phát) + `EXTRA` (phê duyệt cho hành trình quay về)** đều ở trạng thái `APPROVED`.
 
 ---
 
@@ -287,8 +289,8 @@
     * `CANCELLED`: Lộ trình bị hủy do Booking bị hủy hoặc sự cố bất khả kháng trước giờ khởi hành.
     * *(Ghi chú: Các giá trị `PENDING`, `REJECTED`, `IN_TRANSIT`, `ON_HOLD` còn sót lại trong schema CSDL là các trạng thái lỗi thời/unreachable, tuyệt đối không sử dụng trong logic nghiệp vụ).*
   * **Cơ chế Phê duyệt Lộ trình (TS Review RP7 / Dossier IN_PREPARATION):** 
-    * Khi Chuyên viên Pháp lý (`Transport Specialist` - TS) thẩm định lộ trình khả thi về mặt giấy tờ pháp lý/cửa khẩu BCP (Use Case UC-47, API RP7) hoặc khi chuyển `ComplianceDossier` sang `IN_PREPARATION`, hệ thống tự động cập nhật `RoutePlan.status` từ `DRAFT` sang `CONFIRMED`.
-  * **Điều kiện Mở Phân công Đợt 2 (Driver & Escort):** Khi `RoutePlan` đạt trạng thái `CONFIRMED`, hệ thống chính thức mở quyền cho Logistics Manager thực hiện Phân công Nhân sự Đợt 2 (gán `Driver` và `Escort` cho các chặng vận chuyển nội bộ). Chặn tuyệt đối gán tài xế khi RoutePlan còn ở `DRAFT`.
+    * Khi Chuyên viên Pháp lý (`Transport Specialist` - TS) thẩm định lộ trình khả thi về mặt giấy tờ pháp lý/cửa khẩu BCP (API RP7, với `MAIN` `ComplianceDossier` đang ở `DRAFT`), hệ thống tự động chuyển `ComplianceDossier` sang `IN_PREPARATION` (mở upload cho Customer) và cập nhật `RoutePlan.status` từ `DRAFT` sang `CONFIRMED`.
+  * **Điều kiện Mở Phân công Đợt 2 (Driver & Escort) vs Khởi hành (`READY` / `PICKUP`):** Khi `RoutePlan` đạt trạng thái `CONFIRMED`, hệ thống chính thức mở quyền cho Logistics Manager thực hiện Phân công Nhân sự Đợt 2 (gán `Driver` và `Escort` cho các chặng vận chuyển nội bộ). Chặn tuyệt đối gán tài xế khi RoutePlan còn ở `DRAFT`. Tuy nhiên, chuyến vận chuyển (`Transport`) chỉ chuyển sang `READY` và được phép thực hiện bàn giao xuất phát (`PICKUP` - UC-62) khi đã gán đủ Đợt 2 **và hồ sơ chính `MAIN` `ComplianceDossier` đã đạt `APPROVED`**.
 
 ### BR-042: Quy định Quan hệ Thực thể giữa Booking, Transport, TransportPlan & RoutePlan (Entity Relationships & Cancellation Propagation)
 * **Mô tả:** Đảm bảo quan hệ 1-1 giữa Booking và Transport, quan hệ 1-N giữa TransportPlan và RoutePlan, và cơ chế lan truyền trạng thái hủy theo chuẩn CSDL V9.
@@ -398,7 +400,7 @@
 * **Mô tả:** Quy định chuẩn hóa quy trình phân công nhân sự theo 2 giai đoạn bắt buộc.
 * **Chi tiết:**
   * **Đợt 1 (Sau khi `TransportPlan` đạt `APPROVED` / `DEPOSIT PAID`):** Sau khi Booking được duyệt (`APPROVED`), LM tạo `TransportPlan` (`DRAFT` ở UC-34) và Khách hàng hoàn tất thanh toán hóa đơn cọc `DEPOSIT` (`PAID` ở Flow 6 — BR-044), `TransportPlan` chuyển sang `APPROVED` cho phép LM phân công `Transport Specialist` (TS) và `Fleet & Route Coordinator` (RC) lập hồ sơ pháp lý và xây dựng lộ trình.
-  * **Đợt 2 (Sau RoutePlan CONFIRMED):** Chỉ sau khi `RoutePlan` đạt trạng thái `CONFIRMED` (TS xác nhận khả thi pháp lý), Manager mới được phép phân công `Driver` (`DRIVER`) và `Escort` (`ESCORT`) cho từng chặng vận chuyển nội bộ.
+  * **Đợt 2 (Sau RoutePlan CONFIRMED):** Chỉ sau khi `RoutePlan` đạt trạng thái `CONFIRMED` (TS xác nhận khả thi pháp lý), Manager mới được phép phân công `Driver` (`DRIVER`) và `Escort` (`ESCORT`) cho từng chặng vận chuyển nội bộ (việc chuyển `Transport = READY` và khởi hành `PICKUP` vẫn đòi hỏi `MAIN` `ComplianceDossier = APPROVED`).
   * **Ràng buộc phân công Đợt 2:** Hệ thống chặn gán Driver/Escort khi `RoutePlan` chưa ở trạng thái `CONFIRMED`.
   * **Kiểm tra xung đột lịch làm việc:** Hệ thống tự động kiểm tra tài xế không bị trùng lịch chuyến khác trong cùng khoảng thời gian.
   * **Quy tắc thuê ngoài bên thứ 3:** Đối với chặng sử dụng `TransportProvider` bên ngoài, cặp `driver_id` + `escort_id` được thay thế bằng `provider_id`. Hệ thống không quản lý chi tiết tài xế bên thứ 3.

@@ -23,8 +23,8 @@
 ### Preconditions
 
 - Customer đã đăng nhập và là người sở hữu đơn vận chuyển.
-- `ComplianceDossier` của chuyến đi đang ở trạng thái đang chuẩn bị.
-- `DossierRequirement` chọn nộp đang ở trạng thái Chưa nộp hoặc Bị từ chối.
+- `ComplianceDossier` của chuyến đi đang ở trạng thái đang chuẩn bị (`IN_PREPARATION`).
+- `DossierRequirement` chọn nộp đang ở trạng thái Chưa nộp (`PENDING`), Đã yêu cầu nộp (`REQUESTED` — sau UC-25), hoặc Bị từ chối (`REJECTED`).
 - Customer đã chuẩn bị tệp tin định dạng PDF, JPG, JPEG hoặc PNG (dung lượng không vượt quá 10MB mỗi tệp).
 
 ### Trigger
@@ -49,8 +49,8 @@
    - Kiểm tra ngày hết hạn của chứng từ phải bằng hoặc sau ngày chuyến đi dự kiến khởi hành, đồng thời đáp ứng đủ số ngày hiệu lực tối thiểu của quy định.
    - Kiểm tra `ComplianceDossier` đang ở trạng thái đang chuẩn bị.
 6. Hệ thống khởi tạo chứng từ `ComplianceDocument` mới với mã định danh tự động (ví dụ: `DOC-20260925-1183`), tạo phiên bản `DocumentVersion` đầu tiên (Phiên bản 1) chứa toàn bộ các tệp đính kèm được chọn, và lưu trữ an toàn trên hệ thống.
-7. Hệ thống cập nhật trạng thái `DossierRequirement` từ Chưa nộp / Bị từ chối sang trạng thái đã nộp (chờ thẩm định).
-8. Hệ thống gửi thông báo cho Transport Specialist để tiến hành thẩm định và hiển thị thông báo thành công: "Chứng từ đã được tải lên thành công. Đang chờ nhân viên chuyên trách thẩm định."
+7. Hệ thống cập nhật trạng thái `DossierRequirement` từ Chưa nộp (`PENDING`) / Đã yêu cầu nộp (`REQUESTED`) / Bị từ chối (`REJECTED`) sang trạng thái đã nộp (`PROVIDED` - chờ thẩm định), đồng thời nếu có `MissingDocumentReminder` / `DocumentRequest` đang `OPEN` liên quan thì chuyển sang `FULFILLED`.
+8. Hệ thống gửi thông báo (Email + Web Notification) cho Transport Specialist để tiến hành thẩm định và hiển thị thông báo thành công: "Chứng từ đã được tải lên thành công. Đang chờ nhân viên chuyên trách thẩm định."
 
 ### Alternative Flow
 

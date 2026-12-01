@@ -103,14 +103,5 @@
 ## Rationale & Business Context (Lý do cần UC-29a)
 
 1. **Loại bỏ điểm nghẽn thông tin tại cửa khẩu (Zero Bottleneck):** Driver là người trực tiếp làm việc với công chức Hải quan và nhận lại Sổ ATA Carnet đã đóng mộc. Việc cho phép Driver chụp nộp bằng chứng ngay tại luồng thông quan giúp dữ liệu được truyền về trung tâm tức thì, tránh ngưng trệ hành trình.
-2. **Đáp ứng chính xác vai trò Driver:** Driver có nhiệm vụ báo cáo mốc di chuyển và nộp minh chứng thông quan thực tế ngay tại cửa khẩu.
-3. **Tối ưu trải nghiệm Web di động (Mobile Responsive UX):** Thao tác được thiết kế cực kỳ tối giản (chụp ảnh + chọn thông tin sơ bộ), hoàn thành nhanh chóng mà không làm ảnh hưởng đến việc điều khiển xe di chuyển rời cửa khẩu.
-tra tính pháp lý chi tiết của mã MRN và chốt bản ghi bất biến (Thuộc phạm vi UC-29b).
-
----
-
-## Rationale & Business Context (Lý do cần UC-29a)
-
-1. **Loại bỏ điểm nghẽn thông tin tại cửa khẩu (Zero Bottleneck):** Driver là người trực tiếp làm việc với công chức Hải quan và nhận lại Sổ ATA Carnet đã đóng mộc. Việc cho phép Driver chụp nộp bằng chứng ngay tại luồng thông quan giúp dữ liệu được truyền về trung tâm tức thì, tránh ngưng trệ hành trình.
-2. **Đáp ứng chính xác vai trò Driver theo `overall.md`:** Tài liệu kiến trúc tổng quan `overall.md` (Mục 1.4) quy định Driver có nhiệm vụ báo cáo mốc di chuyển *"Đã hoàn thành thông quan"*. UC-29a cụ thể hóa trách nhiệm này bằng thao tác gửi bằng chứng thực tế từ trình duyệt di động.
-3. **Tối ưu trải nghiệm Web di động (Mobile Responsive UX):** Thao tác được thiết kế cực kỳ tối giản (chụp ảnh + chọn kết quả sơ bộ), mất dưới 30 giây, giúp tài xế hoàn thành nhanh chóng mà không làm ảnh hưởng đến việc điều khiển xe di chuyển rời cửa khẩu.
+2. **Đáp ứng chính xác vai trò Driver theo `overall.md`:** Tài liệu kiến trúc tổng quan `overall.md` quy định Driver có nhiệm vụ báo cáo bằng chứng thông quan tại cửa khẩu (`UC-29a`) trên giao diện Web Responsive di động (`BR-004`, liên kết từ Driver Mobile Home Menu trong Flow 4).
+3. **Tối ưu trải nghiệm Web di động (Mobile Responsive UX):** Thao tác được thiết kế cực kỳ tối giản (chụp ảnh + chọn kết quả sơ bộ), mất dưới 30 giây, giúp tài xế hoàn thành nhanh chóng mà không làm ảnh hưởng đến việc điều khiển xe di chuyển rời cửa khẩu. Việc kiểm tra tính pháp lý chi tiết của mã MRN và chốt bản ghi bất biến thuộc phạm vi UC-29b của Transport Specialist.

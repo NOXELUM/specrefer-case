@@ -16,7 +16,7 @@
 
 ### Preconditions
 
-- Chuyến đi đã có bằng chứng thông quan do Driver nộp từ cửa khẩu (bản ghi entity `CustomsClearanceProof` ở trạng thái chờ xác minh từ UC-29a) HOẶC Transport Specialist nhận chứng từ trực tiếp từ cơ quan chức năng.
+- Chuyến đi đã có bằng chứng thông quan do Driver nộp từ cửa khẩu (bản ghi entity `CustomsClearanceProof` ở trạng thái `PENDING_VERIFICATION` hoặc `HELD` từ UC-29a).
 - Transport Specialist có quyền quản lý hồ sơ pháp lý (`ComplianceDossier`) trên hệ thống.
 
 ### Trigger
@@ -64,7 +64,7 @@
 1. Hải quan cửa khẩu từ chối cho thông quan chính thức (do sai lệch chứng từ nghiêm trọng hoặc Sổ ATA Carnet không hợp lệ).
 2. Transport Specialist chọn kết quả "Từ chối thông quan", nhập lý do từ chối chính thức của Hải quan và chọn chốt kết quả.
 3. Hệ thống cập nhật `CustomsClearanceProof` thành trạng thái từ chối, được đánh dấu chốt chính thức hoàn tất, lưu lý do từ chối, khóa bản ghi và giữ nguyên trạng thái của `ComplianceDossier`.
-4. Do bản ghi đã chốt chính thức bị từ chối (trạng thái từ chối và đã được chốt chính thức), hệ thống tự động phát thông báo cảnh báo mức độ khẩn cấp (URGENT Notification) tới Logistics Manager và Customer, đồng thời kích hoạt luồng xử lý sự cố khẩn cấp (Flow 5).
+4. Do bản ghi đã chốt chính thức bị từ chối (`status = REJECTED` và `isFinalized = true`), hệ thống tự động phát thông báo cảnh báo mức độ khẩn cấp (`URGENT` Notification - Email + Web Notification) tới **Logistics Manager** (R18), đồng thời kích hoạt luồng xử lý sự cố khẩn cấp (Flow 5). *(Thông báo cho Customer nếu có được xử lý theo quy tắc bảo mật/làm sạch của Flow 5 BR-065).*
 
 ## Acceptance Criteria
 

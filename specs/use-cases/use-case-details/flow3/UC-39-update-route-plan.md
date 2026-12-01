@@ -41,7 +41,7 @@
    - Giữ trạng thái `RoutePlan` là `DRAFT`.
    - Gửi thông báo cho Transport Specialist (TS) để kiểm tra giấy tờ cho tuyến đường mới.
 7. TS tiến hành rà soát giấy tờ pháp lý cho các mốc địa lý mới của tuyến đường:
-   - Nếu tất cả giấy tờ của tuyến mới đều xin được ("xin được hết"), TS thông qua thẩm định pháp lý (RP7: `POST /dossiers/{id}/legal-review`).
+   - Nếu tất cả giấy tờ của tuyến mới đều xin được ("xin được hết"), TS thông qua thẩm định pháp lý (RP7: `POST /api/v1/route-plans/{routePlanId}/legal-review`).
    - Lộ trình hoàn tất rà soát mà không cần thủ tục phê duyệt lộ trình riêng biệt của LM trước khởi hành (thủ tục duyệt lộ trình trước khởi hành đã được gộp vào thẩm định pháp lý của TS; LM chỉ phê duyệt đổi lộ trình phát sinh khi đang di chuyển tại UC-48).
 
 ### Alternative Flow

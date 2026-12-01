@@ -49,7 +49,7 @@
      - `LOGISTICS_MANAGER`: **"Approve Booking"** (UC-13), **"Reject Booking"** (UC-14).
    - **Khi `Booking.status == APPROVED`**: Thông tin gốc của Booking ở chế độ chỉ đọc (Read-only), đồng thời hiển thị đầy đủ tác nghiệp & tab liên luồng:
      - `LOGISTICS_MANAGER`: Nút **"Hủy Đơn Đã Duyệt (Đàm phán)"** (UC-10 ALT-02 khi `Transport` chưa `IN_TRANSIT`/`COMPLETED`), **"Create / View Transport Plan"** (UC-34), **"Invoices / Quotation"** (Flow 6 UC-67).
-     - `CUSTOMER` & `LOGISTICS_MANAGER`: Tab **"Legal Dossier"** (Flow 2 UC-20 / UC-21), Tab **"Tracking / Live Progress"** (Flow 4 UC-49 / UC-53), Tab **"Invoices & Claims"** (Flow 6 UC-63 / UC-69).
+     - `CUSTOMER` & `LOGISTICS_MANAGER`: Tab **"Legal Dossier"** (Flow 2 UC-20 / UC-21 — *lưu ý: hồ sơ pháp lý chỉ khởi tạo sau khi đã có `TransportPlan`, thanh toán cọc `DEPOSIT PAID`, phân công `TS` ở UC-36 và `TS` thực hiện UC-18; riêng Customer chỉ xem/upload sau khi TS thẩm định RoutePlan `RP7` chuyển hồ sơ từ `DRAFT` sang `IN_PREPARATION`*), Tab **"Tracking / Live Progress"** (Flow 4 UC-49 / UC-53), Tab **"Invoices & Claims"** (Flow 6 UC-63 / UC-69).
    - **Khi `Booking.status == REJECTED` hoặc `CANCELLED`**: Toàn bộ ở chế độ chỉ đọc kèm lý do từ chối/hủy và lịch sử trạng thái (UC-15).
 
 ### Alternative Flow
