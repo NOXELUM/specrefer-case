@@ -3,11 +3,11 @@
 ## Metadata
 
 - **Story**: Là Logistics Manager hoặc Customer, tôi muốn xem danh sách và chi tiết các hóa đơn với các loại tương ứng (báo giá, đặt cọc, quyết toán cuối cùng, phụ thu, hóa đơn ghi có/bồi thường), để theo dõi các khoản phí, tình trạng thanh toán, chi tiết khấu trừ đặt cọc và hạn thanh toán.
-- **Context**: UC-69 thuộc Flow 6. Đây là chức năng tra cứu (read-only):
+- **Context**: UC-69 thuộc Flow 1. Đây là chức năng tra cứu (read-only):
   - Hiển thị đầy đủ thông tin loại hóa đơn (`type`: `QUOTATION`, `DEPOSIT`, `FINAL`, `SUPPLEMENTARY`, `CREDIT_NOTE`).
   - Hóa đơn `QUOTATION` hiển thị nhãn "Báo giá - Không yêu cầu thanh toán".
   - Hóa đơn `FINAL` hiển thị rõ ràng dòng cấn trừ đặt cọc (`InvoiceItem` loại `OTHER` - Deposit Deduction) nếu booking có tiền cọc trước đó.
-  - Hóa đơn `CREDIT_NOTE` hiển thị rõ khoản chi trả/ghi có bồi thường khiếu nại (Claim) cho Khách hàng.
+  - Hóa đơn `CREDIT_NOTE` hiển thị rõ khoản chi trả hoặc ghi có cho Khách hàng.
   - **Phân quyền và điểm truy cập (Navigation & RBAC)**:
     - **Customer**: **Chỉ có duy nhất một đường truy cập là từ màn hình Chi tiết Booking (Booking Details)** của chính mình. Customer không có menu "Invoices" trên sidebar, không có quyền vào "Transport Plans", và không có bất kỳ lối truy cập nào khác. Customer chỉ thấy các hóa đơn đã từng phát hành (`ISSUED`, `PAID`, `OVERDUE`, hoặc `CANCELLED` nếu trước đó đã phát hành); **tuyệt đối không thấy hóa đơn ở trạng thái `DRAFT` và không thấy hóa đơn bị hủy khi đang ở trạng thái `DRAFT`**.
     - **Logistics Manager (LM)**: Có đầy đủ 3 đường truy cập (menu Invoices trên sidebar, cột Action trong danh sách Transport Plans, hoặc tab Invoices trong Transport Plan Details). LM xem được toàn bộ hóa đơn trên hệ thống kể cả trạng thái `DRAFT`.
@@ -101,7 +101,6 @@ Người dùng truy cập vào màn hình Hóa đơn theo đúng phân quyền:
    - **Tạo hóa đơn khác cho chuyến này ("Create another invoice for this transport")**: Manager nhấn nút này để mở form lập thêm một hóa đơn khác cho cùng Booking / Chuyến vận chuyển hiện tại (chuyển sang UC-67, ví dụ: tạo tiếp hóa đơn FINAL sau khi đã có DEPOSIT, hoặc lập hóa đơn SUPPLEMENTARY, CREDIT_NOTE).
    - **Phát hành hóa đơn ("Issue Invoice")**: Nếu hóa đơn đang ở `DRAFT` (chuyển sang UC-68).
    - **Ghi nhận thanh toán ("Record Payment")**: Nếu hóa đơn đang ở `ISSUED` hoặc `OVERDUE` và khác QUOTATION (chuyển sang UC-70).
-   - **Hủy hóa đơn ("Cancel Invoice")**: Nếu hóa đơn chưa có thanh toán được xác nhận (chuyển sang UC-71).
 
 ---
 
@@ -194,6 +193,5 @@ Người dùng truy cập vào màn hình Hóa đơn theo đúng phân quyền:
 ---
 
 ## Out of Scope
-- Chỉnh sửa hoặc hủy hóa đơn (thuộc UC-71).
 - Xuất hóa đơn ra định dạng PDF chính thức.
 - Xem sổ cái chi tiêu nội bộ công ty.

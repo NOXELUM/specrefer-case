@@ -7,7 +7,7 @@
   - Là **Driver** (`DRIVER`) hoặc **Escort**, tôi muốn xem nhanh tiến độ hành trình trên giao diện di động (Mobile-first, tối ưu 3 tab không bản đồ nặng) bằng nút "Xem chặng" từ màn hình chính để nắm rõ chặng hiện tại, người phối hợp và tình hình chuyến đi.
   - Là **Customer**, tôi muốn theo dõi tiến độ chuyến đi của ngựa đua qua Web Portal để an tâm về lộ trình và thời gian dự kiến đến nơi.
 - **Context**: UC-49 là trung tâm hiển thị tiến độ thời gian thực của Flow 4 (Cập nhật Trạng thái & Nhật ký Hành trình).
-  - Tích hợp dữ liệu từ: Kế hoạch lộ trình (`RoutePlan`, `RoutePlanRoute`), Tọa độ định vị GPS di động gửi định kỳ 15s (UC-53), Biên bản bàn giao (`HandoverRecord` - UC-62), Nhật ký sức khỏe do Escort cập nhật (UC-51, UC-54), và các sự cố phát sinh (Flow 5).
+  - Tích hợp dữ liệu từ: Kế hoạch lộ trình (`RoutePlan`, `RoutePlanRoute`), Tọa độ định vị GPS di động gửi định kỳ 15s (UC-53), Biên bản bàn giao (`HandoverRecord` - UC-62), Nhật ký sức khỏe do Escort cập nhật (UC-51, UC-54), và các sự cố phát sinh (Flow 4).
   - **Quy tắc Nghiệp vụ Theo dõi Tiến độ (BR-045 & BR-046):**
     - **Thời gian thực tế:** `actual_start_at` được ghi nhận theo thời điểm hoàn thành Biên bản bàn giao trước đó; `actual_end_at` được ghi nhận tự động theo định vị GPS đến đích (với phương án dự phòng `fallback` theo Biên bản bàn giao cuối cùng theo BR-045).
     - **Xác định tiến độ chặng:** Chặng đang chạy chính là **Active `RoutePlanRoute`**. Tiến độ các chặng (Chặng đang chạy - Active `RoutePlanRoute`, chặng sắp tới, và chặng đã qua) **không phải là các giá trị status riêng trong CSDL hay bảng nhật ký rời**, mà được hệ thống tự động theo dõi động theo thời gian thực dựa trên luồng tọa độ GPS và các mốc `HandoverRecord`.
@@ -69,10 +69,10 @@
      - Nếu chặng thuê ngoài: Hiển thị tên đơn vị vận chuyển (`TransportProvider`, ví dụ: *EuroTunnel Le Shuttle / Air France Cargo*).
    - **Danh mục vấn đề / Sự cố phát sinh (Active Incidents)**:
      - **Dành riêng cho Back Office & Field Staff (`LOGISTICS_MANAGER`, `FLEET_ROUTE_COORDINATOR`, `TRANSPORT_SPECIALIST`, `DRIVER`, `ESCORT`)**:
-       - Nếu có sự cố đang xử lý (`status = REPORTED` hoặc `PENDING` - hiển thị UI: Đang xử lý / In Progress), hệ thống hiển thị khối cảnh báo màu đỏ/cam nổi bật với các phân loại (`incident_category`): Ngựa bệnh (`HORSE_HEALTH`), Lở đường/kẹt xe/thay đổi tuyến (`ROUTE_CHANGE`), Hư xe/tai nạn (`VEHICLE`), hoặc cả hai (`BOTH`). Nhấn vào dòng sự cố để mở chi tiết báo cáo tại Flow 5.
+       - Nếu có sự cố đang xử lý (`status = REPORTED` hoặc `PENDING` - hiển thị UI: Đang xử lý / In Progress), hệ thống hiển thị khối cảnh báo màu đỏ/cam nổi bật với các phân loại (`incident_category`): Ngựa bệnh (`HORSE_HEALTH`), Lở đường/kẹt xe/thay đổi tuyến (`ROUTE_CHANGE`), Hư xe/tai nạn (`VEHICLE`), hoặc cả hai (`BOTH`). Nhấn vào dòng sự cố để mở chi tiết báo cáo tại Flow 4.
        - Nếu không có sự cố: Khối hiển thị nhãn xanh: *"Hành trình an toàn, không có sự cố ghi nhận."*
      - **Quy tắc bảo mật đối với Khách hàng (`CUSTOMER`)**:
-       - Khối Active Incidents nội bộ này **không hiển thị** cho Khách hàng. Khách hàng chỉ nhận thông báo đã làm sạch khi sự cố từ `HIGH` trở lên và **bấm vào thông báo để xem chi tiết sự cố** (chỉ đọc, ẩn chi phí, nút hành động, số điện thoại; Flow 5 IN8). Khách hàng chỉ nhìn thấy trạng thái hành trình công khai được làm sạch (ví dụ: *"Đang di chuyển"* hoặc *"Đang tạm dừng tại trạm dừng nghỉ theo quy chuẩn"*), đảm bảo tính an tâm cho khách hàng.
+       - Khối Active Incidents nội bộ này **không hiển thị** cho Khách hàng. Khách hàng chỉ nhận thông báo đã làm sạch khi sự cố từ `HIGH` trở lên và **bấm vào thông báo để xem chi tiết sự cố** (chỉ đọc, ẩn chi phí, nút hành động, số điện thoại; Flow 4 IN8). Khách hàng chỉ nhìn thấy trạng thái hành trình công khai được làm sạch (ví dụ: *"Đang di chuyển"* hoặc *"Đang tạm dừng tại trạm dừng nghỉ theo quy chuẩn"*), đảm bảo tính an tâm cho khách hàng.
 4. **Người dùng chuyển sang Tab 2: Track đường đi (Route Leg Tracking)**:
    - Hệ thống hiển thị danh sách tất cả các chặng trong lộ trình
      - Chặng đã hoàn thành: Đánh dấu màu xám nhạt.

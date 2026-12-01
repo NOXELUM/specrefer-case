@@ -310,7 +310,7 @@
 ### BR-044: Quy định Khởi tạo Transport, Lập Transport Plan & Tách biệt Hoàn toàn Nghiệp vụ Báo giá (Transport Creation, LM TransportPlan Creation & Quotation Decoupling)
 * **Mô tả:** Quy định việc sinh Chuyến vận chuyển khi Booking được duyệt, LM lập Kế hoạch Vận chuyển Tổng quát (TP1), và tách biệt nghiệp vụ Báo giá ra khỏi máy trạng thái của Transport Plan.
 * **Chi tiết:**
-  * **Tạo Transport khi Booking APPROVED & LM lập TransportPlan (TP1):** Ngay khi `Booking` chuyển sang trạng thái `APPROVED`, hệ thống tự động khởi tạo bản ghi `Transport` ở trạng thái `CREATED`. `TransportPlan` **không tự động sinh ra**; Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) chủ động bấm Tạo Kế hoạch (`POST /bookings/{bookingId}/transport-plans`, API TP1) ở trạng thái `DRAFT` (kế thừa các thông tin điểm đi, điểm đến, thời gian dự kiến từ Booking, chọn `Location`). Sau khi Khách hàng thanh toán tiền cọc `DEPOSIT` (`DEPOSIT PAID` trong Flow 6), `TransportPlan.status` chuyển từ `DRAFT` sang `APPROVED` để mở quyền phân công nhân sự Đợt 1 (TS + RC) theo BR-052.
+  * **Tạo Transport khi Booking APPROVED & LM lập TransportPlan (TP1):** Ngay khi `Booking` chuyển sang trạng thái `APPROVED`, hệ thống tự động khởi tạo bản ghi `Transport` ở trạng thái `CREATED`. `TransportPlan` **không tự động sinh ra**; Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) chủ động bấm Tạo Kế hoạch (`POST /bookings/{bookingId}/transport-plans`, API TP1) ở trạng thái `DRAFT` (kế thừa các thông tin điểm đi, điểm đến, thời gian dự kiến từ Booking, chọn `Location`). Sau khi Khách hàng thanh toán tiền cọc `DEPOSIT` (`DEPOSIT PAID` trong Flow 1), `TransportPlan.status` chuyển từ `DRAFT` sang `APPROVED` để mở quyền phân công nhân sự Đợt 1 (TS + RC) theo BR-052.
   * **Báo giá (Quotation) hoàn toàn độc lập, không thay đổi trạng thái của 4 thực thể:** Nghiệp vụ báo giá/xuất hóa đơn là tiện ích độc lập và **tuyệt đối không làm thay đổi trạng thái của bất kỳ thực thể nào trong 4 thực thể: `Booking`, `Transport`, `TransportPlan`, `RoutePlan`** (loại bỏ hoàn toàn trạng thái `QUOTED_PENDING_DEPOSIT` trên `TransportPlan`). Báo giá hoạt động như một nút tiện ích cho phép xuất hóa đơn / báo giá (`Export Invoice / Quotation`) cho khách hàng.
 
 
@@ -368,11 +368,6 @@
     * Chặng đầu nhân viên nội bộ lái xe bàn giao ngựa tại cảng/sân bay cho đối tác vận chuyển hàng không/đường biển: `from_type = EMPLOYEE`, `from_employee_id = [EMP_ID]`; `to_type = PROVIDER`, `to_transport_provider_id = [PROVIDER_ID]`.
     * Chặng cuối đối tác vận chuyển giao trả ngựa trực tiếp cho khách hàng tại trường đua nước ngoài: `from_type = PROVIDER`, `from_transport_provider_id = [PROVIDER_ID]`; `to_type = CUSTOMER`, `to_customer_id = [CUS_ID]`.
 
-### BR-037: Thời hạn khiếu nại bồi thường
-* Khách hàng được quyền mở phiếu khiếu nại bồi thường chấn thương tối đa 24 giờ kể từ thời điểm ký e-POD.
-* Sau 24 giờ, hệ thống tự động khóa tính năng khiếu nại vận chuyển.
-
-
 ---
 
 ## 🐴 6. Nhóm Quy Tắc Giám sát Hành trình & Sức khỏe Ngựa (Journey Monitoring & Horse Health)
@@ -393,13 +388,13 @@
 * **Mô tả:** Quy định kích hoạt thông báo ưu tiên cao khi ghi nhận trạng thái sức khỏe ngựa nguy cấp.
 * **Chi tiết:**
   * Khi Escort lưu bản ghi `HorseHealthLog` với `horse_health_status = CRITICAL` hoặc `veterinarian_required = true`, hệ thống ngay lập tức phát thông báo ưu tiên cao (`notification_priority = URGENT`) về màn hình quản lý của `LOGISTICS_MANAGER` và `FLEET_ROUTE_COORDINATOR`.
-  * Thông báo khẩn cấp kích hoạt quy trình ứng phó khẩn cấp (liên kết Flow 5 – chưa triển khai).
+  * Thông báo khẩn cấp kích hoạt quy trình ứng phó khẩn cấp (liên kết Flow 4 – chưa triển khai).
   * Bản ghi y tế ngựa có tính chất **Bất biến (`Immutable`)** phục vụ thẩm định pháp lý và phòng chống tranh chấp bảo hiểm.
 
 ### BR-052: Quy định Phân công Nhân sự Hai Đợt (Two-Phase Personnel Assignment Policy)
 * **Mô tả:** Quy định chuẩn hóa quy trình phân công nhân sự theo 2 giai đoạn bắt buộc.
 * **Chi tiết:**
-  * **Đợt 1 (Sau khi `TransportPlan` đạt `APPROVED` / `DEPOSIT PAID`):** Sau khi Booking được duyệt (`APPROVED`), LM tạo `TransportPlan` (`DRAFT` ở UC-34) và Khách hàng hoàn tất thanh toán hóa đơn cọc `DEPOSIT` (`PAID` ở Flow 6 — BR-044), `TransportPlan` chuyển sang `APPROVED` cho phép LM phân công `Transport Specialist` (TS) và `Fleet & Route Coordinator` (RC) lập hồ sơ pháp lý và xây dựng lộ trình.
+  * **Đợt 1 (Sau khi `TransportPlan` đạt `APPROVED` / `DEPOSIT PAID`):** Sau khi Booking được duyệt (`APPROVED`), LM tạo `TransportPlan` (`DRAFT` ở UC-34) và Khách hàng hoàn tất thanh toán hóa đơn cọc `DEPOSIT` (`PAID` ở Flow 1 — BR-044), `TransportPlan` chuyển sang `APPROVED` cho phép LM phân công `Transport Specialist` (TS) và `Fleet & Route Coordinator` (RC) lập hồ sơ pháp lý và xây dựng lộ trình.
   * **Đợt 2 (Sau RoutePlan CONFIRMED):** Chỉ sau khi `RoutePlan` đạt trạng thái `CONFIRMED` (TS xác nhận khả thi pháp lý), Manager mới được phép phân công `Driver` (`DRIVER`) và `Escort` (`ESCORT`) cho từng chặng vận chuyển nội bộ (việc chuyển `Transport = READY` và khởi hành `PICKUP` vẫn đòi hỏi `MAIN` `ComplianceDossier = APPROVED`).
   * **Ràng buộc phân công Đợt 2:** Hệ thống chặn gán Driver/Escort khi `RoutePlan` chưa ở trạng thái `CONFIRMED`.
   * **Kiểm tra xung đột lịch làm việc:** Hệ thống tự động kiểm tra tài xế không bị trùng lịch chuyến khác trong cùng khoảng thời gian.
@@ -412,14 +407,14 @@
 
 ## 💰 7. Nhóm Quy Tắc Hóa đơn & Thanh toán (Invoice & Payment)
 
-> Các BR trong nhóm này áp dụng cho Flow 6 (Bàn giao – Tài chính – Báo cáo).
-> Người duy nhất có quyền lập, phát hành, chỉnh sửa và hủy hóa đơn là LOGISTICS_MANAGER.
+> Các BR trong nhóm này áp dụng cho hóa đơn và thanh toán ở Flow 1.
+> Người duy nhất có quyền lập, phát hành và chỉnh sửa hóa đơn là LOGISTICS_MANAGER.
 > Các role TRANSPORT_SPECIALIST, FLEET_ROUTE_COORDINATOR, DRIVER, ESCORT hoàn toàn không được can thiệp vào quy trình hóa đơn.
 
 ### BR-053: Phân quyền Độc quyền Logistics Manager trong Quản lý Hóa đơn (Invoice RBAC)
-* **Mô tả:** Chỉ duy nhất `LOGISTICS_MANAGER` có quyền lập, chỉnh sửa, phát hành và hủy hóa đơn.
+* **Mô tả:** Chỉ duy nhất `LOGISTICS_MANAGER` có quyền lập, chỉnh sửa và phát hành hóa đơn.
 * **Chi tiết:**
-  * Mọi tài khoản không mang vai trò `LOGISTICS_MANAGER` bị chặn tuyệt đối khi cố gọi API tạo/sửa/hủy hóa đơn (trả về `403 FORBIDDEN`).
+  * Mọi tài khoản không mang vai trò `LOGISTICS_MANAGER` bị chặn khi gọi API tạo/sửa/phát hành hóa đơn (trả về `403 FORBIDDEN`).
   * Người nhận hóa đơn duy nhất là `Customer` liên kết với Booking – không gửi đến đối tác bên ngoài hay nhân viên nội bộ.
   * **Customer** chỉ có duy nhất một đường truy cập hóa đơn: từ màn hình **Booking Details** của chính mình. Customer không có menu "Invoices" trên sidebar.
   * Customer **tuyệt đối không thấy hóa đơn ở trạng thái `DRAFT`** và không thấy hóa đơn bị hủy khi đang ở trạng thái `DRAFT`.
@@ -434,7 +429,7 @@
   | `DEPOSIT` | Hóa đơn đặt cọc (thường 30–50% giá trị hợp đồng) | Booking đang `APPROVED` |
   | `FINAL` | Quyết toán cuối cùng sau hoàn tất chuyến | Transport ở `COMPLETED`, chưa có FINAL chưa bị hủy |
   | `SUPPLEMENTARY` | Phụ thu chi phí phát sinh sau quyết toán | Booking đã phát hành hóa đơn hoặc đang thực hiện |
-  | `CREDIT_NOTE` | Hóa đơn ghi có / bồi thường khiếu nại | Hóa đơn `FINAL` của Booking đã `PAID` |
+  | `CREDIT_NOTE` | Hóa đơn ghi có để điều chỉnh giá trị phải thu | Booking có khoản điều chỉnh cần ghi có |
 
 ### BR-055: Quy định Hóa đơn FINAL Duy nhất (Single Active FINAL Invoice Rule)
 * **Mô tả:** Mỗi Booking chỉ có tối đa một hóa đơn `FINAL` có hiệu lực tại một thời điểm.
@@ -449,23 +444,18 @@
   * Khi Manager lập hóa đơn `FINAL` cho Booking đã có hóa đơn `DEPOSIT` ở trạng thái `PAID`, hệ thống **tự động thêm một dòng `InvoiceItem`** khấu trừ đặt cọc với `unit_price = -[Số tiền deposit đã thanh toán]`.
   * Tiền cọc **tuyệt đối không hoàn lại bằng tiền mặt**; chỉ được cấn trừ vào hóa đơn quyết toán.
 
-### BR-057: Quy định Điều kiện Tiên quyết cho Hóa đơn Bồi thường Claim (Claim Invoice Prerequisite)
-* **Mô tả:** Hóa đơn bồi thường/khiếu nại (`CREDIT_NOTE`) chỉ được tạo khi hóa đơn `FINAL` của booking đó đã được thanh toán.
-* **Chi tiết:**
-  * Nếu Booking chưa có hóa đơn `FINAL` hoặc hóa đơn `FINAL` chưa đạt trạng thái `PAID`, hệ thống chặn tạo `CREDIT_NOTE` và trả lỗi `422 UNPAID_FINAL_INVOICE`.
-
 ### BR-058: Quy định Tiền tệ VND, Kiểu CSDL V9 & Tính toán Hóa đơn Phía Server (VND Currency & Server-side Invoice Calculation)
 * **Mô tả:** Toàn bộ phép tính hóa đơn phải thực hiện phía server, lưu trữ trường tiền tệ `currency` chuẩn DB V9, quy chuẩn hiển thị số nguyên VND, không tin tưởng số liệu từ client.
 * **Chi tiết:**
   * **Đơn vị tiền tệ chuẩn hóa (VND Currency in DB V9):**
-    * Bảng `Invoice`, `Receipt`, `FinancialReport`, và `Claim` trong CSDL V9 đều có trường `currency varchar(3) [not null]`. Toàn bộ giao dịch và thanh toán trên hệ thống lưu trữ và trả về `currency = 'VND'`.
+    * Bảng `Invoice` và `Receipt` có trường `currency varchar(3) [not null]`. Toàn bộ giao dịch và thanh toán trên hệ thống lưu trữ và trả về `currency = 'VND'`.
     * Trong CSDL V9, các cột số tiền (`subtotal`, `tax_amount`, `discount_amount`, `total_amount`, `unit_price`, `line_amount`, `amount`) sử dụng kiểu dữ liệu `decimal(18,2)`.
     * **Quy chuẩn Nghiệp vụ Số nguyên VND (Integer Formatting):** Do đơn vị tiền tệ VND không có đơn vị tiền tệ phụ (không có cents/hào/xu), các phép tính server-side và giao diện hiển thị đều quy chuẩn về số nguyên VND (làm tròn số nguyên, phần thập phân luôn là `.00`).
   * **Thuế suất cố định & Quy tắc làm tròn (Fixed 20% VAT & Rounding):** 
     * Thuế suất VAT cố định: `tax_rate = 20%`.
     * Số tiền thuế được làm tròn đến hàng đơn vị nguyên gần nhất: `tax_amount = (long) Math.Round(subtotal * 0.20m, MidpointRounding.AwayFromZero)`.
   * **Không có khuyến mãi / chiết khấu:** `discount_amount` luôn luôn bằng `0`.
-  * **Chi phí khẩn cấp (Emergency Cost):** Tính năng chưa kích hoạt, `emergency_cost = 0`.
+  * **Chi phí khẩn cấp (Emergency Cost):** Chi phí được duyệt tại UC-61-a có thể được đưa vào hóa đơn `FINAL` theo thỏa thuận với Khách hàng.
   * **Công thức tổng tiền:** `total_amount = subtotal + tax_amount` (đối với hóa đơn `FINAL`, hệ thống tự động trừ thêm dòng cấn trừ đặt cọc `DEPOSIT` nếu có).
   * Dòng phí do Manager nhập thủ công phải có `quantity > 0` và `unit_price > 0` (ngoại trừ dòng cấn trừ đặt cọc tự động do hệ thống sinh).
 
@@ -475,18 +465,13 @@
   * **Danh mục trạng thái:** `DRAFT` -> `ISSUED` -> `PAID` / `OVERDUE` / `CANCELLED`.
   * **Khóa nội dung sau khi phát hành:** Sau khi hóa đơn chuyển sang `ISSUED`, nội dung `Invoice` và `InvoiceItem` là **bất biến** – không ai được thêm/sửa/xóa dòng phí (lỗi `409 INVOICE_LOCKED`).
   * **Hóa đơn `QUOTATION`:** Không phát sinh nghĩa vụ thanh toán; không bị tự động đánh dấu quá hạn (`OVERDUE`).
-  * **Hóa đơn `OVERDUE`:** Hóa đơn đã `ISSUED` quá hạn thanh toán mà chưa thanh toán. Có thể chuyển sang `PAID` hoặc `CANCELLED`.
+  * **Hóa đơn `OVERDUE`:** Hóa đơn đã `ISSUED` quá hạn thanh toán mà chưa thanh toán. Có thể chuyển sang `PAID`; nếu Booking bị hủy theo UC-10 thì hệ thống chuyển sang `CANCELLED`.
   * **Hóa đơn `DRAFT` bị hủy:** Customer **hoàn toàn không thấy** hóa đơn đó và không nhận thông báo hủy.
-  * **Hóa đơn FINAL bị ràng buộc bởi Claim:** Không thể hủy hóa đơn `FINAL` khi đã có hóa đơn Claim (`CREDIT_NOTE`) liên kết đang active (lỗi `422 DEPENDENT_CLAIM_EXISTS`).
   * Mọi hành động thay đổi trạng thái hóa đơn đều được ghi vào `InvoiceStatusHistory` (Immutable Audit Trail).
 
-### BR-060: Quy định Hủy Hóa đơn (Invoice Cancellation Policy)
-* **Mô tả:** Điều kiện và quy tắc hủy hóa đơn.
-* **Chi tiết:**
-  * Chỉ được hủy hóa đơn ở trạng thái `DRAFT`, `ISSUED`, hoặc `OVERDUE` – với điều kiện **chưa có `Receipt` ở trạng thái `CONFIRMED`**.
-  * Không thể hủy hóa đơn đã có `Receipt CONFIRMED` (lỗi `422 INVOICE_HAS_PAYMENT`).
-  * **Lý do hủy bắt buộc** (`cancellation_reason`) với độ dài tối thiểu 10 ký tự.
-  * Hóa đơn `DEPOSIT` đã `PAID` không thể hủy trực tiếp – tiền cọc đã được ghi nhận để cấn trừ vào hóa đơn `FINAL`.
+### BR-060: Hủy hóa đơn chưa thanh toán khi Booking bị hủy (Invoice Cancellation on Booking Cancellation)
+* **Mô tả:** Khi LM hủy Booking theo UC-10, hệ thống tự chuyển các hóa đơn chưa thanh toán sang `CANCELLED` trong cùng quy trình hủy; hóa đơn đã `PAID` và biên nhận vẫn được giữ để đối soát.
+* **Chi tiết:** Không có thao tác hủy hóa đơn độc lập trong phạm vi hiện tại. Lý do hủy lấy từ Booking và lịch sử trạng thái hóa đơn được ghi bất biến.
 
 ### BR-061: Quy định Thanh toán Toàn phần (Full Payment Only Policy)
 * **Mô tả:** Hệ thống chỉ chấp nhận thanh toán toàn phần 100% giá trị hóa đơn; không hỗ trợ thanh toán một phần.
@@ -516,7 +501,7 @@
   | Loại hóa đơn | Hiệu ứng nghiệp vụ sau PAID |
   |---|---|
   | `DEPOSIT` | Khoản cọc được bảo lưu để tự động cấn trừ vào hóa đơn `FINAL` khi hoàn tất chuyến |
-  | `FINAL` | Mở khóa điều kiện tiên quyết cho phép lập hóa đơn Claim (`CREDIT_NOTE`) nếu booking có phát sinh khiếu nại |
+  | `FINAL` | Ghi nhận đã hoàn tất nghĩa vụ thanh toán của hóa đơn quyết toán |
   | `CREDIT_NOTE` | Xác nhận hoàn tiền/bù trừ đã chi trả cho Customer |
   | `QUOTATION` | Không có hiệu ứng thanh toán (không cho phép thanh toán) |
 
@@ -524,7 +509,7 @@
 
 ## 🚨 8. Nhóm Quy Tắc Xử Lý Sự Cố, Điều Chỉnh Lộ Trình Khẩn Cấp & Thông Báo (Incident, Emergency Route & Alerts)
 
-> Các BR trong nhóm này áp dụng cho Flow 5 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp) và liên kết chặt chẽ với Flow 3, Flow 4.
+> Các BR trong nhóm này áp dụng cho xử lý sự cố tại Flow 4 và điều chỉnh lộ trình khẩn cấp tại Flow 3.
 
 ### BR-064: Quy định Vòng Đời Trạng Thái Báo Cáo Sự Cố & Cập Nhật Trạng Thái (Incident Report Status Lifecycle & Edit Policy)
 * **Mô tả:** Cho phép cập nhật chuyển đổi trạng thái (`status`) của báo cáo sự cố phương tiện/giao thông và báo cáo sự cố sức khỏe ngựa theo tiến trình xử lý thực tế tại hiện trường.
@@ -532,17 +517,18 @@
   * **Vòng đời trạng thái sự cố (`incident_status` theo DB v9):** `REPORTED` $\rightarrow$ `PENDING` $\rightarrow$ `RESOLVED` / `CANCELLED`.
     * **Khớp nối DB v9:** CSDL vật lý không có giá trị `IN_PROGRESS` mà dùng `PENDING` làm trạng thái hợp nhất cho tiến trình chờ/đang xử lý (`PENDING is the unified waiting/processing status where applicable`).
     * **Hiển thị giao diện (FE/UI):** Giá trị `PENDING` được hiển thị trực quan cho người dùng là "Đang xử lý" (In Progress).
-  * **Ai đổi trạng thái (theo API contract Flow 5):** `REPORTED` $\rightarrow$ `PENDING` do **hệ thống tự chuyển** khi có hành động xử lý đầu tiên (không có nút thủ công). `RESOLVED` do **LM đóng** (sự cố có hoặc không có chi phí) hoặc do **Driver / Escort tự xử lý xong** khi chưa có chi phí (BR-067). `CANCELLED` chỉ **LM** hủy (bắt buộc nhập lý do). RC không đổi trạng thái. Sự cố đã `RESOLVED` / `CANCELLED` **không mở lại**; không có bảng lịch sử đổi trạng thái hay mức độ riêng. Mức độ nghiêm trọng (`severity`) chỉ được **tăng, không giảm**, bởi LM, RC, Driver, Escort được phân công; lý do được nối vào mô tả.
+  * **Ai đổi trạng thái (theo API contract Flow 4):** `REPORTED` $\rightarrow$ `PENDING` do **hệ thống tự chuyển** khi có hành động xử lý đầu tiên (không có nút thủ công). `RESOLVED` do **LM đóng** (sự cố có hoặc không có chi phí) hoặc do **Driver / Escort tự xử lý xong** khi chưa có chi phí (BR-067). `CANCELLED` chỉ **LM** hủy (bắt buộc nhập lý do). RC không đổi trạng thái. Sự cố đã `RESOLVED` / `CANCELLED` **không mở lại**; không có bảng lịch sử đổi trạng thái hay mức độ riêng. Mức độ nghiêm trọng (`severity`) chỉ được **tăng, không giảm**, bởi LM, RC, Driver, Escort được phân công; lý do được nối vào mô tả.
   * **Sự cố sức khỏe ngựa:** cho phép bổ sung ghi chú diễn biến điều trị (`outcome_note`, `medication_given`, `horse_transportable`). Các chỉ số sinh hiệu gốc ban đầu (`body_temperature_celsius`, `heart_rate_bpm`, `respiratory_rate_bpm`) và chẩn đoán ban đầu có tính chất **Bất biến (`Immutable`)** để phục vụ kiểm toán và bảo hiểm.
 
 ### BR-065: Quy định Phân Cấp Cảnh Báo Khẩn Cấp theo Mức Độ Nghiêm Trọng & Thông Báo Cho Khách Hàng (Incident Alert Severity Tiering & Customer Notification Policy)
 * **Mô tả:** Phân cấp cơ chế phát thông báo cảnh báo thời gian thực dựa trên mức độ nghiêm trọng (`severity`) của sự cố và bảo mật nội bộ đối với khách hàng.
+* **Hướng dẫn phân loại mức độ:** [Incident Reporting Manual](incident_manual.md) áp dụng cho UC-55 và UC-56 ở Flow 4.
 * **Chi tiết:**
   * **Mọi mức độ (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`):** hệ thống đều sinh bản ghi `Notification` gửi đích danh tới `LOGISTICS_MANAGER`; `FLEET_ROUTE_COORDINATOR` và `TRANSPORT_SPECIALIST` được phân công vào kế hoạch vận chuyển của chuyến (quyết định 20/10). Mức `LOW` không còn là "lưu âm thầm".
   * **Mức ưu tiên:**
     * `URGENT` (Modal cảnh báo đỏ chớp nháy kèm âm thanh): sự cố `HIGH` / `CRITICAL`, lỗi hệ thống nhiệt độ khoang ngựa, phân loại `BOTH`; sự cố sức khỏe ngựa luôn `URGENT`.
     * `HIGH` (Toast/Banner màu cam): các trường hợp sự cố xe còn lại (`LOW`, `MEDIUM`).
-  * **Thông báo cho Khách hàng (theo API contract Flow 5, O-F5-30, O-F5-16):**
+  * **Thông báo cho Khách hàng (theo API contract Flow 4):**
     * Khách hàng (chủ Booking của chuyến) **chỉ nhận thông báo khi sự cố từ `HIGH` trở lên** (`HIGH`, `CRITICAL`): khi sự cố được tạo, mỗi lần tăng mức (kể cả `HIGH` lên `CRITICAL`), khi sự cố được đóng hoặc hủy. `LOW` / `MEDIUM`: không báo. Thông báo đã làm sạch (không nêu loại sự cố, ngựa, xe, chi phí, vị trí), không gửi email. Thông báo kỹ thuật nội bộ (chi phí, lộ trình, tạm dừng chờ, bổ sung thông tin) **không** gửi Khách hàng.
     * Bấm vào thông báo, Khách hàng **xem được chi tiết sự cố** ở chế độ chỉ đọc, **ẩn** chi phí khẩn cấp, các nút hành động và số điện thoại (vẫn thấy tên người báo). Khối Active Incidents trên màn theo dõi chuyến vẫn ẩn với Khách hàng; Khách hàng chỉ vào xem từ thông báo.
 
@@ -564,65 +550,6 @@
   * Thao tác này ghi nhận `resolved_at = now()`, cập nhật phương tiện trở lại `IN_USE` hoặc ngựa về `STABLE`, và tự động gửi thông báo cập nhật (mức `NORMAL`) tới LM và RC để ghi nhận sự cố đã được tổ lái tự giải quyết an toàn tại chỗ.
 
 ---
-
-## 🤖 9. Nhóm Quy Tắc Trợ Lý AI & Tích Hợp Gemini (AI Assistant & Gemini Integration Rules)
-
-> Các BR trong nhóm này áp dụng cho Flow 7 (Trợ lý AI & Gợi ý Giáo án - Gemini Assistant) và liên kết với các luồng nghiệp vụ tương ứng (Lớp học, Lịch, Điểm danh, Giỏ hàng, Hỗ trợ).
-
-### BR-068: Quy định Ranh giới Bảo mật, Phân quyền RBAC & Thực thi Tool phía Server (AI Tool Execution & Server-side Security Boundary)
-* **Mô tả:** Đảm bảo toàn bộ quyền truy cập dữ liệu và thực thi công cụ (tools) được kiểm soát nghiêm ngặt ở phía Backend theo định danh người dùng đã xác thực, tuyệt đối không cấp quyền trực tiếp cho mô hình AI.
-* **Chi tiết:**
-  * **Ranh giới giao tiếp:** Gemini chỉ giao tiếp với Backend thông qua Gemini API bằng `GEMINI_API_KEY`. Gemini tuyệt đối không có thông tin kết nối CSDL (PostgreSQL / Prisma) và không được phép gọi trực tiếp các API nội bộ.
-  * **Kiểm soát danh tính phiên đăng nhập:** Danh tính người dùng (`accountId`) và vai trò (`role`) bắt buộc phải được trích xuất từ Access Token trong Cookie của phiên đăng nhập đã xác thực. Tuyệt đối không chấp nhận vai trò hoặc `accountId` do người dùng truyền trong nội dung chat hoặc do AI tự suy diễn từ function arguments (ngăn chặn tấn công Leo thang đặc quyền - Privilege Escalation và Prompt Injection).
-  * **Phân quyền Tool theo Vai trò (RBAC):** Backend chỉ cung cấp danh sách mô tả công cụ (`functionDeclarations`) phù hợp với vai trò của người dùng:
-    * `MEMBER`: Chỉ được cấp tool tra cứu lịch cá nhân, thông tin lớp đã đăng ký, tình trạng sân, ví, gói thành viên, tiến độ tập luyện của chính mình và chuẩn bị thẻ thêm vào giỏ hàng.
-    * `COACH`: Chỉ được cấp tool tra cứu lớp và học viên thuộc lớp do chính mình phụ trách, lịch dạy, điểm danh lớp học, và gọi gợi ý giáo án.
-    * `RECEPTIONIST`: Chỉ được cấp tool tra cứu thông tin hỗ trợ vận hành tại quầy, lịch chung, kiểm tra thông tin hội viên cơ bản và công việc còn thiếu.
-  * **Thực thi an toàn (Server-side Execution):** Backend tìm kiếm tool theo tên, kiểm tra schema tham số bằng Zod trước khi chạy. Mọi truy vấn CSDL được thực thi trong hàm `run` với `ToolContext` chứa `accountId` và `role` từ phiên đăng nhập. Dữ liệu trả về cho AI (`functionResponse`) được thu gọn và lọc bỏ các trường nhạy cảm không cần thiết.
-
-### BR-069: Quy định Chuẩn bị Thẻ Hành động & Không Tự động Ghi Dữ liệu (Action Card Confirmation & Zero Direct Mutation)
-* **Mô tả:** Trợ lý AI chỉ đóng vai trò tư vấn, tra cứu và chuẩn bị hành động; tuyệt đối không tự động thực hiện các thao tác làm thay đổi dữ liệu (Mutations) hoặc phát sinh giao dịch tài chính.
-* **Chi tiết:**
-  * **Nguyên tắc Zero Direct Mutation:** AI không được cấp bất kỳ quyền hoặc tool nào để tự động đặt sân, mua hàng, nạp tiền, thanh toán, hủy lớp, gửi yêu cầu hỗ trợ, điểm danh hay lưu giáo án vào CSDL.
-  * **Cơ chế Action Card:** Với các yêu cầu dẫn đến thay đổi dữ liệu hoặc mua dịch vụ (ví dụ: đăng ký gói tập, mua thêm buổi, điểm danh, tạo ticket hỗ trợ), hệ thống chỉ chuẩn bị thẻ hành động (`AssistantAction` / Action Card) đính kèm trong câu trả lời (tối đa 3 thẻ hành động cho mỗi lượt phản hồi).
-  * **Xác thực lại trong luồng nghiệp vụ chính:** Khi người dùng bấm nút xác nhận trên Action Card tại giao diện người dùng, Frontend sẽ gọi trực tiếp các API nghiệp vụ chính thống hiện có (chẳng hạn API giỏ hàng, API điểm danh). Mọi quy tắc kiểm tra giá tiền, tính khả dụng của slot, quyền hạn và quy trình thanh toán vẫn bắt buộc phải được kiểm tra lại đầy đủ trên luồng chính.
-
-### BR-070: Quy định Hạn mức Câu hỏi & Quản lý Quota AI (AI Question Quota & Rate Limiting Policy)
-* **Mô tả:** Kiểm soát chi phí vận hành API và tài nguyên hệ thống thông qua chính sách giới hạn số lượt hỏi AI theo tháng cho từng nhóm người dùng.
-* **Chi tiết:**
-  * **Hạn mức Hội viên (Member Quota):**
-    * Hội viên không có gói thành viên hoạt động: Áp dụng hạn mức mặc định 10 câu hỏi miễn phí mỗi tháng (`10 queries/month`).
-    * Hội viên có gói thành viên đang hoạt động: Áp dụng hạn mức câu hỏi theo quy định cụ thể của gói thành viên trong kỳ hiệu lực hiện tại.
-    * Hệ thống hiển thị minh bạch cho hội viên trên giao diện: số lượt câu hỏi đã dùng, tổng hạn mức trong tháng và ngày reset hạn mức (đầu tháng tiếp theo).
-  * **Chặn request sớm (Early Rejection):** Khi hội viên đã dùng hết hạn mức trong tháng, Backend từ chối tiếp nhận câu hỏi ngay lập tức với thông báo quá hạn mức và gợi ý nâng cấp gói thành viên; không gửi request tới Gemini API.
-  * **Hoàn lượt hỏi khi lỗi hệ thống (Quota Refund Policy):** Trong trường hợp Gemini API, kết nối mạng hoặc tool gặp sự cố kỹ thuật dẫn đến không thể trả về câu trả lời hoàn chỉnh, hệ thống tự động hoàn lại lượt hỏi (refund quota) cho hội viên nếu câu hỏi chưa được trả lời.
-  * **Nhân sự nội bộ:** Nhân viên nội bộ (`COACH`, `RECEPTIONIST`) sử dụng trợ lý cho mục đích nghiệp vụ chuyên môn không bị áp hạn mức câu hỏi theo tháng, nhưng vẫn chịu sự điều tiết của cơ chế giới hạn tần suất gửi yêu cầu (Rate Limiting qua Redis).
-
-### BR-071: Quy định Giới hạn Kỹ thuật Hội thoại & Vòng lặp Tool Call (Chat Constraints & Tool Calling Limits)
-* **Mô tả:** Giới hạn kích thước dữ liệu đầu vào, đầu ra và số vòng lặp gọi tool nhằm đảm bảo hiệu năng phản hồi, ngăn chặn vòng lặp vô hạn và tối ưu chi phí token.
-* **Chi tiết:**
-  * **Giới hạn tin nhắn đầu vào:** Mỗi tin nhắn của người dùng tối đa 1.000 ký tự. Ngữ cảnh lịch sử gửi kèm tối đa 20 tin nhắn gần nhất và chỉ chấp nhận 2 vai trò `user` và `model`.
-  * **Giới hạn vòng lặp Tool Call:** Backend giới hạn tối đa 5 vòng lặp gọi tool (`functionCall` loop) cho mỗi một câu hỏi từ người dùng. Nếu sau 5 vòng mà mô hình vẫn tiếp tục yêu cầu gọi tool, hệ thống ngắt chu kỳ và yêu cầu mô hình tổng hợp câu trả lời dựa trên các dữ liệu đã thu thập được.
-  * **Chuẩn hóa phản hồi:** Câu trả lời của trợ lý phải ngắn gọn, hoàn toàn bằng tiếng Việt, chỉ dựa trên kết quả thực tế trả về từ các tool (`functionResponse`). Không được tự suy đoán, bịa đặt (hallucination) dữ liệu nghiệp vụ không có trong kết quả trả về. Nếu thiếu dữ liệu để tư vấn, AI phải nêu rõ hoặc hỏi thêm thông tin từ người dùng (tuân thủ ALT-01, ALT-03).
-  * **Giới hạn số Action Card:** Mỗi câu trả lời tối đa kèm theo 3 thẻ hành động (`max 3 actions`).
-
-### BR-072: Quy định Bảo vệ Dữ liệu Cá nhân & Gợi ý Bản nháp Giáo án Huấn luyện (AI Training Plan Suggestion & PII Protection Policy)
-* **Mô tả:** Đảm bảo quyền riêng tư đối với dữ liệu cá nhân của học viên và thiết lập quy trình kiểm soát của con người (Human-in-the-loop) đối với giáo án do AI gợi ý.
-* **Chi tiết:**
-  * **Điều kiện tiên quyết:** Chỉ Huấn luyện viên (`COACH`) đang trực tiếp phụ trách lớp học ở trạng thái hoạt động mới có quyền yêu cầu AI gợi ý giáo án cho cả lớp hoặc cho một học viên cụ thể thuộc lớp đó.
-  * **Bảo vệ Thông tin Định danh Cá nhân (PII Protection):**
-    * Khi tạo prompt gửi cho Gemini, Backend tuyệt đối **không gửi tên, số điện thoại, email hoặc địa chỉ cá nhân** của học viên.
-    * Chỉ gửi các dữ liệu đào tạo thuần túy: môn thể thao, số buổi của khóa học, tiến độ hiện tại, mục tiêu rèn luyện, ghi chú tình trạng thể lực/sức khỏe, tỷ lệ điểm danh, kết quả và đánh giá chuyên môn.
-    * **Chống Prompt Injection:** Toàn bộ nội dung dữ liệu do học viên nhập phải được bọc trong thẻ định danh an toàn `<du_lieu_hoc_vien>` và loại bỏ toàn bộ các ký tự góc nhọn `<` và `>` trước khi ghép vào prompt.
-  * **Cấu trúc JSON Schema nghiêm ngặt:** Yêu cầu Gemini trả về định dạng JSON schema bắt buộc gồm 2 trường:
-    * `goals`: Mục tiêu rèn luyện (chuỗi văn bản, tối đa 1.000 ký tự).
-    * `content`: Nội dung giáo án chi tiết (chuỗi văn bản, tối đa 5.000 ký tự).
-    * Backend kiểm tra tính hợp lệ của JSON bằng Zod schema; nếu sai cấu trúc hoặc vượt quá độ dài, bản nháp bị từ chối an toàn.
-  * **Cơ chế Human-in-the-loop (HLV toàn quyền duyệt & lưu):** Bản nháp giáo án chỉ được điền vào form soạn thảo nháp trên giao diện để HLV chủ động rà soát, điều chỉnh bài tập phù hợp với thể trạng học viên và tự bấm Lưu. Hệ thống tuyệt đối không tự động lưu bản nháp giáo án vào CSDL.
-  * **Miễn trừ Trách nhiệm Y tế:** AI không đưa ra chẩn đoán hoặc phác đồ điều trị y tế; khi học viên có ghi chú sức khỏe, AI chỉ được nhắc điều chỉnh bài tập an toàn và khuyến nghị tham vấn ý kiến chuyên gia y tế/bác sĩ.
-
----
-
 
 ## 🔄 10. Nhóm Quy Tắc Bổ Sung Từ Mã Nguồn Thực Tế (System Evolution & Implementation-Led Rules)
 

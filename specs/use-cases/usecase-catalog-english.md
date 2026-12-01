@@ -4,9 +4,6 @@
 > **Project Code / In charge**: `2 — <MEMBER_1>`  
 > **Project**: Cross-Border Racehorse Transport System  
 > **Data Source**: Excel `UC List Brainstorm (1).xlsx`  
-| **UC-77** | View transport history audit | Export and view transport audit history | Logistics Manager |
-| **UC-78** | Manage Price List | Manage system Price Lists: create draft, clone active list, edit metadata, activate price list with single-active and active-lock policies | Logistics Manager, Administrator |
-| **UC-79** | Manage Price List Items | Manage rate items within draft price list: base distance, per-horse fee, ferry/tunnel surcharges, customs clearance fees. Non-negative unit prices, automatic snapshot to quotation invoice | Logistics Manager, Administrator |
 
 ---
 
@@ -44,6 +41,10 @@
 | **UC-13** | Approve Booking | Logistics Manager | Allow Logistics Manager to approve a `PENDING` Booking (with 1–9 horses) to `APPROVED`, recording `assigned_employee_id`, `approved_at`, `APPROVE` history, and automatically creating ONLY `Transport` (`TR-YYYYMMDD-XXXX`, status `CREATED`). `TransportPlan` is subsequently created manually by LM in UC-34. |
 | **UC-14** | Reject Booking | Logistics Manager | Allow Logistics Manager to reject a `PENDING` Booking with a mandatory reason (>= 10 chars). Sets status to `REJECTED`, saves `rejection_reason` and logs `REJECT` in `BookingStatusHistory`. |
 | **UC-15** | View BookingStatusHistory | Customer, Logistics Manager | Allow Customer (own; cross-customer returns `404`) and Logistics Manager (all) to view immutable status transitions (`SUBMIT`: `null -> PENDING`, `APPROVE`: `PENDING -> APPROVED`, `REJECT`: `PENDING -> REJECTED`, `CANCEL`: `PENDING/APPROVED -> CANCELLED`) in `BookingStatusHistory`. |
+| **UC-67** | Create Invoice | Logistics Manager | Create quotation, deposit, final, supplementary, or credit note invoices for customers; automatically deduct paid deposits from the final invoice. |
+| **UC-68** | Issue Invoice to Customer | Logistics Manager | Change the Invoice status from "Draft" to "Issued", lock the Invoice content, and send a Notification to the Customer. The system records the issuer and issuing time. |
+| **UC-69** | View Invoice list / details | Customer, Logistics Manager | Allow viewing Invoice along with each InvoiceItem, total amount due, and due date. Customer can only view Invoice belonging to their Booking; Logistics Manager views all. |
+| **UC-70** | Record Receipt / payment | Logistics Manager | Allow Logistics Manager to record Customer's payment (amount, method, time, matching transaction code). The system updates and automatically changes the Invoice status to "Paid" (InvoiceStatusHistory), while generating a corresponding Receipt sent to Customer. |
 
 ---
 
@@ -71,6 +72,8 @@
 | **UC-29b** | Verify & record customs clearance result | Transport Specialist | Allow Transport Specialist to verify customs document, cross-check MRN code and ATA Carnet expiry, and record immutable customs clearance result (`CLEARED`, `HELD`, `REJECTED`, or `REJECT_PROOF`) in `CustomsClearanceProof` on Web App without altering `ComplianceDossier.status` (sends URGENT alert to LM on finalized `REJECTED`). |
 | **UC-30** | Track ComplianceDossier completion progress | Transport Specialist, Logistics Manager | Allow Transport Specialist and Logistics Manager to monitor the overall Completion progress of ComplianceDossier across multiple Transports, identifying trips missing ComplianceDocument, with rejected documents, approaching departure dates, or pending AuthoritySubmission review. |
 | **UC-31** | View ComplianceDossier processing history | Transport Specialist, Logistics Manager | Allow viewing the entire DocumentReview history and status changes of the ComplianceDossier, including who uploaded, who checked, confirmation time, DocumentRequest, AuthoritySubmission, and review result updates. The goal is to ensure traceability and control of the processing. |
+| **UC-78** | Manage Price List | Manage system Price Lists: create draft, clone active list, edit metadata, activate price list with single-active and active-lock policies | Logistics Manager, Administrator |
+| **UC-79** | Manage Price List Items | Manage rate items within draft price list: base distance, per-horse fee, ferry/tunnel surcharges, customs clearance fees. Non-negative unit prices, automatic snapshot to quotation invoice | Logistics Manager, Administrator |
 
 ---
 
@@ -97,6 +100,10 @@
 | **UC-46** | Update Vehicle status | Fleet & Route Coordinator | Manually change Vehicle status among: ready, maintenance, temporarily suspended. Statuses "assigned" and "in transit" are automatically updated by the system, not manually here. |
 | **UC-47** | Approve RoutePlan for a Booking before departure | Logistics Manager | Approve the RoutePlan created by the Coordinator for a Booking, or reject and request further adjustments before departure. |
 | **UC-48** | Approve RoutePlan change for a Booking during Transport | Logistics Manager | Approve RoutePlan change (BACKUP/RETURN) proposed by RC or directly activated by LM. If RC assesses that BACKUP cannot resolve a serious incident, RC requests RETURN; LM approval activates RETURN with ComplianceDossier (EXTRA) under BR-048. If LM rejects, Driver/Escort receive Hold & Wait instructions following LM Note. LM can also directly activate RETURN independently upon alert. |
+| **UC-58** | Manual Route Decision during Incident (BACKUP / RETURN) | Fleet & Route Coordinator, Logistics Manager | Coordinator proposes BACKUP or RETURN route when incident occurs. If BACKUP is unviable, RC requests RETURN; LM approval activates RETURN (generating EXTRA dossier per BR-048), while LM rejection sends Hold & Wait notification instructing Driver/Escort to follow LM Note. LM can also independently activate RETURN directly upon receiving incident alerts. |
+| **UC-59** | Create EmergencyCostRequest | Fleet & Route Coordinator, Driver, Escort | Submit an EmergencyCostRequest for on-site emergency needs (Driver) or route changes (Coordinator) linked to an IncidentReport for Logistics Manager approval. |
+| **UC-61-a** | Approve or Reject Emergency Cost Request | Logistics Manager | Make a CostApprovalDecision (APPROVED / REJECTED) for an EmergencyCostRequest, establishing the official approved amount for financial reporting. Approving REPLACEMENT_VEHICLE cost automatically locks damaged vehicle to OUT_OF_SERVICE and activates vehicle replacement workflow for RC in UC-61-b. |
+| **UC-61-b** | Mid-trip Vehicle Change During Incident | Fleet & Route Coordinator | When a vehicle breaks down and LM has approved REPLACEMENT_VEHICLE cost, Route Coordinator changes vehicles for the active and future legs on the ACTIVE Route Plan via RP8 API. System automatically propagates replacement to downstream legs (including BACKUP/RETURN). |
 
 ---
 
@@ -113,57 +120,10 @@
 | **UC-52** | Add notes and images of Horse condition | Escort | Add descriptions and actual images to the HorseHealthLog as evidence of the Horse's condition at the time of inspection. |
 | **UC-53** | Track real-time Location | Driver, Fleet & Route Coordinator, Logistics Manager, Customer | Record and display the current Location of the Transport based on GPS coordinates shared from the Driver's mobile device (via Web Responsive) when real-time tracking is enabled (no hardware IoT sensors used). |
 | **UC-54** | View Horse status | Escort, Fleet & Route Coordinator, Logistics Manager, Customer | View the health status of each Horse on the journey (HorseHealthLog), the recorder, and recording time. |
-
----
-
-## Flow 5 - Incident & Emergency Route Adjustment
-
-### Use Case List
-
-| ID | Use case | actor(s) | description |
-|:---:|---|---|---|
 | **UC-55** | Report Vehicle / Traffic Incident | Driver, Escort | Driver or Escort reports vehicle or traffic incidents; incident status (DB v9: REPORTED -> PENDING -> RESOLVED/CANCELLED; UI: In Progress) moves to PENDING automatically and is closed or cancelled by LM. Every severity (including LOW and MEDIUM) generates notifications to LM, and to the RC and TS assigned to the transport plan. Customer receives a sanitized notification only for HIGH+ incidents and can open a read-only detail view (costs, action buttons and phone numbers hidden). Driver or Escort can mark RESOLVED on-site for zero-cost fixes or self-cancel mistaken reports when REPORTED without cost; severity can be raised (LM, RC, DRV, ESC) or lowered (LM only). Vehicle is only locked to OUT_OF_SERVICE when LM approves replacement cost. |
 | **UC-56** | Report Emergency Horse Health Incident | Escort, Driver | Escort or Driver reports horse health incidents (initial vitals immutable for audit); incident status (DB v9: REPORTED -> PENDING -> RESOLVED/CANCELLED; UI: In Progress) moves to PENDING automatically and is closed or cancelled by LM. Every severity (including LOW and MEDIUM) generates notifications to LM, and to the RC and TS assigned to the transport plan. Customer receives a sanitized notification only for HIGH+ incidents and can open a read-only detail view (costs, action buttons and phone numbers hidden). Escort or Driver can mark RESOLVED on-site for zero-cost fixes or self-cancel mistaken reports when REPORTED without cost; severity can be raised (LM, RC, DRV, ESC) or lowered (LM only). |
 | **UC-57** | Receive Emergency Alert Notification | Logistics Manager, Fleet & Route Coordinator, Transport Specialist, Driver, Escort | Internal operational roles receive real-time incident alerts via Web/Push Notifications at every severity level (including LOW). Customer receives only a sanitized notification for HIGH+ incidents (read-only detail view, costs, action buttons and phone numbers hidden) and no internal technical notifications. Assigned TS also receives alerts. Driver and Escort receive Hold & Wait directive notifications containing LM Note when RETURN is not approved. |
-| **UC-58** | Manual Route Decision during Incident (BACKUP / RETURN) | Fleet & Route Coordinator, Logistics Manager | Coordinator proposes BACKUP or RETURN route when incident occurs. If BACKUP is unviable, RC requests RETURN; LM approval activates RETURN (generating EXTRA dossier per BR-048), while LM rejection sends Hold & Wait notification instructing Driver/Escort to follow LM Note. LM can also independently activate RETURN directly upon receiving incident alerts. |
-| **UC-59** | Create EmergencyCostRequest | Fleet & Route Coordinator, Driver, Escort | Submit an EmergencyCostRequest for on-site emergency needs (Driver) or route changes (Coordinator) linked to an IncidentReport for Logistics Manager approval. |
 | **UC-60** | Confirm Emergency Cost Settlement & Incident Resolution | Logistics Manager, Driver, Escort | LM confirms all emergency costs are settled and closes incident (status = RESOLVED). Additionally, Driver and Escort are authorized to mark incident as RESOLVED on-site directly if resolved with zero additional cost (emergency_settlement_required = false) without waiting for upper management approval. |
-| **UC-61-a** | Approve or Reject Emergency Cost Request | Logistics Manager | Make a CostApprovalDecision (APPROVED / REJECTED) for an EmergencyCostRequest, establishing the official approved amount for financial reporting. Approving REPLACEMENT_VEHICLE cost automatically locks damaged vehicle to OUT_OF_SERVICE and activates vehicle replacement workflow for RC in UC-61-b. |
-| **UC-61-b** | Mid-trip Vehicle Change During Incident | Fleet & Route Coordinator | When a vehicle breaks down and LM has approved REPLACEMENT_VEHICLE cost, Route Coordinator changes vehicles for the active and future legs on the ACTIVE Route Plan via RP8 API. System automatically propagates replacement to downstream legs (including BACKUP/RETURN). |
-
----
-
-## Flow 6 - Handover, Claim, Finance & Management Reporting
-
-### Use Case List
-
-| ID | Use case | actor(s) | description |
-|:---:|---|---|---|
 | **UC-62** | Process Route Leg HandoverRecord | Driver, Escort, Customer | Record HandoverRecord, signatures, Horse condition, documents, and equipment across pickup, intermediate segment transfers (Transfer/Border/Carrier), and final delivery. |
-| **UC-63** | Submit Claim upon receiving | Customer | Customer submits a Claim if they discover the Horse is injured, severely stressed, or deviates from the commitment upon HandoverRecord. |
-| **UC-64** | Process ClaimResolution | Logistics Manager | Receive, verify, and respond/resolve the Claim or compensation request from the Customer via ClaimResolution. |
-| **UC-65** | Send automated completion Notification | System | Automatically send Email and system Notification (AccountNotification) informing the Transport is complete and the Horse arrived safely to Customer and internal Employee. |
-| **UC-66** | Manage actual revenue and expenditure summary | System, Logistics Manager | The system synthesizes the costs of a completed Booking: freight by Route, fee by Horse quantity, ComplianceDossier/quarantine fee, and approved EmergencyCostRequest. The result is a list of proposed InvoiceItem to create an Invoice. |
-| **UC-67** | Create Invoice | Logistics Manager | Logistics Manager directly items and creates Invoices for Customer across multiple types (Quotation, Deposit, Final, Supplementary, Credit Note). Automatically offsets paid deposit into Final Invoice; enforces that Final Invoice must be paid before creating claim/compensation invoice. |
-| **UC-68** | Issue Invoice to Customer | Logistics Manager | Change the Invoice status from "Draft" to "Issued", lock the Invoice content, and send a Notification to the Customer. The system records the issuer and issuing time. |
-| **UC-69** | View Invoice list / details | Customer, Logistics Manager | Allow viewing Invoice along with each InvoiceItem, total amount due, and due date. Customer can only view Invoice belonging to their Booking; Logistics Manager views all. |
-| **UC-70** | Record Receipt / payment | Logistics Manager | Allow Logistics Manager to record Customer's payment (amount, method, time, matching transaction code). The system updates and automatically changes the Invoice status to "Paid" (InvoiceStatusHistory), while generating a corresponding Receipt sent to Customer. |
-| **UC-71** | Adjust / Cancel Invoice | Logistics Manager | Allow canceling an incorrectly created Invoice before any Receipt is generated, or adjusting when there are discrepancies. Entering a reason is mandatory. The system logs the actor and time in InvoiceStatusHistory. |
-| **UC-72** | View InvoiceStatusHistory | Customer, Logistics Manager | View the entire status progression of an Invoice along with the actor and time, ensuring FinancialReport traceability. |
-| **UC-73** | View On-Time Delivery report (FinancialReport) | Logistics Manager | View statistical report on the rate of Transports completed within the committed time. |
-| **UC-74** | View Incident & Claim frequency report | Logistics Manager | View statistics on the number, types, and cost of incidents during Transports, along with the percentage of transports with claims (% Claim Rate). |
-| **UC-75** | View transit time & delay benchmark report | Logistics Manager | View comparison between actual and estimated duration ratio, and average delay in days (including negative values for early arrivals) by Route. |
-| **UC-77** | View Transport history | Logistics Manager | To ensure the safety of Horses participating in races and comply with legal ComplianceRequirement, this function allows storing and exporting all related info: time, TransportProvider/Employee, Route, HorseHealthLog at that time, and related ComplianceDocument. (Reason: To ensure compensation liability and legal transparency in case of incidents when transporting high-value Horses abroad).
-
-
----
-
-## Flow 7 - AI Assistant & Training Plan Suggestion (Gemini Assistant)
-
-### Use Case List
-
-| ID | Use case | actor(s) | description |
-|:---:|---|---|---|
-| **AI-001** | AI Assistant and Training Plan Suggestion | Member, Coach, Receptionist | Integrate Gemini Assistant for members, coaches, and receptionists to query schedules, classes, courts, member profiles, attendance, and support requests; prepare up to 3 action cards for user confirmation without direct mutations; and assist coaches in generating structured training plan drafts from class/student progress data while maintaining strict PII protection and human-in-the-loop validation. |
 
 ---

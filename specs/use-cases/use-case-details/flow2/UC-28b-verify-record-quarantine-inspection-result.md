@@ -64,7 +64,7 @@
 1. Giấy tờ BCP thể hiện kết quả kiểm dịch không Đạt (do phát hiện nghi ngờ dịch bệnh hoặc vi phạm quy định thú y). *(Lưu ý: nếu ảnh chụp tờ khai từ chối chưa rõ hoặc thiếu, TS chọn từ chối tệp ảnh `REJECT_PROOF` theo ALT-02 để tổ lái chụp bổ sung qua UC-28a trước khi chốt kết quả chính thức).*
 2. Transport Specialist chọn kết quả "Không Đạt" (`FAILED`), nhập lý do từ chối chính thức (`rejectionReason` / `verificationNote`), đối chiếu đủ 100% mã vi mạch ngựa và chọn Chốt kết quả (`FINALIZE`).
 3. Hệ thống cập nhật kết quả kiểm dịch BCP thành `FAILED`, chốt bản ghi `QuarantineProof` bất biến (`isFinalized = true`) và giữ nguyên trạng thái `ComplianceDossier` của chuyến đi.
-4. Hệ thống phát cảnh báo mức độ khẩn cấp (`URGENT` Notification - Email + Web Notification) tới **Logistics Manager** (R18) để kích hoạt Quy trình xử lý sự cố (Flow 5) và xử lý phương án cho xe/ngựa (thông báo tới Customer tuân thủ quy tắc bảo mật/làm sạch của Flow 5 BR-065, không gửi cảnh báo kỹ thuật trực tiếp từ Flow 2).
+4. Hệ thống phát cảnh báo mức độ khẩn cấp (`URGENT` Notification - Email + Web Notification) tới **Logistics Manager** (R18) để kích hoạt Quy trình xử lý sự cố (Flow 4) và xử lý phương án cho xe/ngựa (thông báo tới Customer tuân thủ quy tắc bảo mật/làm sạch của Flow 4 BR-065, không gửi cảnh báo kỹ thuật trực tiếp từ Flow 2).
 
 ## Acceptance Criteria
 

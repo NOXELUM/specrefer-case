@@ -6,7 +6,7 @@
   - Là **Điều phối viên Đội xe & Lộ trình (Fleet & Route Coordinator - RC)**, khi xe chở ngựa gặp sự cố hư hỏng dọc đường và Quản lý Logistics (LM) đã phê duyệt chi phí thuê xe thay thế (`REPLACEMENT_VEHICLE`), tôi muốn thực hiện đổi xe chuyên dụng thay thế cho chặng đang chạy và các chặng tiếp theo chưa đến của kế hoạch lộ trình trực tiếp trên hệ thống, để đảm bảo chuyến xe có phương tiện tiếp tục hành trình an toàn, đồng thời hệ thống tự động đồng bộ thay thế ở các lộ trình dự phòng/quay về liên quan.
   - Là **Tài xế (Driver)** và **Hộ tống (Escort)**, chúng tôi muốn nhận được thông báo điều phối phương tiện thay thế kịp thời tại hiện trường để tiếp nhận xe cứu viện và tiếp tục chuyến đi.
   - Là **Quản lý Logistics (LM)**, tôi muốn nhận thông báo khi RC hoàn tất đổi xe để giám sát toàn diện tiến độ giải quyết sự cố.
-- **Context**: UC-61-b thuộc Flow 5 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp), kết nối trực tiếp với Flow 3 (Kế hoạch Lộ trình) và Flow 4 (Điều hành Chuyến đi).
+- **Context**: UC-61-b thuộc Flow 3 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp), kết nối trực tiếp với Flow 3 (Kế hoạch Lộ trình) và Flow 4 (Điều hành Chuyến đi).
   - **Chu trình đổi xe giữa chặng chuẩn mực (End-to-End Incident Vehicle Replacement Flow)**:
     1. Tài xế hoặc Hộ tống báo sự cố xe (UC-55) $\rightarrow$ Sự cố `REPORTED`, có `VehicleIncidentDetail`. **Xe chưa bị khóa lúc báo cáo**.
     2. Tài xế hoặc Hộ tống gửi yêu cầu chi phí phát sinh loại `REPLACEMENT_VEHICLE` (thuê xe thay thế) cho sự cố đó (UC-59) $\rightarrow$ Chi phí `PENDING`.

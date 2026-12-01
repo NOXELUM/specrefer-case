@@ -48,15 +48,15 @@
      - `CUSTOMER`: **"Edit Booking"** (UC-09, bảo toàn trạng thái `PENDING`), **"Manage Racehorses"** (UC-08-b), **"Cancel Booking"** (UC-10).
      - `LOGISTICS_MANAGER`: **"Approve Booking"** (UC-13), **"Reject Booking"** (UC-14).
    - **Khi `Booking.status == APPROVED`**: Thông tin gốc của Booking ở chế độ chỉ đọc (Read-only), đồng thời hiển thị đầy đủ tác nghiệp & tab liên luồng:
-     - `LOGISTICS_MANAGER`: Nút **"Hủy Đơn Đã Duyệt (Đàm phán)"** (UC-10 ALT-02 khi `Transport` chưa `IN_TRANSIT`/`COMPLETED`), **"Create / View Transport Plan"** (UC-34), **"Invoices / Quotation"** (Flow 6 UC-67).
-     - `CUSTOMER` & `LOGISTICS_MANAGER`: Tab **"Legal Dossier"** (Flow 2 UC-20 / UC-21 — *lưu ý: hồ sơ pháp lý chỉ khởi tạo sau khi đã có `TransportPlan`, thanh toán cọc `DEPOSIT PAID`, phân công `TS` ở UC-36 và `TS` thực hiện UC-18; riêng Customer chỉ xem/upload sau khi TS thẩm định RoutePlan `RP7` chuyển hồ sơ từ `DRAFT` sang `IN_PREPARATION`*), Tab **"Tracking / Live Progress"** (Flow 4 UC-49 / UC-53), Tab **"Invoices & Claims"** (Flow 6 UC-63 / UC-69).
+     - `LOGISTICS_MANAGER`: Nút **"Hủy Đơn Đã Duyệt (Đàm phán)"** (UC-10 ALT-02 khi `Transport` chưa `IN_TRANSIT`/`COMPLETED`), **"Create / View Transport Plan"** (UC-34), **"Invoices / Quotation"** (UC-67).
+     - `CUSTOMER` & `LOGISTICS_MANAGER`: Tab **"Legal Dossier"** (Flow 2 UC-20 / UC-21 — *lưu ý: hồ sơ pháp lý chỉ khởi tạo sau khi đã có `TransportPlan`, thanh toán cọc `DEPOSIT PAID`, phân công `TS` ở UC-36 và `TS` thực hiện UC-18; riêng Customer chỉ xem/upload sau khi TS thẩm định RoutePlan `RP7` chuyển hồ sơ từ `DRAFT` sang `IN_PREPARATION`*), Tab **"Tracking / Live Progress"** (Flow 4 UC-49 / UC-53), Tab **"Invoices"** (UC-69).
    - **Khi `Booking.status == REJECTED` hoặc `CANCELLED`**: Toàn bộ ở chế độ chỉ đọc kèm lý do từ chối/hủy và lịch sử trạng thái (UC-15).
 
 ### Alternative Flow
 
 #### ALT-01: Chuyển hướng sang xem lịch sử trạng thái hoặc các tab liên luồng
 
-1. Tại màn hình chi tiết, người dùng nhấp nút **"View Status History"** (mở UC-15) hoặc chọn các tab **Legal Dossier** (Flow 2), **Tracking** (Flow 4), **Invoices & Claims** (Flow 6) khi Booking ở trạng thái `APPROVED`.
+1. Tại màn hình chi tiết, người dùng nhấp nút **"View Status History"** (mở UC-15) hoặc chọn các tab **Legal Dossier** (Flow 2), **Tracking** (Flow 4), **Invoices** (UC-69) khi Booking ở trạng thái `APPROVED`.
 
 ### Exception Flow
 

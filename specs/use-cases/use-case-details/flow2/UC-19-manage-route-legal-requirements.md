@@ -117,6 +117,6 @@
 
 ## Out of Scope
 
-- Tự động thay đổi danh sách giấy tờ khi xe bị chệch lộ trình trên đường (được xử lý tại Flow 5).
+- Tự động thay đổi danh sách giấy tờ khi xe bị chệch lộ trình trên đường (được xử lý tại Flow 3).
 
 

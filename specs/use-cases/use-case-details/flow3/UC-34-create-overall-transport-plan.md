@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn tạo Kế hoạch Vận chuyển Tổng quát (`TransportPlan`) cho Booking đã được phê duyệt (`APPROVED`), thiết lập các mốc thời gian, địa điểm (`Location`) và thông số cơ bản cho chuyến đi.
-- **Context**: UC-34 thuộc Flow 3. Ngay sau khi Booking chuyển sang trạng thái `APPROVED`, hệ thống sinh ra bản ghi Chuyến vận chuyển (`Transport`, status `CREATED`). Logistics Manager chủ động tạo `TransportPlan` tương ứng qua API TP1 (`POST /bookings/{bookingId}/transport-plans`) ở trạng thái `DRAFT`. Nghiệp vụ Báo giá (`Quotation`) được tách biệt hoàn toàn và không làm thay đổi trạng thái của `TransportPlan`. Sau khi Khách hàng thanh toán tiền cọc (`DEPOSIT PAID` trong Flow 6), `TransportPlan.status` chuyển từ `DRAFT` sang `APPROVED` (R15 Flow 6), mở quyền phân công nhân sự Đợt 1 (TS + RC) cho Manager.
+- **Context**: UC-34 thuộc Flow 3. Ngay sau khi Booking chuyển sang trạng thái `APPROVED`, hệ thống sinh ra bản ghi Chuyến vận chuyển (`Transport`, status `CREATED`). Logistics Manager chủ động tạo `TransportPlan` tương ứng qua API TP1 (`POST /bookings/{bookingId}/transport-plans`) ở trạng thái `DRAFT`. Nghiệp vụ Báo giá (`Quotation`) được tách biệt hoàn toàn và không làm thay đổi trạng thái của `TransportPlan`. Sau khi Khách hàng thanh toán tiền cọc (`DEPOSIT PAID` trong Flow 1), `TransportPlan.status` chuyển từ `DRAFT` sang `APPROVED` (R15 Flow 1), mở quyền phân công nhân sự Đợt 1 (TS + RC) cho Manager.
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Ready for Review

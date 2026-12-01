@@ -2,13 +2,13 @@
 
 ## Metadata
 
-- **Story**: Là **Horse Escort**  tôi muốn chụp ảnh thực tế tình trạng ngựa và đính kèm ghi chú mô tả chi tiết vào nhật ký kiểm tra sức khỏe ngay trên điện thoại di động, để lưu lại bằng chứng khách quan có gắn tọa độ GPS và thời gian thực, phục vụ nghiệm thu bàn giao và phòng ngừa khiếu nại tranh chấp sau chuyến đi.
+- **Story**: Là **Horse Escort**  tôi muốn chụp ảnh thực tế tình trạng ngựa và đính kèm ghi chú mô tả chi tiết vào nhật ký kiểm tra sức khỏe ngay trên điện thoại di động, để lưu lại bằng chứng khách quan có gắn tọa độ GPS và thời gian thực, phục vụ nghiệm thu bàn giao sau chuyến đi.
 - **Context**: 
   - Ngựa đua quốc tế là tài sản có giá trị kinh tế rất cao (hàng trăm ngàn đến hàng triệu USD mỗi con). Trong quá trình vận chuyển đường bộ và qua phà/máy bay, nguy cơ ngựa bị căng thẳng (`STRESS`), va đập xây xát (`INJURY`), hoặc mất nước (`DEHYDRATION`) là rất lớn.
   - UC-52 cung cấp công cụ chụp ảnh hiện trường có gắn thẻ thời gian và tọa độ GPS (`Geotagged Photo`) theo quy định nghiệp vụ **BR-035**.
   - Các hình ảnh và ghi chú này được liên kết trực tiếp với bản ghi `HorseHealthLog` (hoặc `HorseHealthIncidentDetail` nếu phát sinh sự cố).
   - Tệp ảnh được tự động nén phía thiết bị di động để đảm bảo dung lượng $\le 10\text{MB}$, phù hợp với đường truyền mạng di động tại các cung đường cao tốc hoặc vùng biên giới.
-  - Các bức ảnh này có tính chất bất biến (`Immutable Evidence`), đóng vai trò căn cứ pháp lý quan trọng khi lập Biên bản Bàn giao (UC-62) và thẩm tra khiếu nại của Khách hàng (UC-63, UC-64).
+  - Các bức ảnh này có tính chất bất biến (`Immutable Evidence`), đóng vai trò căn cứ pháp lý quan trọng khi lập Biên bản Bàn giao (UC-62).
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -107,7 +107,6 @@
 ### Rules
 - **BR-013**: Quy chuẩn định dạng và dung lượng tệp ảnh tải lên ($\le 10\text{MB}$, JPG/PNG).
 - **BR-035**: Bắt buộc chụp ảnh hiện trường có gắn thẻ thời gian và tọa độ GPS định kỳ sau mỗi 4 - 6 giờ.
-- **BR-037**: Bảo vệ chứng cứ đối chiếu thời hạn khiếu nại bồi thường 24 giờ.
 
 ### Dependencies
 - **UC-51**: Ghi nhật ký sức khỏe ngựa (nghiệp vụ cha chứa ảnh).

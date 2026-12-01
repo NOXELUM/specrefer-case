@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn xem xét và phê duyệt đề xuất thay đổi lộ trình khẩn cấp từ Điều phối viên khi chuyến đi đang diễn ra (do kẹt xe kéo dài, thời tiết xấu hoặc thay đổi cửa khẩu BCP) để điều chỉnh chứng từ kiểm dịch và đảm bảo hành trình di chuyển an toàn cho chiến mã.
-- **Context**: UC-48 thuộc Flow 3 (kết nối Flow 5 - Xử lý sự cố). Khi xe đang thực hiện chuyến đi di chuyển trên đường (`IN_TRANSIT`):
+- **Context**: UC-48 thuộc Flow 3 (kết nối Flow 4 - Xử lý sự cố). Khi xe đang thực hiện chuyến đi di chuyển trên đường (`IN_TRANSIT`):
   1. Nếu Tài xế chọn đường tránh tạm thời lệch dưới 50 km và trễ dưới 1 giờ: Tài xế chủ động chọn đường không cần phê duyệt (tuân thủ BR-036).
   2. Mọi thay đổi lộ trình phát sinh thêm trạm dừng nghỉ 24 giờ hoặc thay đổi Cửa khẩu BCP (ví dụ: chuyển từ cửa khẩu Calais sang Dunkirk): Bắt buộc phải trình Logistics Manager phê duyệt trên hệ thống để điều chỉnh chứng từ kiểm dịch và cập nhật lại lịch trình cho Khách hàng (tuân thủ BR-036).
 - **Sprint**: 3
@@ -45,7 +45,7 @@
    - Phát cảnh báo cho Transport Specialist (TS) để kiểm tra/sinh hồ sơ pháp lý bổ sung (`dossier_type = EXTRA`, BR-048) và cập nhật khai báo chứng từ kiểm dịch khẩn cấp với cửa khẩu BCP mới.
    - Cập nhật thời gian dự kiến đến (New ETA) trên giao diện tracking của Khách hàng (`Customer`) mà không phát cảnh báo hay tiết lộ chi tiết sự cố nội bộ hoảng loạn (Customer bị loại trừ khỏi danh sách nhận thông báo sự cố chuyến).
    - Tự động gửi lộ trình mới xuống ứng dụng di động Responsive Web của Tài xế (`Driver`).
-   - Ghi nhận chi phí chênh lệch (số nguyên VND) vào hồ sơ báo cáo sự cố (Incident Report) để làm căn cứ lập hóa đơn phụ thu (`SUPPLEMENTARY`) ở Flow 6 nếu có.
+   - Ghi nhận chi phí chênh lệch (số nguyên VND) vào hồ sơ báo cáo sự cố (Incident Report) để làm căn cứ lập hóa đơn phụ thu (`SUPPLEMENTARY`) ở Flow 1 nếu có.
 6. Hệ thống hiển thị thông báo phê duyệt thành công và cập nhật sơ đồ tuyến đường di chuyển thời gian thực.
 
 ### Alternative Flow
@@ -152,4 +152,4 @@ ightarrow$ `422 REPLACEMENT_COST_NOT_APPROVED`).
 
 ## Out of Scope
 
-- Quyết định xử lý y tế trực tiếp cho ngựa bị sốt (thuộc Flow 5 / UC-56).
+- Quyết định xử lý y tế trực tiếp cho ngựa bị sốt (thuộc Flow 4 / UC-56).

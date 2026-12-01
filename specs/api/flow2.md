@@ -92,10 +92,10 @@ Kế thừa toàn bộ quy ước của `api-contract/flow1.md` (Base URL `/api/
 **Điều kiện chuyển bước & tích hợp liên Flow**
 
 - **R14 — Điều kiện tiên quyết:** tạo CDos cần `Booking.status = APPROVED` và `TransportPlan` của Booking đã `APPROVED` (đã đặt cọc, Flow 3 R3); thêm/xoá/sửa DR cần CDos đang `DRAFT`/`IN_PREPARATION`/`READY_FOR_SUBMISSION` (bị khoá nếu `SUBMITTED` hoặc `APPROVED` — UC-19 EXC-02); chuyển `READY_FOR_SUBMISSION` cần 100% DR mandatory `SATISFIED`/`WAIVED`; ghi nhận nộp cơ quan cần CDos đang `READY_FOR_SUBMISSION`; **chuyển `Transport = READY` và khởi hành `PICKUP` (UC-62) yêu cầu `MAIN` CDos đang `APPROVED`** (cùng `RoutePlan PRIMARY CONFIRMED` và đủ phân công Đợt 2); nộp proof BCP cần CDos đang `APPROVED`; nộp proof Hải quan cần kết quả kiểm dịch mới nhất `PASSED`/`PASSED_WITH_CONDITIONS`.
-- **R15 — Ba nhóm trạng thái tách riêng cho một chuyến:** (1) `ComplianceDossier.status` phản ánh bộ hồ sơ trước chuyến và việc nộp hồ sơ ở UC-26/27; (2) kết quả kiểm dịch tại BCP nằm ở `QuarantineProof.status`; (3) kết quả hải quan nằm ở `CustomsClearanceProof.status`. `FAILED`, `HELD` hoặc `REJECTED` tại cửa khẩu tuyệt đối không ghi đè `ComplianceDossier.status`. Flow 3, Flow 5 và Flow 6 phải đọc cả ba nguồn.
+- **R15 — Ba nhóm trạng thái tách riêng cho một chuyến:** (1) `ComplianceDossier.status` phản ánh bộ hồ sơ trước chuyến và việc nộp hồ sơ ở UC-26/27; (2) kết quả kiểm dịch tại BCP nằm ở `QuarantineProof.status`; (3) kết quả hải quan nằm ở `CustomsClearanceProof.status`. `FAILED`, `HELD` hoặc `REJECTED` tại cửa khẩu tuyệt đối không ghi đè `ComplianceDossier.status`. Flow 3, Flow 4 và Flow 1 phải đọc cả ba nguồn.
 - **R16 — Ngoại lệ Booking sau phê duyệt:** D2 kiểm tra `Booking.status = APPROVED` trong cùng transaction khởi tạo CDos. Customer không được tự hủy Booking `APPROVED`; nếu gọi hotline và được Logistics Manager chấp thuận (UC-10 ALT-02, B12), Flow 1 commit `CANCELLED` rồi gọi D2I: CDos (`MAIN` và `EXTRA`) chuyển sang `CLOSED`, ghi lý do/audit và khóa write vĩnh viễn. Flow 2 phát Web Notification và tín hiệu real-time để FE cảnh báo TS. Không dùng DB trigger và không sử dụng trạng thái `DRAFT` trên Booking.
 - **R17 — Thông báo (Flow 8):** hành động nghiệp vụ tạo `Notification` + `AccountNotification`; Flow 8 phát Email và hiển thị Web Notification/inbox. Không có native mobile push trong phạm vi Flow 2.
-- **R18 — Kích hoạt Flow 5:** `QuarantineProof.status = FAILED` hoặc `CustomsClearanceProof.status = REJECTED` **và** `isFinalized = true` (X4 `FINALIZE`) → tạo `Notification` mức `URGENT` cho LM; không thay đổi CDos.
+- **R18 — Kích hoạt Flow 4:** `QuarantineProof.status = FAILED` hoặc `CustomsClearanceProof.status = REJECTED` **và** `isFinalized = true` (X4 `FINALIZE`) → tạo `Notification` mức `URGENT` cho LM; không thay đổi CDos.
 - **R19 — Bất biến sau Finalize:** `QuarantineProof`/`CustomsClearanceProof` sau Finalize đặt `isFinalized = true`, mọi sửa sau đó → `409 RECORD_LOCKED`. `AuthoritySubmission` sau khi có quyết định cũng không cho sửa file/reference đã nộp.
 - **R20 — Mã tự sinh** (cùng dạng `PREFIX-YYYYMMDD-XXXX` như mã Booking `REQ-…`): `dossierCode = CD-YYYYMMDD-XXXX`, `documentCode = DOC-YYYYMMDD-XXXX`, `requestCode = DREQ-YYYYMMDD-XXXX`; `XXXX` là 4 chữ số, unique toàn hệ thống.
 - **R21 — Hard-block ngày hết hạn:** create, replace và metadata-only đều từ chối nếu `expiryDate` đã hết hạn, sớm hơn ngày khởi hành hoặc không đáp ứng `DossierRequirement.validUntil`. FE validate sớm, BE bắt buộc kiểm tra lại; review không có quyền override và không có luồng warning rồi cho tiếp tục.
@@ -1478,9 +1478,9 @@ Thông báo gửi TS khi Q1 thành công mở thẳng trang duyệt `/quarantine
 }
 ```
 
-**`FINALIZE` thành công:** `isFinalized = true`, ghi `finalizedAt`, `verified_by_employee_id` và `verifiedAt`. `status = FAILED` → kích hoạt Flow 5 nhưng không thay đổi CDos.
+**`FINALIZE` thành công:** `isFinalized = true`, ghi `finalizedAt`, `verified_by_employee_id` và `verifiedAt`. `status = FAILED` → kích hoạt Flow 4 nhưng không thay đổi CDos.
 
-**`REJECT_PROOF`:** đặt `QuarantineProof.status = REJECTED`, lưu `rejectionReason`, **`isFinalized` vẫn `false`** (proof không hợp lệ, không phải kết luận kiểm dịch); gửi Notification cho Escort/Driver nộp proof mới qua Q1. `REJECT_PROOF` không kích hoạt Flow 5.
+**`REJECT_PROOF`:** đặt `QuarantineProof.status = REJECTED`, lưu `rejectionReason`, **`isFinalized` vẫn `false`** (proof không hợp lệ, không phải kết luận kiểm dịch); gửi Notification cho Escort/Driver nộp proof mới qua Q1. `REJECT_PROOF` không kích hoạt Flow 4.
 
 **`200 OK`**
 
@@ -1642,9 +1642,9 @@ Yêu cầu kết quả kiểm dịch mới nhất (Mục 12) = `PASSED`/`PASSED_
 }
 ```
 
-`FINALIZE` → `isFinalized = true`, ghi `finalizedAt`, `verified_by_employee_id` và `verifiedAt`. `status = REJECTED` (hải quan từ chối chuyến) → kích hoạt Flow 5 nhưng không thay đổi CDos. `status = HELD` → thông báo Fleet Coordinator (Flow 3, ngoài phạm vi).
+`FINALIZE` → `isFinalized = true`, ghi `finalizedAt`, `verified_by_employee_id` và `verifiedAt`. `status = REJECTED` (hải quan từ chối chuyến) → kích hoạt Flow 4 nhưng không thay đổi CDos. `status = HELD` → thông báo Fleet Coordinator (Flow 3, ngoài phạm vi).
 
-`REJECT_PROOF` (proof không hợp lệ): đặt `CustomsClearanceProof.status = REJECTED`, lưu `rejectionReason`, **`isFinalized` vẫn `false`**, Driver nộp proof mới qua X1 và **không** kích hoạt Flow 5. Vì DB dùng chung giá trị `REJECTED` cho hai ý nghĩa, Flow 5 chỉ kích hoạt khi `REJECTED` **và** `isFinalized = true`.
+`REJECT_PROOF` (proof không hợp lệ): đặt `CustomsClearanceProof.status = REJECTED`, lưu `rejectionReason`, **`isFinalized` vẫn `false`**, Driver nộp proof mới qua X1 và **không** kích hoạt Flow 4. Vì DB dùng chung giá trị `REJECTED` cho hai ý nghĩa, Flow 4 chỉ kích hoạt khi `REJECTED` **và** `isFinalized = true`.
 
 **`200 OK`**
 

@@ -1,6 +1,6 @@
 # Memo: Ghi chú Nghiệp vụ & Ràng buộc cho các Flow Tiếp theo
 
-> **Mục đích:** Tài liệu này tổng hợp các lưu ý quan trọng, tác động liên luồng và ràng buộc kiến trúc từ Flow 2 (Quản lý Hồ sơ Pháp lý & Kiểm dịch Thông quan) tới các Flow tiếp theo (Flow 3, Flow 4, Flow 5, Flow 6).
+> **Mục đích:** Tài liệu này tổng hợp các ràng buộc liên luồng giữa Flow 2 (hồ sơ pháp lý), Flow 3 (lộ trình và chi phí khẩn cấp), Flow 4 (theo dõi, sự cố và bàn giao) và Flow 1 (hóa đơn, thanh toán).
 
 ---
 
@@ -34,13 +34,13 @@ Các quy định bắt buộc phải tuân thủ trong tất cả Use Case của
 - **Đồng bộ theo dõi & bàn giao của Tài xế (`Driver`):**
   - Driver sử dụng Responsive Web UI trên di động để xem chặng (`UC-49b`), bật chia sẻ GPS (`UC-53`), thực hiện biên bản bàn giao (`UC-62`) và nộp bằng chứng kiểm dịch (`UC-28a`) / thông quan (`UC-29a`). *(Lưu ý: `UC-50` cập nhật mốc thủ công đã bị loại bỏ và thay bằng GPS 500m geofence + `HandoverRecord`)*.
 
-### 🚨 Flow 5: Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp (Emergency & Exception Handling)
+### 🚨 Xử lý sự cố trong Flow 3 và Flow 4 (Emergency & Exception Handling)
 
 - **Kích hoạt tự động từ Flow 2:**
-  - **Khi `QUARANTINE_FAILED` / `EMERGENCY_HALT` (UC-28b):** Ngựa bị nghi nhiễm bệnh hoặc sai mã Microchip tại cửa khẩu BCP $\rightarrow$ Hệ thống tự động kích hoạt vé sự cố khẩn cấp (Emergency Ticket) ở Flow 5, thông báo cho Logistics Manager và Khách hàng để chuyển ngựa sang khu vực cách ly hoặc quay đầu.
-  - **Khi `CUSTOMS_REJECTED` / `CUSTOMS_HELD` (UC-29b):** Hải quan bác bỏ Sổ ATA Carnet hoặc từ chối thông quan $\rightarrow$ Kích hoạt Flow 5 để Logistics Manager nộp tiền bảo lãnh thuế (Customs Deposit) hoặc bổ sung tờ khai hải quan CDS/AIS khẩn cấp.
+  - **Khi `QUARANTINE_FAILED` / `EMERGENCY_HALT` (UC-28b):** Ngựa bị nghi nhiễm bệnh hoặc sai mã Microchip tại cửa khẩu BCP $\rightarrow$ kích hoạt xử lý sự cố tại Flow 4 (UC-56/UC-57), đồng thời xem xét tuyến RETURN tại Flow 3 (UC-58).
+  - **Khi `CUSTOMS_REJECTED` / `CUSTOMS_HELD` (UC-29b):** Hải quan bác bỏ chứng từ hoặc từ chối thông quan $\rightarrow$ Logistics Manager phối hợp với TS xử lý hồ sơ bổ sung và RC đánh giá lộ trình dự phòng tại Flow 3.
 
-### 🏁 Flow 6: Bàn giao & Nghiệm thu Chuyến đi (Delivery & Trip Clearance)
+### 🏁 Bàn giao và nghiệm thu trong Flow 4 (Delivery & Trip Clearance)
 
 - **Hồ sơ nghiệm thu chuyến đi (Post-trip Compliance Audit):**
   - Bộ hồ sơ `ComplianceDossier` (CDos) hoàn chỉnh với đầy đủ bản ghi bất biến: Chứng nhận kiểm dịch BCP (`QUARANTINE_PASSED` - UC-28b) và Chứng nhận thông quan Hải quan (`CUSTOMS_CLEARED` - UC-29b) là điều kiện bắt buộc để Logistics Manager đóng chuyến đi và phát hành biên bản nghiệm thu cho Khách hàng.

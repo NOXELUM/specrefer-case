@@ -4,15 +4,15 @@
 
 - **Story**: 
   - Là Khách hàng (Customer), tôi muốn thanh toán trực tuyến các hóa đơn (đặt cọc, quyết toán, phụ thu) qua Cổng thanh toán trực tuyến (Payment Gateway), để hoàn tất nghĩa vụ thanh toán nhanh chóng, an toàn và tự động nhận biên nhận.
-  - Là Quản lý Điều hành Logistics (Logistics Manager - LM), tôi muốn theo dõi thanh toán tự động qua Cổng thanh toán hoặc ghi nhận thanh toán thủ công (tiền mặt, chuyển khoản đối soát ngoài), cũng như ghi nhận chi trả bồi thường (hóa đơn ghi có), để chuyển trạng thái hóa đơn sang "Đã thanh toán" (PAID), sinh biên nhận và mở khóa các quy trình nghiệp vụ tiếp theo (như cấn trừ cọc hay xử lý khiếu nại).
-- **Context**: UC-70 thuộc Flow 6. Hệ thống hỗ trợ 2 hình thức thanh toán & ghi nhận:
+  - Là Quản lý Điều hành Logistics (Logistics Manager - LM), tôi muốn theo dõi thanh toán tự động hoặc ghi nhận thanh toán thủ công, để chuyển trạng thái hóa đơn sang "Đã thanh toán" (PAID), sinh biên nhận và ghi nhận khoản cọc cho hóa đơn quyết toán.
+- **Context**: UC-70 thuộc Flow 1. Hệ thống hỗ trợ 2 hình thức thanh toán & ghi nhận:
   - **Hình thức 1 — Thanh toán trực tuyến qua Cổng thanh toán (Payment Gateway)**: Customer thực hiện thanh toán online 100% giá trị hóa đơn. Hệ thống khởi tạo biên nhận ở trạng thái `PENDING`. Khi Cổng thanh toán xử lý thành công và gửi **Webhook** về hệ thống, hệ thống tự động xác thực và cập nhật biên nhận sang **`CONFIRMED`**, đồng thời chuyển trạng thái hóa đơn sang **`PAID`**.
   - **Hình thức 2 — Ghi nhận thanh toán thủ công (Manual Record by Logistics Manager)**: Dành cho các giao dịch tiền mặt, chuyển khoản trực tiếp đối soát ngoài cổng thanh toán, hoặc công ty chi tiền bồi thường cho hóa đơn ghi có (`CREDIT_NOTE`). Logistics Manager kiểm tra chứng từ và trực tiếp ghi nhận thành công (`CONFIRMED`).
   - **Quy tắc thanh toán toàn phần (Full Payment Only)**: Hệ thống **chỉ cho phép thanh toán toàn phần** đủ 100% giá trị hóa đơn (`amount == total_amount`). Trạng thái thanh toán một phần (`PARTIALLY_PAID`) đã bị loại bỏ hoàn toàn khỏi hệ thống, không cho phép chia nhỏ lần thanh toán trên một hóa đơn.
   - **Phân loại xử lý theo loại hóa đơn (`invoice_type`)**:
     - `QUOTATION`: **Không cho phép thanh toán**. Nếu cố tình thanh toán, hệ thống sẽ chặn vì báo giá không yêu cầu thanh toán.
     - `DEPOSIT`: Thu tiền cọc từ Khách hàng. Khi thanh toán đủ (`PAID`), khoản cọc này sẽ được lưu giữ để tự động cấn trừ vào hóa đơn `FINAL` sau này. Tiền cọc tuyệt đối không trả lại bằng tiền mặt.
-    - `FINAL`: Thanh toán quyết toán cuối cùng. **Khi hóa đơn FINAL chuyển sang trạng thái `PAID`, hệ thống mở khóa điều kiện tiên quyết cho phép lập hóa đơn bồi thường/khiếu nại (Claim / Credit Note)** nếu booking có phát sinh claim.
+    - `FINAL`: Thanh toán quyết toán cuối cùng; trạng thái `PAID` xác nhận đã hoàn tất nghĩa vụ thanh toán.
     - `SUPPLEMENTARY`: Thanh toán đủ cho các khoản phụ thu phát sinh.
     - `CREDIT_NOTE`: Ghi nhận việc chi trả đủ tiền bồi thường/giảm trừ cho Khách hàng (xác nhận hoàn tiền hoặc bù trừ).
   - **Đối tượng & Phân quyền**:
@@ -77,7 +77,7 @@
    - Ghi bản ghi `InvoiceStatusHistory`:
      - `type = RECORD_PAYMENT`, `previous_status`, `new_status = PAID`, `changed_by_account_id = null` (xác nhận tự động qua SePay Webhook).
    - **Kích hoạt hiệu ứng nghiệp vụ dựa theo loại hóa đơn**:
-     - **Nếu là hóa đơn `FINAL` đạt `PAID`**: Đánh dấu Booking này đủ điều kiện hợp lệ để lập hóa đơn Claim / bồi thường (nếu có khiếu nại đang chờ xử lý).
+     - **Nếu là hóa đơn `FINAL` đạt `PAID`**: Ghi nhận đã hoàn tất thanh toán quyết toán của Booking.
      - **Nếu là hóa đơn `DEPOSIT` đạt `PAID`**: Ghi nhận khoản cọc sẵn sàng để tự động khấu trừ vào hóa đơn `FINAL` khi hoàn tất chuyến, đồng thời chuyển trạng thái `TransportPlan.status` từ `DRAFT` sang `APPROVED` để mở quyền phân công Đợt 1 (BR-044, BR-052).
    - Gửi thông báo tự động (Web Notification & Email) cho Customer:
      - "Thanh toán trực tuyến cho hóa đơn [invoice_code] đã được xác nhận thành công qua SePay. Mã biên nhận: [receipt_code]. Số tiền: [amount] VND. Trạng thái hóa đơn: PAID."
@@ -102,7 +102,7 @@
    - Tạo `Receipt` với `status = CONFIRMED`, `confirmed_at = now()`.
    - Chuyển `Invoice.status = PAID`.
    - Ghi `InvoiceStatusHistory` với `type = RECORD_PAYMENT`, `changed_by_account_id = Manager.id`.
-   - Kích hoạt cấn trừ cọc (nếu DEPOSIT) hoặc mở khóa Claim (nếu FINAL).
+   - Ghi nhận khoản cọc để cấn trừ khi lập hóa đơn `FINAL` (nếu DEPOSIT).
    - Gửi biên nhận xác nhận cho Customer.
 
 
@@ -169,11 +169,6 @@
 - **When**: Người dùng cố tình gửi yêu cầu thanh toán với số tiền nhỏ hơn hoặc khác 50,000,000 [currency].
 - **Then**: Hệ thống từ chối xử lý với mã lỗi `422 PARTIAL_PAYMENT_NOT_SUPPORTED`. Không tồn tại trạng thái `PARTIALLY_PAID` trong hệ thống.
 
-### AC-006: Hóa đơn FINAL chuyển sang PAID mở khóa điều kiện lập hóa đơn Claim
-- **Given**: Booking có khiếu nại bồi thường (Claim), trước đó chưa thể tạo hóa đơn Claim do FINAL chưa PAID.
-- **When**: Thanh toán toàn phần của hóa đơn `FINAL` được xác nhận `CONFIRMED` (chuyển sang `PAID`).
-- **Then**: Hệ thống cho phép Manager tiến hành lập hóa đơn bồi thường Claim (`CREDIT_NOTE`) ở UC-67 cho booking này.
-
 ### AC-007: Ghi nhận thanh toán hóa đơn DEPOSIT thành công bảo lưu để cấn trừ
 - **Given**: Hóa đơn `DEPOSIT` có `total_amount = 20,000,000 [currency]`.
 - **When**: Thanh toán được xác nhận `CONFIRMED` và hóa đơn chuyển sang `PAID`.
@@ -190,7 +185,6 @@
 - **BR-001 (RBAC)**: Customer có quyền thanh toán trực tuyến hóa đơn của chính mình; Logistics Manager có quyền ghi nhận thanh toán thủ công.
 - **BR-002 (Recipient)**: Biên nhận thanh toán (`Receipt`) gửi đích danh tới `Customer`.
 - **BR-003 (Deposit Flow)**: Thanh toán cọc `DEPOSIT` được bảo lưu để khấu trừ tự động vào `FINAL`.
-- **BR-004 (Claim Gate)**: Hóa đơn `FINAL` phải `PAID` thì mới được phép xử lý hóa đơn Claim tiếp theo.
 - **BR-005 (Quotation Rule)**: Không áp dụng thanh toán cho `QUOTATION`.
 - **BR-006 (Full Payment Only)**: Hệ thống chỉ hỗ trợ thanh toán toàn phần 100% giá trị hóa đơn; không hỗ trợ thanh toán một phần (`PARTIALLY_PAID` đã bị loại bỏ).
 - **BR-007 (Receipt Confirmation via Webhook)**: Khi thanh toán qua cổng trực tuyến, bản ghi `Receipt` khởi tạo ở trạng thái `PENDING`; chỉ khi Webhook từ Cổng thanh toán trả về kết quả thành công và hợp lệ, `Receipt` mới chuyển sang `CONFIRMED` và hóa đơn chuyển sang `PAID`.
@@ -199,7 +193,7 @@
 ### Dependencies
 - **Services**: Invoice Service, Receipt Service, Payment Gateway Integration Service, Notification Engine
 - **UC-68**: Phát hành hóa đơn (tiền điều kiện)
-- **UC-67**: Lập hóa đơn (kết nối điều kiện cấn trừ cọc và xử lý Claim)
+- **UC-67**: Lập hóa đơn và cấn trừ khoản cọc đã thanh toán.
 
 ---
 

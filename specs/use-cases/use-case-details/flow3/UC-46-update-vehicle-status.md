@@ -9,7 +9,7 @@
      - `ASSIGNED`: Xe đã được gán vào kế hoạch lộ trình đã xác nhận (`CONFIRMED`).
      - `IN_USE`: Xe đang thực hiện hành trình vận chuyển trên đường (`Transport.status = IN_TRANSIT`).
      - `SUSPENDED`: Xe bị tạm đình chỉ hoạt động / tạm giữ hành chính.
-     - `OUT_OF_SERVICE`: Xe bị hư hỏng nghiêm trọng không thể vận hành; **trạng thái này do hệ thống tự động gán** khi Logistics Manager phê duyệt yêu cầu chi phí thay xe khẩn cấp (`category = REPLACEMENT_VEHICLE` trong Flow 5 CO5).
+     - `OUT_OF_SERVICE`: Xe bị hư hỏng nghiêm trọng không thể vận hành; **trạng thái này do hệ thống tự động gán** khi Logistics Manager phê duyệt yêu cầu chi phí thay xe khẩn cấp (`category = REPLACEMENT_VEHICLE` trong Flow 4 CO5).
   - Điều phối viên chỉ được phép đổi thủ công giữa 3 trạng thái: `AVAILABLE`, `MAINTENANCE`, `INACTIVE`. Nếu cố tình gửi các trạng thái hệ thống tự quản (`ASSIGNED`, `IN_USE`, `SUSPENDED`, `OUT_OF_SERVICE`), hệ thống sẽ từ chối với lỗi `400 VALIDATION_ERROR`.
 - **Sprint**: 3
 - **Priority**: Must

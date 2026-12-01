@@ -13,7 +13,7 @@
 * **Lập kế hoạch tổng thể:** Lập kế hoạch tổng thể cho chuyến vận chuyển (chọn phương tiện, hãng hàng không, tuyến đường, điểm trung chuyển).
 * **Phân công nhiệm vụ:** Phân công nhiệm vụ cho Chuyên viên thủ tục, Điều phối viên và Tài xế/Nhân viên đi kèm.
 * **Xử lý sự cố khẩn cấp:** Xử lý và phê duyệt các phương án thay đổi lộ trình hoặc chi phí phát sinh trong trường hợp khẩn cấp.
-* **Báo cáo & Hiệu suất:** Xem báo cáo doanh thu, chi phí vận hành và chỉ số hiệu suất hoàn thành chuyến đi (*On-time delivery*).
+* **Theo dõi tài chính chuyến đi:** Xem hóa đơn, thanh toán và chi phí khẩn cấp của từng chuyến.
 
 #### 2.2 Transport Specialist (Chuyên viên Thủ tục & Kiểm dịch)
 * **Quản lý quy định:** Quản lý danh mục quy định y tế, kiểm dịch và hải quan của từng quốc gia/cửa khẩu.
@@ -45,12 +45,10 @@
 
 ## 2. Các Quy trình / Quy luồng Nghiệp vụ (Business Workflows)
 
-* **Flow 1:** Luồng Tạo & Phê duyệt Yêu cầu Vận chuyển *(REQUIRED)*
-* **Flow 2:** Luồng Quản lý Hồ sơ Pháp lý & Kiểm dịch Thông quan *(REQUIRED)*
-* **Flow 3:** Luồng Lập Kế hoạch Lộ trình & Điều phối Phương tiện *(REQUIRED)*
-* **Flow 4:** Luồng Cập nhật Trạng thái & Nhật ký Lộ trình *(REQUIRED)*
-* **Flow 5:** Luồng Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp *(OPTIONAL)*
-* **Flow 6:** Luồng Bàn giao & Nghiệm thu Chuyến đi *(OPTIONAL)*
+* **Flow 1:** Tạo, phê duyệt yêu cầu vận chuyển; hóa đơn và thanh toán.
+* **Flow 2:** Quản lý hồ sơ pháp lý, kiểm dịch, thông quan và bảng giá định mức.
+* **Flow 3:** Lập kế hoạch lộ trình, điều phối phương tiện, xử lý thay đổi lộ trình và chi phí khẩn cấp.
+* **Flow 4:** Theo dõi chuyến đi, nhật ký, báo cáo sự cố và bàn giao chặng.
 
 ---
 

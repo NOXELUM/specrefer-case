@@ -4,9 +4,9 @@
 >
 > **Nguyên tắc:** DB V8 là nguồn chuẩn. **Mọi enum trong contract dùng đúng giá trị DB V8, không tự thêm giá trị.** Các trường mở rộng chưa có cột trong DB V8 được liệt kê tại [Ghi chú mở rộng DB (⏳)](#ghi-chú-mở-rộng-db-) và đánh dấu **⏳** ở mọi chỗ dùng.
 >
-> **Phạm vi:** UC-49 (xem tiến độ), UC-51 (ghi nhật ký sức khỏe), UC-52 (ảnh & ghi chú), UC-53 (vị trí GPS), UC-54 (xem sức khỏe ngựa), UC-62 (biên bản bàn giao chặng). Không nằm trong file này: UC-55/56/57 (báo cáo sự cố, Flow 5), UC-28a (nộp chứng từ kiểm dịch, Flow 2 mục 12), UC-63 (khiếu nại), UC-65 (email hoàn tất), UC-67 (hóa đơn `FINAL`), Notification Inbox (Flow 8). Các nút trên Escort Home dẫn tới những UC này chỉ là điều hướng.
+> **Phạm vi:** UC-49 (xem tiến độ), UC-51 (ghi nhật ký sức khỏe), UC-52 (ảnh & ghi chú), UC-53 (vị trí GPS), UC-54 (xem sức khỏe ngựa), UC-55/56/57/60 (báo cáo, tiếp nhận và đóng sự cố), UC-62 (biên bản bàn giao chặng). Không nằm trong file này: UC-28a (nộp chứng từ kiểm dịch, Flow 2 mục 12), UC-67 (hóa đơn `FINAL`, Flow 1), Notification Inbox (Flow 8). Các nút trên Escort Home dẫn tới những UC này chỉ là điều hướng.
 >
-> **Đánh số Flow:** DB V8 đặt `HandoverRecord`, `HorseHealthLog` dưới nhãn "FLOW 3 - EXECUTION" và nhóm sự cố dưới "FLOW 4 - INCIDENT". Contract này theo **tên thư mục use case** (Flow 4 = UC-49…UC-54, cộng UC-62).
+> **Đánh số Flow:** DB V8 đặt `HandoverRecord`, `HorseHealthLog` dưới nhãn "FLOW 3 - EXECUTION" và nhóm sự cố dưới "FLOW 4 - INCIDENT". Contract này theo **tên thư mục use case** (Flow 4 = UC-49…UC-57, UC-60 và UC-62).
 >
 > **Thông báo:** Flow 4 không có endpoint thông báo. HL1, HL2, HO3, HO5, HO6, GP3 phải tự ghi `Notification`; xem [bảng Thông báo](#thông-báo-mà-be-tự-ghi-trong-các-api-không-có-endpoint).
 
@@ -26,7 +26,8 @@
 - [6. Ghi nhật ký sức khỏe & ảnh (UC-51, UC-52)](#6-ghi-nhật-ký-sức-khỏe--ảnh-uc-51-uc-52)
 - [7. Theo dõi vị trí GPS (UC-53)](#7-theo-dõi-vị-trí-gps-uc-53)
 - [8. Biên bản bàn giao chặng (UC-62)](#8-biên-bản-bàn-giao-chặng-uc-62)
-- [9. Mapping UC → API](#9-mapping-uc--api)
+- [9. Báo cáo & xử lý sự cố (UC-55, UC-56, UC-57, UC-60)](#9-báo-cáo--xử-lý-sự-cố-uc-55-uc-56-uc-57-uc-60)
+- [10. Mapping UC → API](#10-mapping-uc--api)
 
 ---
 
@@ -114,7 +115,7 @@ Các field dưới đây **không có cột riêng trong DB V8** (hoặc đổi 
 
 ## Thông báo mà BE tự ghi trong các API (không có endpoint)
 
-Dùng cùng cơ chế SignalR của BE như Flow 3 và Flow 6 (`NotificationService.Queue` → `SaveChanges` cùng transaction → `FlushAsync` sau khi commit): mỗi người nhận một lần `Queue`, không gọi `IHubContext` trực tiếp, không `Clients.All`. Mọi thông báo của Flow 4 là **persistent notification**. Email (chỉ `DELIVERY`) do BE ghi một dòng `OutboxMessage` trong cùng transaction.
+Dùng cùng cơ chế SignalR của BE như Flow 3 và Flow 1 (`NotificationService.Queue` → `SaveChanges` cùng transaction → `FlushAsync` sau khi commit): mỗi người nhận một lần `Queue`, không gọi `IHubContext` trực tiếp, không `Clients.All`. Mọi thông báo của Flow 4 là **persistent notification**. Email (chỉ `DELIVERY`) do BE ghi một dòng `OutboxMessage` trong cùng transaction.
 
 `Notification.transport_id` là `NOT NULL`: luôn lấy `transportId` của API. `Type` và `Priority` chỉ dùng enum DB (`notification_type`, `notification_priority`). `ReferenceType` dùng tên entity, `ReferenceId` là uuid của entity đó. `Title`/`Message` do BE viết; cột "Title gợi ý" chỉ là ví dụ.
 
@@ -125,12 +126,25 @@ Dùng cùng cơ chế SignalR của BE như Flow 3 và Flow 6 (`NotificationServ
 | HO5 `PICKUP`                                                       | Customer                                                        | `TRANSPORT`    | `HIGH`     | Your horses have been picked up         | `HandoverRecord` | `/bookings/{bookingId}/transports/{transportId}`                             | UC-62 (`Transport → IN_TRANSIT`)                                                 |
 | HO5 `PICKUP`                                                       | LM, RC                                                          | `TRANSPORT`    | `NORMAL`   | Transport started                       | `HandoverRecord` | `/admin/ongoing-transports/{transportId}`                    | HO5 `PICKUP`                                                                                      |
 | HO5 `TRANSFER` (và `BORDER_HANDOVER`, `CARRIER_HANDOVER` khi B-03 xong) | Driver, Escort của chặng `to` | `ROUTE` | `HIGH` | You can start your segment | `HandoverRecord` | `/crew/transports/{transportId}` | UC-62 bước 9; nội dung nhắc Driver `"Open the trip and turn on location sharing"` |
-| HO5 `DELIVERY` | Customer | `HANDOVER` | `HIGH` | Your horses have been delivered | `HandoverRecord` | `/bookings/{bookingId}/transports/{transportId}` | UC-62 bước 9 + Email qua `OutboxMessage` (kèm link tải e-POD `EP1` và nhắc quyền khiếu nại 24 giờ BR-037; nhấn mạnh nếu `discrepancyNote` có nội dung) |
+| HO5 `DELIVERY` | Customer | `HANDOVER` | `HIGH` | Your horses have been delivered | `HandoverRecord` | `/bookings/{bookingId}/transports/{transportId}` | UC-62 bước 9 + Email qua `OutboxMessage` (kèm link tải e-POD `EP1`) |
 | HO5 `DELIVERY` | LM | `HANDOVER` | `NORMAL` | `Chuyến TR-… đã hoàn tất: rà soát thu chi và lập hóa đơn FINAL` | `HandoverRecord` | `/admin/transports/{transportId}/financial-summary` | Khi `effects.hasDiscrepancy = true`, kèm cảnh báo rà soát ghi chú hiện trường trước khi lập `FINAL` |
 | HO5 `DELIVERY` | RC | `HANDOVER` | `NORMAL` | `Chuyến TR-… đã hoàn tất` | `HandoverRecord` | `/admin/ongoing-transports/{transportId}` | Kèm danh sách `effects.releasedVehicles` (`AVAILABLE` hoặc `MAINTENANCE`) |
 | HO5 `DELIVERY` | TS được phân công Transport Plan (`EmployeeTransportPlan`) | `TRANSPORT` | `NORMAL` | `Chuyến TR-… đã hoàn tất: rà soát hồ sơ pháp lý` | `HandoverRecord` | `/admin/transports/{transportId}` | Nhắc TS rà soát hồ sơ pháp lý sau khi chuyến hoàn tất |
 | HO6 (hủy mốc)                                                      | RC của Transport Plan; Employee là bên giao/nhận                | `HANDOVER`     | `HIGH`     | Handover cancelled                      | `HandoverRecord` | `/admin/ongoing-transports/{transportId}`                    | UC-62 ALT-03 bước 5 (RC lập mốc mới)                                                              |
 | GP3 (Driver từ chối quyền vị trí)                                  | RC được phân công                                               | `TRANSPORT`    | `HIGH`     | Driver GPS sharing is disabled          | `Transport`      | `/admin/ongoing-transports/{transportId}`                    | UC-53 EXC-01 bước 3                                                                               |
+| IN1 (sự cố xe)                                                                                                   | LM; RC, TS được phân công Transport Plan                                                                          | `INCIDENT`       | `URGENT` nếu `severity ∈ {HIGH, CRITICAL}` **hoặc** `incidentType = TEMPERATURE_CONTROL_FAILURE` **hoặc** `category = BOTH`; ngược lại `HIGH` | `[CẢNH BÁO SỰ CỐ XE] Mã: INC-… - Xe AB-123-CD`                                                                                                                        | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-55 bước 6; UC-57 phân cấp ưu tiên                      |
+| IN1 + email nếu `URGENT`                                                                                         | LM                                                                                                                | (email)          | —                                                                                                                                             | `[EMERGENCY ALERT - PEGAXUS] Vehicle incident - Transport TR-…`                                                                                                       | —                      | link vào hệ thống                                                                                                                      | UC-57 ALT-03 (qua `OutboxMessage`)                        |
+| IN1 với `category = BOTH`                                                                                        | Escort của chặng hiện tại                                                                                         | `INCIDENT`       | `URGENT`                                                                                                                                      | Vehicle incident may affect the horses, please add horse details                                                                                                      | `IncidentReport`       | `/crew/incidents/{id}`                                                                                                                 | UC-55 ALT-01 bước 3                                       |
+| IN2 / IN3                                                                                                        | LM; RC, TS được phân công Transport Plan                                                                          | `HORSE_HEALTH`   | `URGENT` (luôn)                                                                                                                               | `[CẢNH BÁO NGUY CẤP NGỰA ĐUA] Mã: INC-… - Ngựa: Pegasus Thunder`                                                                                                      | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-56 bước 6; BR-051                                      |
+| IN2 / IN3 + email                                                                                                | LM                                                                                                                | (email)          | —                                                                                                                                             | `[EMERGENCY ALERT - PEGAXUS] Horse health - Transport TR-…`                                                                                                           | —                      | link vào hệ thống                                                                                                                      | UC-57 ALT-03                                              |
+| IN4 (bổ sung thông tin xe)                                                                                       | LM, RC, TS được phân công                                                                                         | `INCIDENT`       | `NORMAL`                                                                                                                                      | Vehicle incident updated                                                                                                                                              | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-55 ALT-02 (ngoài UC nói thông báo)                     |
+| IN5 (cập nhật kết quả thú y)                                                                                     | LM, RC, TS được phân công                                                                                         | `HORSE_HEALTH`   | `HIGH`                                                                                                                                        | Horse incident follow-up                                                                                                                                              | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | UC-56 ALT-02 bước 3                                       |
+| IN9 (đóng sự cố)                                                                                                 | RC, TS được phân công, Driver + Escort của chặng hiện tại, người báo (LM là người đóng nên không nhận)            | `INCIDENT`       | `NORMAL`                                                                                                                                      | `[SỰ CỐ ĐÃ ĐÓNG] Mã sự cố: INC-…`                                                                                                                                     | `IncidentReport`       | `/admin/incidents/{id}` (Back Office), `/crew/incidents/{id}` (Driver/Escort)                                                          | UC-60 bước 6                                              |
+| IN10 (hủy sự cố)                                                                                                 | RC, TS được phân công, Driver + Escort của chặng hiện tại, người báo, người đề xuất các yêu cầu chi phí bị tự hủy | `INCIDENT`       | `NORMAL`                                                                                                                                      | `[SỰ CỐ ĐÃ HỦY] Mã sự cố: INC-…`                                                                                                                                      | `IncidentReport`       | `/admin/incidents/{id}`, `/crew/incidents/{id}`                                                                                        | Screen §2 (ngoài UC)                                      |
+| IN11 (crew tự xử lý xong)                                                                                        | LM, RC, TS được phân công                                                                                         | `INCIDENT`       | `HIGH` nếu `severity ∈ {HIGH, CRITICAL}`, ngược lại `NORMAL`                                                                                  | `[SỰ CỐ ĐÃ ĐƯỢC TỰ XỬ LÝ] Mã sự cố: INC-…`                                                                                                                            | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | |
+| IN12 (tăng mức độ)                                                                                               | LM, RC, TS được phân công                                                                                         | `INCIDENT`       | `URGENT` nếu mức mới ∈ {HIGH, CRITICAL}, ngược lại `NORMAL`                                                                                   | `[NÂNG MỨC SỰ CỐ] INC-… : MEDIUM → HIGH`                                                                                                                              | `IncidentReport`       | `/admin/incidents/{id}`                                                                                                                | `URGENT` kèm email LM (R7)                       |
+| IN1 / IN2 (tạo ở `HIGH` / `CRITICAL`), IN12 (mỗi lần nâng lên `HIGH` hoặc `CRITICAL`, kể cả `HIGH` → `CRITICAL`) | **Customer** chủ Booking của Transport                                                                            | `INCIDENT`       | `HIGH` (không email)                                                                                                                          | `Chuyến TR-… gặp sự cố nghiêm trọng` (tạo) / `Mức độ sự cố đã tăng` (IN12): đội ngũ đang xử lý, sẽ cập nhật. Không nêu loại sự cố, ngựa, xe, chi phí, nhân sự, vị trí | `IncidentReport`       | `/bookings/{bookingId}/transports/{transportId}/incidents/{incidentReportId}` (IN8 bản Customer), **không** trỏ vào `/admin/incidents` | R21                                              |
+| IN9 / IN10 / IN11 khi sự cố đang ở `HIGH` / `CRITICAL`                                                           | **Customer**                                                                                                      | `INCIDENT`       | `NORMAL`                                                                                                                                      | Sự cố đã được xử lý / đã hủy (nội dung chung chung)                                                                                                                   | như trên               | như trên                                                                                                                               | (c)                                               |
 
 ---
 
@@ -185,7 +199,7 @@ Cuối mỗi chặng nội bộ: Biên bản TRANSFER (Driver chặng n → Driv
   → chặng n đến, chặng n+1 khởi hành
   ↓
 Chặng cuối: [ESC] POST_TRIP_CHECK → Biên bản DELIVERY: Employee → Customer      [HO3 → HO5]
-  → Transport COMPLETED; RoutePlan COMPLETED; mở lập hóa đơn FINAL (UC-67); mở khiếu nại 24 giờ (UC-63)
+  → Transport COMPLETED; RoutePlan COMPLETED; mở lập hóa đơn FINAL (UC-67)
 ```
 
 ### 2.1. Enum
@@ -239,7 +253,7 @@ Mọi enum dùng **đúng giá trị DB V8** (đã đối chiếu `racehorse_tra
 | R2  | **Trạng thái Transport được xem (UC-49 Precondition 2):** `READY`, `IN_TRANSIT`, `COMPLETED`. Transport `CREATED`, `PLANNING`, `CANCELLED` → `409 INVALID_TRANSPORT_STATUS` ở mọi API đọc theo `transportId` (kể cả Customer). RoutePlan phải `CONFIRMED`, `ACTIVE` hoặc `COMPLETED` (`READY` thì RoutePlan còn `CONFIRMED`). |
 | R3  | **Lộ trình hiệu lực:** Tab 2, `currentSegment`, `HandoverBoundary` đều tính trên lộ trình hiệu lực (công thức ở bảng "Field BE tính"). Chặng `superseded_at` mà **chưa đi** thì ẩn; đã đi thì vẫn hiện với `status` như bình thường. |
 | R4  | **Ghi nhật ký sức khỏe (HL1, HL2):** chỉ `ESC` được phân công; Transport `READY` hoặc `IN_TRANSIT` (UC-51 Precondition 3), nếu không `409 INVALID_TRANSPORT_STATUS`. `horseId` phải thuộc `BookingHorse` của Booking (`422 HORSE_NOT_IN_TRANSPORT`). `logType`, `healthStatus`, `hydrationStatus` bắt buộc. `veterinarianNote` chỉ nhận khi `veterinarianRequired = true`, không thì `400 VALIDATION_ERROR`. Sinh hiệu ngoài khoảng (`temperatureCelsius` ∈ [30.0, 43.0]; `heartRateBpm` ∈ [10, 200]; `respiratoryRateBpm` ∈ [2, 100]) → `422 VITAL_SIGNS_OUT_OF_RANGE`. `checkedAt` mặc định `now()`; không được ở tương lai quá 5 phút. Mọi bản ghi `employee_id` = Escort gọi. |
-| R5  | **Cảnh báo khẩn cấp (UC-51 bước 7, AC-004):** `healthStatus = CRITICAL` **hoặc** `veterinarianRequired = true` → trong cùng transaction ghi `Notification` `URGENT` cho LM và RC (bảng Thông báo). Contract **không** tự tạo `IncidentReport`: khi `healthStatus = CRITICAL` response trả `effects.canReportIncident = true` để FE hiện nút sang UC-56 (Flow 5). |
+| R5  | **Cảnh báo khẩn cấp (UC-51 bước 7, AC-004):** `healthStatus = CRITICAL` **hoặc** `veterinarianRequired = true` → trong cùng transaction ghi `Notification` `URGENT` cho LM và RC (bảng Thông báo). Contract **không** tự tạo `IncidentReport`: khi `healthStatus = CRITICAL` response trả `effects.canReportIncident = true` để FE hiện nút sang UC-56 (Flow 4). |
 | R6  | **Bất biến:** `HorseHealthLog` không có API sửa/xóa (UC-51 NFR). `HandoverRecord` `COMPLETED` hoặc `CANCELLED` là chỉ đọc (BR-025). |
 | R7  | **Tạo biên bản (HO3):** người tạo hợp lệ là LM, RC, TS (chỉ lên lịch `startNow = false`), hoặc Driver/Escort được phân công vào chặng `from` hoặc `to`. `transportId` phải `READY` (chỉ ranh giới đầu; đòi hỏi đã gán đủ Đợt 2 và `MAIN` `ComplianceDossier.status = APPROVED`, nếu `MAIN` chưa `APPROVED` → `409 DOSSIER_NOT_APPROVED`) hoặc `IN_TRANSIT` (các ranh giới còn lại), nếu không `409 INVALID_TRANSPORT_STATUS`. **Cặp chặng theo ranh giới:** ranh giới đầu — `fromRoutePlanRouteId = null`, `toRoutePlanRouteId` = chặng `displayOrder = 1` (loại `PICKUP`; `CARRIER_HANDOVER` ⏳ B-03 khi chặng 1 thuê ngoài); ranh giới giữa — cả hai có giá trị, liền kề trong lộ trình hiệu lực (R3) (loại `TRANSFER`, `BORDER_HANDOVER`, `CARRIER_HANDOVER` ⏳); ranh giới cuối — `fromRoutePlanRouteId` = chặng cuối, `toRoutePlanRouteId = null` (loại `DELIVERY`; `CARRIER_HANDOVER` ⏳ khi chặng cuối thuê ngoài); `OTHER` — tùy ý. Sai mẫu → `422 INVALID_SEGMENT_PAIR`. **Ranh giới giữa mà hai chặng cùng một Driver → `422 HANDOVER_NOT_REQUIRED`** (M2). Đã có bản ghi `status ≠ CANCELLED` cùng cặp chặng và loại → `409 HANDOVER_ALREADY_EXISTS` (`value.handoverRecordId`). **Hiệu ứng mở/đóng chuyến theo vị trí ranh giới** (đầu = mở chuyến, cuối = đóng chuyến), không theo tên loại (`DELIVERY` hoặc `CARRIER_HANDOVER` chặng cuối). |
 | R8  | **Các bên (DB ghi chú #12, #14; BR-047):** BE **tự suy ra** bên giao/nhận từ vị trí ranh giới và chặng; client không gửi (trừ `OTHER`). Ranh giới đầu: giao = `CUSTOMER` của Booking, nhận = Driver chặng 1 (`EMPLOYEE`) — hoặc `PROVIDER` của chặng 1 nếu thuê ngoài ⏳. `TRANSFER`/`BORDER_HANDOVER`: giao = Driver chặng `from`, nhận = Driver chặng `to` (`EMPLOYEE`). Ranh giới cuối: giao = Driver chặng cuối (`EMPLOYEE`) — hoặc `PROVIDER` của chặng cuối ⏳ — nhận = `CUSTOMER`. Ranh giới có chặng thuê ngoài ở giữa: `CARRIER_HANDOVER`, một bên `PROVIDER` ⏳. `OTHER`: client gửi `fromType`, `toType` và ID tương ứng. Quy tắc XOR: `*_type = CUSTOMER` thì chỉ `*_customer_id` có giá trị; `EMPLOYEE` thì chỉ `*_employee_id`; `PROVIDER` ⏳ thì chỉ `*_transport_provider_id`. Tạo `TRANSFER` ở ranh giới có chặng thuê ngoài → `422 OUTSOURCED_SEGMENT` (dùng `CARRIER_HANDOVER`); loại cần `PROVIDER` khi DB chưa có → `422 HANDOVER_TYPE_NOT_SUPPORTED` (B-03). |
@@ -407,6 +421,83 @@ Một ranh giới bàn giao giữa hai chặng hiệu lực (hoặc đầu/cuố
 ### 3.10. `HandoverRecordListItem` (HO1)
 
 `handoverRecordId`, `handoverCode`, `sequenceNo`, `handoverType`, `status`, `fromPartyName`, `toPartyName`, `locationName`, `plannedHandoverAt`, `actualHandoverAt`.
+
+Mọi `...Id` là `uuid` (string). Tái sử dụng: `EmployeeBrief` (Flow 3 mục 3.1; ở đây có thêm `phone`), `LocationBrief` (Flow 3 mục 3.2), `Segment` (Flow 3 mục 3.5), `RoutePlan` (Flow 3 mục 3.6).
+
+### 3.11. `IncidentListItem` (IN7; trả về của IN1/IN2/IN9 ở dạng rút gọn)
+
+| Field                              | Type            | Mô tả                                                                          |
+| ---------------------------------- | --------------- | ------------------------------------------------------------------------------ |
+| `incidentReportId`, `incidentCode` |                 | `INC-YYYYMMDD-XXXX`                                                            |
+| `transport`                        | object          | `{ transportId, transportCode, status, bookingCode }`                          |
+| `category`, `severity`, `status`   | string          | `incident_category`, `incident_severity`, `incident_status`                    |
+| `title`                            | string          | ≤ 200 ký tự                                                                    |
+| `occurredAt`, `reportedAt`         | string          |                                                                                |
+| `location`                         | `LocationBrief` |                                                                                |
+| `reportedBy`                       | object          | `{ employeeId, employeeCode, fullName, role }`                                 |
+| `vehicle`                          | object \| null  | `{ vehicleId, vehicleCode, licensePlate }` nếu có `VehicleIncidentDetail`      |
+| `horses`                           | array           | `[{ horseId, horseName }]` từ `HorseHealthIncidentDetail`                      |
+| `emergencySettlementRequired`      | boolean         |                                                                                |
+| `costRequestCount`                 | integer         | Số yêu cầu chi phí (mọi trạng thái), cho cột "cost_requests_count" ở screen §1 |
+| `pendingCostCount`                 | integer         | Số request `PENDING`                                                           |
+| `approvedTotal`                    | integer         | VND, Σ `approved_amount` request `APPROVED`                                    |
+| `updatedAt`                        | string          |                                                                                |
+
+### 3.12. `Incident` (chi tiết — IN8; trả về của IN1, IN2, IN3, IN4, IN5, IN9)
+
+`IncidentListItem` cộng:
+
+| Field                               | Type                                                           | Mô tả                                                                                                                                                                               |
+| ----------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `description`                       | string                                                         |                                                                                                                                                                                     |
+| `immediateAction`                   | string \| null                                                 | Hành động xử lý ngay (UC-55) / sơ cứu (UC-56)                                                                                                                                       |
+| `resolutionSummary`, `resolvedAt`   | string \| null                                                 |                                                                                                                                                                                     |
+| `cancelledAt`, `cancellationReason` | string \| null                                                 | Chỉ đọc                                                                                                                                                                             |
+| `reportedBy`                        | `EmployeeBrief`                                                | Có `phone`                                                                                                                                                                          |
+| `vehicleDetail`                     | [`VehicleIncidentDetail`](#33-vehicleincidentdetail) \| null   | `null` nếu không phải `VEHICLE`/`BOTH`                                                                                                                                              |
+| `horseDetails`                      | [`HorseHealthIncidentDetail`](#34-horsehealthincidentdetail)[] | `[]` nếu không phải `HORSE_HEALTH`/`BOTH`                                                                                                                                           |
+| `photos`                            | array                                                          | ⏳ luôn `[]`. Dạng đích: `{ photoId, photoUrl, caption, horseHealthIncidentDetailId \| null, sortOrder }`                                                                  |
+| `photoCount`                        | integer                                                        | ⏳ `0`                                                                                                                                                                              |
+| `costRequests`                      | [`EmergencyCostRequest`](#35-emergencycostrequest)[]           |                                                                                                                                                                                     |
+| `costSummary`                       | object                                                         | `{ requestedTotal, approvedTotal, pendingCount, currency }`                                                                                                                         |
+| `routeChanges`                      | array                                                          | `[{ routePlanId, routePlanCode, routeType, status, updatedAt }]`                                                                                                                    |
+| `hold`                              | object \| null                                                 | Suy ra từ `Notification` `IncidentHold`. `{ status, startedAt, holdUntil, holdMinutes, monitorIntervalMinutes, reason, safeStopLocation, decidedBy }` |
+| `canResolve`                        | boolean                                                        | R13                                                                                                                                                                                 |
+| `availableActions`                  | string[]                                                       | R15                                                                                                                                                                                 |
+| `serverTime`, `createdAt`           | string                                                         |                                                                                                                                                                                     |
+
+### 3.13. `VehicleIncidentDetail`
+
+| Field                                                                               | Type            | Mô tả                                                                                                  |
+| ----------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------ |
+| `vehicleIncidentDetailId`                                                           | uuid            |                                                                                                        |
+| `vehicle`                                                                           | object          | `{ vehicleId, vehicleCode, licensePlate, vehicleName, status }` (`status` = `vehicle_status` hiện tại; chỉ thành `OUT_OF_SERVICE` sau khi LM duyệt chi phí thay xe, xem R4) |
+| `incidentType`                                                                      | string          | `vehicle_incident_type`                                                                                |
+| `vehicleCondition`, `damageDescription`, `repairNote`                               | string \| null  | Có thể chứa các dòng ghép chữ của |
+| `vehicleOperable`, `repairRequired`, `towingRequired`, `replacementVehicleRequired` | boolean         |                                                                                                        |
+| `estimatedRepairCost`                                                               | integer \| null | VND                                                                                                    |
+| `estimatedRepairHours`                                                              | number \| null  | Screen §3. ⏳ tạm luôn `null` (giá trị nằm trong `repairNote`)                                |
+| `driverSafetyStatus`, `cargoConditionNote`                                          | string \| null  | Screen §3. ⏳ tạm luôn `null` (nằm trong `vehicleCondition`)                                  |
+| `updatedAt`                                                                         | string          |                                                                                                        |
+
+### 3.14. `HorseHealthIncidentDetail`
+
+| Field                                                       | Type            | Mô tả                                                                                                                     |
+| ----------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `horseHealthIncidentDetailId`                               | uuid            |                                                                                                                           |
+| `horse`                                                     | object          | `{ horseId, horseName, microchipNumber, breed, stallNo }`; `stallNo` nullable (từ `BookingHorse`)                         |
+| `incidentType`                                              | string          | `horse_incident_type`                                                                                                     |
+| `conditionDescription`, `symptoms`                          | string \| null  | `conditionDescription` luôn có                                                                                            |
+| `bodyTemperatureCelsius`                                    | number \| null  | 1 chữ số thập phân                                                                                                        |
+| `heartRateBpm`, `respiratoryRateBpm`                        | integer \| null |                                                                                                                           |
+| `firstAidProvided`                                          | string \| null  |                                                                                                                           |
+| `veterinarianRequired`                                      | boolean         |                                                                                                                           |
+| `veterinarianContactedAt`                                   | string \| null  | Khác `null` = "đã liên hệ thú y" (screen §2, E15)                                                                         |
+| `isolationRequired`                                         | boolean \| null | Screen §4. ⏳ tạm luôn `null` (dòng "Cần cách ly: Có/Không" nằm cuối `conditionDescription`)                     |
+| `veterinarianInstruction`, `medicationGiven`, `outcomeNote` | string \| null  | Văn bản nối thêm (R6)                                                                                                     |
+| `horseTransportable`                                        | boolean \| null | `null` = cần theo dõi thêm                                                                                                |
+| `vitalWarnings`                                             | string[]        | Chỉ trả ở IN2/IN3 (mã: `BODY_TEMPERATURE_OUTSIDE_NORMAL`, `HEART_RATE_OUTSIDE_NORMAL`, `RESPIRATORY_RATE_OUTSIDE_NORMAL`) |
+| `updatedAt`                                                 | string          |                                                                                                                           |
 
 ---
 
@@ -966,7 +1057,7 @@ Ví dụ (các form field, minh họa dạng JSON):
 }
 ```
 
-`effects.emergencyNotified = true` khi R5 kích hoạt thông báo `URGENT`. `effects.canReportIncident = true` khi `healthStatus = CRITICAL`: FE hiện nút đỏ **[Chuyển sang Báo cáo Sự Cố Y Tế Khẩn Cấp]** (UC-51 ALT-02, Flow 5 UC-56). Gửi lại cùng bản ghi trả `200 OK` với bản ghi cũ và `effects` đều `false`.
+`effects.emergencyNotified = true` khi R5 kích hoạt thông báo `URGENT`. `effects.canReportIncident = true` khi `healthStatus = CRITICAL`: FE hiện nút đỏ **[Chuyển sang Báo cáo Sự Cố Y Tế Khẩn Cấp]** (UC-51 ALT-02, Flow 4 UC-56). Gửi lại cùng bản ghi trả `200 OK` với bản ghi cũ và `effects` đều `false`.
 
 ### HL2. Đánh dấu tất cả bình thường
 
@@ -1397,8 +1488,7 @@ UC-62 bước 3–9. Chỉ khi biên bản `IN_PROGRESS` và thiết bị còn t
           "licensePlate": "AB-123-CD",
           "newStatus": "AVAILABLE"
         }
-      ],
-      "claimWindowEndsAt": "2026-10-15T16:05:00Z"
+      ]
     }
   }
 }
@@ -1407,7 +1497,6 @@ UC-62 bước 3–9. Chỉ khi biên bản `IN_PROGRESS` và thiết bị còn t
 Lỗi riêng: `400 SIGNATURE_REQUIRED` (thiếu `senderSignature` hoặc `receiverSignature` — FE điều hướng tới vùng ký còn thiếu), `400 VALIDATION_ERROR` (thiếu ghi chú bắt buộc), `400 INVALID_IMAGE` (`publicId` không hợp lệ hoặc ảnh chữ ký không đúng chuẩn PNG ≤ 200 KB), `409 HANDOVER_MODIFIED`, `409 INVALID_HANDOVER_STATUS` (kể cả `PLANNED`: phải HO4 trước), **`422 NOT_IN_HANDOVER_RADIUS`** (thiết bị ngoài 500 m quanh điểm bàn giao), `422 INVALID_SEGMENT_PAIR` (kiểm lại R7–R8 vào lúc hoàn tất).
 
 Với `DELIVERY`:
-- `effects.claimWindowEndsAt` = `completed_at` + 24 giờ (BR-037); BE tính động để mở cổng khiếu nại.
 - `effects.hasDiscrepancy` (`boolean`): `true` nếu `discrepancyNote` có nội dung sau khi trim.
 - `effects.releasedVehicles[]` (`{ vehicleId, vehicleCode, licensePlate, newStatus }`): xe `IN_USE` không còn chặng chưa xong chuyển sang `MAINTENANCE` nếu có `VehicleIncidentDetail.repair_required = true` thuộc `IncidentReport` `≠ CANCELLED` của chính Transport này, ngược lại `AVAILABLE` (xe đang `OUT_OF_SERVICE`/`INACTIVE`/`SUSPENDED` giữ nguyên); mảng rỗng nếu không có xe nội bộ.
 
@@ -1494,14 +1583,1078 @@ Mốc thời gian dùng chung: `T = HandoverRecord.completed_at` (= `actual_hand
 | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | ---------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Ranh giới đầu: `PICKUP` (`CARRIER_HANDOVER` ⏳ B-03 khi chặng 1 thuê ngoài)           | `READY → IN_TRANSIT`; `actual_departure_at = T`                                   | Chặng 1: `actual_departure_at = T`, `status = IN_TRANSIT`                                                                            | RoutePlan chính `CONFIRMED → ACTIVE`  | `APPROVED → IN_PROGRESS`           | Xe các chặng: `ASSIGNED → IN_USE`                                    | Thông báo Customer, LM, RC (bảng Thông báo)                                                                  |
 | Ranh giới giữa: `TRANSFER`, `BORDER_HANDOVER`, `CARRIER_HANDOVER` ⏳ B-03    | —                                                                                 | Chặng `from`: `actual_arrival_at = T`, `status = COMPLETED`; chặng `to`: `actual_departure_at = T`, `status = IN_TRANSIT`            | —                                     | —                                  | —                                                                    | Thông báo Driver/Escort chặng `to`. Không tồn tại khi cùng Driver (M2, `422 HANDOVER_NOT_REQUIRED`)           |
-| Ranh giới cuối: `DELIVERY` (`CARRIER_HANDOVER` ⏳ B-03 khi chặng cuối thuê ngoài)      | `IN_TRANSIT → COMPLETED`; `completed_at = T`; `actual_arrival_at = T`             | Chặng cuối: `actual_arrival_at = T`, `status = COMPLETED`                                                                            | RoutePlan đang `ACTIVE` → `COMPLETED` | `IN_PROGRESS → COMPLETED`          | `IN_USE → MAINTENANCE` (nếu có sự cố `repair_required = true` chưa hủy trên Transport) hoặc `AVAILABLE` khi không còn chặng chưa xong | Email cho Customer qua `OutboxMessage` (kèm link tải e-POD `EP1` và nhắc khiếu nại 24 giờ); thông báo LM, RC, TS; mở lập hóa đơn `FINAL` và cổng khiếu nại 24 giờ |
+| Ranh giới cuối: `DELIVERY` (`CARRIER_HANDOVER` ⏳ B-03 khi chặng cuối thuê ngoài)      | `IN_TRANSIT → COMPLETED`; `completed_at = T`; `actual_arrival_at = T`             | Chặng cuối: `actual_arrival_at = T`, `status = COMPLETED`                                                                            | RoutePlan đang `ACTIVE` → `COMPLETED` | `IN_PROGRESS → COMPLETED`          | `IN_USE → MAINTENANCE` (nếu có sự cố `repair_required = true` chưa hủy trên Transport) hoặc `AVAILABLE` khi không còn chặng chưa xong | Email cho Customer qua `OutboxMessage` (kèm link tải e-POD `EP1`); thông báo LM, RC, TS; mở lập hóa đơn `FINAL` |
 | `OTHER`                                                                              | —                                                                                 | —                                                                                                                                    | —                                     | —                                  | —                                                                    | Chỉ lưu biên bản                                                                                             |
 
 Thứ tự thời gian luôn đúng vì `T` là giờ hiện tại của server, không bao giờ sớm hơn giờ GPS hay giờ Driver bấm đã ghi trước đó. Mọi thay đổi trong bảng thực hiện trong cùng transaction với việc đặt `COMPLETED`; lỗi thì không biên bản nào được hoàn tất (BR-038).
 
 ---
 
-## 9. Mapping UC → API
+## 9. Báo cáo & xử lý sự cố (UC-55, UC-56, UC-57, UC-60)
+
+### 9.0. Enum, State machine, Quy tắc & Ma trận quyền sự cố
+
+Mọi enum dùng **đúng giá trị DB V9** (đã đối chiếu `racehorse_transport_physical_erd_final_v9.dbml`).
+
+| Enum (DB)                                       | Giá trị                                                                                                                     | Ghi chú                                                                                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `incident_category`                             | `VEHICLE, HORSE_HEALTH, BOTH, ROUTE_CHANGE`                                                                                 | IN1 ghi `VEHICLE`/`BOTH`; IN2 ghi `HORSE_HEALTH`. `ROUTE_CHANGE` **không** có API tạo trong Flow 4 (chỉ đọc nếu DB đã có)                     |
+| `incident_severity`                             | `LOW, MEDIUM, HIGH, CRITICAL`                                                                                               | IN1, IN2, IN3: cả 4                                                                                                             |
+| `incident_status`                               | `REPORTED, PENDING, RESOLVED, CANCELLED`                                                                                    | `REPORTED`, `PENDING` = đang xử lý. Flow 4 ghi `REPORTED` (IN1/IN2), `PENDING`, `RESOLVED` (IN9, IN11), `CANCELLED` (IN10) |
+| `vehicle_incident_type`                         | `BREAKDOWN, ACCIDENT, TIRE_DAMAGE, ENGINE_FAILURE, TEMPERATURE_CONTROL_FAILURE, EQUIPMENT_FAILURE, OTHER`                   |                                                                                                                                               |
+| `horse_incident_type`                           | `INJURY, DEHYDRATION, RESPIRATORY_ISSUE, FEVER, STRESS, COLIC, FATIGUE, OTHER`                                              |                                                                                                                                               |
+| `emergency_cost_category`                       | `VETERINARY, MEDICATION, VEHICLE_REPAIR, TOWING, REPLACEMENT_VEHICLE, EMERGENCY_STABLE, ROUTE_CHANGE, ACCOMMODATION, OTHER` |                                                                                                                                               |
+| `emergency_cost_status`                         | `PENDING, APPROVED, REJECTED, CANCELLED`                                                                                    |                                                                                                                                               |
+| `approval_decision`                             | `APPROVED, REJECTED`                                                                                                        | Cột `CostApprovalDecision.decision`                                                                                                           |
+| `vehicle_status`                                | `AVAILABLE, ASSIGNED, IN_USE, MAINTENANCE, INACTIVE, SUSPENDED, OUT_OF_SERVICE`                                             | CO5 ghi `OUT_OF_SERVICE` khi LM duyệt `REPLACEMENT_VEHICLE`                                                                                                                 |
+| `horse_health_log_type` / `horse_health_status` | `INCIDENT_FOLLOWUP` / `AT_RISK`, `CRITICAL`                                                                                 | IN2/IN3 ghi `HorseHealthLog`                                                                                                        |
+| `transport_status`                              | `CREATED, PLANNING, READY, IN_TRANSIT, COMPLETED, CANCELLED`                                                                | Flow 4 **đọc**: ghi sự cố/chi phí khi `IN_TRANSIT`; đóng sự cố khi `IN_TRANSIT` hoặc `COMPLETED`                                              |
+| `route_type` / `route_plan_status`              | `PRIMARY, BACKUP, RETURN` / (xem Flow 3)                                                                                    | RT1 đọc; kích hoạt do Flow 3                                                                                                                  |
+| `employee_role`                                 | (gồm) `LOGISTICS_MANAGER, FLEET_ROUTE_COORDINATOR, TRANSPORT_SPECIALIST, DRIVER, ESCORT`                                    |                                                                                                                                               |
+| `notification_type`                             | (gồm) `INCIDENT, HORSE_HEALTH, EMERGENCY_COST, ROUTE`                                                                       |                                                                                                                                               |
+| `notification_priority`                         | `LOW, NORMAL, HIGH, URGENT`                                                                                                 | Flow 4 dùng `NORMAL`, `HIGH`, `URGENT`                                                                                                        |
+
+> **Không phải enum DB (khái niệm của API):** `availableActions` (R15); `hold.status` = `ACTIVE`, `EXPIRED`; `checks[].code` (RT1); `suggestedAction` (RT2) = `HOLD`, `RETURN`.
+
+#### 9.0.2. State machine
+
+```text
+Sự cố (IncidentReport)
+                    tự động               IN9 resolve
+ IN1 / IN2 ──► REPORTED ─────────────────► PENDING ─────────────► RESOLVED   (bất biến)
+                  │                           │
+                  └───────────────────────────┴── IN9 cũng được gọi từ REPORTED
+ IN11 self-resolve (DRV/ESC, chỉ từ REPORTED, chưa có chi phí): REPORTED ──► RESOLVED   (bất biến)
+ IN12 raise-severity: không đổi status, đổi mức độ nghiêm trọng (nâng: LM, RC, DRV, ESC; hạ: chỉ LM)
+ IN10 cancel (báo nhầm: LM khi REPORTED/PENDING; DRV/ESC khi REPORTED và chưa có chi phí): REPORTED / PENDING ──► CANCELLED (bất biến)
+
+Yêu cầu chi phí (EmergencyCostRequest)
+                 CO5 APPROVE ──► APPROVED   (có CostApprovalDecision, approved_amount > 0)
+ CO1 ──► PENDING ─ CO5 REJECT ───► REJECTED   (có CostApprovalDecision, approved_amount = 0)
+                 CO4 ───────────► CANCELLED  (người đề xuất, không có decision)
+```
+
+`RESOLVED`, `CANCELLED` (sự cố) và `APPROVED`, `REJECTED`, `CANCELLED` (yêu cầu chi phí) là trạng thái cuối. Một sự cố có **nhiều** yêu cầu chi phí (N-1); mỗi yêu cầu có **tối đa một** `CostApprovalDecision` (1-1, `emergency_cost_request_id` `unique`).
+
+#### 9.0.3. Quy tắc
+
+| #   | Quy tắc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R1  | **Phân quyền (ma trận ở Mục 2.4).** Server luôn kiểm tra role và phạm vi, không chỉ ẩn nút ở FE. `LM` xem/ghi mọi sự cố. `RC`, `TS` xem mọi sự cố (Flow 4 R1: "LM, RC, TS xem mọi Transport"); `RC` chỉ **ghi** trên Transport mình được phân công Transport Plan. `DRV`, `ESC` chỉ Transport được phân công; ngoài ra xem được sự cố do chính mình báo. `CUS` chỉ gọi được **IN8** (ẩn chi phí / nút / SĐT) cho sự cố `HIGH` / `CRITICAL` của Booking mình; mọi API khác `403`. Người ngoài phạm vi: DRV/ESC `403`; sự cố ngoài phạm vi đọc: `404 INCIDENT_NOT_FOUND`.                                                                                                                                                                                                                                                                                                                                                                                                            |
+| R2  | **Điều kiện Transport:** tạo sự cố (IN1, IN2) và yêu cầu chi phí (CO1) chỉ khi `Transport.status = IN_TRANSIT` (UC-55/56/59 Precondition), nếu không `409 INVALID_TRANSPORT_STATUS`. Bổ sung sự cố (IN3, IN4, IN5), quyết định chi phí (CO5), hủy yêu cầu (CO4), đóng sự cố (IN9) và hủy sự cố (IN10) **không** đòi `IN_TRANSIT` (vì có thể sau khi `COMPLETED`), chỉ đòi trạng thái sự cố/yêu cầu hợp lệ.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| R3  | **Trạng thái sự cố:** mọi API ghi trên sự cố `RESOLVED`/`CANCELLED` (trừ đọc) → `422 INVALID_INCIDENT_STATUS`. Tạo yêu cầu chi phí chỉ khi sự cố `REPORTED`/`PENDING` (UC-59 EXC-01).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| R4  | **Sự cố xe (IN1):** `vehicleId` phải là xe của **chặng hiện tại** (`IN_TRANSIT`: có `actual_departure_at`, chưa có `actual_arrival_at`; mục C8 ở đầu file) hoặc một chặng đã/đang gán cho Transport (`RoutePlanRouteVehicle`), nếu không `422 VEHICLE_NOT_IN_TRANSPORT`. **Sửa 27/10: IN1 không đổi `Vehicle.status`** (`effects.vehicleStatusChanged` luôn `false`, `vehicle.status` trong response giữ trạng thái hiện có, thường `IN_USE`). Xe chỉ sang `OUT_OF_SERVICE` ở CO5, khi LM `APPROVE` chi phí `REPLACEMENT_VEHICLE` của sự cố báo `vehicleOperable = false` **và** `replacementVehicleRequired = true` (cùng transaction, khóa dòng xe); từ chối, xe còn chạy được, hoặc chi phí loại khác thì xe giữ nguyên. Xe **không** tự trở lại `AVAILABLE` khi sự cố đóng; RC dùng API trạng thái xe của Flow 3 (VH, UC-46). `category = BOTH` → `severity` ép `CRITICAL` (E6). `incidentType = TEMPERATURE_CONTROL_FAILURE` luôn `URGENT` về thông báo. `description` ≥ 10 ký tự (UC-55 EXC-02).                                                                                                                                                                                                                                                                                                                       |
+| R5  | **Sự cố ngựa (IN2, IN3):** mỗi `horses[].horseId` phải thuộc `BookingHorse` của Booking (`422 HORSE_NOT_IN_TRANSPORT`) và không trùng nhau trong cùng request. `conditionDescription` ≥ 10 ký tự. Ảnh **không bắt buộc**, ≤ 5. Sinh hiệu: chặn ngoài khoảng (`422 VITAL_SIGNS_OUT_OF_RANGE`); trong khoảng chặn nhưng ngoài ngưỡng bình thường BR-050 (thân nhiệt `37.5–38.5`, nhịp tim `28–44`, nhịp thở `8–16`) → vẫn lưu, trả `vitalWarnings[]`. `severity` nhận cả 4 mức. `isolationRequired` (screen §4) chưa có cột: . `horseTransportable` tri-state: `true`, `false`, `null` (cần theo dõi thêm). Mỗi detail tạo một `HorseHealthLog`. Thông báo sự cố ngựa luôn `URGENT` (BR-051, R7).                                                                                                                                                                                                                     |
+| R6  | **Bất biến hồ sơ y tế (BR-051):** không có API xóa. IN5 không sửa sinh hiệu, `symptoms`, `conditionDescription`, `incidentType`, `firstAidProvided`, `veterinarianRequired`: gửi các field này → `422 IMMUTABLE_MEDICAL_RECORD`. `outcomeNote`, `medicationGiven`, `veterinarianInstruction` **chỉ nối thêm**. `veterinarianContactedAt` chỉ đặt được khi đang `null`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| R7  | **Mức ưu tiên thông báo:** IN1 → `URGENT` nếu `severity ∈ {HIGH, CRITICAL}` hoặc `incidentType = TEMPERATURE_CONTROL_FAILURE` hoặc `category = BOTH`, ngược lại `HIGH`; IN2/IN3 → `URGENT`; CO1 → `HIGH`; RT2 → `URGENT`. `URGENT` đồng thời ghi `OutboxMessage` email cho LM (UC-57 ALT-03). Người nhận nội bộ theo bảng Thông báo.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| R8  | **Atomic:** mỗi API ghi lưu `IncidentReport` + detail + `HorseHealthLog` + `Vehicle.status` + `EmergencyCostRequest`/`CostApprovalDecision` + `Notification`/`AccountNotification`/`OutboxMessage` bằng **một** `SaveChanges`/transaction; lỗi thì rollback toàn bộ. Tệp ảnh lưu trước, lỗi ghi DB thì xóa tệp mồ côi (như Flow 4 R14). `FlushAsync` đẩy SignalR chỉ chạy sau commit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| R9  | **Vị trí sự cố:** `locationId` hoặc (`latitude` + `longitude`) bắt buộc một trong hai; thiếu cả hai → `400 VALIDATION_ERROR`. `locationId` không tồn tại/xóa mềm → `404 LOCATION_NOT_FOUND`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| R10 | **Yêu cầu chi phí (CO1):** người tạo `DRV`/`ESC` (được phân công) hoặc `RC` (được phân công). `requestedAmount` số nguyên VND `> 0`; `description`, `justification` ≥ 10 ký tự. Một sự cố nhiều yêu cầu (N-1) và **không** giới hạn số lần/loại (UC-59 ALT-01). Mọi yêu cầu vào `PENDING`, chờ LM.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| R11 | **Quyết định chi phí (CO5):** chỉ `LM`. `APPROVE`: `approvedAmount` số nguyên `> 0` và `≤ requestedAmount` (mặc định = `requestedAmount` nếu không gửi); nhỏ hơn thì bắt buộc `decisionReason` ≥ 10 ký tự (UC-61 ALT-02). `REJECT`: `decisionReason` ≥ 10 ký tự, `approvedAmount = 0`. Request đã `APPROVED`/`REJECTED`/`CANCELLED` hoặc đã có `CostApprovalDecision` → `409 EMERGENCY_COST_ALREADY_DECIDED` (kèm `decidedBy`, `decidedAt`). Sự cố đã `RESOLVED`/`CANCELLED` → `422 INVALID_INCIDENT_STATUS`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| R12 | **Hủy yêu cầu (CO4):** chỉ người đề xuất và chỉ khi `PENDING`; `cancellationReason` ≥ 10 ký tự. Khác `PENDING` → `409 INVALID_EMERGENCY_COST_STATUS`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| R13 | **Đóng sự cố (IN9):** chỉ `LM`; DRV / ESC tự xử lý xong dùng IN11 (R19). Sự cố `REPORTED`/`PENDING`. Còn ≥ 1 yêu cầu `PENDING` → `422 UNRESOLVED_EMERGENCY_COSTS` (kèm `value.pendingRequests[]`). `resolutionSummary` ≥ **20** ký tự; `emergencySettlementConfirmed` phải `true`. Transport `IN_TRANSIT` hoặc `COMPLETED`. Cùng transaction: `status = RESOLVED`, `emergency_settlement_required = false`, `resolution_summary`, `resolved_at = now()`. Sự cố không có yêu cầu chi phí vẫn đóng được (UC-60 ALT-01). |
+| R14 | **Chuyển lộ trình khẩn cấp (UC-58):** **tuyệt đối không vẽ tuyến thủ công dọc đường**; mọi phương án là RoutePlan chuẩn hóa (`PRIMARY`/`BACKUP`/`RETURN`) của Flow 3. **Chỉ `LM` kích hoạt** (EC2/EC3); `RC`, `DRV` gọi kích hoạt → `403 FORBIDDEN` (UC-58 AC-003). Flow 4 không tạo, không kích hoạt RoutePlan; RT1 chỉ đọc, RT2 chỉ thông báo, RT3 chỉ ghi quyết định chờ. `RETURN`: hồ sơ `MAIN` không bao giờ về `DRAFT`, BE tạo `EXTRA` (BR-048, Flow 3 EC2).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| R15 | **`availableActions` (IN8) theo người gọi:** `ADD_HORSE_DETAIL` (IN3) — `ESC` được phân công, `category ∈ {HORSE_HEALTH, BOTH}`, sự cố hoạt động; `SUPPLEMENT_VEHICLE` (IN4) — `DRV`/`ESC` người báo, `RC`, `LM`, `category ∈ {VEHICLE, BOTH}`; `FOLLOW_UP_HORSE` (IN5) — `ESC` được phân công, `DRV` người báo, `RC`, `LM`, có horse detail; `REQUEST_COST` (CO1) — `DRV`/`ESC`/`RC` và `Transport = IN_TRANSIT`; `PROPOSE_REROUTE` (EC1) và `ESCALATE_REROUTE` (RT2) — `RC` và `Transport = IN_TRANSIT`; `HOLD_ROUTE` (RT3), `DECIDE_COST` (CO5, khi còn `PENDING`) — `LM`; `RESOLVE` (IN9) — `LM` và `canResolve`; `SELF_RESOLVE` (IN11) — `DRV`/`ESC` được phân công, sự cố `REPORTED`, không có chi phí `PENDING`/`APPROVED`, `Transport = IN_TRANSIT`; `RAISE_SEVERITY` (IN12) — `LM`, `RC`, `DRV`, `ESC` (được phân công), sự cố hoạt động, `severity` chưa là `CRITICAL`; `LOWER_SEVERITY` — chỉ `LM`, sự cố hoạt động, `severity` chưa là `LOW`; `CANCEL_INCIDENT` (IN10) — `LM`, sự cố hoạt động; **và** `DRV`/`ESC` được phân công khi sự cố còn `REPORTED` và không có chi phí `PENDING`/`APPROVED`. Khác thì không có phần tử đó. `CUS` không nhận `availableActions`. |
+| R16 | **Tạm dừng chờ (RT3):** chỉ `LM`; `Transport = IN_TRANSIT`; sự cố hoạt động; `holdMinutes` ∈ [15, 240]. Đã có hold `ACTIVE` → `409 HOLD_ALREADY_ACTIVE`. Hold **không** đổi trạng thái Transport (DB không có trạng thái tạm dừng, như Flow 3 mục 12). Hold hết hạn là sự kiện thông báo, không tự đổi dữ liệu; LM/RC quyết định bước tiếp (BACKUP hoặc RETURN).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| R19 | **Crew tự xử lý xong.** (Đánh số tiếp R19 vì R18 là quy tắc nước của Flow 3.) Chỉ `DRV` / `ESC` được phân công Transport. Sự cố phải `REPORTED` (khác → `422 INVALID_INCIDENT_STATUS`, hướng dẫn nhờ LM đóng bằng IN9); không có yêu cầu chi phí nào `PENDING` hoặc `APPROVED` (→ `422 HAS_OPEN_EMERGENCY_COSTS`); `Transport` `IN_TRANSIT` (→ `409 INVALID_TRANSPORT_STATUS`); `resolutionSummary` ≥ 20 ký tự. Cùng transaction: `status = RESOLVED`, `resolved_at = now()`, `resolution_summary`, `emergency_settlement_required = false`, **`severity` giữ nguyên**. Không hoàn tác `Vehicle.status`, `HorseHealthLog`.                                                                                                                                                                                                                                                                                                                                                             |
+| R20 | **Mức độ.** Thứ tự `LOW < MEDIUM < HIGH < CRITICAL`. LM, RC, Driver, Escort được gán **nâng**; chỉ **LM được hạ** (người khác hạ → `403 SEVERITY_LOWER_MANAGER_ONLY`); bằng → `422 SEVERITY_UNCHANGED`. Chỉ khi sự cố `REPORTED` / `PENDING` (R3). `category = BOTH` đã `CRITICAL`. `reason` ≥ 10 ký tự, nối vào `description` cùng người và giờ. Hạ mức chỉ báo trong app cho nhân sự nội bộ (không email, không báo Customer vì không có gì để thu hồi); nâng lên `HIGH`/`CRITICAL` báo như R21. IN9, IN10, IN11 không đổi `severity`.
+| R21 | **Thông báo Customer theo mức độ.** Khi `severity` của sự cố, **tại thời điểm xảy ra sự kiện**, là `HIGH` hoặc `CRITICAL`, mỗi sự kiện sau ghi **một** thông báo cho Customer chủ Booking của Transport (`Type = INCIDENT`, không email): tạo sự cố (IN1, IN2; `Priority = HIGH`); mỗi lần IN12 nâng lên `HIGH` hoặc `CRITICAL`, **kể cả `HIGH` → `CRITICAL`** (`HIGH`); sự cố `RESOLVED` qua IN9, IN11 hoặc `CANCELLED` qua IN10 (`NORMAL`). `LOW` / `MEDIUM`: không ghi gì. Mức chỉ tăng (R20) nên đã từ `HIGH` thì nhận đến hết sự cố; **không cần kiểm "đã báo chưa"**. Nội dung không chứa loại sự cố, ngựa, xe, chi phí, nhân sự, vị trí; thông báo nội bộ khác (chi phí, lộ trình, hold, IN4, IN5) không gửi Customer. Customer chỉ đọc qua IN8 bản rút gọn.                                                                                                                                                                                                            |
+| R17 | **Hủy sự cố:** `LM` (sự cố `REPORTED`/`PENDING`) **hoặc Driver/Escort được gán vào chuyến** (chỉ khi sự cố còn `REPORTED` và không có chi phí `PENDING`/`APPROVED`, nếu không `422 INVALID_INCIDENT_STATUS` hoặc `422 HAS_OPEN_EMERGENCY_COSTS`); `cancellationReason` ≥ 10 ký tự. LM: còn yêu cầu chi phí `APPROVED` → `422 HAS_APPROVED_EMERGENCY_COST`; các yêu cầu `PENDING` tự `CANCELLED`. Crew hủy thì báo LM, RC, TS trong app. Vì xe chỉ bị khóa khi LM duyệt chi phí `REPLACEMENT_VEHICLE`, một sự cố hủy được thì chưa từng khóa xe. Không hoàn tác `HorseHealthLog` đã ghi (bất biến, BR-051). Ghi `cancelled_at`, `cancellation_reason`; **không** đổi `emergency_settlement_required`.
+
+#### 9.0.4. Ma trận quyền
+
+| API                              | LM          | RC                  | TS       | DRV                          | ESC                          | CUS                                                               |
+| -------------------------------- | ----------- | ------------------- | -------- | ---------------------------- | ---------------------------- | ----------------------------------------------------------------- |
+| IN1 Báo sự cố xe                 | —           | —                   | —        | ✅ (được phân công)          | ✅ (được phân công)          | —                                                                 |
+| IN2 Báo sự cố y tế ngựa          | —           | —                   | —        | ✅ (được phân công)          | ✅ (được phân công)          | —                                                                 |
+| IN3 Thêm chi tiết ngựa vào sự cố | —           | —                   | —        | —                            | ✅ (được phân công)          | —                                                                 |
+| IN4 Bổ sung thông tin xe         | ✅          | ✅ (được phân công) | —        | ✅ (người báo)               | ✅ (người báo)               | —                                                                 |
+| IN5 Cập nhật kết quả thú y       | ✅          | ✅ (được phân công) | —        | ✅ (người báo)               | ✅ (được phân công)          | —                                                                 |
+| IN6 Số điện thoại khẩn cấp       | ✅          | ✅                  | —        | ✅ (được phân công)          | ✅ (được phân công)          | —                                                                 |
+| IN7 Danh sách sự cố              | ✅          | ✅                  | ✅       | ✅ (của mình/được phân công) | ✅ (của mình/được phân công) | —                                                                 |
+| IN8 Chi tiết sự cố               | ✅          | ✅                  | ✅       | ✅ (của mình/được phân công) | ✅ (của mình/được phân công) | ✅ (chủ Booking, chỉ `HIGH` / `CRITICAL`, ẩn chi phí / nút / SĐT) |
+| IN9 Đóng sự cố                   | ✅          | —                   | —        | —                            | —                            | —                                                                 |
+| IN10 Hủy sự cố                   | ✅          | —                   | —        | —                            | —                            | —                                                                 |
+| IN11 Crew tự xử lý xong          | —           | —                   | —        | ✅ (được phân công)          | ✅ (được phân công)          | —                                                                 |
+| IN12 Tăng mức độ nghiêm trọng    | ✅          | ✅ (được phân công) | —        | ✅ (được phân công)          | ✅ (được phân công)          | —                                                                 |
+
+\* Tới khi xong, "của mình" = request của sự cố mà họ đã báo hoặc được phân công.
+
+---
+
+
+### 9.1. Báo cáo sự cố (UC-55, UC-56)
+
+| #    | API                                   | Method & Endpoint                                                                 | Role                                           |
+| ---- | ------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------- |
+| IN1  | Báo cáo sự cố xe / giao thông         | `POST /incidents/vehicle`                                                         | DRV, ESC                                       |
+| IN2  | Báo cáo sự cố sức khỏe ngựa khẩn cấp  | `POST /incidents/horse-health`                                                    | ESC, DRV                                       |
+| IN3  | Thêm chi tiết ngựa vào sự cố đã có    | `POST /incidents/{incidentReportId}/horse-details`                                | ESC                                            |
+| IN4  | Bổ sung thông tin / ảnh sự cố xe      | `PATCH /incidents/{incidentReportId}/vehicle-detail`                              | LM, RC, DRV / ESC (người báo)                  |
+| IN5  | Cập nhật kết quả khám thú y           | `PATCH /incidents/{incidentReportId}/horse-details/{horseHealthIncidentDetailId}` | LM, RC, ESC (được phân công) / DRV (người báo) |
+| IN6  | Số điện thoại khẩn cấp của chuyến     | `GET /transports/{transportId}/emergency-contacts`                                | LM, RC, DRV, ESC                               |
+| IN12 | Đổi mức độ nghiêm trọng (nâng: LM, RC, DRV, ESC; hạ: chỉ LM) | `POST /incidents/{incidentReportId}/raise-severity`                               | LM, RC, DRV, ESC                               |
+
+**Lỗi dùng chung (IN1–IN5):**
+
+| HTTP | errorCode                    | Message                                                                                                                                     | Dùng ở        |
+| ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 404  | `TRANSPORT_NOT_FOUND`        | Transport not found                                                                                                                         | IN1, IN2      |
+| 404  | `INCIDENT_NOT_FOUND`         | Incident not found                                                                                                                          | IN3–IN5       |
+| 404  | `LOCATION_NOT_FOUND`         | Location not found                                                                                                                          | IN1, IN2      |
+| 403  | `FORBIDDEN`                  | Only the assigned driver / escort can report incidents for this transport (IN4, IN5: the coordinator and logistics manager can also update) | IN1–IN5       |
+| 409  | `INVALID_TRANSPORT_STATUS`   | Incidents can only be reported while the transport is IN_TRANSIT                                                                            | IN1, IN2      |
+| 422  | `INVALID_INCIDENT_STATUS`    | The incident is already resolved or cancelled                                                                                               | IN3–IN5       |
+| 422  | `INCIDENT_CATEGORY_MISMATCH` | This incident does not accept this kind of detail                                                                                           | IN3, IN4, IN5 |
+| 409  | `INCIDENT_MODIFIED`          | The incident was just modified. Please reload the page                                                                                      | IN4, IN5      |
+| 400  | `INVALID_IMAGE`              | Only JPG, JPEG, PNG images up to 10MB are accepted. Please try again.                                                                        | IN1–IN4       |
+
+#### IN1. Báo cáo sự cố xe / giao thông
+
+UC-55 Main Flow bước 2–7, ALT-01. FE đã có `transportId`, `currentSegment.vehicles` từ Flow 4 OT2/OT3 nên không gọi API riêng để điền sẵn (UC-55 bước 2: các trường chỉ đọc). Một transaction (R8): sinh `incidentCode`, tạo `IncidentReport` (`status = REPORTED`, `employee_id` = người gọi, `reported_at = now()`) + `VehicleIncidentDetail`, cập nhật `Vehicle.status` nếu R4, ghi `Notification` + email nếu `URGENT` (R7).
+
+`POST /api/v1/incidents/vehicle` · `Content-Type: application/json`
+
+| Field                                                            | Type     | Bắt buộc      | Mô tả                                                                                                                            |
+| ---------------------------------------------------------------- | -------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `transportId`                                                    | uuid     | Yes           | Phải `IN_TRANSIT` (R2)                                                                                                           |
+| `category`                                                       | string   | No            | `VEHICLE` (mặc định) hoặc `BOTH` (xe ảnh hưởng tới ngựa, ALT-01); giá trị khác → `400`                                           |
+| `vehicleId`                                                      | uuid     | Yes           | R4                                                                                                                               |
+| `incidentType`                                                   | string   | Yes           | `vehicle_incident_type`                                                                                                          |
+| `severity`                                                       | string   | Yes           | `incident_severity`; `BOTH` bị ép `CRITICAL` (E6). **`HIGH` / `CRITICAL` báo cả Customer** (R21): chọn theo danh mục của |
+| `vehicleOperable`                                                | boolean  | Yes           | `true` = xe còn tự chạy chậm được                                                                                                |
+| `repairRequired`, `towingRequired`, `replacementVehicleRequired` | boolean  | No            | Mặc định `false`                                                                                                                 |
+| `title`                                                          | string   | Yes           | ≤ 200 ký tự                                                                                                                      |
+| `description`                                                    | string   | Yes           | ≥ 10 ký tự sau trim                                                                                                              |
+| `immediateAction`                                                | string   | No            | Biện pháp an toàn đã làm                                                                                                         |
+| `vehicleCondition`, `damageDescription`                          | string   | No            | ≤ 2000 ký tự                                                                                                                     |
+| `estimatedRepairCost`                                            | integer  | No            | VND `≥ 0`                                                                                                                        |
+| `estimatedRepairHours`                                           | number   | No            | Screen §3 (decimal 4,1), `0–999.9`. ⏳ ghép vào `repairNote`                                                            |
+| `driverSafetyStatus`                                             | string   | No            | Screen §3, ≤ 500 ký tự: tình trạng sức khỏe lái xe và phụ xe. ⏳ ghép vào `vehicleCondition`                            |
+| `cargoConditionNote`                                             | string   | No            | Screen §3, ≤ 500 ký tự: an toàn khoang chở ngựa. ⏳ ghép vào `vehicleCondition`                                         |
+| `emergencySettlementRequired`                                    | boolean  | No            | Mặc định `false` (cần giải ngân ngay)                                                                                            |
+| `occurredAt`                                                     | string   | No            | Mặc định `now()`; không ở tương lai quá 5 phút; FE gửi thời điểm bấm gửi lần đầu để chống trùng                        |
+| `locationId`                                                     | uuid     | Một trong hai | R9                                                                                                                               |
+| `latitude`, `longitude`                                          | number   | Một trong hai | WGS84, 4 chữ số thập phân; . Screen §3 `location_snapshot` = GPS tự lấy                                                   |
+| `locationDescription`                                            | string   | No            | ≤ 500 ký tự, cột mốc đường bộ / vị trí dừng xe (vào `address` nếu BE phải tạo `Location`)                                        |
+| `country`                                                        | string   | No            | Chỉ dùng khi BE phải tạo `Location`                                                                                    |
+| `photoFiles`                                                     | object[] | No            | Ảnh hiện trường: mảng `{ "publicId": "…" }` (upload presigned trước), **≤ 5 ảnh**. ⏳ chưa lưu                 |
+
+Ví dụ:
+
+```json
+{
+  "transportId": "uuid",
+  "category": "VEHICLE",
+  "vehicleId": "uuid",
+  "incidentType": "ENGINE_FAILURE",
+  "severity": "HIGH",
+  "vehicleOperable": false,
+  "repairRequired": true,
+  "towingRequired": true,
+  "replacementVehicleRequired": true,
+  "title": "Engine failure on motorway A1",
+  "description": "Engine overheated and stopped completely. Truck is on the hard shoulder, horses are calm.",
+  "immediateAction": "Hazard lights on, warning triangle placed, rear ventilation opened manually.",
+  "estimatedRepairCost": 15000000,
+  "estimatedRepairHours": 6.5,
+  "driverSafetyStatus": "Driver and co-driver are fine, no injuries.",
+  "cargoConditionNote": "Horses are calm, ventilation opened, temperature stable.",
+  "emergencySettlementRequired": true,
+  "occurredAt": "2026-10-18T06:40:00Z",
+  "latitude": 50.6292,
+  "longitude": 3.0573,
+  "locationDescription": "A1 motorway, km 214, near Lille"
+}
+```
+
+**`201 Created`** — `value` là [`Incident`](#32-incident-chi-tiết--in8-trả-về-của-in1-in2-in3-in4-in5-in9) cộng `effects` và `safety`:
+
+```json
+{
+  "isSuccess": true,
+  "code": 201,
+  "message": "Vehicle incident INC-20261018-0042 reported successfully",
+  "value": {
+    "incidentReportId": "uuid",
+    "incidentCode": "INC-20261018-0042",
+    "transport": {
+      "transportId": "uuid",
+      "transportCode": "TR-20261001-0005",
+      "status": "IN_TRANSIT",
+      "bookingCode": "REQ-20261001-0005"
+    },
+    "category": "VEHICLE",
+    "severity": "HIGH",
+    "status": "REPORTED",
+    "title": "Engine failure on motorway A1",
+    "occurredAt": "2026-10-18T06:40:00Z",
+    "reportedAt": "2026-10-18T06:42:10Z",
+    "location": {
+      "locationId": "uuid",
+      "locationName": "Lille Rest Stop",
+      "locationType": "REST_STOP",
+      "city": "Lille",
+      "country": "FR",
+      "latitude": 50.6292,
+      "longitude": 3.0573
+    },
+    "reportedBy": {
+      "employeeId": "uuid",
+      "employeeCode": "EMP-2026-081",
+      "fullName": "Tran Van Nam",
+      "role": "DRIVER",
+      "phone": "<PHONE_6>"
+    },
+    "vehicleDetail": {
+      "vehicleIncidentDetailId": "uuid",
+      "vehicle": {
+        "vehicleId": "uuid",
+        "vehicleCode": "VH-0003",
+        "licensePlate": "AB-123-CD",
+        "vehicleName": "Horse truck 5T",
+        "status": "IN_USE"
+      },
+      "incidentType": "ENGINE_FAILURE",
+      "vehicleCondition": "An toàn tài xế/phụ xe: Driver and co-driver are fine, no injuries.\nKhoang chở ngựa: Horses are calm, ventilation opened, temperature stable.",
+      "vehicleOperable": false,
+      "repairRequired": true,
+      "towingRequired": true,
+      "replacementVehicleRequired": true,
+      "estimatedRepairCost": 15000000,
+      "estimatedRepairHours": null,
+      "driverSafetyStatus": null,
+      "cargoConditionNote": null,
+      "repairNote": "Ước tính sửa chữa: 6.5 giờ",
+      "updatedAt": "2026-10-18T06:42:10Z"
+    },
+    "horseDetails": [],
+    "photos": [],
+    "photoCount": 0,
+    "costRequests": [],
+    "costSummary": {
+      "requestedTotal": 0,
+      "approvedTotal": 0,
+      "pendingCount": 0,
+      "currency": "VND"
+    },
+    "emergencySettlementRequired": true,
+    "updatedAt": "2026-10-18T06:42:10Z",
+    "effects": {
+      "vehicleStatusChanged": false,
+      "notifiedPriority": "URGENT",
+      "emailQueued": true,
+      "canAddHorseDetails": false
+    },
+    "safety": {
+      "message": "Báo cáo sự cố đã được gửi khẩn cấp về Trung tâm Điều hành. Quản lý Logistics và Điều phối viên đang xử lý.",
+      "emergencyContacts": [
+        {
+          "employeeId": "uuid",
+          "fullName": "Pham Quang Minh",
+          "role": "LOGISTICS_MANAGER",
+          "phone": "<PHONE_9>"
+        }
+      ]
+    }
+  }
+}
+```
+
+- `effects.canAddHorseDetails = true` khi `category = BOTH`: FE nhắc Driver phối hợp Escort; Escort nhận thông báo và mở IN3 (UC-55 ALT-01).
+- `safety` luôn có (UC-55 bước 7); `emergencyContacts` giống IN6.
+- Gửi lại cùng sự cố trả `200 OK` với bản cũ, `effects` đều `false`.
+
+Lỗi riêng: `422 VEHICLE_NOT_IN_TRANSPORT` ("The vehicle is not assigned to this transport").
+
+#### IN2. Báo cáo sự cố sức khỏe ngựa khẩn cấp
+
+UC-56 Main Flow bước 3–7, ALT-01. Một request tạo **một** `IncidentReport` (`category = HORSE_HEALTH`) và **một `HorseHealthIncidentDetail` cho mỗi ngựa** trong `horses[]` (quan hệ 1-N, ALT-01), cộng một `HorseHealthLog` mỗi ngựa. Danh sách ngựa của chuyến lấy từ Flow 4 HH1.
+
+`POST /api/v1/incidents/horse-health` · `Content-Type: application/json`
+
+| Field                                                                       | Type     | Bắt buộc | Mô tả                                                                                                                                  |
+| --------------------------------------------------------------------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `transportId`                                                               | uuid     | Yes      | Phải `IN_TRANSIT`                                                                                                                      |
+| `severity`                                                                  | string   | Yes      | `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. FE gợi ý `CRITICAL` khi sốt cao hoặc Colic cấp (screen §4)                          |
+| `title`                                                                     | string   | No       | ≤ 200 ký tự. Screen §4 coi là bắt buộc nên FE luôn gửi. Bỏ trống thì BE sinh `[SỰ CỐ Y TẾ] Ngựa {tên} - {incidentType}` (UC-56 bước 6) |
+| `immediateAction`                                                           | string   | No       | Bỏ trống thì lấy `firstAidProvided` của ngựa đầu tiên                                                                                  |
+| `emergencySettlementRequired`                                               | boolean  | No       | Mặc định `false`                                                                                                                       |
+| `occurredAt`                                                                | string   | No       | Như IN1                                                                                                                      |
+| `locationId` / `latitude` + `longitude` / `locationDescription` / `country` |          |          | Như IN1                                                                                                                  |
+| `horses[i].horseId`                                                         | uuid     | Yes      | `i` = 0…n−1, tối thiểu 1 phần tử                                                                                                       |
+| `horses[i].incidentType`                                                    | string   | Yes      | `horse_incident_type`                                                                                                                  |
+| `horses[i].conditionDescription`                                            | string   | Yes      | ≥ 10 ký tự sau trim (hiện trạng, triệu chứng)                                                                                          |
+| `horses[i].symptoms`                                                        | string   | No       | ≤ 2000 ký tự                                                                                                                           |
+| `horses[i].bodyTemperatureCelsius`                                          | number   | No       | 1 chữ số thập phân, `35.0–43.0`                                                                                              |
+| `horses[i].heartRateBpm`, `horses[i].respiratoryRateBpm`                    | integer  | No       | `10–200`, `2–100`                                                                                                                      |
+| `horses[i].firstAidProvided`                                                | string   | No       | ≤ 2000 ký tự                                                                                                                           |
+| `horses[i].veterinarianRequired`                                            | boolean  | No       | Mặc định `false` (screen §4 coi là bắt buộc nên FE luôn gửi)                                                                           |
+| `horses[i].isolationRequired`                                               | boolean  | No       | Screen §4: cần cách ly sang khoang riêng. Mặc định `false`. ⏳ ghép vào cuối `conditionDescription`                           |
+| `horses[i].veterinarianContactedAt`, `horses[i].veterinarianInstruction`    | string   | No       | Chỉ khi đã gọi thú y từ xa                                                                                                             |
+| `horses[i].medicationGiven`                                                 | string   | No       |                                                                                                                                        |
+| `horses[i].horseTransportable`                                              | boolean  | No       | Bỏ trống = `null` (cần theo dõi thêm)                                                                                                  |
+| `photoFiles`                                                                | object[] | No       | Ảnh vết thương / biểu hiện bất thường: mảng `{ "publicId": "…" }`, **≤ 5 ảnh**, không bắt buộc. ⏳ chưa lưu          |
+
+```json
+{
+  "transportId": "uuid",
+  "severity": "CRITICAL",
+  "immediateAction": "Walked the horse, cold water on the legs, electrolytes given.",
+  "emergencySettlementRequired": true,
+  "occurredAt": "2026-10-18T07:05:00Z",
+  "latitude": 50.9513,
+  "longitude": 1.8587,
+  "locationDescription": "Calais BCP waiting area",
+  "horses": [
+    {
+      "horseId": "uuid",
+      "incidentType": "COLIC",
+      "conditionDescription": "Pawing the floor, looking at the belly, sweating, tries to lie down.",
+      "symptoms": "Sweating, rolling, no gut sounds on the left side.",
+      "bodyTemperatureCelsius": 39.8,
+      "heartRateBpm": 68,
+      "respiratoryRateBpm": 32,
+      "firstAidProvided": "Walked the horse, no feed, cold compress.",
+      "veterinarianRequired": true,
+      "isolationRequired": true,
+      "veterinarianContactedAt": "2026-10-18T07:10:00Z",
+      "veterinarianInstruction": "Keep walking, do not allow to roll, monitor heart rate every 10 minutes.",
+      "horseTransportable": false
+    }
+  ]
+}
+```
+
+**`201 Created`** — `value` là `Incident` (mục 3.2) cộng `effects` và `safety`:
+
+```json
+{
+  "isSuccess": true,
+  "code": 201,
+  "message": "Horse health incident INC-20261018-0043 reported successfully",
+  "value": {
+    "incidentReportId": "uuid",
+    "incidentCode": "INC-20261018-0043",
+    "category": "HORSE_HEALTH",
+    "severity": "CRITICAL",
+    "status": "REPORTED",
+    "title": "[SỰ CỐ Y TẾ] Ngựa Pegasus King - COLIC",
+    "horseDetails": [
+      {
+        "horseHealthIncidentDetailId": "uuid",
+        "horse": {
+          "horseId": "uuid",
+          "horseName": "Pegasus King",
+          "microchipNumber": "826123456789012",
+          "breed": "Thoroughbred",
+          "stallNo": "2"
+        },
+        "incidentType": "COLIC",
+        "conditionDescription": "Pawing the floor, looking at the belly, sweating, tries to lie down.\nCần cách ly: Có",
+        "bodyTemperatureCelsius": 39.8,
+        "heartRateBpm": 68,
+        "respiratoryRateBpm": 32,
+        "veterinarianRequired": true,
+        "isolationRequired": null,
+        "veterinarianContactedAt": "2026-10-18T07:10:00Z",
+        "horseTransportable": false,
+        "vitalWarnings": [
+          "BODY_TEMPERATURE_OUTSIDE_NORMAL",
+          "HEART_RATE_OUTSIDE_NORMAL",
+          "RESPIRATORY_RATE_OUTSIDE_NORMAL"
+        ],
+        "updatedAt": "2026-10-18T07:12:00Z"
+      }
+    ],
+    "photos": [],
+    "photoCount": 0,
+    "costRequests": [],
+    "…": "các field còn lại như Incident (mục 3.2)",
+    "effects": {
+      "healthLogsCreated": 1,
+      "notifiedPriority": "URGENT",
+      "emailQueued": true,
+      "firstAidGuide": ["COLIC"]
+    },
+    "safety": {
+      "message": "Báo cáo y tế khẩn cấp đã được gửi. Hãy ưu tiên sơ cứu theo hướng dẫn bên dưới.",
+      "emergencyContacts": [
+        {
+          "employeeId": "uuid",
+          "fullName": "Pham Quang Minh",
+          "role": "LOGISTICS_MANAGER",
+          "phone": "<PHONE_9>"
+        }
+      ]
+    }
+  }
+}
+```
+
+- `effects.firstAidGuide`: danh sách `incidentType` để FE hiển thị sổ tay sơ cứu tương ứng (nội dung tĩnh ở FE, UC-56 bước 7).
+- `vitalWarnings` chỉ cảnh báo, không chặn (R5). Giá trị ngoài khoảng chặn → `422 VITAL_SIGNS_OUT_OF_RANGE` ("Body temperature is outside the biological range of a racehorse (35°C - 43°C). Please check the thermometer and enter the value again.", UC-56 EXC-01).
+- Gửi lại cùng sự cố trả `200 OK` với bản cũ.
+
+Lỗi riêng: `422 HORSE_NOT_IN_TRANSPORT`, `422 VITAL_SIGNS_OUT_OF_RANGE`, `400 TOO_MANY_IMAGES` ("At most 5 photos are accepted").
+
+#### IN3. Thêm chi tiết ngựa vào sự cố đã có
+
+UC-55 ALT-01 bước 3 (Driver báo `BOTH`, Escort bổ sung) và UC-56 ALT-01 (thêm ngựa vào cùng báo cáo). Điều kiện: sự cố `REPORTED`/`PENDING`, `category ∈ {HORSE_HEALTH, BOTH}` (không thì `422 INCIDENT_CATEGORY_MISMATCH`). Escort được phân công vào Transport của sự cố (không cần là người báo). Driver không dùng IN3 (Driver báo sự cố ngựa bằng IN2 của chính mình). Mỗi ngựa chỉ có **một** detail trên một sự cố (ngựa đã có → `409 HORSE_DETAIL_ALREADY_EXISTS`, dùng IN5 để cập nhật).
+
+`POST /api/v1/incidents/{incidentReportId}/horse-details` · `Content-Type: application/json`
+
+Field: `horses[]` và `photoFiles` **giống IN2** (không có `transportId`, `severity`, `location*`). Ảnh không bắt buộc, ≤ 5. `lastUpdatedAt` không cần (chỉ thêm mới).
+
+Cùng transaction: tạo các `HorseHealthIncidentDetail` + `HorseHealthLog`; nếu `IncidentReport.severity` thấp hơn `horses`, **không** hạ/nâng `severity`; ghi `Notification` `HORSE_HEALTH` `URGENT` cho LM, RC (R7).
+
+**`201 Created`** — `value` là `Incident` (mục 3.2) cộng `effects { healthLogsCreated, notifiedPriority, emailQueued }`.
+
+Lỗi riêng: `409 HORSE_DETAIL_ALREADY_EXISTS` (`value.horseId`), `422 HORSE_NOT_IN_TRANSPORT`, `422 VITAL_SIGNS_OUT_OF_RANGE`, `400 TOO_MANY_IMAGES`.
+
+#### IN4. Bổ sung thông tin / ảnh sự cố xe
+
+UC-55 ALT-02. Thợ sửa/xe cứu hộ tới hiện trường: Driver bổ sung biên lai, chi phí thực tế, ghi chú sửa chữa. `VehicleIncidentDetail` **không bất biến** (chỉ hồ sơ y tế bất biến, BR-051), nhưng mọi lần sửa đều đẩy `updatedAt` và thông báo `NORMAL` cho LM, RC.
+
+`PATCH /api/v1/incidents/{incidentReportId}/vehicle-detail` · `Content-Type: application/json`
+
+| Field                                                                               | Type            | Bắt buộc | Mô tả                                                                           |
+| ----------------------------------------------------------------------------------- | --------------- | -------- | ------------------------------------------------------------------------------- |
+| `lastUpdatedAt`                                                                     | string          | Yes      | `updatedAt` của sự cố                                                           |
+| `repairNote`                                                                        | string          | No       | ≤ 2000 ký tự                                                                    |
+| `estimatedRepairCost`                                                               | integer         | No       | VND `≥ 0` (cập nhật chi phí)                                                    |
+| `vehicleOperable`, `repairRequired`, `towingRequired`, `replacementVehicleRequired` | boolean         | No       |                                                                                 |
+| `vehicleCondition`, `damageDescription`                                             | string          | No       | ≤ 2000 ký tự                                                                    |
+| `estimatedRepairHours`, `driverSafetyStatus`, `cargoConditionNote`                  | number / string | No       | Như IN1 |
+| `photoFiles`                                                                        | object[]        | No       | Ảnh bổ sung: mảng `{ "publicId": "…" }`, ≤ 5. ⏳ |
+
+Gửi body rỗng (không có field nào ngoài `lastUpdatedAt` và `photoFiles`) → `400 VALIDATION_ERROR`. Đổi `vehicleOperable`/`replacementVehicleRequired` ở IN4 **không** đổi `Vehicle.status`: xe chỉ bị khóa ở CO5 khi LM duyệt chi phí `REPLACEMENT_VEHICLE`, và xe đã `OUT_OF_SERVICE` không tự trở lại.
+
+**`200 OK`** — `value` là `Incident` (mục 3.2).
+
+Lỗi riêng: `422 INCIDENT_CATEGORY_MISMATCH` (sự cố không có `VehicleIncidentDetail`), `409 INCIDENT_MODIFIED`.
+
+#### IN5. Cập nhật kết quả khám thú y
+
+UC-56 ALT-02. Bác sĩ thú y địa phương tới khám, Escort ghi chẩn đoán chính thức. **Chỉ nối thêm**.
+
+`PATCH /api/v1/incidents/{incidentReportId}/horse-details/{horseHealthIncidentDetailId}` · `Content-Type: application/json`
+
+| Field                     | Type            | Bắt buộc | Mô tả                                                                                                               |
+| ------------------------- | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `lastUpdatedAt`           | string          | Yes      | `updatedAt` của sự cố                                                                                               |
+| `outcomeNote`             | string          | No       | Kết quả chẩn đoán chính thức; nối thêm                                                                              |
+| `medicationGiven`         | string          | No       | Thuốc đã tiêm/cho uống; nối thêm                                                                                    |
+| `veterinarianInstruction` | string          | No       | Chỉ định bổ sung của thú y; nối thêm                                                                                |
+| `veterinarianContactedAt` | string          | No       | Chỉ đặt được khi đang `null`                                                                                        |
+| `horseTransportable`      | boolean \| null | No       | Được ghi đè (đây là trạng thái, không phải chẩn đoán): `true` đi tiếp, `false` dừng/nhập viện, `null` theo dõi thêm |
+
+Phải có ít nhất một field ngoài `lastUpdatedAt`. Mỗi lần nối: `\n[2026-10-18T09:30:00Z · Le Thi Mai] {nội dung}`. Gửi bất kỳ field bất biến nào (`bodyTemperatureCelsius`, `heartRateBpm`, `respiratoryRateBpm`, `symptoms`, `conditionDescription`, `incidentType`, `firstAidProvided`, `veterinarianRequired`) → `422 IMMUTABLE_MEDICAL_RECORD` ("The original medical record cannot be changed. Only follow-up information can be added").
+
+```json
+{
+  "lastUpdatedAt": "2026-10-18T07:12:00Z",
+  "outcomeNote": "Local vet diagnosed spasmodic colic, treated with analgesics, improving.",
+  "medicationGiven": "Flunixin 500 mg IV at 09:20.",
+  "horseTransportable": false
+}
+```
+
+**`200 OK`** — `value` là `Incident` (mục 3.2).
+
+Lỗi riêng: `404 HORSE_DETAIL_NOT_FOUND`, `422 IMMUTABLE_MEDICAL_RECORD`, `409 INCIDENT_MODIFIED`.
+
+#### IN6. Số điện thoại khẩn cấp của chuyến
+
+UC-55 bước 7, UC-55 EXC-01, UC-56 EXC-02: số hotline hiện cho Driver/Escort sau khi gửi hoặc khi mất sóng. FE gọi và **cache** khi vào màn Báo cáo sự cố. Chỉ nhân viên nội bộ, không trả cho Customer.
+
+`GET /api/v1/transports/{transportId}/emergency-contacts`
+
+**`200 OK`**
+
+```json
+{
+  "isSuccess": true,
+  "code": 200,
+  "message": "Emergency contacts retrieved successfully",
+  "value": {
+    "serverTime": "2026-10-18T06:30:00Z",
+    "transportId": "uuid",
+    "contacts": [
+      {
+        "employeeId": "uuid",
+        "employeeCode": "EMP-2026-001",
+        "fullName": "Pham Quang Minh",
+        "role": "LOGISTICS_MANAGER",
+        "phone": "<PHONE_9>"
+      },
+      {
+        "employeeId": "uuid",
+        "employeeCode": "EMP-2026-030",
+        "fullName": "Nguyen Thi Lan",
+        "role": "FLEET_ROUTE_COORDINATOR",
+        "phone": "<PHONE_10>"
+      },
+      {
+        "employeeId": "uuid",
+        "employeeCode": "EMP-2026-081",
+        "fullName": "Tran Van Nam",
+        "role": "DRIVER",
+        "phone": "<PHONE_6>"
+      },
+      {
+        "employeeId": "uuid",
+        "employeeCode": "EMP-2026-090",
+        "fullName": "Le Thi Mai",
+        "role": "ESCORT",
+        "phone": "<PHONE_7>"
+      }
+    ]
+  }
+}
+```
+
+`contacts`: mọi LM `is_active`; RC được phân công Transport Plan; Driver, Escort của chặng hiện tại. `phone` nullable. Không phải trạng thái `IN_TRANSIT` vẫn gọi được (Transport `READY`/`IN_TRANSIT`/`COMPLETED`), nếu không `409 INVALID_TRANSPORT_STATUS`.
+
+#### IN12. Tăng mức độ nghiêm trọng
+
+R20. Crew (hoặc RC, LM) thấy tình hình xấu hơn thì nâng mức. **Từ 27/10 chỉ LM được hạ mức** (cùng endpoint, gửi mức thấp hơn); crew và RC hạ thì `403 SEVERITY_LOWER_MANAGER_ONLY`. Chi tiết, response khi hạ và thông báo: `incident-severity-cancel-vehicle-lock.md`.
+
+`POST /api/v1/incidents/{incidentReportId}/raise-severity` · `Content-Type: application/json` · Role: `LM`, `RC` (được phân công), `DRV`, `ESC` (được phân công)
+
+| Field           | Type   | Bắt buộc | Mô tả                                                                |
+| --------------- | ------ | -------- | -------------------------------------------------------------------- |
+| `lastUpdatedAt` | string | Yes      | `updatedAt` của sự cố                                                |
+| `severity`      | string | Yes      | Mức mới: cao hơn mức hiện tại là nâng; **thấp hơn là hạ, chỉ LM** (xem R20) |
+| `reason`        | string | Yes      | ≥ 10 ký tự sau trim, ≤ 2000. Nối vào `description` cùng người và giờ |
+
+```json
+{
+  "lastUpdatedAt": "2026-10-18T06:42:10Z",
+  "severity": "HIGH",
+  "reason": "Engine fire started, the driver cannot move the truck and the horses are still inside."
+}
+```
+
+**`200 OK`** — `value` là `Incident` (mục 3.2) với `severity` mới, `updatedAt` mới, cộng `effects`:
+
+```json
+{
+  "isSuccess": true,
+  "code": 200,
+  "message": "Incident INC-20261018-0042 severity raised from MEDIUM to HIGH",
+  "value": {
+    "incidentReportId": "uuid",
+    "incidentCode": "INC-20261018-0042",
+    "severity": "HIGH",
+    "status": "REPORTED",
+    "updatedAt": "2026-10-18T06:50:00Z",
+    "effects": {
+      "customerNotified": true,
+      "notifiedPriority": "URGENT",
+      "emailQueued": true
+    },
+    "…": "các field còn lại như Incident (mục 3.2)"
+  }
+}
+```
+
+`effects.customerNotified` = `true` khi mức **mới** là `HIGH` hoặc `CRITICAL` (R21), kể cả `HIGH` → `CRITICAL`. Thông báo: LM, RC (mục Thông báo). Không đổi `status`.
+
+Lỗi riêng:
+
+| HTTP | errorCode                  | Message                                                   |
+| ---- | -------------------------- | --------------------------------------------------------- |
+| 403  | `FORBIDDEN`                | Sai role, hoặc DRV / ESC / RC không được phân công        |
+| 404  | `INCIDENT_NOT_FOUND`       | Incident not found                                        |
+| 403  | `SEVERITY_LOWER_MANAGER_ONLY` | Only the logistics manager can lower the severity         |
+| 422  | `SEVERITY_UNCHANGED`       | The incident already has this severity                    |
+| 422  | `INVALID_INCIDENT_STATUS`  | Only a reported or pending incident can be updated        |
+| 409  | `INCIDENT_MODIFIED`        | The incident was just modified. Please reload the page    |
+| 400  | `VALIDATION_ERROR`         | `severity` sai giá trị; `reason` trống hoặc dưới 10 ký tự |
+
+**FE:** nút đổi mức độ hiện khi `availableActions` có `RAISE_SEVERITY` hoặc `LOWER_SEVERITY`. Người chỉ có `RAISE_SEVERITY` thấy dropdown các mức **cao hơn** hiện tại; LM (có `LOWER_SEVERITY`) thấy mọi mức khác mức hiện tại. Nếu vẫn gửi mức thấp hơn mà không phải LM thì bắt `403 SEVERITY_LOWER_MANAGER_ONLY`. Hiện gợi ý theo danh mục của và cảnh báo: "Mức HIGH / CRITICAL sẽ báo cho khách hàng và quản lý".
+
+---
+
+### 9.2. Xem và tiếp nhận sự cố (UC-57)
+
+UC-57 là **nhận cảnh báo thời gian thực** của LM/RC/TS. Phần thông báo (danh sách, đếm chưa đọc, `AcknowledgeDelivered`, đánh dấu đã đọc, "Mark all as read", SignalR, Fallback Polling) **thuộc Flow 8**, xem mục D5. Flow 4 cung cấp:
+
+- Dữ liệu `Notification` do các API ghi tự sinh (bảng Thông báo ở đầu file), `ActionUrl` mở đúng màn.
+- Hai API đọc dưới đây: **IN7** (bảng điều hành sự cố, tab "Sự cố" của Notification Center, danh sách của Driver/Escort) và **IN8** (đích của `ActionUrl`, nguồn dữ liệu cho Emergency Modal).
+
+**Phía FE (không phải API):** Emergency Modal toàn màn hình + âm thanh lặp lại khi `priority = URGENT` (autoplay bị chặn → hiện banner yêu cầu bật âm thanh, UC-57 EXC-02); Toast cam 15 giây khi `HIGH`; khi bấm **[Xử Lý Ngay]** FE gọi `PATCH /notifications/{id}/read` (Flow 8) rồi điều hướng tới `ActionUrl`, sau đó IN8 để lấy `incidentCode`, biển số, tên ngựa, `occurredAt`, vị trí cho Modal. Mất WebSocket → FE tự kết nối lại (2s, 4s, 8s…) và polling `unread-count` mỗi 15 giây.
+
+| #   | API             | Method & Endpoint                   | Role                 |
+| --- | --------------- | ----------------------------------- | -------------------- |
+| IN7 | Danh sách sự cố | `GET /incidents`                    | LM, RC, TS, DRV, ESC |
+| IN8 | Chi tiết sự cố  | `GET /incidents/{incidentReportId}` | LM, RC, TS, DRV, ESC |
+
+#### IN7. Danh sách sự cố
+
+Screen §1 (Incident Management Dashboard & List).
+
+`GET /api/v1/incidents`
+
+| Query                             | Type    | Bắt buộc | Mô tả                                                                                                                                    |
+| --------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `status`                          | string  | No       | `incident_status`, nhiều giá trị cách nhau dấu phẩy. Mặc định tất cả; `REPORTED,PENDING` = đang xử lý                                    |
+| `category`                        | string  | No       | `incident_category`                                                                                                                      |
+| `severity`                        | string  | No       | `incident_severity`                                                                                                                      |
+| `transportId`                     | uuid    | No       |                                                                                                                                          |
+| `hasPendingCost`                  | boolean | No       | `true` = còn ≥ 1 yêu cầu chi phí `PENDING`                                                                                               |
+| `emergencySettlementRequired`     | boolean | No       | Screen §1 "Cần quyết toán chi phí"                                                                                                       |
+| `occurredFrom`, `occurredTo`      | string  | No       | Ngày `YYYY-MM-DD`, lọc theo `occurredAt` (screen §1 `occurred_from`, `occurred_to`)                                                      |
+| `search`                          | string  | No       | Khớp `incidentCode`, `title`, `transportCode`, tên người báo, tên địa điểm, biển số (cùng tên query với Flow 3: `search`)                |
+| `pageIndex`, `pageSize`, `sortBy` |         | No       | Mặc định `sortBy = severity:desc,occurredAt:desc` (CRITICAL trước, rồi mới nhất). Hỗ trợ `occurredAt`, `severity`, `status`, `updatedAt` |
+
+Phạm vi theo role (R1): `LM`, `RC`, `TS` thấy mọi sự cố; `DRV`, `ESC` chỉ sự cố do **mình báo** hoặc thuộc Transport mình được phân công; `CUS` → `403` (Customer không gọi IN7).
+
+**`200 OK`**
+
+```json
+{
+  "isSuccess": true,
+  "code": 200,
+  "message": "Incidents retrieved successfully",
+  "value": {
+    "serverTime": "2026-10-18T07:20:00Z",
+    "counts": { "reported": 1, "pending": 2, "resolved": 14, "urgentOpen": 2 },
+    "items": [
+      {
+        "incidentReportId": "uuid",
+        "incidentCode": "INC-20261018-0043",
+        "transport": {
+          "transportId": "uuid",
+          "transportCode": "TR-20261001-0005",
+          "status": "IN_TRANSIT",
+          "bookingCode": "REQ-20261001-0005"
+        },
+        "category": "HORSE_HEALTH",
+        "severity": "CRITICAL",
+        "status": "REPORTED",
+        "title": "[SỰ CỐ Y TẾ] Ngựa Pegasus King - COLIC",
+        "occurredAt": "2026-10-18T07:05:00Z",
+        "reportedAt": "2026-10-18T07:12:00Z",
+        "location": {
+          "locationId": "uuid",
+          "locationName": "Calais BCP",
+          "locationType": "BORDER_GATE",
+          "city": "Calais",
+          "country": "FR",
+          "latitude": 50.9513,
+          "longitude": 1.8587
+        },
+        "reportedBy": {
+          "employeeId": "uuid",
+          "employeeCode": "EMP-2026-090",
+          "fullName": "Le Thi Mai",
+          "role": "ESCORT"
+        },
+        "vehicle": null,
+        "horses": [{ "horseId": "uuid", "horseName": "Pegasus King" }],
+        "emergencySettlementRequired": true,
+        "costRequestCount": 1,
+        "pendingCostCount": 1,
+        "approvedTotal": 0,
+        "updatedAt": "2026-10-18T07:12:00Z"
+      }
+    ],
+    "pageIndex": 1,
+    "pageSize": 20,
+    "totalItems": 1,
+    "totalPages": 1
+  }
+}
+```
+
+`counts` tính trên toàn bộ phạm vi người gọi thấy (không phụ thuộc `pageIndex`/`status`): `urgentOpen` = số sự cố `REPORTED`/`PENDING` có `severity ∈ {HIGH, CRITICAL}`.
+
+#### IN8. Chi tiết sự cố
+
+Đích của `ActionUrl` `/admin/incidents/{id}` và `/crew/incidents/{id}`; cũng là màn hình hồ sơ để UC-58/59/60/61 làm việc.
+
+`GET /api/v1/incidents/{incidentReportId}`
+
+**`200 OK`** — `value` là [`Incident`](#32-incident-chi-tiết--in8-trả-về-của-in1-in2-in3-in4-in5-in9):
+
+```json
+{
+  "isSuccess": true,
+  "code": 200,
+  "message": "Incident retrieved successfully",
+  "value": {
+    "incidentReportId": "uuid",
+    "incidentCode": "INC-20261018-0042",
+    "transport": {
+      "transportId": "uuid",
+      "transportCode": "TR-20261001-0005",
+      "status": "IN_TRANSIT",
+      "bookingCode": "REQ-20261001-0005"
+    },
+    "category": "VEHICLE",
+    "severity": "HIGH",
+    "status": "PENDING",
+    "title": "Engine failure on motorway A1",
+    "description": "Engine overheated and stopped completely.",
+    "immediateAction": "Hazard lights on, warning triangle placed.",
+    "occurredAt": "2026-10-18T06:40:00Z",
+    "reportedAt": "2026-10-18T06:42:10Z",
+    "resolvedAt": null,
+    "resolutionSummary": null,
+    "location": {
+      "locationId": "uuid",
+      "locationName": "Lille Rest Stop",
+      "locationType": "REST_STOP",
+      "city": "Lille",
+      "country": "FR",
+      "latitude": 50.6292,
+      "longitude": 3.0573
+    },
+    "reportedBy": {
+      "employeeId": "uuid",
+      "employeeCode": "EMP-2026-081",
+      "fullName": "Tran Van Nam",
+      "role": "DRIVER",
+      "phone": "<PHONE_6>"
+    },
+    "vehicleDetail": {
+      "vehicleIncidentDetailId": "uuid",
+      "vehicle": {
+        "vehicleId": "uuid",
+        "vehicleCode": "VH-0003",
+        "licensePlate": "AB-123-CD",
+        "vehicleName": "Horse truck 5T",
+        "status": "IN_USE"
+      },
+      "incidentType": "ENGINE_FAILURE",
+      "vehicleOperable": false,
+      "repairRequired": true,
+      "towingRequired": true,
+      "replacementVehicleRequired": true,
+      "estimatedRepairCost": 15000000,
+      "estimatedRepairHours": null,
+      "driverSafetyStatus": null,
+      "cargoConditionNote": null,
+      "repairNote": null,
+      "updatedAt": "2026-10-18T06:42:10Z"
+    },
+    "horseDetails": [],
+    "photos": [],
+    "photoCount": 0,
+    "emergencySettlementRequired": true,
+    "costRequests": [
+      {
+        "emergencyCostRequestId": "uuid",
+        "requestCode": "ECR-20261018-0007",
+        "category": "TOWING",
+        "requestedAmount": 15000000,
+        "approvedAmount": 15000000,
+        "currency": "VND",
+        "status": "APPROVED",
+        "requestedAt": "2026-10-18T06:50:00Z",
+        "requestedBy": null,
+        "decision": {
+          "decision": "APPROVED",
+          "approvedAmount": 15000000,
+          "decisionReason": "Approved the tow to the authorised garage.",
+          "decidedBy": {
+            "employeeId": "uuid",
+            "fullName": "Pham Quang Minh",
+            "role": "LOGISTICS_MANAGER"
+          },
+          "decidedAt": "2026-10-18T07:00:00Z"
+        }
+      }
+    ],
+    "costSummary": {
+      "requestedTotal": 15000000,
+      "approvedTotal": 15000000,
+      "pendingCount": 0,
+      "currency": "VND"
+    },
+    "routeChanges": [
+      {
+        "routePlanId": "uuid",
+        "routePlanCode": "RP-20261003-0002",
+        "routeType": "BACKUP",
+        "status": "ACTIVE",
+        "updatedAt": "2026-10-18T07:10:00Z"
+      }
+    ],
+    "hold": null,
+    "canResolve": true,
+    "availableActions": [
+      "SUPPLEMENT_VEHICLE",
+      "REQUEST_COST",
+      "PROPOSE_REROUTE",
+      "ESCALATE_REROUTE",
+      "HOLD_ROUTE",
+      "RESOLVE"
+    ],
+    "serverTime": "2026-10-18T07:20:00Z",
+    "createdAt": "2026-10-18T06:42:10Z",
+    "updatedAt": "2026-10-18T07:00:00Z"
+  }
+}
+```
+
+- `availableActions` là danh sách tên khái niệm (R15); FE dựng nút theo cờ này, không tự suy từ role.
+- Nếu `status` đang `REPORTED` thì giá trị giữ nguyên; IN8 **không** đổi trạng thái.
+- `DRV`/`ESC` không thuộc Transport và không phải người báo → `404 INCIDENT_NOT_FOUND`.
+
+**Customer:** `CUS` gọi IN8 **cho sự cố `HIGH` / `CRITICAL` của Transport thuộc Booking của mình** → `200`, **chỉ đọc**. Sự cố `LOW` / `MEDIUM`, hoặc Transport không thuộc Booking của mình → `404 INCIDENT_NOT_FOUND` (không lộ sự tồn tại). IN8 **không** đổi gì khi Customer gọi.
+
+**Bản Customer = cùng `Incident` như trên, nhưng BE bỏ các phần sau** (dựng DTO riêng, không trả rồi để FE ẩn):
+
+- **Chi phí:** `costRequests`, `costSummary`, `emergencySettlementRequired`.
+- **Nút hành động:** `canResolve`, `availableActions`.
+- **Số điện thoại:** mọi trường `phone` (`reportedBy.phone` và bất kỳ SĐT nào trong `vehicleDetail`, `hold`). Lý do: tránh Customer gọi thẳng Driver / Escort. `reportedBy` chỉ còn **danh tính**: `fullName`, `role`.
+- **`horseDetails[]`:** chỉ ngựa thuộc Booking của Customer.
+
+Customer **vẫn thấy**: `status`, `severity`, `category`, `title`, `description`, thời điểm, `location`, `reportedBy` (tên, vai trò), `vehicleDetail`, `routeChanges`, `hold`, `photos`, `resolutionSummary` / `resolvedAt`, `cancellationReason` / `cancelledAt` (nếu có).
+
+```json
+{
+  "isSuccess": true,
+  "code": 200,
+  "message": "Incident retrieved successfully",
+  "value": {
+    "incidentReportId": "uuid",
+    "incidentCode": "INC-20261018-0042",
+    "category": "VEHICLE",
+    "severity": "HIGH",
+    "status": "PENDING",
+    "title": "Engine failure on motorway A1",
+    "description": "Engine overheated and stopped completely.",
+    "occurredAt": "2026-10-18T06:40:00Z",
+    "transport": {
+      "transportId": "uuid",
+      "transportCode": "TR-20261001-0005",
+      "status": "IN_TRANSIT",
+      "bookingCode": "REQ-20261001-0005"
+    },
+    "location": {
+      "locationName": "Lille Rest Stop",
+      "city": "Lille",
+      "country": "FR",
+      "latitude": 50.6292,
+      "longitude": 3.0573
+    },
+    "reportedBy": { "fullName": "Tran Van Nam", "role": "DRIVER" },
+    "vehicleDetail": {
+      "vehicle": {
+        "licensePlate": "AB-123-CD",
+        "vehicleName": "Horse truck 5T"
+      },
+      "incidentType": "ENGINE_FAILURE"
+    },
+    "horseDetails": [],
+    "routeChanges": [
+      {
+        "routePlanCode": "RP-20261003-0002",
+        "routeType": "BACKUP",
+        "status": "ACTIVE"
+      }
+    ],
+    "hold": null,
+    "serverTime": "2026-10-18T07:20:00Z",
+    "updatedAt": "2026-10-18T07:00:00Z"
+  }
+}
+```
+
+FE Customer: mở từ `action_url` của thông báo (`/bookings/{bookingId}/transports/{transportId}/incidents/{incidentReportId}`); **không có nút hành động**; Customer chỉ vào được từ thông báo (Flow 4 OT3 vẫn trả `activeIncidents = []`).
+
+```json
+{
+  "isSuccess": true,
+  "code": 200,
+  "message": "Incident retrieved successfully",
+  "value": {
+    "incidentReportId": "uuid",
+    "incidentCode": "INC-20261018-0042",
+    "transport": {
+      "transportId": "uuid",
+      "transportCode": "TR-20261001-0005",
+      "status": "IN_TRANSIT",
+      "bookingCode": "REQ-20261001-0005"
+    },
+    "category": "VEHICLE",
+    "status": "PENDING",
+    "title": "Kiểm tra kỹ thuật an toàn",
+    "occurredAt": "2026-10-18T06:40:00Z",
+    "resolvedAt": null,
+    "area": { "city": "Lille", "country": "FR" },
+    "publicMessage": "Chuyến vận chuyển TR-20261001-0005 đang tạm dừng tại Lille để thực hiện kiểm tra kỹ thuật an toàn định kỳ. Lộ trình dự kiến đang được cập nhật.",
+    "serverTime": "2026-10-18T07:20:00Z"
+  }
+}
+```
+
+---
+
+### 9.3. Đóng / hủy sự cố (IN9–IN11)
+
+| #    | API                               | Method & Endpoint                                 | Role     |
+| ---- | --------------------------------- | ------------------------------------------------- | -------- |
+| IN9  | Xác nhận quyết toán và đóng sự cố | `POST /incidents/{incidentReportId}/resolve`      | LM       |
+| IN10 | Hủy sự cố báo nhầm                | `POST /incidents/{incidentReportId}/cancel`       | LM; DRV, ESC được gán (khi còn REPORTED, chưa có chi phí) |
+| IN11 | Crew tự xử lý xong (không qua LM) | `POST /incidents/{incidentReportId}/self-resolve` | DRV, ESC |
+
+#### IN9. Đóng sự cố
+
+UC-60 Main Flow bước 2–7, ALT-01; screen §9. FE hiển thị bảng đối soát từ IN8 (`costRequests[]`, `costSummary`), người dùng nhập `resolutionSummary`, tick xác nhận quyết toán, bấm **[Đóng Sự Cố & Hoàn Tất Quyết Toán]**. Quy tắc R13.
+
+`POST /api/v1/incidents/{incidentReportId}/resolve` · `Content-Type: application/json`
+
+| Field                          | Type    | Bắt buộc | Mô tả                                                                                                     |
+| ------------------------------ | ------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| `lastUpdatedAt`                | string  | Yes      | `updatedAt` của sự cố                                                                                     |
+| `resolutionSummary`            | string  | Yes      | **≥ 20** ký tự sau trim: kết quả can thiệp, khoản đã giải ngân theo `approvedAmount` |
+| `emergencySettlementConfirmed` | boolean | Yes      | Phải `true`: LM xác nhận số tiền chốt cho Flow 1 là Σ `approved_amount`                                   |
+
+```json
+{
+  "lastUpdatedAt": "2026-10-18T07:00:00Z",
+  "emergencySettlementConfirmed": true,
+  "resolutionSummary": "Truck towed to the authorised garage in Lille, horses moved to a replacement truck. Towing cost 15,000,000 VND approved and paid."
+}
+```
+
+**`200 OK`** — `value` là `Incident` (mục 3.2) với `status = RESOLVED`, `resolvedAt`, `emergencySettlementRequired = false`, `canResolve = false`, `availableActions = []`:
+
+```json
+{
+  "isSuccess": true,
+  "code": 200,
+  "message": "Incident INC-20261018-0042 resolved. Approved emergency costs are ready for the financial report.",
+  "value": {
+    "incidentReportId": "uuid",
+    "incidentCode": "INC-20261018-0042",
+    "status": "RESOLVED",
+    "emergencySettlementRequired": false,
+    "resolutionSummary": "Truck towed to the authorised garage in Lille, horses moved to a replacement truck. Towing cost 15,000,000 VND approved and paid.",
+    "resolvedAt": "2026-10-18T09:15:00Z",
+    "costSummary": {
+      "requestedTotal": 45000000,
+      "approvedTotal": 37000000,
+      "pendingCount": 0,
+      "currency": "VND"
+    },
+    "canResolve": false,
+    "availableActions": [],
+    "updatedAt": "2026-10-18T09:15:00Z",
+    "…": "các field còn lại như Incident (mục 3.2)"
+  }
+}
+```
+
+Lỗi riêng:
+
+| HTTP | errorCode                    | Message                                                                                                                                                                                                                                                   |
+| ---- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 422  | `UNRESOLVED_EMERGENCY_COSTS` | Cannot close the incident while emergency cost request {requestCode} has not been approved or rejected. Please finish the approval first (UC-60 EXC-01). `value.pendingRequests[]` = `{ emergencyCostRequestId, requestCode, category, requestedAmount }` |
+| 422  | `INVALID_INCIDENT_STATUS`    | The incident is already resolved or cancelled                                                                                                                                                                                                             |
+| 409  | `INVALID_TRANSPORT_STATUS`   | The transport must be IN_TRANSIT or COMPLETED to close an incident                                                                                                                                                                                        |
+| 409  | `INCIDENT_MODIFIED`          | The incident was just modified. Please reload the page                                                                                                                                                                                                    |
+| 400  | `VALIDATION_ERROR`           | `resolutionSummary` trống hoặc dưới 20 ký tự ("The incident resolution summary is required (at least 20 characters)") |
+| 403  | `FORBIDDEN`                  | Only the logistics manager can close this incident                                                                                                                                                                                   |
+| 400  | `SETTLEMENT_NOT_CONFIRMED`   | `emergencySettlementConfirmed` phải `true` (screen §9: checkbox xác nhận quyết toán)                                                                                                                                                                      |
+
+#### IN10. Hủy sự cố báo nhầm
+
+Screen §2 (nút Hủy sự cố, `incident_status = CANCELLED`). DB đã có `cancelled_at`, `cancellation_reason`, nên không cần đổi schema. Quy tắc R17.
+
+`POST /api/v1/incidents/{incidentReportId}/cancel` · `Content-Type: application/json` · Role: `LM`; **từ 27/10 cả `DRV`, `ESC` được gán vào chuyến** (khi sự cố còn `REPORTED` và chưa có chi phí `PENDING`/`APPROVED`, xem R17 và `incident-severity-cancel-vehicle-lock.md`)
+
+| Field                | Type   | Bắt buộc | Mô tả                 |
+| -------------------- | ------ | -------- | --------------------- |
+| `lastUpdatedAt`      | string | Yes      | `updatedAt` của sự cố |
+| `cancellationReason` | string | Yes      | ≥ 10 ký tự sau trim   |
+
+```json
+{
+  "lastUpdatedAt": "2026-10-18T06:42:10Z",
+  "cancellationReason": "Driver reported by mistake, the truck only stopped for a routine check."
+}
+```
+
+**`200 OK`** — `value` là `Incident` (mục 3.2) với `status = CANCELLED`, `cancelledAt`, `cancellationReason`, `canResolve = false`, `availableActions = []`; các yêu cầu chi phí `PENDING` trong `costRequests[]` đã `CANCELLED`:
+
+```json
+{
+  "isSuccess": true,
+  "code": 200,
+  "message": "Incident INC-20261018-0042 cancelled",
+  "value": {
+    "incidentReportId": "uuid",
+    "incidentCode": "INC-20261018-0042",
+    "status": "CANCELLED",
+    "cancelledAt": "2026-10-18T06:55:00Z",
+    "cancellationReason": "Driver reported by mistake, the truck only stopped for a routine check.",
+    "canResolve": false,
+    "availableActions": [],
+    "updatedAt": "2026-10-18T06:55:00Z",
+    "…": "các field còn lại như Incident (mục 3.2)"
+  }
+}
+```
+
+Thông báo: `Notification` `NORMAL` cho người báo, RC được phân công, TS. Customer nhận thêm một thông báo chung chung nếu sự cố đang ở `HIGH` / `CRITICAL`.
+
+Lỗi riêng:
+
+| HTTP | errorCode                     | Message                                                                                                                                                        |
+| ---- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 403  | `FORBIDDEN`                   | RC, hoặc DRV / ESC không được gán vào chuyến                                                                                                                   |
+| 404  | `INCIDENT_NOT_FOUND`          | Incident not found                                                                                                                                             |
+| 422  | `INVALID_INCIDENT_STATUS`     | Only a reported or pending incident can be cancelled                                                                                                           |
+| 422  | `HAS_APPROVED_EMERGENCY_COST` | An approved emergency cost already exists. Close the incident instead (`value.approvedRequests[]` = `{ emergencyCostRequestId, requestCode, approvedAmount }`) |
+| 422  | `HAS_OPEN_EMERGENCY_COSTS`    | Chỉ khi DRV / ESC hủy: sự cố có chi phí `PENDING` hoặc `APPROVED`, LM phải hủy hoặc đóng (`value.requests[]` = `{ emergencyCostRequestId, requestCode, status }`) |
+| 409  | `INCIDENT_MODIFIED`           | The incident was just modified. Please reload the page                                                                                                         |
+| 400  | `VALIDATION_ERROR`            | `cancellationReason` trống hoặc dưới 10 ký tự                                                                                                                  |
+
+#### IN11. Crew tự đánh dấu sự cố đã xử lý
+
+R19. Driver / Escort tự có biện pháp xử lý (ví dụ thay lốp xong, xe chạy lại bình thường) thì đóng luôn sự cố mà **không chờ LM**. Sự cố vẫn lưu `severity` ban đầu để Flow 1 thống kê. Có chi phí khẩn cấp thì **không** dùng API này, LM đóng bằng IN9.
+
+`POST /api/v1/incidents/{incidentReportId}/self-resolve` · `Content-Type: application/json` · Role: `DRV`, `ESC` (được phân công Transport)
+
+| Field               | Type   | Bắt buộc | Mô tả                                                |
+| ------------------- | ------ | -------- | ---------------------------------------------------- |
+| `lastUpdatedAt`     | string | Yes      | `updatedAt` của sự cố                                |
+| `resolutionSummary` | string | Yes      | **≥ 20** ký tự sau trim: biện pháp đã làm và kết quả |
+
+```json
+{
+  "lastUpdatedAt": "2026-10-18T06:42:10Z",
+  "resolutionSummary": "Changed the flat tyre with the spare wheel, checked the horses, the truck runs normally again."
+}
+```
+
+**`200 OK`** — `value` là `Incident` (mục 3.2) với `status = RESOLVED`, `resolvedAt`, `emergencySettlementRequired = false`, `severity` **giữ nguyên**, `canResolve = false`, `availableActions = []`. Thông báo: LM, RC (mục Thông báo).
+
+Lỗi riêng:
+
+| HTTP | errorCode                  | Message                                                                                                                                                                         |
+| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 403  | `FORBIDDEN`                | Chỉ Driver / Escort được phân công mới tự xử lý xong sự cố                                                                                                                      |
+| 404  | `INCIDENT_NOT_FOUND`       | Incident not found                                                                                                                                                              |
+| 422  | `INVALID_INCIDENT_STATUS`  | Sự cố đã được tiếp nhận hoặc đã đóng. Nhờ quản lý logistics đóng sự cố (IN9)                                                                                                    |
+| 422  | `HAS_OPEN_EMERGENCY_COSTS` | Incident has an emergency cost request that is pending or approved. The logistics manager must close it. `value.requests[]` = `{ emergencyCostRequestId, requestCode, status }` |
+| 409  | `INVALID_TRANSPORT_STATUS` | The transport must be IN_TRANSIT                                                                                                                                                |
+| 409  | `INCIDENT_MODIFIED`        | The incident was just modified. Please reload the page                                                                                                                          |
+| 400  | `VALIDATION_ERROR`         | `resolutionSummary` trống hoặc dưới 20 ký tự                                                                                                                                    |
+
+**FE:** nút [Đã xử lý xong] chỉ hiện khi `availableActions` có `SELF_RESOLVE`; xác nhận trước khi gửi vì `RESOLVED` không mở lại được.
+
+---
+
+---
+
+## 10. Mapping UC → API
 
 | UC    | API                                                                                                                                  |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -1510,6 +2663,10 @@ Thứ tự thời gian luôn đúng vì `T` là giờ hiện tại của server,
 | UC-52 | HL1 (ảnh đi cùng bản ghi), HL3 ⏳ (bổ sung ảnh, chờ B-04)                                                                            |
 | UC-53 | GP1, GP2, GP3 + luồng WebSocket vị trí (Mục 7.3)                                                                                     |
 | UC-54 | HH1, HH2, HH3                                                                                                                        |
+| UC-55 | IN1 (+ IN6; OT2/OT3), IN3, IN4, IN9, IN10, IN11, IN12 |
+| UC-56 | IN2 (+ IN6; HH1), IN3, IN5, IN9, IN10, IN11, IN12 |
+| UC-57 | IN7, IN8 |
+| UC-60 | IN9, IN11 (đóng sự cố sau khi xử lý xong chi phí hoặc tự xử lý tại hiện trường) |
 | UC-62 | OT4 (`handoverBoundaries`), HO1, HO2, HO3, HO4, HO5, HO6, HO7, EP1                                                                   |
 
-**Tổng endpoint:** 4 xem tiến độ (OT1–OT4) + 3 xem sức khỏe (HH1–HH3) + 2 ghi nhật ký (HL1, HL2) + 8 bàn giao / e-POD (HO1–HO7, EP1) + 3 vị trí (GP1–GP3) = **20 endpoint dùng được** (một số field/loại bàn giao vẫn ⏳ trả `null` hoặc từ chối, xem [Ghi chú mở rộng DB (⏳)](#ghi-chú-mở-rộng-db-)) + 1 luồng WebSocket; **1 endpoint ⏳** (HL3, chờ B-04). Không có API lịch sử cập nhật chặng. Mọi enum lấy từ DB V8; giá trị chưa có trong DB (`PLANNED/IN_TRANSIT/COMPLETED` của chặng, `PROVIDER`, `MAIN/EXTRA`) đều đánh dấu ⏳.
+**Tổng endpoint:** Mục 4–8 có **20 endpoint dùng được** (một số field/loại bàn giao vẫn ⏳ trả `null` hoặc từ chối, xem [Ghi chú mở rộng DB (⏳)](#ghi-chú-mở-rộng-db-)) và một luồng WebSocket; Mục 9 bổ sung **12 endpoint sự cố** (IN1–IN12). **Một endpoint ⏳** (HL3, chờ B-04). Không có API lịch sử cập nhật chặng.

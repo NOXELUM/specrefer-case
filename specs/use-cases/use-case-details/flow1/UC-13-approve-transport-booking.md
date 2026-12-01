@@ -2,7 +2,7 @@
 
 ## Metadata
 
-- **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn kiểm tra tính khả thi và phê duyệt một yêu cầu vận chuyển ở trạng thái `PENDING` sang `APPROVED` để khởi tạo bản ghi Chuyến vận chuyển (`Transport` trạng thái `CREATED`), làm tiền đề cho tôi lập Kế hoạch tổng quát (`TransportPlan` - UC-34), lập Báo giá/Đặt cọc (Flow 6) và phân công TS/RC (UC-36) triển khai Flow 2 & Flow 3.
+- **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn kiểm tra tính khả thi và phê duyệt một yêu cầu vận chuyển ở trạng thái `PENDING` sang `APPROVED` để khởi tạo bản ghi Chuyến vận chuyển (`Transport` trạng thái `CREATED`), làm tiền đề cho tôi lập Kế hoạch tổng quát (`TransportPlan` - UC-34), lập Báo giá/Đặt cọc (Flow 1) và phân công TS/RC (UC-36) triển khai Flow 2 & Flow 3.
 - **Context**: UC-13 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Chỉ `LOGISTICS_MANAGER` mới có quyền phê duyệt yêu cầu (BR-003). Khi phê duyệt (`POST /api/v1/bookings/{bookingId}/approve` - không cần request body), hệ thống kiểm tra trạng thái phải là `PENDING` và số ngựa từ `1` đến `9` (`1 <= total_racehorses <= 9`), chuyển trạng thái Booking sang `APPROVED`, lưu `approved_at`, `assigned_employee_id = Manager ID`, ghi nhận 1 dòng lịch sử `APPROVE`, và **chỉ tự động tạo bản ghi `Transport` ở trạng thái `CREATED`** (`TR-YYYYMMDD-XXXX`, quan hệ 1-1 với Booking theo BR-044). `TransportPlan`, `ComplianceDossier` và `QUOTATION` **không** tự động sinh tại bước này: sau khi duyệt, LM chủ động tạo `TransportPlan` (`DRAFT`, UC-34) và tạo Báo giá/Hóa đơn cọc (UC-67); khi Khách hàng thanh toán cọc (`DEPOSIT PAID`), `TransportPlan` chuyển `APPROVED` mở quyền phân công Đợt 1 cho TS & RC (UC-36) bắt đầu Flow 2 & Flow 3.
 - **Sprint**: 1
 - **Priority**: Must

@@ -88,7 +88,7 @@
 7. Hệ thống tự động lấy tọa độ GPS hiện tại từ thiết bị, nén ảnh ($\le 10\text{MB}$), đóng gói payload và gửi lên API:
    - Lưu bản ghi mới vào bảng `HorseHealthLog`.
    - Cập nhật trạng thái sức khỏe hiện tại của cá thể ngựa trong bộ nhớ đệm chuyến đi.
-   - Nếu trạng thái là `CRITICAL` hoặc `veterinarian_required = true`, hệ thống tự động phát cảnh báo âm thanh và pop-up khẩn cấp về màn hình của Logistics Manager và Route Coordinator (liên kết Flow 5).
+   - Nếu trạng thái là `CRITICAL` hoặc `veterinarian_required = true`, hệ thống tự động phát cảnh báo âm thanh và pop-up khẩn cấp về màn hình của Logistics Manager và Route Coordinator (liên kết Flow 4).
    - Cập nhật màu sắc tiêu đề Accordion của con ngựa này trong màn hình theo dõi (UC-54).
 8. Màn hình di động hiển thị thông báo: *"Đã lưu nhật ký sức khỏe cho [Tên ngựa]!"* kèm tùy chọn:
    - [Kiểm tra tiếp ngựa khác trong chuyến]

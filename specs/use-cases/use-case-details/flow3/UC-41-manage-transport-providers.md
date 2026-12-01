@@ -99,4 +99,4 @@
 
 ## Out of Scope
 
-- Quản lý công nợ hóa đơn chi tiết hàng ngày với từng nhà cung cấp (thuộc Flow 6).
+- Quản lý công nợ hóa đơn chi tiết hàng ngày với từng nhà cung cấp (thuộc Flow 1).

@@ -4,7 +4,7 @@
 > **Mã đề tài / Phụ trách**: `2 — <MEMBER_1>`  
 > **Dự án**: Cross-Border Racehorse Transport System  
 > **Nguồn dữ liệu**: Excel `UC List Brainstorm (1).xlsx`  
-> **Định dạng**: Đánh số Use Case trên toàn bộ hệ thống (UC-01 đến UC-77, AI-001)  
+> **Định dạng**: Giữ nguyên ID gốc của các use case trong phạm vi Flow 1–4.
 
 ---
 
@@ -38,10 +38,14 @@
 | **UC-09** | Cập nhật thông tin yêu cầu | Cho phép Customer thay đổi thông tin của yêu cầu (điểm đi/đến kèm tọa độ `decimal(10,4)`, ngày khởi hành/đến mong muốn `YYYY-MM-DD`, yêu cầu đặc biệt, ghi chú) khi yêu cầu đang ở trạng thái `PENDING`, có khóa đồng thời `lastUpdatedAt` và giữ nguyên trạng thái `PENDING` (không tạo `DRAFT` hay bản ghi lịch sử chuyển trạng thái). | Customer |
 | **UC-10** | Hủy yêu cầu vận chuyển | Cho phép Customer hủy yêu cầu khi đang ở trạng thái `PENDING` (lý do >= 10 ký tự). Đối với đơn hàng đã duyệt (`APPROVED`), Logistics Manager có thể thực hiện hủy chuyến theo đàm phán/hotline (B12 - Cascade Cancellation) khi xe chưa khởi hành (`IN_TRANSIT`); hệ thống tự động đóng/hủy toàn bộ các thực thể liên quan (`Transport`, `TransportPlan`, `RoutePlan`, Dossier `CLOSED`, `DocumentRequest`, `Handover`, Hóa đơn chưa trả) và giải phóng phương tiện (không hoàn tiền đã trả). | Customer, Logistics Manager |
 | **UC-11** | Xem danh sách yêu cầu vận chuyển | Cho phép Customer xem danh sách các yêu cầu do chính mình tạo và Logistics Manager xem toàn bộ danh sách trên hệ thống để phân loại, tìm kiếm và xử lý (`TS`/`RC` xem các đơn được giao qua Flow 3 UC-32). | Customer, Logistics Manager |
-| **UC-12** | Xem chi tiết yêu cầu vận chuyển | Cho phép Customer (đơn của mình, truy cập chéo trả `404`) và Logistics Manager xem toàn bộ chi tiết yêu cầu (tọa độ `decimal(10,4)`, ngày khởi hành/đến mong muốn, danh sách ngựa, ghi chú đặc biệt, lịch sử duyệt/hủy) và điều hướng sang các tác nghiệp liên luồng (`UC-10` ALT-02, `UC-34`, Flow 2, Flow 4, Flow 6) khi `APPROVED`. | Customer, Logistics Manager |
+| **UC-12** | Xem chi tiết yêu cầu vận chuyển | Cho phép Customer (đơn của mình, truy cập chéo trả `404`) và Logistics Manager xem toàn bộ chi tiết yêu cầu (tọa độ `decimal(10,4)`, ngày khởi hành/đến mong muốn, danh sách ngựa, ghi chú đặc biệt, lịch sử duyệt/hủy) và điều hướng sang các tác nghiệp liên luồng (`UC-10` ALT-02, `UC-34`, Flow 2, Flow 4, UC-67–UC-70) khi `APPROVED`. | Customer, Logistics Manager |
 | **UC-13** | Phê duyệt yêu cầu vận chuyển | Cho phép Logistics Manager kiểm tra tính khả thi (1–9 ngựa) và phê duyệt yêu cầu từ `PENDING` sang `APPROVED`, lưu người duyệt (`assigned_employee_id`), `approved_at` và chỉ tự động khởi tạo bản ghi Chuyến vận chuyển (`Transport`, mã `TR-YYYYMMDD-XXXX`, trạng thái `CREATED`). Kế hoạch tổng quát (`TransportPlan`) do LM chủ động bấm Tạo ở UC-34 (TP1). | Logistics Manager |
 | **UC-14** | Từ chối yêu cầu vận chuyển | Cho phép Logistics Manager từ chối tiếp nhận một yêu cầu vận chuyển đang `PENDING`. Bắt buộc nhập lý do từ chối ($\ge 10$ ký tự). Trạng thái chuyển sang `REJECTED`, lưu người xử lý, lý do và thời điểm thực hiện. | Logistics Manager |
 | **UC-15** | Xem lịch sử thay đổi trạng thái | Cho phép Customer (đơn của mình, truy cập chéo trả `404`) và Logistics Manager xem dòng thời gian các mốc **chuyển trạng thái** của Booking (`SUBMIT`: `null -> PENDING`, `APPROVE`: `PENDING -> APPROVED`, `REJECT`: `PENDING -> REJECTED`, `CANCEL`: `PENDING/APPROVED -> CANCELLED`) từ `BookingStatusHistory` bất biến. | Customer, Logistics Manager |
+| **UC-67** | Lập hóa đơn thanh toán | Logistics Manager lập hóa đơn báo giá, đặt cọc, quyết toán cuối cùng, phụ thu hoặc ghi có cho Khách hàng; hệ thống tự động khấu trừ tiền cọc vào hóa đơn quyết toán. | Logistics Manager |
+| **UC-68** | Phát hành hóa đơn cho khách hàng | Chuyển hóa đơn từ "Nháp" sang "Đã phát hành", khóa nội dung hóa đơn và gửi thông báo tới Customer. Hệ thống ghi nhận người phát hành và thời điểm phát hành. | Logistics Manager |
+| **UC-69** | Xem danh sách / chi tiết hóa đơn | Cho phép xem hóa đơn kèm từng dòng phí, tổng tiền cần thanh toán, và hạn thanh toán. Customer chỉ xem được hóa đơn thuộc Booking do mình tạo; Logistics Manager xem toàn bộ. | Customer, Logistics Manager |
+| **UC-70** | Ghi nhận thanh toán | Cho phép Logistics Manager ghi nhận thanh toán của khách hàng (số tiền, phương thức, thời điểm, mã giao dịch đối chiếu). Hệ thống cập nhật và tự động chuyển trạng thái hóa đơn sang "Đã thanh toán", đồng thời sinh biên nhận tương ứng gửi cho Customer. | Logistics Manager |
 
 ---
 
@@ -69,6 +73,8 @@
 | **UC-29b** | Phê duyệt & Chốt bản ghi thông quan | Cho phép Transport Specialist thẩm định chứng từ hải quan, đối chiếu mã MRN và chốt bản ghi thông quan bất biến trong ComplianceDossier trên Web App. | Transport Specialist |
 | **UC-30** | Theo dõi tiến độ hoàn thiện hồ sơ | Cho phép Transport Specialist và Logistics Manager theo dõi tổng quan mức độ hoàn thiện hồ sơ của nhiều chuyến vận chuyển, phát hiện các chuyến đang thiếu giấy tờ, có giấy tờ bị từ chối, hồ sơ sắp tới ngày khởi hành hoặc đang chờ cơ quan chức năng xét duyệt. | Transport Specialist, Logistics Manager |
 | **UC-31** | Xem lịch sử xử lý hồ sơ | Cho phép xem toàn bộ lịch sử thao tác và thay đổi trạng thái của bộ hồ sơ, bao gồm ai đã tải giấy tờ, ai kiểm tra, thời điểm xác nhận, yêu cầu bổ sung, nộp hồ sơ và cập nhật kết quả xét duyệt. Mục đích là đảm bảo khả năng truy vết và kiểm soát quá trình xử lý hồ sơ. | Transport Specialist, Logistics Manager |
+| **UC-78** | Quản lý Bảng giá định mức | Quản lý danh mục Bảng giá định mức (PriceList) áp dụng cho hệ thống: tạo mới bản nháp, nhân bản từ bảng giá đang hoạt động (clone), chỉnh sửa thông tin, và kích hoạt bảng giá duy nhất (activate). Khi bảng giá đang ở trạng thái hoạt động (is_active = true), hệ thống khóa bất biến ngăn chặn mọi thao tác chỉnh sửa (PRICE_LIST_LOCKED). | Logistics Manager, Administrator |
+| **UC-79** | Quản lý Dòng chi phí định mức | Quản lý chi tiết các dòng định mức chi phí (PriceListItem) trong một Bảng giá bản nháp: cước cơ bản theo km, cước theo từng đầu ngựa, phụ phí qua phà/đường hầm, chi phí thủ tục hải quan/kiểm dịch. Ràng buộc đơn giá unit_price >= 0. Tự động snapshot đơn giá và tỷ lệ thuế VAT vào hóa đơn báo giá khi Booking được duyệt. | Logistics Manager, Administrator |
 
 ---
 
@@ -95,6 +101,10 @@
 | **UC-46** | Cập nhật trạng thái phương tiện | Quản lý 7 trạng thái phương tiện: AVAILABLE, ASSIGNED, IN_USE, MAINTENANCE, INACTIVE, SUSPENDED, OUT_OF_SERVICE. Coordinator chỉ được đổi thủ công giữa AVAILABLE, MAINTENANCE, INACTIVE. Trạng thái OUT_OF_SERVICE do hệ thống tự động gán khi LM duyệt chi phí thay xe khẩn cấp. | Fleet & Route Coordinator |
 | **UC-47** | Phê duyệt tính khả thi pháp lý của lộ trình (Thay thế phê duyệt lộ trình trước khởi hành) | *(Thay thế bằng Thẩm định Khả thi Pháp lý của TS - RP7)* Chuyên viên Pháp lý (TS) thẩm định tính khả thi pháp lý của RoutePlan; khi khả thi thì RoutePlan tự động chuyển sang `CONFIRMED` và mở quyền phân công Đợt 2 cho LM (BR-041). LM không duyệt RoutePlan trước khởi hành mà chỉ phê duyệt thay đổi lộ trình khẩn cấp dọc đường (UC-48 / EC2). | Transport Specialist |
 | **UC-48** | Phê duyệt thay đổi lộ trình cho một yêu cầu vận chuyển trong lúc vận chuyển | Phê duyệt yêu cầu thay đổi lộ trình (BACKUP/RETURN) do RC gửi lên hoặc LM tự kích hoạt khi phát hiện sự cố. Bao gồm quy trình đổi xe giữa chuyến (RP8 - Mid-trip) cho RC sau khi LM duyệt chi phí thay xe REPLACEMENT_VEHICLE. | Logistics Manager |
+| **UC-58** | Quyết định lộ trình thủ công khi xảy ra sự cố | Điều phối viên đề xuất kích hoạt tuyến BACKUP hoặc tuyến RETURN khi có sự cố. Khi sự cố xe cần thay xe và LM đã duyệt chi phí REPLACEMENT_VEHICLE, RC có nút Đổi xe điều hướng sang Route Plan ACTIVE kèm incidentReportId để đổi xe (RP8). | Fleet & Route Coordinator, Logistics Manager |
+| **UC-59** | Đề xuất chi phí phát sinh khẩn cấp | Tạo yêu cầu chi phí phát sinh do thay đổi lộ trình khẩn cấp, đổi xe hoặc điều động bác sĩ thú y. Nếu chi phí chưa vượt quá budget ứng đối trong quy định công ty thì chỉ cần ghi nhận để hậu kiểm, không cần đề xuất duyệt | Fleet & Route Coordinator, Driver, Escort |
+| **UC-61-a** | Phê duyệt chi phí phát sinh khẩn cấp | Phê duyệt hoặc từ chối các đề xuất chi phí phát sinh khẩn cấp (kéo xe, sửa xe, viện phí thú y, đổi tuyến, hoặc thuê xe thay thế). Khi duyệt chi phí thay xe (REPLACEMENT_VEHICLE), hệ thống tự động khóa xe cũ sang OUT_OF_SERVICE và kích hoạt điều kiện cho RC đổi xe tại UC-61-b. | Logistics Manager |
+| **UC-61-b** | Đổi xe giữa chặng khi xảy ra sự cố | Khi xe gặp sự cố hỏng hóc và LM đã duyệt chi phí REPLACEMENT_VEHICLE, Route Coordinator thực hiện đổi phương tiện thay thế cho chặng đang chạy và các chặng sau trên Route Plan ACTIVE qua API RP8. Hệ thống tự động thay thế ở các chặng tương lai của cùng kế hoạch (kể cả BACKUP/RETURN). | Fleet & Route Coordinator |
 
 ---
 
@@ -111,59 +121,10 @@
 | **UC-52** | Thêm ghi chú và hình ảnh tình trạng ngựa | Thêm mô tả và nhiều hình ảnh thực tế (Multi-photo URLs theo BR-049) vào nhật ký sức khỏe để làm bằng chứng về tình trạng ngựa tại thời điểm kiểm tra. | Escort |
 | **UC-53** | Theo dõi vị trí thực tế | Thu nhận và hiển thị vị trí hiện tại của chuyến đi dựa trên tọa độ GPS chia sẻ từ thiết bị di động (qua giao diện Web Responsive) của Tài xế với chu kỳ 15 giây/lần. Dữ liệu GPS được truyền qua bộ nhớ tạm/WebSocket và không lưu vết (breadcrumbs) vào CSDL quan hệ (BR-046). Khi mất sóng rồi có lại, hệ thống vẽ tiếp cung đường từ điểm kết nối lại. Khi xe vào bán kính điểm đến, GPS tự động tính toán ghi nhận actual_end_at (dự phòng fallback theo HandoverRecord theo BR-045). | Driver, Fleet & Route Coordinator, Logistics Manager, Customer |
 | **UC-54** | Xem trạng thái ngựa | Xem trạng thái sức khỏe từng con ngựa trên hành trình, người ghi nhận, thời điểm ghi nhận | Escort, Fleet & Route Coordinator, Logistics Manager, Customer |
-
----
-
-## Flow 5 - Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp
-
-### Danh sách Use Case
-
-| Mã UC | Tên Use Case | Mô tả Use Case | Tác nhân (Actor) |
-|:---:|---|---|---|
 | **UC-55** | Báo cáo sự cố phương tiện/giao thông | Tài xế hoặc Escort báo cáo sự cố xe hoặc giao thông; trạng thái sự cố (DB v9: REPORTED -> PENDING -> RESOLVED/CANCELLED; UI: Đang xử lý / In Progress) do hệ thống tự chuyển sang PENDING, LM đóng hoặc hủy. Mọi mức độ (kể cả LOW, MEDIUM) đều gửi notification tới LM, RC và TS được phân công. Customer chỉ nhận notification đã làm sạch khi sự cố từ HIGH trở lên, bấm vào xem được chi tiết (ẩn chi phí, nút hành động, số điện thoại). Tài xế hoặc Escort có thể đánh dấu RESOLVED tại chỗ nếu tự xử lý xong tức thời không phát sinh chi phí hoặc tự hủy báo nhầm khi REPORTED chưa có chi phí; mức độ nghiêm trọng có thể nâng (LM, RC, DRV, ESC) hoặc hạ (chỉ LM). Xe chỉ bị khóa sang OUT_OF_SERVICE khi LM duyệt chi phí thay xe. | Driver, Escort |
 | **UC-56** | Báo cáo sự cố sức khỏe ngựa khẩn cấp | Escort hoặc Tài xế báo cáo sự cố sức khỏe ngựa (các chỉ số sinh hiệu khám ban đầu được lưu bất biến); trạng thái sự cố (DB v9: REPORTED -> PENDING -> RESOLVED/CANCELLED; UI: Đang xử lý / In Progress) do hệ thống tự chuyển sang PENDING, LM đóng hoặc hủy. Mọi mức độ (kể cả LOW, MEDIUM) đều gửi notification tới LM, RC và TS được phân công. Customer chỉ nhận notification đã làm sạch khi sự cố từ HIGH trở lên, bấm vào xem được chi tiết (ẩn chi phí, nút hành động, số điện thoại). Escort hoặc Tài xế có thể đánh dấu RESOLVED tại chỗ nếu xử lý xong không phát sinh chi phí hoặc tự hủy báo nhầm khi REPORTED chưa có chi phí; mức độ nghiêm trọng có thể nâng (LM, RC, DRV, ESC) hoặc hạ (chỉ LM). | Escort, Driver |
 | **UC-57** | Nhận thông báo cảnh báo khẩn cấp | Nhận cảnh báo sự cố thời gian thực qua Web/Push Notification cho các vai trò vận hành nội bộ ở mọi mức độ (kể cả LOW). Customer chỉ nhận thông báo đã làm sạch khi sự cố từ HIGH trở lên và bấm vào xem được chi tiết (ẩn chi phí, nút hành động, số điện thoại); không nhận thông báo kỹ thuật nội bộ. TS được phân công cũng nhận cảnh báo. Driver và Escort nhận thông báo chỉ đạo Hold & Wait kèm NOTE do LM ghi khi đề xuất RETURN không được duyệt. | Logistics Manager, Fleet & Route Coordinator, Transport Specialist, Driver, Escort |
-| **UC-58** | Quyết định lộ trình thủ công khi xảy ra sự cố | Điều phối viên đề xuất kích hoạt tuyến BACKUP hoặc tuyến RETURN khi có sự cố. Khi sự cố xe cần thay xe và LM đã duyệt chi phí REPLACEMENT_VEHICLE, RC có nút Đổi xe điều hướng sang Route Plan ACTIVE kèm incidentReportId để đổi xe (RP8). | Fleet & Route Coordinator, Logistics Manager |
-| **UC-59** | Đề xuất chi phí phát sinh khẩn cấp | Tạo yêu cầu chi phí phát sinh do thay đổi lộ trình khẩn cấp, đổi xe hoặc điều động bác sĩ thú y. Nếu chi phí chưa vượt quá budget ứng đối trong quy định công ty thì chỉ cần ghi nhận để hậu kiểm, không cần đề xuất duyệt | Fleet & Route Coordinator, Driver, Escort |
 | **UC-60** | Xác nhận đóng sự cố & quyết toán chi phí khẩn cấp | Logistics Manager xác nhận kiểm soát toàn bộ chi phí khẩn cấp và đóng sự cố (status = RESOLVED). Ngoài ra, Driver và Escort có quyền đánh dấu sự cố là RESOLVED trực tiếp tại hiện trường nếu có phương án xử lý tức thời không gây phát sinh thêm chi phí (emergency_settlement_required = false) mà không cần chờ cấp trên phê duyệt. | Logistics Manager, Driver, Escort |
-| **UC-61-a** | Phê duyệt chi phí phát sinh khẩn cấp | Phê duyệt hoặc từ chối các đề xuất chi phí phát sinh khẩn cấp (kéo xe, sửa xe, viện phí thú y, đổi tuyến, hoặc thuê xe thay thế). Khi duyệt chi phí thay xe (REPLACEMENT_VEHICLE), hệ thống tự động khóa xe cũ sang OUT_OF_SERVICE và kích hoạt điều kiện cho RC đổi xe tại UC-61-b. | Logistics Manager |
-| **UC-61-b** | Đổi xe giữa chặng khi xảy ra sự cố | Khi xe gặp sự cố hỏng hóc và LM đã duyệt chi phí REPLACEMENT_VEHICLE, Route Coordinator thực hiện đổi phương tiện thay thế cho chặng đang chạy và các chặng sau trên Route Plan ACTIVE qua API RP8. Hệ thống tự động thay thế ở các chặng tương lai của cùng kế hoạch (kể cả BACKUP/RETURN). | Fleet & Route Coordinator |
-
----
-
-## Flow 6 - Bàn giao, Khiếu nại, Tài chính & Báo cáo Quản trị
-
-### Danh sách Use Case
-
-| Mã UC | Tên Use Case | Mô tả Use Case | Tác nhân (Actor) |
-|:---:|---|---|---|
 | **UC-62** | Xử lý biên bản bàn giao chặng hành trình | Ghi nhận biên bản bàn giao, chữ ký hai bên, tình trạng ngựa, giấy tờ và thiết bị tại các mốc tiếp nhận (Pickup), chuyển giao chặng (Transfer/Border/Carrier) và giao hàng cuối cùng (Delivery). Hỗ trợ 4 mô hình bàn giao (BR-047). Xử lý lỗi xe còn bận chuyến khác (VEHICLE_STILL_ON_ANOTHER_TRIP) tại mốc PICKUP yêu cầu RC đổi xe qua RP8 trước khi hoàn tất. | Driver, Escort, Customer, Transport Provider |
-| **UC-63** | Gửi khiếu nại/claim khi nhận hàng | Khách hàng gửi khiếu nại hoặc yêu cầu bồi thường nếu phát hiện ngựa bị tổn thương, stress nặng hoặc sai lệch so với cam kết khi nhận bàn giao | Customer |
-| **UC-64** | Xử lý khiếu nại/claim | Tiếp nhận, xác minh và phản hồi/giải quyết khiếu nại hoặc yêu cầu bồi thường từ khách hàng | Logistics Manager |
-| **UC-65** | Gửi thông báo hoàn tất tự động | Tự động gửi Email và thông báo trên hệ thống Web (Web Notification) thông báo hành trình hoàn tất và ngựa đến nơi an toàn cho khách hàng và nội bộ | System |
-| **UC-66** | Quản lý tổng hợp thu chi thực tế | Hệ thống tổng hợp các khoản chi phí của một Booking đã hoàn tất: cước vận chuyển theo tuyến, phí theo số lượng ngựa, phí hồ sơ pháp lý/kiểm dịch, và các chi phí phát sinh khẩn cấp đã được phê duyệt. Kết quả là danh sách các dòng phí đề xuất để lập hóa đơn. | System, Logistics Manager |
-| **UC-67** | Lập hóa đơn thanh toán | Logistics Manager trực tiếp kê khai và lập hóa đơn gửi Khách hàng với nhiều loại (Báo giá, Đặt cọc, Quyết toán cuối cùng, Phụ thu, Ghi có/Bồi thường khiếu nại). Tự động khấu trừ tiền cọc vào hóa đơn quyết toán; kiểm tra hóa đơn quyết toán đã thanh toán trước khi lập hóa đơn bồi thường khiếu nại. | Logistics Manager |
-| **UC-68** | Phát hành hóa đơn cho khách hàng | Chuyển hóa đơn từ "Nháp" sang "Đã phát hành", khóa nội dung hóa đơn và gửi thông báo tới Customer. Hệ thống ghi nhận người phát hành và thời điểm phát hành. | Logistics Manager |
-| **UC-69** | Xem danh sách / chi tiết hóa đơn | Cho phép xem hóa đơn kèm từng dòng phí, tổng tiền cần thanh toán, và hạn thanh toán. Customer chỉ xem được hóa đơn thuộc Booking do mình tạo; Logistics Manager xem toàn bộ. | Customer, Logistics Manager |
-| **UC-70** | Ghi nhận thanh toán | Cho phép Logistics Manager ghi nhận thanh toán của khách hàng (số tiền, phương thức, thời điểm, mã giao dịch đối chiếu). Hệ thống cập nhật và tự động chuyển trạng thái hóa đơn sang "Đã thanh toán", đồng thời sinh biên nhận tương ứng gửi cho Customer. | Logistics Manager |
-| **UC-71** | Điều chỉnh / hủy hóa đơn | Cho phép hủy hóa đơn lập sai khi chưa phát sinh thanh toán, hoặc điều chỉnh khi có sai lệch. Bắt buộc nhập lý do. Hệ thống lưu vết người thao tác và thời điểm. | Logistics Manager |
-| **UC-72** | Xem lịch sử trạng thái hóa đơn | Xem toàn bộ tiến trình trạng thái của hóa đơn kèm người thực hiện và thời điểm, đảm bảo khả năng truy vết tài chính. | Customer, Logistics Manager |
-| **UC-73** | Xem báo cáo tỷ lệ đúng giờ | Xem báo cáo thống kê tỷ lệ chuyến đi hoàn thành đúng thời hạn cam kết (On-Time Delivery) | Logistics Manager |
-| **UC-74** | Xem báo cáo tần suất sự cố & khiếu nại | Xem thống kê số lượng, phân loại sự cố, chi phí khắc phục và tỷ lệ chuyến phát sinh khiếu nại (% Claim Rate) | Logistics Manager |
-| **UC-75** | Xem báo cáo so sánh thời gian vận chuyển | Xem thống kê so sánh tỷ lệ giữa số giờ thực tế với số giờ ước tính, và trung bình số ngày đến muộn (hỗ trợ số âm) theo tuyến đường | Logistics Manager |
-| **UC-77** | Xem lịch sử vận chuyển | Để đảm bảo an toàn cho các con ngựa tham gia các cuộc đua, cũng như tuân thủ các quy định pháp luật, chức năng này cho phép lưu trữ và xuất khẩu toàn bộ thông tin liên quan: thời điểm, người vận chuyển, tuyến đường vận chuyển, tình trạng sức khỏe của ngựa vào thời điểm đó, cũng như các giấy tờ liên quan. (Lý do: Để đảm bảo trách nhiệm bồi thường và tính minh bạch về mặt pháp lý trong trường hợp xảy ra sự cố khi vận chuyển những con ngựa có giá trị cao ra nước ngoài.) | Logistics Manager |
-| **UC-78** | Quản lý Bảng giá định mức | Quản lý danh mục Bảng giá định mức (PriceList) áp dụng cho hệ thống: tạo mới bản nháp, nhân bản từ bảng giá đang hoạt động (clone), chỉnh sửa thông tin, và kích hoạt bảng giá duy nhất (activate). Khi bảng giá đang ở trạng thái hoạt động (is_active = true), hệ thống khóa bất biến ngăn chặn mọi thao tác chỉnh sửa (PRICE_LIST_LOCKED). | Logistics Manager, Administrator |
-| **UC-79** | Quản lý Dòng chi phí định mức | Quản lý chi tiết các dòng định mức chi phí (PriceListItem) trong một Bảng giá bản nháp: cước cơ bản theo km, cước theo từng đầu ngựa, phụ phí qua phà/đường hầm, chi phí thủ tục hải quan/kiểm dịch. Ràng buộc đơn giá unit_price >= 0. Tự động snapshot đơn giá và tỷ lệ thuế VAT vào hóa đơn báo giá khi Booking được duyệt. | Logistics Manager, Administrator |
-
----
-
-
-## Flow 7 - Trợ lý AI & Gợi ý Giáo án (Gemini Assistant)
-
-### Danh sách Use Case
-
-| Mã UC | Tên Use Case | Mô tả Use Case | Tác nhân (Actor) |
-|:---:|---|---|---|
-| **AI-001** | Trợ lý AI và Gợi ý Giáo án | Tích hợp trợ lý Gemini Assistant cho hội viên, HLV và lễ tân để tra cứu lịch, lớp, sân, hội viên, điểm danh, yêu cầu hỗ trợ và công việc còn thiếu; chuẩn bị tối đa 3 thẻ hành động cho người dùng xác nhận trước khi thực hiện nghiệp vụ; và hỗ trợ HLV tạo bản nháp giáo án từ dữ liệu khóa học, tiến độ, sức khỏe, điểm danh và đánh giá học viên mà không tự động ghi dữ liệu vào hệ thống. | Member, Coach, Receptionist |
 
 ---

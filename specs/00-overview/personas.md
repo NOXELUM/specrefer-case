@@ -42,7 +42,7 @@ Người dùng truy cập các tính năng và công cụ của hệ thống d�
   * Lập kế hoạch vận chuyển tổng thể (lựa chọn tuyến đường, phương tiện, hãng hàng không, điểm trung chuyển).
   * Phân công nhiệm vụ cho Chuyên viên thủ tục, Điều phối viên, Tài xế & Escort.
   * Phê duyệt các phương án thay đổi lộ trình hoặc chi phí phát sinh khẩn cấp.
-  * Xem báo cáo doanh thu, chi phí vận hành và chỉ số hiệu suất chuyến đi.
+  * Xem hóa đơn, thanh toán và chi phí khẩn cấp của từng chuyến.
 
 ---
 
