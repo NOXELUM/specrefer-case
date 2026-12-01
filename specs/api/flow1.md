@@ -1,8 +1,6 @@
 # API Contract — Flow 1: Tài khoản & Yêu cầu vận chuyển
 
 > **Căn cứ:** Use case Flow 1 + Physical ERD Consolidated Final V5 (bảng `Account`, `Customer`, `Employee`, `Horse`, `Booking`, `BookingHorse`, `BookingStatusHistory`, `Transport`)
->
-> **Cập nhật 16/10/2026:** B1, B5 và object `Booking` thêm 4 field toạ độ điểm đi/đến (Customer chọn trên bản đồ Geoapify); xem `api-contract/flow4.md` mục X14. DB V9 thêm 4 cột tương ứng ở `Booking`. B9 không đổi.
 
 ## Mục lục
 
@@ -19,8 +17,8 @@
 
 - **Base URL:** `/api/v1`
 - **ID:** UUID
-- **Thời điểm (timestamp):** ISO 8601, UTC. Ví dụ: `2026-09-17T08:00:00Z`
-- **Ngày (date):** `YYYY-MM-DD`. Ví dụ: `2026-10-20`
+- **Thời điểm (timestamp):** ISO 8601, mọi response luôn trả **UTC có hậu tố `Z`** (ví dụ `2026-09-17T08:00:00Z`). Request chấp nhận `Z` hoặc offset rõ ràng (ví dụ `+07:00`) và quy đổi về UTC; chuỗi thiếu múi giờ bị từ chối (`400 VALIDATION_ERROR`). Mọi kiểm tra "hôm nay" ở BE so theo ngày UTC.
+- **Ngày (date):** `YYYY-MM-DD`, chỉ ngày (không gắn múi giờ). Ví dụ: `2026-10-20`
 - **Tên field:** camelCase, bám theo tên cột ERD (`booking_code` → `bookingCode`)
 
 | Header          | Bắt buộc      | Mô tả                                                        |
@@ -186,7 +184,7 @@ Customer tạo tài khoản. Hệ thống kiểm tra trùng email, tạo `Accoun
 
 Customer xác thực bằng Google OAuth 2.0 (`ID Token`). Nếu Email chưa tồn tại, hệ thống tạo mới `Account` (`CUSTOMER`, `ACTIVE`, `email_verified_at = UTC NOW`, `customerCode = CUS-XXXX-XXX`) + `Customer`.
 
-> **Bảo vệ chống chiếm đoạt tài khoản chưa xác thực (E2E G5):** Nếu Email từ Google trùng với một tài khoản Email/Mật khẩu hiện có nhưng `email_verified_at == null`, BE bắt buộc ghi đè `password_hash` thành chuỗi ngẫu nhiên an toàn, thu hồi mọi `RefreshToken` cũ, lưu Google `subject` và đánh dấu `email_verified_at = UTC NOW` trước khi cấp token.
+> **Bảo vệ chống chiếm đoạt tài khoản chưa xác thực:** Nếu Email từ Google trùng với một tài khoản Email/Mật khẩu hiện có nhưng `email_verified_at == null`, BE bắt buộc ghi đè `password_hash` thành chuỗi ngẫu nhiên an toàn, thu hồi mọi `RefreshToken` cũ, lưu Google `subject` và đánh dấu `email_verified_at = UTC NOW` trước khi cấp token.
 
 `POST /api/v1/auth/oauth/google`
 
@@ -899,7 +897,8 @@ Danh sách ngựa riêng của từng Customer (bảng `Horse`). Khi tạo yêu 
 | HTTP | errorCode             | Message                                  |
 | ---- | --------------------- | ---------------------------------------- |
 | 409  | `DUPLICATE_MICROCHIP` | The microchip number already exists      |
-| 409  | `DUPLICATE_PASSPORT`  | The horse passport number already exists |
+| 409  | `DUPLICATE_PASSPORT`  | The horse passport number already exists |
+
 
 Số microchip và số hộ chiếu chỉ so trùng với ngựa **chưa xóa**. Ngựa đã xóa mềm không còn chặn việc thêm lại cùng số (tạo ngựa mới, bản cũ giữ làm lịch sử); áp dụng cho cả thêm và sửa ngựa.
 

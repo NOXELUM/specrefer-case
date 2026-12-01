@@ -2,27 +2,23 @@
 
 > **Căn cứ:** Physical ERD **V7** (`dbdiagram/racehorse_transport_physical_erd_final_v7.dbml`: `Transport`, `TransportPlan`, `RoutePlan`, `RoutePlanRoute`, `RoutePlanRouteVehicle`, `Location`, `Route`, `Vehicle`, `TransportProvider`, `EmployeeTransportPlan`, `Notification`, `AccountNotification`) + UC-32 → UC-48 (`use-case/use-case-details/flow3/`) + `screen/flow3-screen-inventory.md` + quy ước của `api-contract/flow1.md` và `flow2.md`.
 >
-> **Nguyên tắc khi UC và ERD V7 lệch nhau:** **DB V7 là nguồn chuẩn**, contract bám DB; không yêu cầu BE sửa DB trừ khi không có cách nào làm được. Chỉ các điểm còn mở mới nằm ở [Mục 1](#1-️-conflict-còn-mở-cần-team-confirm); các điểm đã chốt đã được áp dụng thẳng vào contract.
->
-> **Thông báo:** Flow 3 không có endpoint thông báo. Các API ghi (PS1, PS3, PS4, PS5, RP1, RP4, RP7, OS1, TP4, EC1–EC4…) phải tự gọi `NotificationService.Queue` cho từng người nhận, `SaveChanges` cùng transaction, rồi `FlushAsync` (đẩy SignalR) sau khi commit; cơ chế đầy đủ, người nhận, loại và mức ưu tiên xem [bảng Thông báo](#thông-báo-mà-be-tự-ghi-trong-các-api-không-có-endpoint--be-đọc-trước) ngay bên dưới.
->
-> **Cập nhật 16/10/2026:** TP1, TP3, TP4, AB2, RP1, RP4, RP7, EC1, EC2, EC3 đã đổi theo `api-contract/flow4.md`, mục "API của flow cũ phải sửa" (XA2–XA4, X5–X15): `TransportPlan` trỏ tới `Location`, BACKUP là route plan hỗn hợp có điểm rẽ, hồ sơ `EXTRA` cho RETURN, chỉ dùng VND. Chỗ nào file này lệch `flow4.md` thì `flow4.md` là bản đúng.
+> **Thông báo:** Flow 3 không có endpoint thông báo. Các API ghi (PS1, PS3, PS4, PS5, RP1, RP4, RP7, OS1, TP4, EC1–EC4…) phải tự gọi `NotificationService.Queue` cho từng người nhận, `SaveChanges` cùng transaction, rồi `FlushAsync` (đẩy SignalR) sau khi commit; cơ chế đầy đủ, người nhận, loại và mức ưu tiên xem [bảng Thông báo](#thông-báo-mà-be-tự-ghi-trong-các-api-không-có-endpoint) ngay bên dưới.
 
-## Field BE tính khi trả response (không lưu DB) — BE đọc trước
+## Field BE tính khi trả response (không lưu DB)
 
-Các field dưới đây **không có cột trong DB V7**; BE tính từ các bảng có sẵn mỗi lần trả response. Cột "Công thức" là đề xuất, BE xác nhận trước khi implement. Nếu BE không muốn tính field nào thì báo lại để contract bỏ field đó và FE tự suy ra.
+Các field dưới đây **không có cột trong DB V7**; BE tính từ các bảng có sẵn mỗi lần trả response.
 
 | Field (API)                                                                  | Công thức                                                                                                                                                                                                     | Bảng nguồn                                                                       |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `isInternational` (AB1, AB2, TP3)                                            | `Booking.origin_country ≠ Booking.destination_country`                                                                                                                                                        | `Booking`                                                                        |
-| `transportId`, `transportPlan`, `routePlan`, `complianceDossier` (AB1, AB2)  | Nối `Booking → Transport → TransportPlan → RoutePlan`, `ComplianceDossier` theo `transport_id` (AB1 trả hồ sơ `MAIN` dạng một object; AB2 và TP3 trả `complianceDossiers[]`, `MAIN` trước `EXTRA` sau, XA3, X5). `routePlan` là RoutePlan **chính** chưa hủy (mọi chặng `PRIMARY`, `status ≠ CANCELLED`); `null` nếu chưa có   | `Transport`, `TransportPlan`, `RoutePlan`, `RoutePlanRoute`, `ComplianceDossier` |
+| `transportId`, `transportPlan`, `routePlan`, `complianceDossier` (AB1, AB2)  | Nối `Booking → Transport → TransportPlan → RoutePlan`, `ComplianceDossier` theo `transport_id` (AB1 trả hồ sơ `MAIN` dạng một object; AB2 và TP3 trả `complianceDossiers[]`, `MAIN` trước `EXTRA` sau). `routePlan` là RoutePlan **chính** chưa hủy (mọi chặng `PRIMARY`, `status ≠ CANCELLED`); `null` nếu chưa có   | `Transport`, `TransportPlan`, `RoutePlan`, `RoutePlanRoute`, `ComplianceDossier` |
 | `hasTransportPlan`, `hasRoutePlan`, `hasComplianceDossier` (bộ lọc AB1)      | `true` nếu bản ghi tương ứng tồn tại (RoutePlan: chính chưa hủy)                                                                                                                                              | như trên                                                                         |
 | `assignedEmployees` (TP3)                                                    | Các dòng `EmployeeTransportPlan` của plan nối `Employee`; `responsibility` = `employee_role`                                                                                                                  | `EmployeeTransportPlan`, `Employee`                                              |
 | `routeType` (RoutePlan, RP2, RP3)                                            | Mọi chặng `PRIMARY` → `PRIMARY`; có chặng `BACKUP` → `BACKUP`; có chặng `RETURN` → `RETURN`                                                                                                                   | `RoutePlanRoute.route_type`                                                      |
 | `isCrossBorder` (RoutePlan)                                                  | Có ít nhất một chặng mà `fromLocation.country ≠ toLocation.country`                                                                                                                                           | `RoutePlanRoute`, `Route`, `Location`                                            |
 | `totalDistanceKm`, `estimatedDurationMinutes` (RoutePlan)                    | `totalDistanceKm` = tổng `Route.distance_km` các chặng; `estimatedDurationMinutes` = `planned_arrival_at` chặng cuối − `planned_departure_at` chặng đầu (phút). Ghi vào cột có sẵn của `RoutePlan` khi lưu    | `Route`, `RoutePlanRoute`, `RoutePlan`                                           |
 | `plannedDepartureAt`, `plannedArrivalAt` (RoutePlan)                         | `planned_departure_at` chặng đầu / `planned_arrival_at` chặng cuối                                                                                                                                            | `RoutePlanRoute`                                                                 |
-| `branchSequenceNo`, `branchLocation` (RoutePlan BACKUP) | `branchSequenceNo` = `sequence_no` nhỏ nhất trong các chặng `BACKUP` của RoutePlan; `branchLocation` = `fromLocation` của chặng đó = **điểm rẽ** (X13). `null` với loại khác | `RoutePlanRoute`, `Location` |
+| `branchSequenceNo`, `branchLocation` (RoutePlan BACKUP) | `branchSequenceNo` = `sequence_no` nhỏ nhất trong các chặng `BACKUP` của RoutePlan; `branchLocation` = `fromLocation` của chặng đó = **điểm rẽ**. `null` với loại khác | `RoutePlanRoute`, `Location` |
 | `segment.status` (Segment) | `actual_departure_at` null → `PLANNED`; có `actual_departure_at`, chưa có `actual_arrival_at` → `IN_TRANSIT`; có `actual_arrival_at` → `COMPLETED` (DB V9 có cột `RoutePlanRoute.status` cùng 3 giá trị) | `RoutePlanRoute` |
 | `segment.dwellAfterMinutes`                                                  | `planned_departure_at` chặng kế − `planned_arrival_at` chặng này (phút); `null` ở chặng cuối                                                                                                                  | `RoutePlanRoute`                                                                 |
 | `segment.isOutsourced`                                                       | `transport_provider_id IS NOT NULL`                                                                                                                                                                           | `RoutePlanRoute`                                                                 |
@@ -43,28 +39,26 @@ Các field dưới đây **không có cột trong DB V7**; BE tính từ các b�
 | `supportedModes` (Provider)                                                  | Mảng ↔ chuỗi CSV `supported_modes` (`"AIR,ROAD"`)                                                                                                                                                             | `TransportProvider`                                                              |
 | Danh sách PS6 (Driver/Escort chỉ trả người rảnh)                             | Loại nhân viên có chặng `RoutePlanRoute` (RoutePlan `CONFIRMED`/`ACTIVE`) thuộc **TransportPlan khác `transportPlanId` trong query** và giao thật sự với khoảng `availableFrom`–`availableTo` (theo `driver_employee_id` hoặc `escort_employee_id`); chặng cùng `transportPlanId` không bị loại | `Employee`, `RoutePlanRoute`, `RoutePlan`                                        |
 
-## Sửa logic trùng lịch Driver / Escort / Xe — BE đọc trước
+## Quy tắc trùng lịch Driver / Escort / Xe
 
-> **Vì sao có mục này:** test ngày 18/10/2026, gán **cùng một Driver cho nhiều chặng của một TransportPlan** bị chặn `409 SCHEDULE_CONFLICT`, trong khi các chặng của một booking nối tiếp nhau nên không thể giao nhau. Mục này ghi **logic BE hiện tại** (đọc ở nhánh `pegaxus-dev`, commit `0dcf321`) và **cách sửa**; các mục 8, 9, 11, 12 chỉ nêu quy tắc mới, chi tiết sửa code nằm ở đây.
-
-**Quy tắc đúng (áp dụng cho Driver, Escort và Xe):**
+**Quy tắc áp dụng cho Driver, Escort và Xe:**
 
 1. **Chỉ trùng lịch với TransportPlan khác.** Một người/xe bị coi là bận khi có chặng thuộc **booking (TransportPlan) khác**, RoutePlan còn hiệu lực, và khoảng thời gian giao nhau thật sự.
 2. **Cùng TransportPlan thì không bao giờ trùng**: nhiều chặng trong một RoutePlan (nối tiếp nhau), hoặc giữa các RoutePlan PRIMARY / BACKUP / RETURN (phương án thay thế nhau). Công ty được gán một Driver/Escort/xe cho nhiều chặng, kể cả cả đơn hàng.
 3. **Giao nhau chặt:** `A.departure < B.arrival` và `A.arrival > B.departure`. Chặng này đến đúng lúc chặng kia đi (chạm đầu mút) **không** phải trùng.
 
-**Luồng mới, từng bước (Driver/Escort; xe làm tương tự ở RP1, RP4, VH1):**
+**Luồng xử lý (Driver/Escort; xe làm tương tự ở RP1, RP4, VH1):**
 
 1. LM mở form phân công đợt 2. Với mỗi chặng nội bộ, FE gọi PS6 (`role`, `availableFrom/To` = giờ đi/đến của chặng, `transportPlanId`, `country`). BE trả người **không bận ở booking khác**; người đã được gán cho chặng khác của chính booking này **vẫn có trong danh sách**.
 2. LM chọn người cho từng chặng, được chọn cùng một người cho nhiều chặng (hoặc tất cả chặng nội bộ), rồi gửi **một** request PS3. Đổi người một chặng dùng PS4.
-3. BE kiểm tra từng chặng, từng người (Driver và Escort) bằng đúng một truy vấn "người này có đang bận ở booking khác không", ghi ở dưới. **Không so chặng này với các chặng khác của cùng RoutePlan/TransportPlan.**
+3. BE kiểm tra từng chặng, từng người (Driver và Escort) bằng truy vấn kiểm tra trùng lịch với các TransportPlan khác, không so chặng này với các chặng khác của cùng RoutePlan/TransportPlan.
 4. Có chặng bận → `409 SCHEDULE_CONFLICT` kèm `value` mô tả chặng của booking khác; không ghi gì. Không bận → ghi `driver_employee_id`/`escort_employee_id`, `EmployeeTransportPlan`, thông báo.
 
 ```text
 isBusy(person, S = chặng đang gán, P = TransportPlan đang gán):
   tồn tại chặng R sao cho
     (R.driver = person hoặc R.escort = person)
-    và R.RoutePlan.TransportPlanId <> P                  -- điểm khác so với BE hiện tại
+    và R.RoutePlan.TransportPlanId <> P
     và R.RoutePlan.Status thuộc {CONFIRMED, ACTIVE}
     và R.ActualArrivalAt là null
     và TransportPlan, Transport của R chưa COMPLETED/CANCELLED
@@ -72,6 +66,7 @@ isBusy(person, S = chặng đang gán, P = TransportPlan đang gán):
          hoặc R đã khởi hành (có ActualDepartureAt) mà R.PlannedArrivalAt < bây giờ,
          hoặc R.PlannedDepartureAt < S.PlannedArrivalAt và R.PlannedArrivalAt > S.PlannedDepartureAt )
 ```
+*(Các `RoutePlan` ở trạng thái kết thúc/loại bỏ `CANCELLED` hoặc `REJECTED_BY_MANAGER` không bao giờ tính là bận.)*
 
 Ví dụ: booking A có chặng 1 Brussels→Paris 05:00–09:00 và chặng 2 Paris→Lyon 09:00–14:00, cùng Driver Nam. Booking B có chặng Lyon→Milan 13:00–20:00 đã gán Nam.
 
@@ -82,38 +77,9 @@ Ví dụ: booking A có chặng 1 Brussels→Paris 05:00–09:00 và chặng 2 P
 | Như trên nhưng B bắt đầu 14:00                                     | **Được** (chạm đầu mút, không giao)          |
 | Gán Nam cho chặng 1 của A (05:00–09:00)                            | **Được** (không giao với B)                   |
 | Lập BACKUP/RETURN của A dùng lại Nam                               | **Được** (cùng booking)                       |
-| B bị hủy (RoutePlan `CANCELLED`) rồi gán lại Nam cho chặng 2 của A | **Được**                                      |
+| B bị hủy (`CANCELLED` / `REJECTED_BY_MANAGER`) rồi gán lại Nam cho chặng 2 của A | **Được**                                      |
 
-**Driver / Escort** (`Pegaxus.Service/PersonnelAssignmentService/Service.cs`):
-
-| #  | Vị trí                                                  | Logic hiện tại                                                                                                                                                                               | Sửa thành                                                                                                                                                                                                     |
-| -- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1 | `WriteAsync`, biến `conflict` (~L164)                   | So từng chặng với **các chặng khác của chính RoutePlan đang lưu** (cùng driver/escort, `Overlaps`) rồi ném `SCHEDULE_CONFLICT`. **Đây là lỗi vừa gặp.**                                       | **Xóa** kiểm tra này và mọi chỗ dùng `conflict` khi dựng message/`value`. Chặng cùng RoutePlan không cần so với nhau.                                                                                     |
-| D2 | `Overlaps(a, b)` (~L373)                                | Dùng `<=` và `>=` (chạm đầu mút = trùng); thiếu giờ hoặc `arrival <= departure` = trùng.                                                                                                   | Xóa hàm (không còn nơi dùng sau D1). Chặng phải có giờ hợp lệ đã được chặn ở `INVALID_SEGMENT_SCHEDULE`.                                                                                                    |
-| D3 | `WriteAsync`, truy vấn `external` (~L166-176), điều kiện plan | Lấy chặng của RoutePlan khác khi `TransportPlanId != planId` **hoặc** `RouteType == RETURN`, nên chặng RETURN cùng plan vẫn bị tính.                                                            | Chỉ còn `x.RoutePlan.TransportPlanId != planId` (bỏ vế `RouteType == RETURN`).                                                                                                                            |
-| D4 | Cùng truy vấn `external`, điều kiện thời gian             | `x.PlannedDepartureAt <= segment.PlannedArrivalAt && x.PlannedArrivalAt >= segment.PlannedDepartureAt` (bao cả đầu mút).                                                                  | Đổi thành `<` và `>`. **Giữ nguyên** các điều kiện còn lại: RoutePlan `CONFIRMED`/`ACTIVE`, `ActualArrivalAt == null`, plan/transport chưa `COMPLETED`/`CANCELLED`, chặng thiếu giờ hoặc đã khởi hành mà quá giờ dự kiến vẫn coi là bận. |
-| D5 | `GetAssignableAsync` (PS6, ~L262-301) và `AssignableRequest` | Loại mọi Driver/Escort có chặng `CONFIRMED`/`ACTIVE` giao khoảng `availableFrom`–`availableTo`, **kể cả chặng của chính plan đang gán** (và dùng `<=`/`>=`). Người đã gán chặng 1 biến mất khỏi dropdown chặng 2. | Thêm `Guid? TransportPlanId` vào `AssignableRequest` (query `transportPlanId`); trong `!db.RoutePlanRoutes.Any(...)` thêm `segment.RoutePlan.TransportPlanId != request.TransportPlanId` (khi query có giá trị); đổi `<=`/`>=` thành `<`/`>`. |
-| D6 | `Pegaxus.Service.Test/PersonnelAssignment/PersonnelAssignmentTests.cs` | Test `Schedule_SamePlanOverlapsRejected_AdjacentNonoverlapAllowed_UnknownTimesRejected` khẳng định cùng plan bị chặn.                                                                       | Đổi: cùng plan gán cùng Driver/Escort cho 2 chặng (kể cả chạm đầu mút) → **thành công**. Thêm: khác plan chạm đầu mút → thành công; khác plan giao thật → `409`; PS6 có `transportPlanId` vẫn trả người đã gán trong plan đó. `Schedule_BlocksDriverAndEscortAcrossPlans` giữ nguyên. |
-
-**Xe** (`Pegaxus.Service/RoutePlanService/Validation.cs`, `Pegaxus.Service/VehicleService/Service.cs`):
-
-| #  | Vị trí                                                              | Logic hiện tại                                                                                                                                                                                                 | Sửa thành                                                                                                                                                                         |
-| -- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| V1 | `ValidateVehicleAndProviderAsync` (~L136-152), `alternativesAreExclusive` | Chỉ bỏ qua chặng cùng plan khi đang lập PRIMARY/BACKUP, và chỉ khi RoutePlan kia không có chặng RETURN. Lập RETURN thì chặng PRIMARY cùng plan vẫn bị tính → RETURN không dùng lại được xe đang chở ngựa. | Điều kiện gọn: `item.RoutePlanRoute.RoutePlan.TransportPlanId != plan.TransportPlanId`. Xóa `alternativesAreExclusive` và vế `RoutePlanRoutes.Any(RETURN)`. Giữ `<`/`>` (đã chặt) và bộ lọc `RoutePlan.Status != CANCELLED`. |
-| V2 | `GET /vehicles` có `availableFrom/To` (VH1), `List` (~L56-72) dùng `UnfinishedAssignments()` | Loại xe có **bất kỳ** chặng chưa xong giao khoảng ngày, kể cả chặng của chính plan đang lập. Xe vừa gán cho chặng 1 biến mất khỏi dropdown chặng 2; xe của PRIMARY biến mất khi lập BACKUP/RETURN dù V1 cho phép. | Thêm `Guid? TransportPlanId` vào request của VH1 (`VehicleService/Request.cs`, query `transportPlanId`); trong `!assignments.Any(a => ...)` thêm `a.RoutePlanRoute.RoutePlan.TransportPlanId != request.TransportPlanId` khi query có giá trị. |
-| V3 | `ValidateVehicleAndProviderAsync` (~L125)                           | `Status is not (AVAILABLE or ASSIGNED)` → `422 VEHICLE_UNAVAILABLE` cho **mọi** loại RoutePlan, nên RETURN không chọn được xe đang `IN_USE` (chính xe đang chở ngựa, xem R17).                              | Khi `routeType == RETURN` và xe đang gán cho chặng của **chính plan này**, chấp nhận thêm `IN_USE`. Các trường hợp khác giữ nguyên.                                               |
-| V4 | Mã lỗi                                                              | BE trả `409 VEHICLE_SCHEDULE_CONFLICT` cho xe (khác `SCHEDULE_CONFLICT` của Driver/Escort).                                                                                                                   | Không đổi code BE; contract (RP1, RP4) đã sửa theo BE.                                                                                                                              |
-
-**Đổi lộ trình khẩn cấp EC1–EC3** (`Pegaxus.Service/RouteChangeService/Execution.cs`, hàm `ValidateResourcesAsync`, gọi từ `Service.cs` ~L100 khi LM duyệt BACKUP và ~L189 khi kích hoạt RETURN):
-
-| #  | Vị trí                                                | Logic hiện tại                                                                                                                                                                                                                                  | Sửa thành                                                                                                                                                                                                 |
-| -- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| E1 | Khối `proposed.Any(...)` (~L82-86), message "Resources overlap within this itinerary" | So **các chặng của chính lộ trình mới** với nhau: hai chặng nội bộ dùng chung xe/Driver/Escort mà khoảng thời gian chạm nhau thì ném `SCHEDULE_CONFLICT`. Phần đuôi lộ trình luôn kế thừa Driver/Escort của primary (`InheritPersonnel`), nên chặng nối tiếp sát nhau (đến đúng lúc chặng sau đi) là bị chặn. | **Xóa** khối này. Các chặng cùng lộ trình nối tiếp nhau (đã có `SEGMENT_NOT_CONTINUOUS`), không cần so tài nguyên với nhau.                                                                                |
-| E2 | Truy vấn `db.RoutePlanRoutes...AnyAsync` (~L88-96), điều kiện plan | Lấy chặng của mọi RoutePlan khác (`ACTIVE`, hoặc `CONFIRMED` không phải BACKUP) trừ phần `remaining` của primary; **không lọc theo `TransportPlanId`**, nên RoutePlan khác của **cùng** TransportPlan vẫn làm trùng lịch.                  | Thêm `x.RoutePlan.TransportPlanId != plan.TransportPlanId`. Khi đó `!ownRemaining.Contains(...)` và `x.RoutePlanId != plan.RoutePlanId` thừa, có thể xóa.                                              |
-| E3 | Cùng truy vấn, điều kiện thời gian; và khối ở E1      | `<=` và `>=` (chạm đầu mút = trùng).                                                                                                                                                                                                           | Đổi thành `<` và `>`. **Giữ nguyên** vế chặng thiếu giờ và vế "đã khởi hành thuộc RoutePlan `ACTIVE` (của TransportPlan khác) vẫn coi là bận".                                                         |
-| E4 | `Pegaxus.Service.Test/RouteChange/RouteChangeTests.cs`, `Return_InvalidResourcesFailWithoutChangingRoute` ca `"conflict"` (~L360-366) | Dựng RoutePlan "OTHER" có **cùng** `TransportPlanId` rồi mong `SCHEDULE_CONFLICT`.                                                                                                                                                            | Đổi sang `TransportPlanId` khác (vẫn mong `SCHEDULE_CONFLICT`); thêm ca cùng TransportPlan dùng cùng xe/Driver/Escort → **thành công**.                                                                |
-
-## Thông báo mà BE tự ghi trong các API (không có endpoint) — BE đọc trước
+## Thông báo mà BE tự ghi trong các API (không có endpoint)
 
 Theo cơ chế SignalR của BE (`SIGNALR_NOTIFICATION.md`): mọi thông báo của Flow 3 là **persistent notification** (người dùng xem lại được trong inbox kể cả khi offline). Flow 3 không có endpoint thông báo; các API ghi dưới đây tự phát thông báo như sau:
 
@@ -125,60 +91,46 @@ Theo cơ chế SignalR của BE (`SIGNALR_NOTIFICATION.md`): mọi thông báo c
 
 Phía FE (Flow 8, không thuộc Flow 3): giữ một kết nối SignalR `/hubs/notifications`, nhận `ReceiveNotification`, gửi `AcknowledgeDelivered`, và dùng REST `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`, `PATCH /notifications/read-all`. Flow 3 chỉ cần `ActionUrl` mở đúng trang.
 
-Bảng chỉ dùng enum có sẵn của DB (`notification_type`, `priority`), không có tên sự kiện riêng. `Title`/`Message` do BE viết (cột "Title gợi ý" chỉ là ví dụ). `ReferenceType` dùng tên entity (như ví dụ `ComplianceDossier` của BE): `TransportPlan` hoặc `RoutePlan`; `ReferenceId` là uuid của entity đó. Cột "Nguồn": UC nào nêu thông báo này; "Ngoài UC" là phần UC không nói rõ nhưng đã được thống nhất.
+Bảng chỉ dùng enum có sẵn của DB (`notification_type`, `priority`), không có tên sự kiện riêng. `Title`/`Message` do BE viết (cột "Title gợi ý" chỉ là ví dụ). `ReferenceType` dùng tên entity (`TransportPlan` hoặc `RoutePlan`); `ReferenceId` là uuid của entity đó.
 
 | API gây ra | Người nhận | `Type` | `Priority` | Title gợi ý | `ReferenceType` | `ActionUrl` | Nguồn |
 | ---------- | ---------- | ------ | ---------- | ----------- | --------------- | ----------- | ----- |
 | TP4 (sửa TransportPlan) | TS, RC (nếu đã được phân công) | `TRANSPORT` | `NORMAL` | Transport plan updated | `TransportPlan` | `/admin/transport-plans/{transportPlanId}` | UC-35 bước 7 |
 | TP4 | Customer | `TRANSPORT` | `NORMAL` | Transport plan updated | `TransportPlan` | trang của Flow 1 | UC-35 bước 7 |
 | PS1 (phân công đợt 1) | TS, RC | `TRANSPORT` | `NORMAL` | You have been assigned to a transport | `TransportPlan` | `/admin/approved-bookings/{bookingId}` | UC-36 bước 4 |
-| PS5 (đổi TS/RC đợt 1) | TS, RC (người mới và người bị thay) | `TRANSPORT` | `NORMAL` | Transport assignment changed | `TransportPlan` | `/admin/approved-bookings/{bookingId}` | Ngoài UC (UC-36 ALT-01 chỉ nêu đổi tài xế) |
+| PS5 (đổi TS/RC đợt 1) | TS, RC (người mới và người bị thay) | `TRANSPORT` | `NORMAL` | Transport assignment changed | `TransportPlan` | `/admin/approved-bookings/{bookingId}` | Đổi nhân sự đợt 1 |
 | RP1 / RP4 với `SUBMIT_FOR_LEGAL_REVIEW` | TS được phân công | `ROUTE` | `HIGH` | Route plan waiting for legal review | `RoutePlan` | `/admin/route-plans/{routePlanId}` | UC-33 bước 6, UC-39 bước 6, UC-37 bước 7. RETURN: chỉ sau khi LM duyệt ở EC2 |
 | RP7 với `isFeasible = false` | RC | `ROUTE` | `HIGH` | Route plan rejected by Transport Specialist | `RoutePlan` | `/admin/route-plans/{routePlanId}` | UC-33 ALT-01 bước 2 |
-| RP7 với `isFeasible = true` (PRIMARY) | Customer | `ROUTE` | `HIGH` | Route confirmed, please upload legal documents | `RoutePlan` | trang của Flow 2 | UC-47 bước 6 (UC-47 đã bỏ, chuyển hiệu ứng sang RP7). BACKUP: không gửi (dùng chung hồ sơ `MAIN`) |
-| RP7 với `isFeasible = true` | RC | `ROUTE` | `HIGH` | Route confirmed | `RoutePlan` | `/admin/route-plans/{routePlanId}` | Ngoài UC |
-| RP7 với `isFeasible = true` (PRIMARY) | LM | `ROUTE` | `HIGH` | Route confirmed, ready for driver and escort assignment | `RoutePlan` | `/admin/personnel-assignment/{transportPlanId}` | Ngoài UC (UC-33 bước 8 nói mở phân công đợt 2, không nói thông báo) |
-| RP7 với `isFeasible = true` (RETURN) | Customer | `ROUTE` | `HIGH` | Please upload the additional documents for the return route | `RoutePlan` | trang của Flow 2 | X7: `EXTRA` vừa hiện ra với Customer |
+| RP7 với `isFeasible = true` (PRIMARY) | Customer | `ROUTE` | `HIGH` | Route confirmed, please upload legal documents | `RoutePlan` | trang của Flow 2 | UC-33 / RP7 (BACKUP dùng chung hồ sơ `MAIN`) |
+| RP7 với `isFeasible = true` | RC | `ROUTE` | `HIGH` | Route confirmed | `RoutePlan` | `/admin/route-plans/{routePlanId}` | RP7 |
+| RP7 với `isFeasible = true` (PRIMARY) | LM | `ROUTE` | `HIGH` | Route confirmed, ready for driver and escort assignment | `RoutePlan` | `/admin/personnel-assignment/{transportPlanId}` | UC-33 bước 8 |
+| RP7 với `isFeasible = true` (RETURN) | Customer | `ROUTE` | `HIGH` | Please upload the additional documents for the return route | `RoutePlan` | trang của Flow 2 | `EXTRA` vừa mở upload cho Customer |
 | RP7 với `isFeasible = true` (RETURN) | LM | `ROUTE` | `HIGH` | Return route confirmed, please assign vehicles and activate | `RoutePlan` | `/admin/route-plans/{routePlanId}` | Luồng RETURN (mục 12.2 bước 4) |
 | OS1 (gán thuê ngoài) | RC | `ROUTE` | `NORMAL` | Segment outsourced to a transport provider | `RoutePlan` | `/admin/route-plans/{routePlanId}` | UC-42 bước 9 |
 | PS3 (phân công đợt 2) | Driver, Escort | `ROUTE` | `HIGH` | You have been assigned to a route | `RoutePlan` | trang của Flow 4 | UC-36 bước 9 |
 | PS4 (đổi Driver/Escort một chặng) | Driver/Escort mới | `ROUTE` | `HIGH` | You have been assigned to a route | `RoutePlan` | trang của Flow 4 | UC-36 ALT-01 bước 4 |
-| PS4 | Driver/Escort cũ | `ROUTE` | `NORMAL` | You have been removed from a route | `RoutePlan` | trang của Flow 4 | Ngoài UC |
-| RP1 với `routeType = RETURN` | LM | `ROUTE` | `URGENT` | Emergency return request | `RoutePlan` | `/admin/route-plans/{routePlanId}` | Luồng RETURN (mục 12.2 bước 1) |
-| EC1 (RC gửi yêu cầu bật BACKUP) | LM | `ROUTE` | `URGENT` | Route change request | `RoutePlan` | `/admin/route-plans/{routePlanId}` | Ngoài UC (UC-48 chỉ nói LM nhận cảnh báo sự cố UC-57) |
-| EC2 `APPROVE` (BACKUP) | RC | `ROUTE` | `HIGH` | Route change approved | `RoutePlan` | `/admin/route-plans/{routePlanId}` | Ngoài UC (UC-48 bước 5 liệt kê TS; bỏ vì giấy tờ BACKUP đã soạn từ đầu) |
-| EC2 `APPROVE` (RETURN) | TS | `ROUTE` | `URGENT` | Extra dossier ready for the return route | `RoutePlan` | `/admin/route-plans/{routePlanId}` | Luồng RETURN (mục 12.2 bước 2, X8) |
+| PS4 | Driver/Escort cũ | `ROUTE` | `NORMAL` | You have been removed from a route | `RoutePlan` | trang của Flow 4 | Đổi nhân sự đợt 2 |
+| RP8 (đổi xe RoutePlan) | Nhân sự được phân công của TransportPlan và Driver/Escort các chặng bị đổi (trừ người thao tác); khi `ACTIVE` gửi thêm mọi LM đang hoạt động | `ROUTE` | `HIGH` (`CONFIRMED`) / `URGENT` (`ACTIVE`) | Route plan vehicles changed | `RoutePlan` | `/admin/route-plans/{routePlanId}` | RP8 |
+| RP1 với `routeType = RETURN` (do RC tạo) | LM | `ROUTE` | `URGENT` | Emergency return request | `RoutePlan` | `/admin/route-plans/{routePlanId}` | Luồng RETURN (mục 12.2 bước 1) |
+| EC1 (RC gửi yêu cầu bật BACKUP) | LM | `ROUTE` | `URGENT` | Route change request | `RoutePlan` | `/admin/route-plans/{routePlanId}` | UC-48 (kèm `incidentCode` nếu có `incidentReportId`) |
+| EC2 `APPROVE` (BACKUP) | RC | `ROUTE` | `HIGH` | Route change approved | `RoutePlan` | `/admin/route-plans/{routePlanId}` | UC-48 bước 5 |
+| EC2 `APPROVE` (RETURN) | TS | `ROUTE` | `URGENT` | Extra dossier ready for the return route | `RoutePlan` | `/admin/route-plans/{routePlanId}` | Luồng RETURN (mục 12.2 bước 2) |
 | EC2 `APPROVE` (RETURN) | RC | `ROUTE` | `HIGH` | Return route approved, please finalize the route | `RoutePlan` | `/admin/route-plans/{routePlanId}` | Luồng RETURN (mục 12.2 bước 2) |
-| EC2 `APPROVE` (BACKUP) | Customer, Driver | `ROUTE` | `URGENT` | Route changed during transit | `RoutePlan` | trang của Flow 1 / Flow 4 | UC-48 bước 5 |
+| EC2 `APPROVE` (BACKUP) | Customer, Driver và Escort của chặng hiện tại | `ROUTE` | `URGENT` | Route changed during transit | `RoutePlan` | trang của Flow 1 / Flow 4 | UC-48 bước 5 |
 | EC2 `REJECT` (BACKUP, RETURN) | RC | `ROUTE` | `HIGH` | Route change request rejected | `RoutePlan` | `/admin/route-plans/{routePlanId}` | UC-48 ALT-01 bước 3 |
+| EC2 `REJECT` (RETURN) | Driver và Escort của chặng hiện tại | `ROUTE` | `URGENT` | `[MANAGER INSTRUCTION] Hold and follow the instructions` | `RoutePlan` | `/crew/incidents/{incidentReportId}` (nếu có) hoặc `/crew/transports/{transportId}` | UC-48 EXC-01 (nội dung nhúng nguyên văn `note` từ LM) |
 | EC3 | Customer | `ROUTE` | `URGENT` | Return route applied | `RoutePlan` | trang của Flow 1 | Luồng RETURN (mục 12.2 bước 5) |
 | EC3 | RC | `ROUTE` | `HIGH` | Return route activated | `RoutePlan` | `/admin/route-plans/{routePlanId}` | Luồng RETURN (mục 12.2 bước 5) |
 | EC4 | Driver | `ROUTE` | `URGENT` | Return route is ready, start returning | `RoutePlan` | trang của Flow 4 | Luồng RETURN (mục 12.2 bước 6) |
 
-**Provider thuê ngoài không nhận thông báo:** hệ thống không quản lý bên thứ 3 (ngoài phạm vi), nên không gửi gì cho Provider dù UC-36 bước 9 và UC-42 bước 9 có nhắc "xác nhận cho Provider".
-
----
-## ⚠️ Thay đổi ở Flow 2 mà BE Flow 3 cần biết (đọc trước)
-
-Apply Template giờ áp dụng cho **Transport / TransportPlan** do LM đã lập, không áp dụng theo Booking nữa. **D1 vẫn nhận `bookingId`; chỉ D2 đổi sang `transportId`** (DB V9: `ComplianceDossier.transport_id` không còn unique riêng, một `Transport` có tối đa một hồ sơ `MAIN` và một `EXTRA`, unique `(transport_id, dossier_type)`; `TransportPlan.transport_id` trỏ về `Transport`). Body, response và quy tắc khác của D1/D2 giữ nguyên. Đã sửa tương ứng trong `flow2.md`.
-
-| #   | Trước                                           | Sau                                                 | Role |
-| --- | ----------------------------------------------- | --------------------------------------------------- | ---- |
-| D2  | `POST /bookings/{bookingId}/compliance-dossier` | `POST /transports/{transportId}/compliance-dossier` | TS   |
-
-- **Lấy `transportId` ở đâu cho D2:** `GET /bookings/approved` (AB1), `GET /bookings/approved/{bookingId}` (AB2) và `GET /transport-plans/{id}` (TP3) đều trả `transportId`.
-- **D2 (Apply Template, tạo CDos `DRAFT`):** chỉ khi `TransportPlan` của Transport đó `APPROVED` (khách đã đồng ý/cọc) và TS đang gọi là người được LM phân công đợt 1; chưa cọc → `422 DEPOSIT_REQUIRED`, không được phân công → `403 FORBIDDEN`.
-- **D1:** trả `404` khi Transport chưa có CDos. Customer chỉ thấy CDos khi `status ≠ DRAFT` (CDos `DRAFT` ẩn với Customer). D1 trả tổng quan hồ sơ `MAIN`, kèm `dossierType` và `complianceDossiers[]` (tóm tắt cả `MAIN` và `EXTRA`).
-- **D1 không cần `transportId`:** Customer/TS/LM dùng `bookingId` để xem CDos; Flow 3 chỉ cung cấp `transportId` cho D2 và các tác vụ TransportPlan.
-- API Flow 2 khác nhận `bookingId` (ví dụ `bookingId` làm query gợi ý template ở T1, đồng bộ nội bộ D2I) giữ nguyên.
+**Provider thuê ngoài không nhận thông báo:** hệ thống không quản lý bên thứ 3 (ngoài phạm vi), nên không gửi gì cho Provider.
 
 ## Mục lục
 
-- [Field BE tính khi trả response (không lưu DB)](#field-be-tính-khi-trả-response-không-lưu-db--be-đọc-trước)
-- [Sửa logic trùng lịch Driver / Escort / Xe](#sửa-logic-trùng-lịch-driver--escort--xe--be-đọc-trước)
-- [Thông báo mà BE tự ghi trong các API](#thông-báo-mà-be-tự-ghi-trong-các-api-không-có-endpoint--be-đọc-trước)
+- [Field BE tính khi trả response (không lưu DB)](#field-be-tính-khi-trả-response-không-lưu-db)
+- [Quy tắc trùng lịch Driver / Escort / Xe](#quy-tắc-trùng-lịch-driver--escort--xe)
+- [Thông báo mà BE tự ghi trong các API](#thông-báo-mà-be-tự-ghi-trong-các-api-không-có-endpoint)
 - [0. Quy ước chung](#0-quy-ước-chung)
-- [1. ⚠️ Conflict còn mở](#1-️-conflict-còn-mở-cần-team-confirm)
 - [2. Quy tắc nghiệp vụ & state machine](#2-quy-tắc-nghiệp-vụ--state-machine)
 - [3. Object dùng chung](#3-object-dùng-chung)
 - [4. Location & Route master, Map](#4-location--route-master-map)
@@ -237,63 +189,22 @@ Kế thừa `api-contract/flow1.md` và `flow2.md`: Base URL `/api/v1`, ID `uuid
 
 **Actor viết tắt:** `LM` = Logistics Manager, `RC` = Fleet & Route Coordinator, `TS` = Transport Specialist, `DRV` = Driver, `ESC` = Escort, `CUS` = Customer.
 
-**Mã tự sinh (BR-016):** `planCode = TP-YYYYMMDD-XXXX`; `routePlanCode = RP-YYYYMMDD-XXXX` (C21: BR-016 chưa quy định mã RoutePlan, đây là đề xuất); `XXXX` 4 chữ số, unique, retry tối đa 20 lần. Mã do server sinh, client không gửi.
+**Mã tự sinh (BR-016):** `planCode = TP-YYYYMMDD-XXXX`; `routePlanCode = RP-YYYYMMDD-XXXX`; `XXXX` 4 chữ số, unique, retry tối đa 20 lần. Mã do server sinh, client không gửi.
 
-**Bỏ qua trong contract này:** không trả `statusName` (FE tự map nhãn hiển thị); không có API/bảng audit cho TransportPlan, RoutePlan, Vehicle (DB V7 chưa có, xem cuối Mục 1).
-
----
-
-## 1. ⚠️ Conflict còn mở cần team confirm
-
-> **Nguyên tắc:** DB V7 (`dbdiagram/racehorse_transport_physical_erd_final_v7.dbml`) là nguồn chuẩn; contract bám DB và chỉ ghi vào đây những điểm **thật sự không làm được** nếu giữ nguyên DB, hoặc còn chưa thống nhất. Các điểm đã chốt đã được xóa khỏi bảng và áp dụng thẳng vào contract. ID của toàn bộ bảng là `uuid` (cột `bigint` trong file `.dbml` là sót, BE sẽ đổi).
->
-> **Ngoài phạm vi Flow 3:** luồng này chưa có việc Customer đồng ý báo giá và đặt cọc (thuộc Flow 6). Flow 3 chỉ giả định `TransportPlan.status = APPROVED`; khi dev/test thì **mock hoặc seed** giá trị này để đi tiếp các bước sau (tạo RoutePlan, phân công đợt 1). Không có API nào ở Flow 3 đặt giá trị này.
-
-| ID         | Vấn đề                                                                                                                                                                                                                                                                                    | Ảnh hưởng                                                           | Đề xuất (contract đang dùng)                                                                                                                                                                                                         | Xác nhận |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| 🔴 **C05** | **Hai nơi lưu phân công đợt 1.** V7 có `BookingEmployeeAssignment` (giao TS/RC theo Booking, có `status ACTIVE/REVOKED`) và `EmployeeTransportPlan` (UC-34/36, Flow 2 R13). Unique `(booking_id, assignment_role)` không lọc `status = ACTIVE` nên không giữ được lịch sử khi thay người. | PS1, PS5, PS2                                                       | Contract chỉ ghi `EmployeeTransportPlan`. Cần BE chốt bỏ hay dùng `BookingEmployeeAssignment` làm lịch sử (partial unique `WHERE status = 'ACTIVE'`).                                                                                | ☐        |
-| 🟡 **C29** | **Ai chuyển `Transport` sang `READY`.** V7 có `transport_status = CREATED/PLANNING/READY`, UC không nói ai chuyển.                                                                                                                                                                        | TP1, PS3, Flow 2 S3                                                 | `CREATED → PLANNING` khi tạo TransportPlan; `→ READY` do BE tự chuyển khi RoutePlan `PRIMARY` `CONFIRMED`, mọi chặng nội bộ đã có Driver + Escort **và `MAIN` `ComplianceDossier` đạt `APPROVED`**. `IN_TRANSIT/COMPLETED` do Flow 4. | ☐        |
-| ⚪ **C25** | **Đổi trạng thái xe đang `ASSIGNED`.** `ASSIGNED` là giá trị toàn cục nhưng gán xe theo khoảng thời gian; UC-46 chỉ chặn xe đang chạy.                                                                                                                                                    | VH5                                                                 | Chặn cả `ASSIGNED` và `IN_USE` bằng `409 VEHICLE_STATUS_LOCKED`.                                                                                                                                                                     | ☐        |
-| ⚪ **C20** | `TransportProvider.tax_code` chưa unique; `provider_code`, `vehicle_code`, `license_plate` unique cả bản đã xóa mềm (UC chỉ cần unique trên bản chưa xóa); `supported_modes varchar(100)` là chuỗi CSV.                                                                                   | PV3, PV4, VH3, VH4                                                  | Kiểm tra unique trên bản chưa xóa; `supportedModes` là mảng, lưu CSV `"AIR,ROAD"`. Đề xuất partial unique index.                                                                                                                     | ☐        |
-| ⚪ **C21** | RoutePlan chưa có quy ước mã; flow1 ví dụ booking `BK-…` còn BR-016 dùng `REQ-…`; flow1 B9 ví dụ `transportCode` dùng tiền tố `TP-` trùng `TP-` của TransportPlan.                                                                                                                        | RP1, AB1                                                            | Dùng `RP-…`, `REQ-…`, và `TR-…` cho `transportCode`.                                                                                                                                                                                 | ☐        |
-| ⚪ **C22** | UC-35 AC-002 yêu cầu `400` khi sửa plan đang `IN_TRANSIT`.                                                                                                                                                                                                                                | TP4                                                                 | Dùng `409 PLAN_LOCKED` cho nhất quán quy ước mục 0.                                                                                                                                                                                  | ☐        |
-
-### Conflict còn mở: API, use case và FE owner liên quan
-
-Cột FE owner là người làm màn hình liên quan.
-
-| ID | API bị ảnh hưởng | Use case | FE owner (màn hình) | Có chặn code không |
-| -- | ---------------- | -------- | ------------------- | ------------------ |
-| **C05** | PS1, PS5, PS2 | UC-36 (đợt 1) | Uyên (`SCR-F3-015`, `016`) | Không. Contract chỉ ghi `EmployeeTransportPlan` |
-| **C29** | TP1, PS3 | UC-34, UC-36 | Chỉ BE (không có màn hình) | Không. BE tự chuyển `Transport` sang `READY` |
-| **C25** | VH5 | UC-46 | Uyên (`SCR-F3-027`) | Không. Mặc định chặn xe `ASSIGNED`/`IN_USE` bằng `409 VEHICLE_STATUS_LOCKED` |
-| **C20** | PV3, PV4, VH3, VH4 | UC-41, UC-44, UC-45 | Uyên (`SCR-F3-021`, `025`, `026`) | Không. Chỉ là cách BE kiểm tra trùng mã (unique trên bản ghi chưa xóa) |
-| **C21** | RP1, AB1 | UC-33, UC-32 | — | Không. Chỉ là quy ước đặt mã `RP-`, `TR-` |
-| **C22** | TP4 | UC-35 | Dương (`SCR-F3-006`) | Không. FE rẽ nhánh theo `errorCode` nên `409` hay `400` không ảnh hưởng |
-
-### Tài liệu khác cần cập nhật theo DB (không phải conflict của contract)
-
-| Tài liệu                                                 | Nội dung cũ cần sửa                                                                                                                                                |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| UC-34, UC-35, screen `SCR-F3-004/007`                    | UC đã bỏ báo giá, nhưng screen còn biểu mẫu báo giá và `QUOTED_PENDING_DEPOSIT`. Contract không có API báo giá.                                                    |
-| UC-42                                                    | Còn `service_type`; DB chỉ có `transport_provider_id` và `note` trên `RoutePlanRoute`. Contract chỉ dùng `note` (ghi số chuyến bay/AWB vào `note`). |
-| UC-37, UC-38, screen `SCR-F3-013/014`                    | Còn `is_contingency`, `CONTINGENCY`, phạm vi "1 chặng cụ thể". DB chỉ có `RoutePlanRoute.route_type = PRIMARY/BACKUP/RETURN`.                                      |
-| UC-47, `SCR-F3-028/029`, mục #49, menu "Route Approvals" | Đã bỏ: `CONFIRMED` do TS xác nhận thay cho bước Manager duyệt. UC-39 bước 7 còn nhắc "trình LM (UC-47)".                                                           |
-| UC-43/46 và screen xe                                    | DB V8 có đủ 7 giá trị: `AVAILABLE`, `ASSIGNED`, `IN_USE`, `MAINTENANCE`, `INACTIVE`, `SUSPENDED`, `OUT_OF_SERVICE`. Xe sang `OUT_OF_SERVICE` khi LM duyệt chi phí thay xe (Flow 5 CO5) hoặc đưa vào bảo trì.                                                                                       |
-| UC-35/40/46 (audit)                                      | UC yêu cầu ghi audit nhưng DB chưa có bảng audit cho TransportPlan/RoutePlan/Vehicle; contract **không** có API/ghi audit cho các thực thể này (chỉ `updated_at`). |
+**Bỏ qua trong contract này:** không trả `statusName` (FE tự map nhãn hiển thị); không có API/bảng audit cho TransportPlan, RoutePlan, Vehicle (DB V7 chưa có).
 
 ---
 
 ## 2. Quy tắc nghiệp vụ & state machine
 
-### 2.0. Luồng tổng thể (đã chốt)
+### 2.0. Luồng tổng thể
 
 ```text
 Booking APPROVED → sinh Transport
   ↓
 LM tạo TransportPlan                                              [TP1]            → TransportPlan DRAFT
   ↓
-Customer đồng ý và đặt cọc                                        [ngoài Flow 3]   → TransportPlan APPROVED (giả định, xem Mục 1)
+Customer đồng ý và đặt cọc                                        [ngoài Flow 3]   → TransportPlan APPROVED (thuộc Flow 6)
   ↓
 LM phân công đợt 1: TS + RC                                       [PS1]            (chỉ sau khi APPROVED)
   ├─ TS: Apply Dossier Template cho TransportPlan → tạo CDos thật  [Flow 2 D2]      → CDos DRAFT
@@ -317,7 +228,7 @@ Mọi enum dùng **đúng giá trị V7**. Các giá trị chỉ suy ra (chặng
 | Enum                  | Giá trị                                                       | Ghi chú                                                                                                             |
 | --------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `TransportPlanStatus` | `DRAFT, PENDING, APPROVED, IN_PROGRESS, COMPLETED, CANCELLED` | Flow 3 chỉ tạo `DRAFT`. `PENDING → APPROVED` do luồng đặt cọc (ngoài Flow 3)                                        |
-| `RoutePlanStatus`     | `DRAFT, CONFIRMED, ACTIVE, COMPLETED, CANCELLED`              | `CONFIRMED` = TS xác nhận khả thi pháp lý; từ đây mở upload giấy tờ cho Customer và phân công đợt 2                 |
+| `RoutePlanStatus`     | `DRAFT, CONFIRMED, ACTIVE, COMPLETED, CANCELLED, REJECTED_BY_MANAGER` | `CONFIRMED` = TS xác nhận khả thi pháp lý; từ đây mở upload giấy tờ cho Customer và phân công đợt 2. `REJECTED_BY_MANAGER` là trạng thái cuối khi LM từ chối phương án `RETURN` tại EC2 (xử lý như `CANCELLED`: không tính trùng lịch, không tính là RETURN chưa hủy) |
 | `RouteType`           | `PRIMARY, BACKUP, RETURN`                                     | Chỉ lưu ở `RoutePlanRoute.route_type` (cấp chặng). `RoutePlan` **không có** cột loại: suy ra từ các chặng (xem R11) |
 | `TransportMode`       | `ROAD, SEA, AIR`                                              |                                                                                                                     |
 | `VehicleStatus`       | `AVAILABLE, ASSIGNED, IN_USE, MAINTENANCE, INACTIVE`          | Đổi thủ công chỉ `AVAILABLE`, `MAINTENANCE`, `INACTIVE`; `ASSIGNED`, `IN_USE` do hệ thống                           |
@@ -334,19 +245,20 @@ Mọi enum dùng **đúng giá trị V7**. Các giá trị chỉ suy ra (chặng
                                                        CONFIRMED ──(Flow 4 khởi hành)──► ACTIVE ──► COMPLETED
 
    Hủy (UC-40): chỉ từ DRAFT ─► CANCELLED
+   Từ chối RETURN (EC2 REJECT): DRAFT ─► REJECTED_BY_MANAGER (trạng thái cuối)
 ```
 
 `CONFIRMED` = TS xác nhận "xin được hết" (với PRIMARY, kèm chuyển `ComplianceDossier` `MAIN` `DRAFT → IN_PREPARATION`; BACKUP không đụng CDos). Từ `CONFIRMED`: mở upload giấy tờ cho Customer, mở phân công đợt 2 (Driver + Escort), notify LM. **Sau `CONFIRMED` không có API nào sửa chặng, provider hay xe của RoutePlan đó** (đổi khi đang chạy: UC-48, mục 12). Không còn trạng thái chờ Manager duyệt.
 
-Khi RC **tạo mới một RoutePlan `BACKUP`** (RP1), `ComplianceDossier` **không bị đụng**: CDos không bao giờ quay về `DRAFT` (BR-048) và đã bỏ `409 DOSSIER_LOCKED`. BACKUP được chuẩn bị cùng PRIMARY, dùng chung hồ sơ `MAIN` nên **không cần TS thẩm định lại**: RP7 của PRIMARY khả thi xác nhận luôn mọi BACKUP `DRAFT` của cùng TransportPlan (`DRAFT → CONFIRMED`, cùng transaction). RP7 gọi trực tiếp trên BACKUP chỉ còn dùng khi BACKUP được lập sau lúc PRIMARY đã `CONFIRMED`, và cũng không đổi CDos (flow4 X6, X7).
+Khi RC **tạo mới một RoutePlan `BACKUP`** (RP1), `ComplianceDossier` **không bị đụng**: CDos không bao giờ quay về `DRAFT` (BR-048) và đã bỏ `409 DOSSIER_LOCKED`. BACKUP được chuẩn bị cùng PRIMARY, dùng chung hồ sơ `MAIN` nên **không cần TS thẩm định lại**: RP7 của PRIMARY khả thi xác nhận luôn mọi BACKUP `DRAFT` của cùng TransportPlan (`DRAFT → CONFIRMED`, cùng transaction). RP7 gọi trực tiếp trên BACKUP chỉ còn dùng khi BACKUP được lập sau lúc PRIMARY đã `CONFIRMED`, và cũng không đổi CDos.
 
-**RETURN** (giữa đường, `MAIN` đã `APPROVED`) đi theo luồng riêng ở [mục 12.2](#122-return-quay-đầu-khẩn-cấp-uc-48-exc-01): RP1 **không** đổi CDos; LM duyệt ở EC2 thì BE **tạo CDos `EXTRA`** ở `DRAFT` (kế thừa yêu cầu của `MAIN`, `MAIN` giữ `APPROVED`); RP7 (khả thi) đưa `EXTRA` `DRAFT → IN_PREPARATION`, mở upload cho Customer và RoutePlan `→ CONFIRMED`, **không** tự chạy `EXTRA` tới `APPROVED`; `EXTRA` đi đủ vòng đời như `MAIN`; EC3 chỉ kích hoạt `CONFIRMED → ACTIVE` khi `EXTRA` đã `APPROVED` (flow4 X7, X8, X9).
+**RETURN** (giữa đường, `MAIN` đã `APPROVED`) đi theo luồng riêng ở [mục 12.2](#122-return-quay-đầu-khẩn-cấp-uc-48-exc-01): RP1 **không** đổi CDos; LM duyệt ở EC2 thì BE **tạo CDos `EXTRA`** ở `DRAFT` (kế thừa yêu cầu của `MAIN`, `MAIN` giữ `APPROVED`); RP7 (khả thi) đưa `EXTRA` `DRAFT → IN_PREPARATION`, mở upload cho Customer và RoutePlan `→ CONFIRMED`, **không** tự chạy `EXTRA` tới `APPROVED`; `EXTRA` đi đủ vòng đời như `MAIN`; EC3 chỉ kích hoạt `CONFIRMED → ACTIVE` khi `EXTRA` đã `APPROVED`.
 
 ### 2.3. Quy tắc
 
 | #   | Quy tắc                                                                                                                                                                                                                                                                                                                                                                                    |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| R1  | **Phân quyền:** LM: UC-32, 34, 35, 36, 41, 42, 43–46, 48 và UC-37 (backup), EC3. RC: UC-32, 33, 37–40, 43–46, RETURN (RP1), EC1, EC4 và CRUD Location/Route master (LOC3–5, ROT3–5). TS: xem Route Plan + RP7. Server luôn kiểm tra role; RC/TS chỉ truy cập Transport Plan mình được phân công (`EmployeeTransportPlan`), LM xem tất cả.                                                                          |
+| R1  | **Phân quyền:** LM: UC-32, 34, 35, 36, 41, 42, 43–46, 48, UC-37 (backup), RETURN (RP1, RP4) và EC3. RC: UC-32, 33, 37–40, 43–46, RETURN (RP1, RP4), EC1, EC4 và CRUD Location/Route master (LOC3–5, ROT3–5). TS: xem Route Plan + RP7. Server luôn kiểm tra role; RC/TS chỉ truy cập Transport Plan mình được phân công (`EmployeeTransportPlan`), LM xem tất cả. |
 | R2  | **Điều kiện lập plan:** `Booking.status = APPROVED` và đã có `Transport` (R12 flow1). Mỗi Booking chỉ có **1 TransportPlan chưa hủy** (UC-34 EXC-01).                                                                                                                                                                                                                                      |
 | R3  | **Cổng đặt cọc (UC-33):** tạo RoutePlan chỉ khi `TransportPlan.status = APPROVED`. Chưa đạt → `422 DEPOSIT_REQUIRED`.                                                                                                                                                                                                                                                                      |
 | R4  | **Phân công 2 đợt (UC-36):** Đợt 1 (TS + RC) chỉ gán khi `TransportPlan.status = APPROVED`; không gán lúc tạo TransportPlan. Đợt 2 (Driver + Escort theo chặng) chỉ khi RoutePlan **PRIMARY** `CONFIRMED`. Chặng thuê ngoài **không** nhận Driver/Escort.                                                                                                                                  |
@@ -354,15 +266,15 @@ Khi RC **tạo mới một RoutePlan `BACKUP`** (RP1), `ComplianceDossier` **kh�
 | R6  | **BR-033 (ROAD): không còn kiểm khi lập Route Plan (06/11/2026):** RP1/RP4 không còn chặn chặng `ROAD` dài quá 24 giờ hay thiếu khoảng nghỉ 45 phút. Luật nghỉ vẫn được tính khi gợi ý lộ trình thay thế lúc có sự cố.                                                                                                                                          |
 | R7  | **BR-034: không còn kiểm khi lập Route Plan (06/11/2026):** RP1/RP4 không còn bắt điểm dừng ≥ 24 giờ cho hành trình dài hơn 24 giờ và không còn trả `422 REST_RULE_VIOLATION`.                                                                                                                    |
 | R8  | **BCP xuyên biên giới: không còn bắt buộc (06/11/2026):** Booking quốc tế không cần điểm dừng/điểm nối thuộc `location_type ∈ {BORDER_GATE, AIRPORT, SEAPORT}`; BE không còn trả `422 BCP_REQUIRED`. Trạm dừng/BCP vẫn không có bảng riêng: là `Location` nối hai chặng, thời gian dừng suy ra từ `dwellAfterMinutes`.                                                                                                        |
-| R9  | **Vehicle trên chặng:** **chặng `SEA`/`AIR` không nhận xe nội bộ** (đội xe nội bộ chỉ có xe đường bộ nên chặng đó phải thuê ngoài; vi phạm → `422 SEGMENT_REQUIRES_OUTSOURCING`, từ 06/11/2026; thay cho `VEHICLE_MODE_MISMATCH`); xe `AVAILABLE` hoặc `ASSIGNED` nhưng **không chồng lịch** với chặng của **TransportPlan khác** (so khoảng `[plannedDepartureAt, plannedArrivalAt]` trên `RoutePlanRouteVehicle`, giao nhau thật sự: chạm đầu mút không tính). Chặng cùng TransportPlan (mọi RoutePlan) không bao giờ tính trùng, một xe được dùng cho nhiều chặng của plan (BE hiện chưa đúng: xem mục "Sửa logic trùng lịch", V1–V3); đăng kiểm/bảo hiểm chưa hết hạn tại ngày chặng; tổng `capacityHorses` ≥ số ngựa của Booking. Chặng thuê ngoài **không** nhận `vehicleIds`.              |
+| R9  | **Vehicle trên chặng:** **chặng `SEA`/`AIR` không nhận xe nội bộ** (đội xe nội bộ chỉ có xe đường bộ nên chặng đó phải thuê ngoài; vi phạm → `422 SEGMENT_REQUIRES_OUTSOURCING`, thay cho `VEHICLE_MODE_MISMATCH`); xe `AVAILABLE` hoặc `ASSIGNED` nhưng **không chồng lịch** với chặng của **TransportPlan khác** (so khoảng `[plannedDepartureAt, plannedArrivalAt]` trên `RoutePlanRouteVehicle`, giao nhau thật sự: chạm đầu mút không tính). Chặng cùng TransportPlan (mọi RoutePlan) không bao giờ tính trùng, một xe được dùng cho nhiều chặng của plan; đăng kiểm/bảo hiểm chưa hết hạn tại ngày chặng; tổng `capacityHorses` ≥ số ngựa của Booking. Chặng thuê ngoài **không** nhận `vehicleIds`.              |
 | R10 | **Trạng thái xe tự động:** `AVAILABLE → ASSIGNED` khi gán vào chặng thuộc RoutePlan `CONFIRMED`; `ASSIGNED → IN_USE` khi chuyến khởi hành (Flow 4); trả về `AVAILABLE` khi không còn chặng nào chưa hoàn thành. Không có API đổi thủ công sang `ASSIGNED/IN_USE`.                                                                                                                          |
 | R11 | **Loại RoutePlan suy ra từ `RoutePlanRoute.route_type`:** mọi chặng `PRIMARY` ⇒ lộ trình chính; có chặng `BACKUP` ⇒ lộ trình dự phòng; `RETURN` ⇒ phương án quay đầu. Mỗi TransportPlan tối đa **1 PRIMARY chưa hủy**; BACKUP cần đã có PRIMARY chưa hủy. Lý do lập backup/RETURN lưu ở `RoutePlan.route_note`. Một RoutePlan là `BACKUP` khi **có ít nhất một chặng `BACKUP`** (có thể có cả chặng `PRIMARY`); `route_type` đặt **theo từng chặng** (`segments[].routeType`). BACKUP là lộ trình đầy đủ: xem R16. |
 | R12 | **Hủy RoutePlan (UC-40):** chỉ `DRAFT`, có lý do (gửi trong request, ghi vào `route_note`); không đổi trạng thái Booking/TransportPlan; bản ghi giữ lại (`status = CANCELLED`). Sau khi hủy PRIMARY, `hasRoutePlan` về `false`.                                                                                                                                                            |
 | R13 | **Route master tái sử dụng:** chặng gửi `routeId` có sẵn, hoặc `fromLocationId + toLocationId + transportMode` để BE tìm/tạo `Route` (distance/duration lấy từ Map service).                                                                                                                                                                                                               |
 | R14 | **Atomic:** các side effect của một API ghi (đổi status + gán nhân sự/xe + đổi status CDos + `Queue` thông báo) được lưu bằng một lần `SaveChanges`/transaction; `FlushAsync` đẩy SignalR chỉ chạy **sau khi commit thành công**. Chi tiết ở bảng Thông báo đầu file. |
 | R15 | **Server tính toán:** `totalDistanceKm`, `estimatedDurationMinutes`, `dwellAfterMinutes`, các giá trị suy ra đều do server tính, không tin giá trị client gửi (V7 ghi chú 9).                                                                                                                                                                                                              |
-| R16 | **BACKUP là lộ trình hỗn hợp, đầy đủ** (flow4 X13). RoutePlan `BACKUP` có cùng điểm đầu và điểm cuối với primary; các chặng `PRIMARY` trong BACKUP trùng chặng primary (cùng `routeId`), các chặng `BACKUP` là đoạn khác. **Điểm rẽ** = `fromLocation` của chặng `BACKUP` có `sequence_no` nhỏ nhất (`branchSequenceNo`, `branchLocation`). Khi bật BACKUP (EC2), các chặng primary **chưa đi** bị gán `superseded_at`; lộ trình hiệu lực = chặng đã đi của primary + chặng BACKUP từ `branchSequenceNo` trở đi, **không ghép theo đoạn thay thế**. Việc đưa xe quay về điểm rẽ do RC/Driver thực hiện; hệ thống không kiểm vị trí xe (O-F4-33). R5–R8 (liên tục, nghỉ, 24h, BCP) tính trên **chính RoutePlan BACKUP**. Kiểm tra: hai đầu không khớp primary → `422 BACKUP_NOT_ANCHORED`; chặng `PRIMARY` không trùng chặng nào của primary → `422 BACKUP_SEGMENT_MISMATCH`; chuỗi `routeId` trùng hệt primary → `409 IDENTICAL_CONTINGENCY_ROUTE`. Primary và BACKUP của cùng TransportPlan là hai phương án thay thế nhau nên **không kiểm trùng xe/nhân sự giữa chúng** (RP1, RP4, PS3, PS4). |
-| R17 | **RETURN: quay đầu khẩn cấp giữa đường.** RETURN không lập sẵn: RC tạo RoutePlan `RETURN` (RP1) khi `Transport` đang `IN_TRANSIT`, kèm lý do ở `routeNote`. Chặng đầu của RETURN bắt đầu tại vị trí hiện tại (một `Location`, RC có thể tạo bằng LOC3/ROT3), chặng cuối kết thúc tại điểm xuất phát. `MAIN` lúc này `APPROVED` và không bao giờ quay về `DRAFT` (BR-048), nên RETURN đi qua cổng LM và có hồ sơ riêng: LM duyệt (EC2) thì BE tạo CDos `EXTRA` (`DRAFT`); TS xác nhận ở RP7 thì `EXTRA` `DRAFT → IN_PREPARATION`, Customer nộp giấy tờ bổ sung, `EXTRA` đi tiếp như `MAIN` tới `APPROVED`; LM kích hoạt (EC3) khi `EXTRA` đã `APPROVED`; RC báo Driver (EC4). Mỗi Transport tối đa **1 RETURN chưa hủy**. Thứ tự sự cố: primary gặp sự cố → bật backup; backup cũng gặp sự cố → RETURN (không giao hàng nữa). Khi bật RETURN, lộ trình hiệu lực = các chặng đã đi + chặng `RETURN`, các chặng chưa đi bị bỏ. **Driver/Escort giữ nguyên người đang phụ trách chuyến**, không dùng PS3. **Xe:** RETURN thường dùng chính xe đang chở ngựa (`IN_USE`) và lịch chồng với các chặng chưa đi của primary; R9 và `SCHEDULE_CONFLICT` bỏ qua hai trường hợp này khi xe đã gán cho PRIMARY của cùng Transport. |
+| R16 | **BACKUP là lộ trình hỗn hợp, đầy đủ.** RoutePlan `BACKUP` có cùng điểm đầu và điểm cuối với primary; các chặng `PRIMARY` trong BACKUP trùng chặng primary (cùng `routeId`), các chặng `BACKUP` là đoạn khác. **Điểm rẽ** = `fromLocation` của chặng `BACKUP` có `sequence_no` nhỏ nhất (`branchSequenceNo`, `branchLocation`). Khi bật BACKUP (EC2), các chặng primary **chưa đi** bị gán `superseded_at`; lộ trình hiệu lực = chặng đã đi của primary + chặng BACKUP từ `branchSequenceNo` trở đi, **không ghép theo đoạn thay thế**. Việc đưa xe quay về điểm rẽ do RC/Driver thực hiện; hệ thống không kiểm vị trí xe. R5–R8 (liên tục, nghỉ, 24h, BCP) tính trên **chính RoutePlan BACKUP**. Kiểm tra: hai đầu không khớp primary → `422 BACKUP_NOT_ANCHORED`; chặng `PRIMARY` không trùng chặng nào của primary → `422 BACKUP_SEGMENT_MISMATCH`; chuỗi `routeId` trùng hệt primary → `409 IDENTICAL_CONTINGENCY_ROUTE`. Primary và BACKUP của cùng TransportPlan là hai phương án thay thế nhau nên **không kiểm trùng xe/nhân sự giữa chúng** (RP1, RP4, PS3, PS4). |
+| R17 | **RETURN: quay đầu khẩn cấp giữa đường.** RETURN không lập sẵn: RC (hoặc LM khi xử lý khẩn cấp) tạo RoutePlan `RETURN` (RP1) khi `Transport` đang `IN_TRANSIT`, kèm lý do ở `routeNote`. Chặng đầu của RETURN bắt đầu tại vị trí hiện tại (một `Location`, RC có thể tạo bằng LOC3/ROT3), chặng cuối kết thúc tại điểm xuất phát. `MAIN` lúc này `APPROVED` và không bao giờ quay về `DRAFT` (BR-048), nên RETURN đi qua cổng LM và có hồ sơ riêng: LM duyệt (EC2) thì BE tạo CDos `EXTRA` (`DRAFT`); LM từ chối (`REJECT`) thì RoutePlan chuyển `REJECTED_BY_MANAGER` (không giữ chỗ/lịch, gửi LM Note `URGENT` cho Driver và Escort chặng hiện tại); TS xác nhận ở RP7 thì `EXTRA` `DRAFT → IN_PREPARATION`, Customer nộp giấy tờ bổ sung, `EXTRA` đi tiếp như `MAIN` tới `APPROVED`; LM kích hoạt (EC3) khi `EXTRA` đã `APPROVED`; RC báo Driver (EC4). Mỗi Transport tối đa **1 RETURN chưa hủy và chưa bị LM từ chối** (`status ∉ {CANCELLED, REJECTED_BY_MANAGER}`). Thứ tự sự cố: primary gặp sự cố → bật backup; backup cũng gặp sự cố → RETURN (không giao hàng nữa). Khi bật RETURN, lộ trình hiệu lực = các chặng đã đi + chặng `RETURN`, các chặng chưa đi bị bỏ. **Driver/Escort giữ nguyên người đang phụ trách chuyến**, không dùng PS3. **Xe:** RETURN thường dùng chính xe đang chở ngựa (`IN_USE`) và lịch chồng với các chặng chưa đi của primary; R9 và `SCHEDULE_CONFLICT` bỏ qua hai trường hợp này khi xe đã gán cho PRIMARY của cùng Transport. |
 | R18 | **Nước của Driver / Escort / xe (UX, không chặn):** `Employee.country` và `Vehicle.country` là nước họ **đang công tác / đang đóng hiện tại** (ISO-2), không phải quốc tịch. Lý do: nhân sự hoặc xe đang ở Anh mà gán chạy chặng ở Ý thì phải mất công đi về. PS6 và VH1 trả `country` cho từng dòng để RC thấy người/xe có đang ở cùng nước với chặng hay không (chặng so với `fromLocation.country`). **BE không chặn và không có lỗi riêng khi khác nước.** Quyết định thuộc RC: FE hiển thị `country` ở dropdown; nếu RC chọn người/xe khác nước với chặng thì FE hiện popup xác nhận, RC đồng ý thì vẫn gán bình thường qua PS3, PS4, RP1, RP4. `country` = `null` thì FE không so sánh. Query `country` của PS6/VH1 chỉ là bộ lọc tùy chọn, FE không gửi mặc định. |
 
 ---
@@ -461,6 +373,9 @@ Mọi `...Id` là `uuid` (string).
 | `plannedDepartureAt` / `plannedArrivalAt`      | string         | Chặng đầu / chặng cuối                                                                                                                    |
 | `segments`                                     | `Segment[]`    | Theo `sequenceNo`                                                                                                                         |
 | `isPersonnelComplete`                          | boolean        | `true` khi mọi chặng nội bộ đã có Driver và Escort (chặng thuê ngoài không cần)                                                           |
+| `legalReviewRequested`                         | boolean        | `true` khi RoutePlan đã gửi TS thẩm định (`SUBMIT_FOR_LEGAL_REVIEW`), bị xóa khi RP7 trả kết quả                                        |
+| `legalReviewRequestedAt`                       | string \| null | Thời điểm gửi TS thẩm định gần nhất (UTC)                                                                                                 |
+| `submittedForReviewAt`                         | string \| null | Cùng giá trị với `legalReviewRequestedAt` (tương thích ngược)                                                                             |
 | `legalReview`                                  | object \| null | Suy ra từ `ComplianceDossier`, không có bảng riêng: `isFeasible`, `note`, `blockedSegments`, `reviewedBy` (`EmployeeBrief`), `reviewedAt` |
 | `branchSequenceNo`                             | integer \| null | Chỉ BACKUP: `sequenceNo` của chặng `BACKUP` đầu tiên (R16)                                                                  |
 | `branchLocation`                               | `LocationBrief` \| null | Chỉ BACKUP: `fromLocation` của chặng đó = điểm rẽ (R16)                                                              |
@@ -912,7 +827,7 @@ Không có dữ liệu → `200`, `items: []` (FE hiển thị "Hiện chưa có
 
 ### TP1. Tạo Transport Plan
 
-UC-34. Một transaction: tạo `TransportPlan` (`status = DRAFT`), sinh `planCode` (BR-016), đặt `Transport.status = PLANNING` (C29). **Không phân công TS/RC ở bước này**: LM phân công đợt 1 bằng [PS1](#ps1-phân-công-đợt-1-lần-đầu) sau khi `TransportPlan.status = APPROVED`.
+UC-34. Một transaction: tạo `TransportPlan` (`status = DRAFT`), sinh `planCode` (BR-016), đặt `Transport.status = PLANNING`. **Không phân công TS/RC ở bước này**: LM phân công đợt 1 bằng [PS1](#ps1-phân-công-đợt-1-lần-đầu) sau khi `TransportPlan.status = APPROVED`.
 
 `POST /api/v1/bookings/{bookingId}/transport-plans`
 
@@ -1160,13 +1075,13 @@ Chỉ trả bản ghi `is_deleted = false`.
 
 `POST /api/v1/transport-providers`
 
-**Mã nhà cung cấp do BE sinh.** `providerCode` **không phải field của request**: FE không nhập, không gửi. BE tự sinh khi tạo (đề xuất dạng `PRV-yyyyMMdd-0001`, cùng kiểu mã `RT-`, `RP-` BE đang sinh; BE được chọn dạng khác), duy nhất trên bản chưa xóa, trả trong response `201` và các API đọc. FE chỉ hiển thị, không phụ thuộc vào định dạng. Các mã trong ví dụ chỉ để minh họa.
+**Mã nhà cung cấp do BE sinh.** `providerCode` **không phải field của request**: FE không nhập, không gửi. BE tự sinh khi tạo (ví dụ `PRV-yyyyMMdd-0001`), duy nhất trên bản chưa xóa, trả trong response `201` và các API đọc. FE chỉ hiển thị, không phụ thuộc vào định dạng. Các mã trong ví dụ chỉ để minh họa.
 
 | Field                                                              | Type     | Bắt buộc | Mô tả                                   |
 | ------------------------------------------------------------------ | -------- | -------- | --------------------------------------- |
 | `providerName`                                                     | string   | Yes      | ≤ 200                                   |
 | `supportedModes`                                                   | string[] | Yes      | ≥ 1; `ROAD`, `SEA`, `AIR`               |
-| `taxCode`                                                          | string   | Yes      | ≤ 100, duy nhất trên bản chưa xóa (C20) |
+| `taxCode`                                                          | string   | Yes      | ≤ 100, duy nhất trên bản chưa xóa       |
 | `contactName` / `phone` / `email` / `address` / `country` / `note` | string   | No       | `email` đúng định dạng                  |
 
 ```json
@@ -1391,7 +1306,7 @@ Gỡ về nội bộ: body `{ "lastUpdatedAt": "…", "outsourced": false }` →
 | 409  | `LICENSE_PLATE_DUPLICATED` | License plate is already assigned to another vehicle.                                                                       | VH3, VH4      |
 | 409  | `VEHICLE_MODIFIED`         | The vehicle was just modified. Please reload the page                                                                       | VH4, VH5      |
 | 409  | `VEHICLE_IN_USE`           | The transport mode cannot be changed while the vehicle is assigned to unfinished route segments                             | VH4           |
-| 409  | `VEHICLE_STATUS_LOCKED`    | Vehicle is currently assigned/IN_USE on an active trip. Status is managed automatically by the trip execution system. (C25) | VH5           |
+| 409  | `VEHICLE_STATUS_LOCKED`    | Vehicle is currently assigned/IN_USE on an active trip. Status is managed automatically by the trip execution system. | VH5           |
 
 ### VH1. Danh sách phương tiện
 
@@ -1405,7 +1320,7 @@ Chỉ trả `is_deleted = false`.
 | `status`                        | string        | No                | `VehicleStatus` (`AVAILABLE`, `ASSIGNED`, `IN_USE`, `MAINTENANCE`, `INACTIVE`, `SUSPENDED`, `OUT_OF_SERVICE`)                                                                                                              |
 | `vehicleType`                   | string        | No                |                                                                                                                                                                                           |
 | `minCapacity`                   | number        | No                | `capacityHorses ≥` giá trị này (route builder truyền số ngựa của Booking)                                                                                                                 |
-| `availableFrom` / `availableTo` | string (date) | Cả hai hoặc không | Bật chế độ **sẵn sàng theo lịch**: trả xe `AVAILABLE` hoặc `ASSIGNED`, **không chồng lịch** chặng nào của TransportPlan khác trong khoảng này và chưa hết đăng kiểm/bảo hiểm. Khi bật, mỗi item có `isAvailable` |
+| `availableFrom` / `availableTo` | string (date) | Cả hai hoặc không | Bật chế độ **sẵn sàng theo lịch**: trả xe `AVAILABLE`, `ASSIGNED` (hoặc `IN_USE` nếu lịch không chồng khoảng ngày), **không chồng lịch** chặng nào của TransportPlan khác trong khoảng này và chưa hết đăng kiểm/bảo hiểm. Khi bật, mỗi item có `isAvailable` |
 | `transportPlanId`               | uuid          | No                | Chỉ dùng cùng `availableFrom/To`. Màn lập RoutePlan luôn gửi id TransportPlan đang lập: chặng của plan này **không** bị tính là bận, nên xe đã gán cho chặng 1 vẫn hiện ra để gán cho chặng 2 và cho BACKUP/RETURN. Màn quản lý xe (không thuộc plan nào) không gửi |
 | `country`                       | string        | No                | Lọc theo `Vehicle.country` (ISO-2). Màn lập RoutePlan **không gửi mặc định** để RC thấy cả xe ở nước khác (R18); mỗi item luôn trả `country`. Sai định dạng → `400 VALIDATION_ERROR` |
 | `search`                        | string        | No                | `vehicleCode`, `licensePlate`, `vehicleName`                                                                                                                                              |
@@ -1519,7 +1434,7 @@ UC-44.
 
 `POST /api/v1/vehicles`
 
-**Mã xe do BE sinh.** `vehicleCode` **không phải field của request**: FE không nhập, không gửi. BE tự sinh khi tạo (đề xuất dạng `VEH-yyyyMMdd-0001`, cùng kiểu mã `RT-`, `RP-` BE đang sinh; BE được chọn dạng khác), duy nhất trên bản chưa xóa, trả trong response `201` và các API đọc. FE chỉ hiển thị, không phụ thuộc vào định dạng. Các mã trong ví dụ chỉ để minh họa.
+**Mã xe do BE sinh.** `vehicleCode` **không phải field của request**: FE không nhập, không gửi. BE tự sinh khi tạo (ví dụ `VEH-yyyyMMdd-0001`), duy nhất trên bản chưa xóa, trả trong response `201` và các API đọc. FE chỉ hiển thị, không phụ thuộc vào định dạng. Các mã trong ví dụ chỉ để minh họa.
 
 | Field                    | Type          | Bắt buộc     | Mô tả                             |
 | ------------------------ | ------------- | ------------ | --------------------------------- |
@@ -1666,7 +1581,7 @@ UC-45. Gửi đủ các field cho phép sửa. **Không sửa** `vehicleId`, `ve
 
 ### VH5. Đổi trạng thái thủ công
 
-UC-46. ⚠️ C25.
+UC-46.
 
 `PATCH /api/v1/vehicles/{vehicleId}/status`
 
@@ -1708,10 +1623,10 @@ Xe sang trạng thái khác `AVAILABLE` tự động bị ẩn khỏi danh sách
 
 | #   | API                               | Method & Endpoint                                     | Role                              |
 | --- | --------------------------------- | ----------------------------------------------------- | --------------------------------- |
-| RP1 | Tạo Route Plan (chính / dự phòng / quay về) | `POST /transport-plans/{transportPlanId}/route-plans` | RC (PRIMARY, BACKUP, RETURN); LM (BACKUP) |
+| RP1 | Tạo Route Plan (chính / dự phòng / quay về) | `POST /transport-plans/{transportPlanId}/route-plans` | RC (PRIMARY, BACKUP, RETURN); LM (BACKUP, RETURN) |
 | RP2 | Danh sách Route Plan của plan     | `GET /transport-plans/{transportPlanId}/route-plans`  | RC, LM, TS                        |
 | RP3 | Chi tiết Route Plan               | `GET /route-plans/{routePlanId}`                      | RC, LM, TS                        |
-| RP4 | Sửa Route Plan                    | `PUT /route-plans/{routePlanId}`                      | RC (PRIMARY, BACKUP, RETURN); LM (BACKUP) |
+| RP4 | Sửa Route Plan                    | `PUT /route-plans/{routePlanId}`                      | RC (PRIMARY, BACKUP, RETURN); LM (BACKUP, RETURN) |
 | RP5 | Hủy Route Plan                    | `POST /route-plans/{routePlanId}/cancel`              | RC; LM (BACKUP)                   |
 | RP6 | Xuất PDF                          | `GET /route-plans/{routePlanId}/export`               | RC, LM                            |
 
@@ -1751,7 +1666,7 @@ Xe sang trạng thái khác `AVAILABLE` tự động bị ẩn khỏi danh sách
 | Field                             | Type   | Bắt buộc     | Mô tả                                                                                             |
 | --------------------------------- | ------ | ------------ | ------------------------------------------------------------------------------------------------- |
 | `sequenceNo`                      | number | Yes          | Liền từ 1                                                                                         |
-| `routeType`                       | string | No           | `PRIMARY` \| `BACKUP` (RoutePlan `RETURN`: luôn `RETURN`). Bỏ trống: RP1 lấy theo `routeType` của request, RP4 giữ loại của chặng cùng `sequenceNo` (flow4 X13a) |
+| `routeType`                       | string | No           | `PRIMARY` \| `BACKUP` (RoutePlan `RETURN`: luôn `RETURN`). Bỏ trống: RP1 lấy theo `routeType` của request, RP4 giữ loại của chặng cùng `sequenceNo` |
 | `routeId`                         | uuid   | Có điều kiện | Route master có sẵn. **Hoặc** dùng 3 field dưới (R13)                                             |
 | `fromLocationId` / `toLocationId` | uuid   | Có điều kiện | Khi không gửi `routeId`                                                                           |
 | `transportMode`                   | string | Có điều kiện | Khi không gửi `routeId`                                                                           |
@@ -1769,14 +1684,15 @@ UC-33 (PRIMARY), UC-37 (BACKUP) và UC-48 (RETURN, R17). `route_type` đặt the
 
 `POST /api/v1/transport-plans/{transportPlanId}/route-plans`
 
-Điều kiện: Booking `APPROVED`; `TransportPlan.status = APPROVED` (R3). BACKUP yêu cầu đã có PRIMARY chưa hủy và là lộ trình **đầy đủ** cùng điểm đầu/cuối với primary (R16). **Tạo BACKUP không đụng `ComplianceDossier`** (không còn `DOSSIER_LOCKED`); BACKUP được xác nhận cùng PRIMARY ở RP7 (mục 2.2). **RETURN** (R17): chỉ khi `Transport.status = IN_TRANSIT`, đã có PRIMARY, CDos `APPROVED`, chưa có RETURN chưa hủy; **không** đổi CDos và không thông báo TS, chỉ thông báo LM (`URGENT`); `action = SUBMIT_FOR_LEGAL_REVIEW` với RETURN → `400 VALIDATION_ERROR`.
+Điều kiện: Booking `APPROVED`; `TransportPlan.status = APPROVED` (R3). BACKUP yêu cầu đã có PRIMARY chưa hủy và là lộ trình **đầy đủ** cùng điểm đầu/cuối với primary (R16). **Tạo BACKUP không đụng `ComplianceDossier`** (không còn `DOSSIER_LOCKED`); BACKUP được xác nhận cùng PRIMARY ở RP7 (mục 2.2). **RETURN** (R17): RC hoặc LM đều được tạo khi `Transport.status = IN_TRANSIT`, đã có PRIMARY, CDos `APPROVED`, chưa có RETURN ở trạng thái khác `CANCELLED`/`REJECTED_BY_MANAGER`; **không** đổi CDos và không thông báo TS; khi RC tạo thì thông báo LM (`URGENT`); `action = SUBMIT_FOR_LEGAL_REVIEW` với RETURN → `400 VALIDATION_ERROR`.
 
-| Field       | Type   | Bắt buộc               | Mô tả                                                                                                           |
-| ----------- | ------ | ---------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `routeType` | string | Yes                    | `PRIMARY` \| `BACKUP` \| `RETURN`                                                                              |
-| `segments`  | array  | Yes                    | ≥ 1 chặng, [9.1](#91-cấu-trúc-segments-khi-tạosửa)                                                              |
-| `routeNote` | string | Khi `BACKUP`, `RETURN` | Ghi chú; với BACKUP là lý do lập dự phòng, với RETURN là lý do quay đầu khẩn cấp (≥ 10 ký tự)                    |
-| `action`    | string | Yes                    | `SAVE_DRAFT` (→ `DRAFT`, không báo TS) \| `SUBMIT_FOR_LEGAL_REVIEW` (vẫn `DRAFT`, notify TS). RETURN chỉ dùng `SAVE_DRAFT` |
+| Field              | Type   | Bắt buộc               | Mô tả                                                                                                           |
+| ------------------ | ------ | ---------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `routeType`        | string | Yes                    | `PRIMARY` \| `BACKUP` \| `RETURN`                                                                              |
+| `segments`         | array  | Yes                    | ≥ 1 chặng, [9.1](#91-cấu-trúc-segments-khi-tạosửa)                                                              |
+| `routeNote`        | string | Khi `BACKUP`, `RETURN` | Ghi chú; với BACKUP là lý do lập dự phòng, với RETURN là lý do quay đầu khẩn cấp (≥ 10 ký tự)                    |
+| `incidentReportId` | uuid   | No (chỉ `RETURN`)      | Sự cố gắn với yêu cầu RETURN. Có thì BE kiểm cùng Transport và còn `REPORTED`/`PENDING` (`422 INVALID_INCIDENT_STATUS`), rồi chuyển `REPORTED → PENDING` |
+| `action`           | string | Yes                    | `SAVE_DRAFT` (→ `DRAFT`, không báo TS) \| `SUBMIT_FOR_LEGAL_REVIEW` (vẫn `DRAFT`, notify TS). RETURN chỉ dùng `SAVE_DRAFT` |
 
 ```json
 {
@@ -2025,9 +1941,9 @@ UC-33 (PRIMARY), UC-37 (BACKUP) và UC-48 (RETURN, R17). `route_type` đặt the
 }
 ```
 
-Response `201` cùng cấu trúc, `routeType: "BACKUP"`, `status: "DRAFT"`, `branchSequenceNo` và `branchLocation` (điểm rẽ). Ví dụ request BACKUP hỗn hợp (chặng `PRIMARY` + chặng `BACKUP`): xem `flow4.md` X13a. Khi `SUBMIT_FOR_LEGAL_REVIEW` hệ thống notify TS (UC-37 bước 7, AC-002).
+Response `201` cùng cấu trúc, `routeType: "BACKUP"`, `status: "DRAFT"`, `branchSequenceNo` và `branchLocation` (điểm rẽ). Với BACKUP hỗn hợp, `segments[]` gồm các chặng `PRIMARY` giữ nguyên từ lộ trình chính và các chặng `BACKUP` ở đoạn thay thế. Khi `SUBMIT_FOR_LEGAL_REVIEW` hệ thống notify TS (UC-37 bước 7, AC-002).
 
-**Return (UC-48 EXC-01, R17).** Cùng cấu trúc request với `"routeType": "RETURN"` và `"action": "SAVE_DRAFT"`; `routeNote` là lý do. Response `201` cùng cấu trúc, `routeType: "RETURN"`, `status: "DRAFT"`. Đây chính là yêu cầu gửi LM; LM duyệt ở [EC2](#12-thay-đổi-lộ-trình-khẩn-cấp-uc-48).
+**Return (UC-48 EXC-01, R17).** Cùng cấu trúc request với `"routeType": "RETURN"` và `"action": "SAVE_DRAFT"`; `routeNote` là lý do (có thể gửi thêm `incidentReportId`). Response `201` cùng cấu trúc, `routeType: "RETURN"`, `status: "DRAFT"`. Đây chính là yêu cầu gửi LM; LM duyệt ở [EC2](#12-thay-đổi-lộ-trình-khẩn-cấp-uc-48).
 
 ### RP2. Danh sách Route Plan của Transport Plan
 
@@ -2039,7 +1955,7 @@ UC-38 (chuyển tab tuyến chính / dự phòng), UC-37 (danh sách dự phòng
 | ------------------ | ------- | -------- | -------------------------------------------------------------------------------------------- |
 | `routeType`        | string  | No       | `PRIMARY` \| `BACKUP` \| `RETURN` (suy ra từ `route_type` các chặng, R11); bỏ trống = tất cả |
 | `status`           | string  | No       | `RoutePlanStatus`                                                                            |
-| `includeCancelled` | boolean | No       | Mặc định `false`                                                                             |
+| `includeCancelled` | boolean | No       | Mặc định `false` (ẩn cả `CANCELLED` và `REJECTED_BY_MANAGER`; `true` để hiện lại)          |
 
 **`200 OK`** — không phân trang (một plan chỉ có vài phương án).
 
@@ -2113,6 +2029,9 @@ UC-38. Dữ liệu cho bản đồ + timeline (SCR-F3-009, SCR-F3-032).
     "plannedArrivalAt": "2026-10-27T19:30:00Z",
     "segments": ["…cùng cấu trúc Segment như RP1…"],
     "isPersonnelComplete": false,
+    "legalReviewRequested": false,
+    "legalReviewRequestedAt": null,
+    "submittedForReviewAt": null,
     "legalReview": {
       "isFeasible": true,
       "note": "All required permits are obtainable",
@@ -2340,7 +2259,9 @@ BE luôn tự động thay xe cũ bằng xe mới ở **mọi chặng chưa đ�
 | 404 | `VEHICLE_NOT_FOUND` | Xe mới không tồn tại |
 | 409 | `ROUTE_PLAN_MODIFIED` | Route Plan đã bị thay đổi trước đó (chống ghi đè) |
 | 409 | `INVALID_ROUTE_PLAN_STATUS` | Route Plan không ở `CONFIRMED` hoặc `ACTIVE` |
+| 409 | `INVALID_ROUTE_PLAN_TYPE` | Khi `CONFIRMED`: không phải `PRIMARY` |
 | 409 | `INVALID_INCIDENT_STATUS` | Sự cố không ở `REPORTED` hoặc `PENDING` |
+| 409 | `SEGMENT_TIMES_MISSING` | Chặng thiếu giờ khởi hành hoặc đến dự kiến |
 | 409 | `VEHICLE_SCHEDULE_CONFLICT` | Xe mới bị trùng lịch với chuyến khác |
 | 422 | `INCIDENT_REQUIRED` | Giữa chuyến thiếu `incidentReportId` |
 | 422 | `VEHICLE_NOT_IN_INCIDENT` | Xe bị thay không thuộc sự cố đã báo |
@@ -2350,10 +2271,15 @@ BE luôn tự động thay xe cũ bằng xe mới ở **mọi chặng chưa đ�
 | 422 | `SEGMENT_NOT_IN_ITINERARY` | Chặng đã bị thay thế hoặc trước điểm rẽ của BACKUP |
 | 422 | `OUTSOURCED_SEGMENT` | Chặng thuê ngoài không đổi xe nội bộ |
 | 422 | `AMBIGUOUS_REPLACEMENT` | Cùng một xe được thay bằng các xe khác nhau ở nhiều chặng mà còn chặng tự đổi chưa liệt kê |
-| 422 | `VEHICLE_UNAVAILABLE` | Xe mới đang bận ở chuyến khác hoặc đang nằm trong sự cố báo hỏng |
+| 422 | `VEHICLE_UNAVAILABLE` | Xe mới đang bận ở chuyến khác hoặc đang nằm trong sự cố `REPORTED`/`PENDING` có `vehicleOperable = false` |
 | 422 | `SEGMENT_REQUIRES_OUTSOURCING` | Chặng `SEA`/`AIR` không nhận xe nội bộ, phải thuê ngoài |
 | 422 | `VEHICLE_CAPACITY_EXCEEDED` | Sức chứa của xe không đủ số ngựa |
 | 422 | `VEHICLE_DOCUMENT_EXPIRED` | Đăng kiểm hoặc bảo hiểm xe đã hết hạn |
+
+**Hành vi cập nhật trạng thái xe, audit & thông báo (RP8):**
+- **Xe mới:** `AVAILABLE → ASSIGNED`; nếu gán vào chặng đang chạy (`IN_TRANSIT`) thì lên `IN_USE` (`ASSIGNED` cũng lên `IN_USE`).
+- **Xe cũ bị gỡ** (khi không còn chặng chưa đến thuộc Route Plan `CONFIRMED`/`ACTIVE` nào giữ nó): `ASSIGNED → AVAILABLE` (`releasedVehicleIds`); giữa chuyến `IN_USE → MAINTENANCE` (`maintenanceVehicleIds`) nếu `VehicleIncidentDetail` có `repairRequired`, `towingRequired` hoặc `vehicleOperable = false`, ngược lại về `AVAILABLE`.
+- **Audit & Thông báo:** ghi `CatalogAuditLog` (`ROUTE_PLAN_VEHICLES_CHANGED`: `beforeData.segments`, `afterData` kèm `incidentReportId` và danh sách `segments`) và gửi thông báo `ROUTE` ("Route plan vehicles changed", xem bảng Thông báo đầu file). Gặp lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP` khi hoàn tất biên bản `PICKUP` thì RC dùng API này để đổi xe.
 
 ---
 
@@ -2408,7 +2334,7 @@ UC-33 bước 7 và ALT-01; UC-39 bước 7. Chỉ khi `DRAFT`. Atomic (R14). Á
 }
 ```
 
-**`isFeasible = true`** — trong cùng transaction, theo loại RoutePlan (flow4 X7): **PRIMARY:** `ComplianceDossier` `MAIN` `DRAFT → IN_PREPARATION` (**CDos phải tồn tại ở `DRAFT`**, chưa có → `409 DOSSIER_NOT_INITIALIZED`: TS cần Apply Template trước), RoutePlan `DRAFT → CONFIRMED`, **mọi RoutePlan `BACKUP` đang `DRAFT` của cùng TransportPlan cũng `DRAFT → CONFIRMED`** (không đụng CDos, không thẩm định riêng), mở upload cho Customer, mở phân công đợt 2 (PS3), gán xe `ASSIGNED` (R10), ghi `AuditDossier`, notify Customer ("Lộ trình di chuyển đã được xác nhận. Vui lòng tải lên các giấy tờ pháp lý theo yêu cầu."), RC và LM. **BACKUP** (gọi trực tiếp, khi BACKUP được lập sau lúc PRIMARY đã `CONFIRMED`): chỉ `DRAFT → CONFIRMED`, không đổi CDos, không mở upload, không mở phân công đợt 2. Response thêm `complianceDossier` (`{ complianceDossierId, dossierCode, dossierType, status }`; `null` với BACKUP) và `confirmedBackupRoutePlanIds` (mảng, luôn `[]` với BACKUP và RETURN).
+**`isFeasible = true`** — trong cùng transaction, theo loại RoutePlan: **PRIMARY:** `ComplianceDossier` `MAIN` `DRAFT → IN_PREPARATION` (**CDos phải tồn tại ở `DRAFT`**, chưa có → `409 DOSSIER_NOT_INITIALIZED`: TS cần Apply Template trước), RoutePlan `DRAFT → CONFIRMED`, **mọi RoutePlan `BACKUP` đang `DRAFT` của cùng TransportPlan cũng `DRAFT → CONFIRMED`** (không đụng CDos, không thẩm định riêng), mở upload cho Customer, mở phân công đợt 2 (PS3), gán xe `ASSIGNED` (R10), ghi `AuditDossier`, notify Customer ("Lộ trình di chuyển đã được xác nhận. Vui lòng tải lên các giấy tờ pháp lý theo yêu cầu."), RC và LM. **BACKUP** (gọi trực tiếp, khi BACKUP được lập sau lúc PRIMARY đã `CONFIRMED`): chỉ `DRAFT → CONFIRMED`, không đổi CDos, không mở upload, không mở phân công đợt 2. Response thêm `complianceDossier` (`{ complianceDossierId, dossierCode, dossierType, status }`; `null` với BACKUP) và `confirmedBackupRoutePlanIds` (mảng, luôn `[]` với BACKUP và RETURN).
 
 **`200 OK`**
 
@@ -2482,15 +2408,13 @@ Phân công 2 đợt. Quy tắc dưới đây dựa trên UC-34/36, `EmployeeTra
 | Khi nào phân công đợt 1 | Sau khi khách đã đồng ý/cọc: `TransportPlan.status = APPROVED` (UC-36 precondition). Chưa đạt → `422 DEPOSIT_REQUIRED`. LM chọn 1 TS + 1 RC. Đợt 1 không phải lúc tạo TransportPlan (TP1 không còn nhận TS/RC).                                                                                                                                              |
 | Ai thấy gì sau đợt 1    | TS và RC được thông báo và thấy booking/plan trong AB1/AB2 (UC-32); trước khi được phân công họ không thấy.                                                                                                                                                                                                                                                  |
 | Kích hoạt đợt 2         | **Tự động, không có API riêng**: khi RoutePlan PRIMARY `CONFIRMED` (TS thẩm định RP7, CDos `IN_PREPARATION`) thì `phase2.enabled = true` trong PS2.                                                                                                                                                                                                          |
-| Đổi đợt 1               | Được, **chỉ khi chưa mở đợt 2** (`phase2.enabled = false`). Đã mở đợt 2 → `409 PHASE1_LOCKED` (khóa đợt 1). UC-36 chỉ nêu ALT-01 cho Driver; việc khóa đợt 1 theo yêu cầu nghiệp vụ, UC chưa viết.                                                                                                                                                           |
+| Đổi đợt 1               | Được, **chỉ khi chưa mở đợt 2** (`phase2.enabled = false`). Đã mở đợt 2 → `409 PHASE1_LOCKED` (khóa đợt 1). |
 | Đổi đợt 2               | Được trước khi khởi hành, **theo từng chặng** (PS4), bắt buộc `reason` (UC-36 ALT-01). Chặng đã `IN_PROGRESS/COMPLETED` → `409 SEGMENT_LOCKED`; plan đã `IN_PROGRESS/COMPLETED/CANCELLED` → `409 PLAN_LOCKED`.                                                                                                                                               |
-| Trùng lịch              | Đợt 2 (PS3/PS4): `409 SCHEDULE_CONFLICT` **chỉ khi** Driver/Escort đã có chặng thuộc **TransportPlan khác** (booking khác) mà RoutePlan `CONFIRMED`/`ACTIVE` và khoảng thời gian **giao nhau thật sự** (`other.planned_departure_at < new.planned_arrival_at` và `other.planned_arrival_at > new.planned_departure_at`; chạm đầu mút, ví dụ chặng này đến đúng lúc chặng kia đi, không tính; UC-36 EXC-02 nêu Driver, áp dụng cả Escort). Chặng thuộc **cùng TransportPlan** (mọi RoutePlan: PRIMARY, BACKUP, RETURN) **không bao giờ** tính là trùng: cùng một Driver/Escort được gán cho nhiều chặng, kể cả toàn bộ chặng nội bộ của một TransportPlan; các chặng trong một RoutePlan tuần tự nhau nên tự không giao nhau (R5). Đợt 1 (TS/RC): không kiểm tra lịch; PS6 trả mọi nhân viên đang hoạt động đúng role. PS6 đã lọc sẵn Driver/Escort rảnh, lúc lưu BE kiểm tra lại. BE hiện chưa đúng: xem mục "Sửa logic trùng lịch", D1–D6. |
+| Trùng lịch              | Đợt 2 (PS3/PS4): `409 SCHEDULE_CONFLICT` **chỉ khi** Driver/Escort đã có chặng thuộc **TransportPlan khác** (booking khác) mà RoutePlan `CONFIRMED`/`ACTIVE` và khoảng thời gian **giao nhau thật sự** (`other.planned_departure_at < new.planned_arrival_at` và `other.planned_arrival_at > new.planned_departure_at`; chạm đầu mút, ví dụ chặng này đến đúng lúc chặng kia đi, không tính; UC-36 EXC-02 nêu Driver, áp dụng cả Escort). Chặng thuộc **cùng TransportPlan** (mọi RoutePlan: PRIMARY, BACKUP, RETURN) **không bao giờ** tính là trùng: cùng một Driver/Escort được gán cho nhiều chặng, kể cả toàn bộ chặng nội bộ của một TransportPlan; các chặng trong một RoutePlan tuần tự nhau nên tự không giao nhau (R5). Đợt 1 (TS/RC): không kiểm tra lịch; PS6 trả mọi nhân viên đang hoạt động đúng role. PS6 đã lọc sẵn Driver/Escort rảnh, lúc lưu BE kiểm tra lại. |
 | Nước đang công tác      | Mỗi Driver/Escort trả `country` ở PS6. Khác nước với chặng **không** bị `409`: chỉ FE cảnh báo và RC tự quyết định (R18). |
 | Chặng thuê ngoài        | Không gán Driver/Escort (`transport_provider_id` có giá trị) → `422 OUTSOURCED_SEGMENT`.                                                                                                                                                                                                                                                                     |
 | Lưu ở đâu               | `EmployeeTransportPlan` `(employee_id, transport_plan_id)` (mỗi nhân viên 1 dòng/plan, `responsibility` = giá trị `employee_role`, `is_primary = true` cho TS/RC) và `RoutePlanRoute.driver_employee_id` / `escort_employee_id`.                                                                                                                             |
 | Employee role           | Dùng đúng `employee_role` của DB: `LOGISTICS_MANAGER`, `TRANSPORT_SPECIALIST`, `FLEET_ROUTE_COORDINATOR`, `DRIVER`, `ESCORT`.                                                                                                                                                                                                                                |
-
-> ⚠️ C05.
 
 **Lỗi dùng chung:**
 
@@ -2642,7 +2566,7 @@ UC-36 luồng đợt 1. LM mở Transport Plan Detail → tab Personnel → Phâ
 
 ### PS5. Đổi nhân sự đợt 1
 
-Thay TS và/hoặc RC. Chỉ khi đã có phân công đợt 1 (chưa có → `409 PHASE1_NOT_ASSIGNED`) và **đợt 2 chưa mở** (`phase2.enabled = false`; đã mở → `409 PHASE1_LOCKED`). Bản ghi cũ bị thay (xem C05); notify cả người cũ và người mới. Trường bỏ trống = giữ nguyên.
+Thay TS và/hoặc RC. Chỉ khi đã có phân công đợt 1 (chưa có → `409 PHASE1_NOT_ASSIGNED`) và **đợt 2 chưa mở** (`phase2.enabled = false`; đã mở → `409 PHASE1_LOCKED`). Bản ghi cũ bị thay; notify cả người cũ và người mới. Trường bỏ trống = giữ nguyên.
 
 `PUT /api/v1/transport-plans/{transportPlanId}/assignments/phase-1`
 
@@ -2861,14 +2785,14 @@ Có hai phương án, chuẩn bị ở hai thời điểm khác nhau:
 ### 12.1. BACKUP
 
 1. Trước khi khởi hành: RC lập RoutePlan `BACKUP` (RP1); RP7 của PRIMARY xác nhận luôn BACKUP. Khi primary gặp sự cố, RC gửi yêu cầu bật backup (EC1); LM nhận thông báo `URGENT`.
-2. LM quyết định (EC2): duyệt thì backup `CONFIRMED → ACTIVE`, thông báo RC, Customer, Driver; từ chối thì RC được thông báo để lập phương án khác.
+2. LM quyết định (EC2 — hoặc LM chủ động gọi thẳng EC2 trên `BACKUP` `CONFIRMED` mà không cần EC1 trước): duyệt thì backup `CONFIRMED → ACTIVE`, thông báo RC, Customer, Driver và Escort của chặng hiện tại; từ chối thì RC được thông báo để lập phương án khác (`BACKUP` vẫn `CONFIRMED`).
 
 ### 12.2. RETURN (quay đầu khẩn cấp, UC-48 EXC-01)
 
 RETURN xảy ra giữa đường nên không thể chuẩn bị sẵn. Hồ sơ `MAIN` lúc này đã `APPROVED` nên bị khóa (Flow 2, UC-19) và không bao giờ quay về `DRAFT` (BR-048); luồng dưới đây tạo hồ sơ `EXTRA` riêng.
 
-1. **RC gửi yêu cầu = tạo RoutePlan RETURN** bằng RP1 (`routeType = RETURN`, `routeNote` là lý do, ≥ 10 ký tự, `action = SAVE_DRAFT`). Điều kiện: `Transport.status = IN_TRANSIT`, đã có PRIMARY, CDos `APPROVED`, chưa có RETURN nào chưa hủy. RoutePlan ở `DRAFT`; CDos **chưa đổi**. Thông báo LM (`URGENT`). TS chưa được báo ở bước này.
-2. **LM quyết định (EC2).** `APPROVE`: BE tạo hồ sơ `EXTRA` ở `DRAFT` (kế thừa yêu cầu của `MAIN`, ghi `AuditDossier`; `MAIN` giữ `APPROVED`), thông báo TS (để bổ sung yêu cầu) và RC. `REJECT`: RoutePlan RETURN `DRAFT → CANCELLED`, lý do (`note`) ghi vào `route_note`, thông báo RC; RC có thể gửi yêu cầu RETURN mới.
+1. **Tạo RoutePlan RETURN** bằng RP1 (`routeType = RETURN`, `routeNote` là lý do ≥ 10 ký tự, `action = SAVE_DRAFT`, tùy chọn `incidentReportId`; RC hoặc LM đều được tạo). Điều kiện: `Transport.status = IN_TRANSIT`, đã có PRIMARY, CDos `APPROVED`, chưa có RETURN ở trạng thái khác `CANCELLED`/`REJECTED_BY_MANAGER`. RoutePlan ở `DRAFT`; CDos **chưa đổi**. Nếu RC tạo thì thông báo LM (`URGENT`). TS chưa được báo ở bước này.
+2. **LM quyết định (EC2).** `APPROVE`: BE tạo hồ sơ `EXTRA` ở `DRAFT` (kế thừa yêu cầu của `MAIN`, ghi `AuditDossier`; `MAIN` giữ `APPROVED`), thông báo TS (để bổ sung yêu cầu) và RC. `REJECT`: RoutePlan RETURN `DRAFT → REJECTED_BY_MANAGER` (trạng thái cuối, không còn giữ lịch/chỗ), `note` (LM Note, ≥ 10 ký tự) ghi vào `route_note`, thông báo RC (`HIGH`) và gửi thông báo khẩn cấp (`ROUTE`, `URGENT`) nhúng nguyên văn `note` cho **Driver và Escort của chặng hiện tại** yêu cầu tạm dừng và làm theo chỉ dẫn (không tạo bản ghi hold có đồng hồ đếm ngược); RC hoặc LM có thể tạo RETURN mới sau đó.
 3. **RC và TS soạn song song.** RC chỉnh lộ trình RETURN nếu cần (RP4, `SUBMIT_FOR_LEGAL_REVIEW` để báo TS). TS làm việc trên hồ sơ `EXTRA` (Flow 2): thêm/sửa/miễn yêu cầu; không thao tác trên `MAIN`. Customer chưa thấy `EXTRA` khi còn `DRAFT`.
 4. **TS xác nhận (RP7, `isFeasible = true`).** Cùng transaction: `EXTRA` `DRAFT → IN_PREPARATION` (dừng ở đây), RoutePlan RETURN `DRAFT → CONFIRMED`. Mở upload cho Customer (giấy tờ bổ sung của `EXTRA`), không mở phân công đợt 2. Thông báo Customer, LM và RC. `EXTRA` đi tiếp vòng đời như `MAIN` (Customer nộp, TS thẩm định, nộp cơ quan, duyệt).
 5. **LM kích hoạt (EC3).** Chỉ khi `EXTRA` đã `APPROVED` (không thì `422 RETURN_DOSSIER_NOT_APPROVED`). Gán thêm xe/provider cho các chặng RETURN (nếu cần), RoutePlan `CONFIRMED → ACTIVE`, thông báo Customer đã áp dụng lộ trình RETURN và RC.
@@ -2895,10 +2819,11 @@ Từ lúc RC tạo yêu cầu đến khi LM kích hoạt, `Transport` vẫn `IN_
 | 409  | `EXTRA_DOSSIER_ALREADY_EXISTS` | An extra compliance dossier already exists for this transport               | EC2           |
 | 422  | `RETURN_DOSSIER_NOT_APPROVED` | The extra compliance dossier must be approved before the return route can be activated | EC3 |
 | 422  | `APPROVAL_NOT_REQUIRED`     | The change is below the approval threshold (BR-036)                            | EC1           |
+| 422  | `INVALID_INCIDENT_STATUS`   | Sự cố không cùng Transport hoặc không ở `REPORTED`/`PENDING`                  | EC1, EC2      |
 
 ### EC1. RC gửi yêu cầu bật BACKUP
 
-Chỉ cho phương án **BACKUP đã `CONFIRMED`**. Không ghi bảng mới: tạo `Notification` (`ROUTE`, `URGENT`, `reference_type = RoutePlan`, `reference_id = routePlanId`) gửi LM. `422 APPROVAL_NOT_REQUIRED` khi dưới ngưỡng BR-036 (không đổi BCP, không thêm trạm nghỉ 24h, lệch < 50 km, trễ < 1 giờ).
+Chỉ cho phương án **BACKUP đã `CONFIRMED`**. Không ghi bảng mới: tạo `Notification` (`ROUTE`, `URGENT`, `reference_type = RoutePlan`, `reference_id = routePlanId`) gửi LM (kèm `incidentCode` trong nội dung nếu có `incidentReportId`). `422 APPROVAL_NOT_REQUIRED` khi dưới ngưỡng BR-036 (không đổi BCP, không thêm trạm nghỉ 24h, lệch < 50 km, trễ < 1 giờ).
 
 `POST /api/v1/route-plans/{routePlanId}/change-request`
 
@@ -2907,6 +2832,7 @@ Chỉ cho phương án **BACKUP đã `CONFIRMED`**. Không ghi bảng mới: t�
 | `reason`                | string | Yes      | Lý do đổi lộ trình, ≥ 10 ký tự              |
 | `newEstimatedArrivalAt` | string | Yes      | ETA mới                                     |
 | `estimatedExtraCost`    | number | No       | Chi phí phát sinh ước tính, **số nguyên VND `≥ 0`** (chỉ vào thông báo). Có phần thập phân (kể cả `1000.0`) → `400 VALIDATION_ERROR` — `Amount must be a whole number of VND` |
+| `incidentReportId`      | uuid   | No       | Sự cố gắn với yêu cầu đổi lộ trình. Có thì BE kiểm cùng Transport và còn `REPORTED`/`PENDING` (`422 INVALID_INCIDENT_STATUS`), rồi chuyển `REPORTED → PENDING` |
 | `note`                  | string | No       |                                             |
 
 ```json
@@ -2914,6 +2840,7 @@ Chỉ cho phương án **BACKUP đã `CONFIRMED`**. Không ghi bảng mới: t�
   "reason": "Snow closed the primary road section near Calais",
   "newEstimatedArrivalAt": "2026-10-28T10:00:00Z",
   "estimatedExtraCost": 30000000,
+  "incidentReportId": "uuid",
   "note": "Driver informed by phone"
 }
 ```
@@ -2938,23 +2865,25 @@ Chỉ cho phương án **BACKUP đã `CONFIRMED`**. Không ghi bảng mới: t�
 
 `POST /api/v1/route-plans/{routePlanId}/change-decision`
 
-| Field           | Type   | Bắt buộc        | Mô tả                                              |
-| --------------- | ------ | --------------- | -------------------------------------------------- |
-| `lastUpdatedAt` | string | Yes             | `updatedAt` của RoutePlan                          |
-| `decision`      | string | Yes             | `APPROVE` \| `REJECT`                              |
-| `note`          | string | Khi `REJECT`    | ≥ 10 ký tự; với RETURN ghi vào `route_note`        |
+| Field              | Type   | Bắt buộc        | Mô tả                                              |
+| ------------------ | ------ | --------------- | -------------------------------------------------- |
+| `lastUpdatedAt`    | string | Yes             | `updatedAt` của RoutePlan                          |
+| `decision`         | string | Yes             | `APPROVE` \| `REJECT`                              |
+| `incidentReportId` | uuid   | No              | Sự cố liên quan (cùng Transport, `REPORTED`/`PENDING`; chuyển `REPORTED → PENDING`) |
+| `note`             | string | Khi `REJECT`    | ≥ 10 ký tự; với `RETURN` là **LM Note** ghi vào `route_note` và gửi nguyên văn cho tổ lái |
 
-Rẽ nhánh theo loại RoutePlan:
+LM có thể gọi thẳng EC2 với `BACKUP` `CONFIRMED` mà **không cần** RC gọi EC1 trước. Rẽ nhánh theo loại RoutePlan:
 
 | Loại     | Điều kiện                                         | `APPROVE`                                         | `REJECT`                           |
 | -------- | ------------------------------------------------- | ------------------------------------------------- | ---------------------------------- |
-| `BACKUP` | `CONFIRMED`                                       | `CONFIRMED → ACTIVE`; các chặng primary **chưa đi** gán `superseded_at`; notify RC, Customer, Driver | notify RC                          |
-| `RETURN` | `DRAFT`, Transport `IN_TRANSIT`, `MAIN` `APPROVED` | **Tạo CDos `EXTRA`** (`DRAFT`, kế thừa yêu cầu của `MAIN`); `MAIN` giữ `APPROVED`; RoutePlan vẫn `DRAFT`; notify TS, RC | RoutePlan `→ CANCELLED`; notify RC |
+| `BACKUP` | `CONFIRMED`                                       | `CONFIRMED → ACTIVE`; các chặng primary **chưa đi** gán `superseded_at`; notify RC, Customer, Driver và Escort của chặng hiện tại | RoutePlan giữ `CONFIRMED`; notify RC |
+| `RETURN` | `DRAFT`, Transport `IN_TRANSIT`, `MAIN` `APPROVED` | **Tạo CDos `EXTRA`** (`DRAFT`, kế thừa yêu cầu của `MAIN`); `MAIN` giữ `APPROVED`; RoutePlan vẫn `DRAFT`; notify TS, RC | RoutePlan `→ REJECTED_BY_MANAGER`; ghi `note` vào `route_note`; notify RC (`HIGH`) và **Driver + Escort chặng hiện tại** (`URGENT`, `[MANAGER INSTRUCTION] Hold and follow the instructions` kèm nguyên văn `note`) |
 
 ```json
 {
   "lastUpdatedAt": "2026-10-28T02:10:00Z",
   "decision": "APPROVE",
+  "incidentReportId": "uuid",
   "note": "Approved, return immediately"
 }
 ```
@@ -2983,7 +2912,9 @@ Rẽ nhánh theo loại RoutePlan:
 }
 ```
 
-BACKUP `APPROVE` trả `status: "ACTIVE"`, `complianceDossier: null`, kèm `branchSequenceNo` và `branchLocation`; `REJECT` của RETURN trả `status: "CANCELLED"`; `REJECT` của BACKUP giữ `status: "CONFIRMED"`.
+BACKUP `APPROVE` trả `status: "ACTIVE"`, `complianceDossier: null`, kèm `branchSequenceNo` và `branchLocation`; `REJECT` của RETURN trả `status: "REJECTED_BY_MANAGER"`; `REJECT` của BACKUP giữ `status: "CONFIRMED"`.
+
+> **Khác biệt với chỉ đạo tạm chờ có đồng hồ:** khi LM từ chối `RETURN`, thông báo gửi tổ lái chỉ mang nội dung `LM Note` yêu cầu chờ và làm theo hướng dẫn, **không** tạo bản ghi tạm chờ có thời lượng đếm ngược.
 
 ### EC3. LM kích hoạt RETURN
 
@@ -3065,14 +2996,14 @@ Không đổi trạng thái; chỉ tạo `Notification` (`ROUTE`, `URGENT`) gử
 }
 ```
 
-### Quy ước cho BE (DB V7 không nói rõ)
+### Quy ước bổ sung
 
 1. **RoutePlan chính khi bật backup/RETURN:** bật phương án không hủy primary. RoutePlan chính **giữ nguyên trạng thái** (`ACTIVE`); phương án chuyển `→ ACTIVE`. BACKUP: các chặng primary chưa đi bị `superseded_at`, lộ trình hiệu lực = chặng đã đi của primary + chặng BACKUP từ điểm rẽ trở đi (R16), không ghép theo đoạn. RETURN: lộ trình hiệu lực = chặng đã đi + chặng RETURN (R17). Mỗi lúc chỉ có một backup `ACTIVE`; bật backup thứ hai khi primary không còn chặng chưa đi → `409 SEGMENT_LOCKED`.
 2. **Danh sách yêu cầu chờ LM duyệt:** không có bảng, nên không có API danh sách toàn hệ thống. BACKUP: LM mở từ `Notification` (`notification_type = ROUTE`, `priority = URGENT`, `reference_id` = phương án). RETURN: từ `Notification` hoặc RP2 của TransportPlan.
 3. **Chi phí phát sinh (`estimatedExtraCost`, EC1):** chỉ nằm trong `Notification.message`; ghi nhận chính thức thuộc Flow 5.
 4. **RP7 nhánh RETURN chỉ đưa `EXTRA` `DRAFT → IN_PREPARATION`**, không tự chạy tiếp: `EXTRA` đi đủ vòng đời (Customer nộp, TS thẩm định, nộp cơ quan, duyệt) và EC3 chờ `EXTRA` `APPROVED`.
 5. **Không có ngoại lệ mở lại `MAIN`:** CDos không bao giờ quay về `DRAFT` (BR-048). TS không thao tác trên `MAIN` khi có Return vì `MAIN` đang `APPROVED` đã bị khóa theo luật UC-19; EC2 chỉ tạo `EXTRA` mới.
-6. **Xe của RETURN:** thường là chính xe đang chở ngựa (`IN_USE`) và lịch chồng với các chặng chưa đi của primary. R9 (RP1) và kiểm trùng lịch của EC1–EC3 (`409 SCHEDULE_CONFLICT`) bỏ qua hai trường hợp này khi xe đã gán cho PRIMARY của cùng Transport; chặng cùng TransportPlan không bao giờ tính trùng (BE hiện chưa đúng: xem mục "Sửa logic trùng lịch", V1, V3, E1–E4).
+6. **Xe của RETURN:** thường là chính xe đang chở ngựa (`IN_USE`) và lịch chồng với các chặng chưa đi của primary. R9 (RP1) và kiểm trùng lịch của EC1–EC3 (`409 SCHEDULE_CONFLICT`) bỏ qua hai trường hợp này khi xe đã gán cho PRIMARY của cùng Transport; chặng cùng TransportPlan không bao giờ tính trùng.
 
 ---
 
@@ -3096,6 +3027,6 @@ Không đổi trạng thái; chỉ tạo `Notification` (`ROUTE`, `URGENT`) gử
 | UC-45 | VH4                                            |
 | UC-46 | VH5                                            |
 | UC-47 | Đã bỏ: hiệu ứng nằm ở RP7 (UC-33)              |
-| UC-48 | RP1 (`routeType = RETURN`), RP7, EC1, EC2, EC3, EC4 |
+| UC-48 | RP1 (`routeType = RETURN`), RP4, RP7, RP8, EC1, EC2, EC3, EC4 |
 
 **Tổng endpoint:** 10 Location/Route master (LOC1–5, ROT1–5) + 2 booking + 4 TransportPlan + 6 personnel + 6 provider + 1 outsourcing + 5 vehicle + 8 route plan + 4 đổi lộ trình khẩn cấp (EC1–EC4) = **46 endpoint**.

@@ -1,13 +1,10 @@
 # API Contract — Flow 2: Quản lý Hồ sơ Pháp lý & Kiểm dịch Thông quan
 
-> **Căn cứ:** UC-16 → UC-31 (bao gồm UC-28a/b, UC-29a/b) + Physical ERD Final V7 (`ComplianceRequirement`, `DossierTemplate`, `DossierTemplateItem`, `ComplianceDossier`, `DossierRequirement`, `ComplianceDocument`, `DocumentVersion`, `DocumentAttachment`, `DocumentReview`, `DocumentRequest`, `AuthoritySubmission`, `AuthoritySubmissionEvidenceFile`, `QuarantineProof`, `CustomsClearanceProof`, `AuditDossier`) + `screen/flow2-screen-inventory.md` + `screen/flow2-screen-data-llm-only` + các quyết định team ghi ngày 28/09 trong branch `api-contract`. Khi wording cũ mâu thuẫn, contract ưu tiên ERD V7 và quyết định đã chốt; kênh thông báo Flow 2 là Email + Web Notification, không có native push.
->
-> **⚠️ Đọc [Mục 1](#1-️-các-gap-còn-mở) trước khi review phần còn lại.** Mục này chỉ liệt kê các thiếu hụt DB/endpoint vẫn còn ảnh hưởng đến triển khai.
+> **Căn cứ:** UC-16 → UC-31 (bao gồm UC-28a/b, UC-29a/b) + Physical ERD Final V7 (`ComplianceRequirement`, `DossierTemplate`, `DossierTemplateItem`, `ComplianceDossier`, `DossierRequirement`, `ComplianceDocument`, `DocumentVersion`, `DocumentAttachment`, `DocumentReview`, `DocumentRequest`, `AuthoritySubmission`, `AuthoritySubmissionEvidenceFile`, `QuarantineProof`, `CustomsClearanceProof`, `AuditDossier`) + `screen/flow2-screen-inventory.md` + `screen/flow2-screen-data-llm-only`. Kênh thông báo Flow 2 là Email + Web Notification, không có native push.
 
 ## Mục lục
 
 - [0. Quy ước chung](#0-quy-ước-chung)
-- [1. ⚠️ Các gap còn mở](#1-️-các-gap-còn-mở)
 - [2. Quy tắc nghiệp vụ](#2-quy-tắc-nghiệp-vụ)
 - [3. Danh mục ComplianceRequirement (UC-16)](#3-danh-mục-compliancerequirement-uc-16)
 - [4. DossierTemplate (UC-17)](#4-dossiertemplate-uc-17)
@@ -22,7 +19,7 @@
 - [13. Thông quan Hải quan (UC-29a, UC-29b)](#13-thông-quan-hải-quan-uc-29a-uc-29b)
 - [14. Dashboard theo dõi tiến độ (UC-30)](#14-dashboard-theo-dõi-tiến-độ-uc-30)
 - [15. Lịch sử kiểm toán (UC-31)](#15-lịch-sử-kiểm-toán-uc-31)
-- [16. Phụ lục — Đề xuất bổ sung ERD](#16-phụ-lục--đề-xuất-bổ-sung-erd)
+- [17. Quản lý Bảng Giá Định Mức (PriceList)](#17-quản-lý-bảng-giá-định-mức-pricelist-management--thay-thế-danh-mục-sản-phẩm)
 
 ---
 
@@ -46,7 +43,7 @@ Kế thừa toàn bộ quy ước của `api-contract/flow1.md` (Base URL `/api/
 | 404  | `NOT_FOUND` | Không tìm thấy bản ghi theo ID trên path (hoặc đã soft-delete) |
 | 409  | `DOSSIER_CLOSED` | API ghi khi CDos đã `CLOSED` (Booking bị hủy hoặc cơ quan từ chối hẳn — R5) |
 
-**Enums riêng Flow 2** (theo ERD V7 — xem [Mục 1](#1-️-các-gap-còn-mở) về phần còn mở):
+**Enums riêng Flow 2** (theo ERD V7):
 
 | Enum                          | Giá trị                                                                                    |
 | ------------------------------ | -------------------------------------------------------------------------------------------- |
@@ -68,21 +65,11 @@ Kế thừa toàn bộ quy ước của `api-contract/flow1.md` (Base URL `/api/
 
 ---
 
-## 1. ⚠️ Các gap còn mở
-
-Contract đã được đối chiếu với `dbdiagram/racehorse_transport_physical_erd_final_v7.dbml` (**ERD V7**) và cập nhật theo DB. V7 đã giải quyết G8, G9/G10, G12, G26 (`submitted_note`, `ata_carnet_expiry_date`), G30 (`CatalogAuditLog`) nên các gap này không còn liệt kê. Mục này chỉ giữ điểm **chưa khớp giữa contract và V7** hoặc **chưa được chốt**; phần DB còn cần đổi nằm ở [Mục 16](#16-phụ-lục--đề-xuất-bổ-sung-erd).
-
-| Gap | Còn thiếu | Nguồn phát hiện |
-| --- | --- | --- |
-| 🟡 **G32** | **Chờ backend chốt.** Unique index của `DossierRequirement` là `(compliance_dossier_id, compliance_requirement_id, horse_id)`. (a) DR riêng từng ngựa (`horse_id` có giá trị): index chặn trùng bình thường. (b) DR chung cả chuyến (`horse_id = NULL`): PostgreSQL coi mỗi NULL là một giá trị khác nhau nên có thể chèn 2 DR cùng dossier, cùng CR, cùng `NULL` mà không bị chặn — lúc đó chỉ còn BE tự kiểm tra (`DR_DUPLICATE`, D3). (c) DR optional đã soft-delete vẫn nằm trong bảng và vẫn chiếm chỗ trong unique, nên không thêm lại được cùng CR/ngựa (báo trùng dù DR cũ đã xóa) | Đề xuất: đổi thành partial unique index `WHERE is_deleted = false` và dùng `COALESCE(horse_id, 0)` (Mục 16). Cần backend xác nhận trước khi chốt |
-
----
-
 ## 2. Quy tắc nghiệp vụ
 
 **Phân quyền & bảo mật**
 
-- **R1 — Phân quyền tổng quát** (theo RACI): TS `CRUD` hầu hết (CR, DT, CDos, DR, Review, Request, AuthoritySubmission). Customer `CRU` trên `ComplianceDocument` của mình + `R` trên CDos/DR/review. **TS không được upload/sửa `ComplianceDocument` thay Customer** (đã chốt G24) — TS chỉ có `R` trên giấy tờ và dùng Review/Request (Mục 9) để yêu cầu Customer nộp lại. LM `R` toàn bộ (dashboard/giám sát). Escort/Driver chỉ 2 API nộp proof (Mục 12/13), không quyền gì khác. Server luôn tự kiểm tra role, không chỉ ẩn nút ở FE.
+- **R1 — Phân quyền tổng quát** (theo RACI): TS `CRUD` hầu hết (CR, DT, CDos, DR, Review, Request, AuthoritySubmission). Customer `CRU` trên `ComplianceDocument` của mình + `R` trên CDos/DR/review. **TS không được upload/sửa `ComplianceDocument` thay Customer** — TS chỉ có `R` trên giấy tờ và dùng Review/Request (Mục 9) để yêu cầu Customer nộp lại. LM `R` toàn bộ (dashboard/giám sát). Escort/Driver chỉ 2 API nộp proof (Mục 12/13), không quyền gì khác. Server luôn tự kiểm tra role, không chỉ ẩn nút ở FE.
 - **R12 — Cách ly dữ liệu:** Customer chỉ xem/thao tác CDos của Booking mình sở hữu, truy cập của người khác → `403`. TS/LM xem được mọi CDos.
 - **R13 — Phạm vi Escort/Driver:** chỉ nộp proof cho chuyến mình đang được phân công (`EmployeeTransportPlan`); không được phân công → `403`.
 
@@ -91,11 +78,11 @@ Contract đã được đối chiếu với `dbdiagram/racehorse_transport_physi
 - **R2 — Soft delete `CR`, `DT` và Optional `DR`:** `is_deleted = true` + `deleted_at`/`deleted_by_account_id`; API danh sách mặc định chỉ trả bản ghi chưa xóa và không cung cấp thao tác khôi phục. ERD V7 đã có 3 cột soft-delete trên `DossierRequirement`; audit sửa CR ghi vào `CatalogAuditLog`.
 - **R3 — Xử lý khi đã tham chiếu:** CR đã gắn ≥1 DTI/DR **vẫn được Edit**, nhưng trước khi lưu FE phải hiển thị số template/hồ sơ đang liên kết, cảnh báo thay đổi có thể ảnh hưởng dữ liệu đang dùng và yêu cầu TS xác nhận chịu trách nhiệm. BE đếm lại tại thời điểm cập nhật, chỉ cho lưu khi request có xác nhận rõ ràng và ghi audit actor + before/after vào `CatalogAuditLog`. **Delete CR vẫn bị chặn** và hướng người dùng sang `INACTIVE`. DT đã tạo ≥1 CDos vẫn bị chặn Edit/Delete như cũ.
 - **R4 — Progress % của CDos:** `(số DR mandatory có status SATISFIED hoặc WAIVED) / (tổng số DR mandatory)`, tính trên cả DR chung lẫn theo ngựa. DR optional không xuất hiện ở cả tử số lẫn mẫu số.
-- **R5 — Trạng thái CDos:** CDos là bộ hồ sơ TS chuẩn bị trước chuyến. Luồng chính: `DRAFT` (TS bấm "Confirm and Create CDos" ở Apply Template; chỉ làm được khi `TransportPlan` của Booking đã `APPROVED` tức đã đặt cọc; TS vẫn thêm/sửa/xoá DR được, nhưng **Customer chưa thấy và chưa upload được**) → `IN_PREPARATION` (TS thẩm định RoutePlan khả thi qua Flow 3 RP7 `legal-review`: khả thi → CDos `IN_PREPARATION` và RoutePlan tự `CONFIRMED`, Customer từ đây mới thấy và upload được; không khả thi → CDos và RoutePlan giữ `DRAFT`, RC sửa lộ trình rồi TS thẩm định lại — Flow 3 C28) → `READY_FOR_SUBMISSION` → `SUBMITTED`/`PENDING` → `APPROVED` hoặc bị cơ quan bắt buộc từ chối theo UC-26/27. `RETURNED` đưa CDos về `IN_PREPARATION`. `APPROVED` là trạng thái hoàn tất bình thường. `CLOSED` dùng khi (a) Booking bị hủy qua ngoại lệ hotline, hoặc (b) cơ quan bắt buộc **từ chối hẳn** (`REJECTED` ở S3) — hệ thống **cancel luôn CDos** (đặt `rejectedAt`, `rejectionReason`, `closedAt`), không mở lại. Nếu TS chọn **trả về để sửa** (`RETURNED`) thì CDos về `IN_PREPARATION` và được nộp lại (R25). **Kết quả kiểm dịch/hải quan không được cập nhật vào cột này.**
+- **R5 — Trạng thái CDos:** CDos là bộ hồ sơ TS chuẩn bị trước chuyến. Luồng chính: `DRAFT` (TS bấm "Confirm and Create CDos" ở Apply Template; chỉ làm được khi `TransportPlan` của Booking đã `APPROVED` tức đã đặt cọc; TS vẫn thêm/sửa/xoá DR được, nhưng **Customer chưa thấy và chưa upload được**) → `IN_PREPARATION` (TS thẩm định RoutePlan khả thi qua Flow 3 RP7 `legal-review`: khả thi → CDos `IN_PREPARATION` và RoutePlan tự `CONFIRMED`, Customer từ đây mới thấy và upload được; không khả thi → CDos và RoutePlan giữ `DRAFT`, RC sửa lộ trình rồi TS thẩm định lại) → `READY_FOR_SUBMISSION` → `SUBMITTED`/`PENDING` → `APPROVED` hoặc bị cơ quan bắt buộc từ chối theo UC-26/27. `RETURNED` đưa CDos về `IN_PREPARATION`. `APPROVED` là trạng thái hoàn tất bình thường. `CLOSED` dùng khi (a) Booking bị hủy qua ngoại lệ hotline, hoặc (b) cơ quan bắt buộc **từ chối hẳn** (`REJECTED` ở S3) — hệ thống **cancel luôn CDos** (đặt `rejectedAt`, `rejectionReason`, `closedAt`), không mở lại. Nếu TS chọn **trả về để sửa** (`RETURNED`) thì CDos về `IN_PREPARATION` và được nộp lại (R25). **Kết quả kiểm dịch/hải quan không được cập nhật vào cột này.**
 - **R6 — Mapping trạng thái DR:** `MISSING` chưa nhắc → `PENDING`; đã nhắc (UC-25) → `REQUESTED`; `UPLOADED` → `PROVIDED`; `VERIFIED` → `SATISFIED`; `REJECTED` giữ nguyên; miễn trừ (dùng cột `waived_reason` có sẵn) → `WAIVED`.
 - **R7 — Mapping trạng thái ComplianceDocument:** có version chờ duyệt → `PROVIDED`; review mới nhất `APPROVED`/`REJECTED` → tương ứng; `expiry_date` quá hạn → `EXPIRED` (batch job hàng ngày, không phải API riêng).
 - **R10 — Không xoá được DR mandatory** — chỉ soft-delete DR optional (UC-19 EXC-01); DR đã có `ComplianceDocument` cũng bị chặn xóa để bảo toàn lịch sử.
-- **R11 — DR theo phạm vi áp dụng:** `horseId = null` = chung cả chuyến; có giá trị = riêng 1 con ngựa. ERD V7 có `DossierRequirement.horse_id` và `DossierTemplateItem.applies_per_horse`. Lúc Apply Template, BE nhân DTI có `appliesPerHorse = true` cho **từng ngựa** trong `BookingHorse` (VD 5 ngựa × 5 DTI đều bật cờ = 25 DR); DTI `appliesPerHorse = false` chỉ tạo 1 DR chung (`horseId = null`). Ghi chú team "mỗi con ngựa 1 template" được hiểu là bật `appliesPerHorse` cho mọi DTI của template ngựa (xem gap G27/G1).
+- **R11 — DR theo phạm vi áp dụng:** `horseId = null` = chung cả chuyến; có giá trị = riêng 1 con ngựa. ERD V7 có `DossierRequirement.horse_id` và `DossierTemplateItem.applies_per_horse`. Lúc Apply Template, BE nhân DTI có `appliesPerHorse = true` cho **từng ngựa** trong `BookingHorse` (VD 5 ngựa × 5 DTI đều bật cờ = 25 DR); DTI `appliesPerHorse = false` chỉ tạo 1 DR chung (`horseId = null`).
 
 **File & version (BR-039, BR-040)**
 
@@ -105,16 +92,16 @@ Contract đã được đối chiếu với `dbdiagram/racehorse_transport_physi
 **Điều kiện chuyển bước & tích hợp liên Flow**
 
 - **R14 — Điều kiện tiên quyết:** tạo CDos cần `Booking.status = APPROVED` và `TransportPlan` của Booking đã `APPROVED` (đã đặt cọc, Flow 3 R3); thêm/xoá/sửa DR cần CDos đang `DRAFT`/`IN_PREPARATION`/`READY_FOR_SUBMISSION` (bị khoá nếu `SUBMITTED` hoặc `APPROVED` — UC-19 EXC-02); chuyển `READY_FOR_SUBMISSION` cần 100% DR mandatory `SATISFIED`/`WAIVED`; ghi nhận nộp cơ quan cần CDos đang `READY_FOR_SUBMISSION`; **chuyển `Transport = READY` và khởi hành `PICKUP` (UC-62) yêu cầu `MAIN` CDos đang `APPROVED`** (cùng `RoutePlan PRIMARY CONFIRMED` và đủ phân công Đợt 2); nộp proof BCP cần CDos đang `APPROVED`; nộp proof Hải quan cần kết quả kiểm dịch mới nhất `PASSED`/`PASSED_WITH_CONDITIONS`.
-- **R15 — Ba nhóm trạng thái tách riêng cho một chuyến (đã xác nhận):** (1) `ComplianceDossier.status` phản ánh bộ hồ sơ trước chuyến và việc nộp hồ sơ ở UC-26/27; (2) kết quả kiểm dịch tại BCP nằm ở `QuarantineProof.status`; (3) kết quả hải quan nằm ở `CustomsClearanceProof.status`. `FAILED`, `HELD` hoặc `REJECTED` tại cửa khẩu tuyệt đối không ghi đè `ComplianceDossier.status`. Flow 3, Flow 5 và Flow 6 phải đọc cả ba nguồn.
+- **R15 — Ba nhóm trạng thái tách riêng cho một chuyến:** (1) `ComplianceDossier.status` phản ánh bộ hồ sơ trước chuyến và việc nộp hồ sơ ở UC-26/27; (2) kết quả kiểm dịch tại BCP nằm ở `QuarantineProof.status`; (3) kết quả hải quan nằm ở `CustomsClearanceProof.status`. `FAILED`, `HELD` hoặc `REJECTED` tại cửa khẩu tuyệt đối không ghi đè `ComplianceDossier.status`. Flow 3, Flow 5 và Flow 6 phải đọc cả ba nguồn.
 - **R16 — Ngoại lệ Booking sau phê duyệt:** D2 kiểm tra `Booking.status = APPROVED` trong cùng transaction khởi tạo CDos. Customer không được tự hủy Booking `APPROVED`; nếu gọi hotline và được Logistics Manager chấp thuận (UC-10 ALT-02, B12), Flow 1 commit `CANCELLED` rồi gọi D2I: CDos (`MAIN` và `EXTRA`) chuyển sang `CLOSED`, ghi lý do/audit và khóa write vĩnh viễn. Flow 2 phát Web Notification và tín hiệu real-time để FE cảnh báo TS. Không dùng DB trigger và không sử dụng trạng thái `DRAFT` trên Booking.
 - **R17 — Thông báo (Flow 8):** hành động nghiệp vụ tạo `Notification` + `AccountNotification`; Flow 8 phát Email và hiển thị Web Notification/inbox. Không có native mobile push trong phạm vi Flow 2.
 - **R18 — Kích hoạt Flow 5:** `QuarantineProof.status = FAILED` hoặc `CustomsClearanceProof.status = REJECTED` **và** `isFinalized = true` (X4 `FINALIZE`) → tạo `Notification` mức `URGENT` cho LM; không thay đổi CDos.
 - **R19 — Bất biến sau Finalize:** `QuarantineProof`/`CustomsClearanceProof` sau Finalize đặt `isFinalized = true`, mọi sửa sau đó → `409 RECORD_LOCKED`. `AuthoritySubmission` sau khi có quyết định cũng không cho sửa file/reference đã nộp.
-- **R20 — Mã tự sinh** (đã chốt G17, cùng dạng `PREFIX-YYYYMMDD-XXXX` như mã Booking `REQ-…` trong api-contract): `dossierCode = CD-YYYYMMDD-XXXX`, `documentCode = DOC-YYYYMMDD-XXXX`, `requestCode = DREQ-YYYYMMDD-XXXX`; `XXXX` là 4 chữ số, unique toàn hệ thống.
+- **R20 — Mã tự sinh** (cùng dạng `PREFIX-YYYYMMDD-XXXX` như mã Booking `REQ-…`): `dossierCode = CD-YYYYMMDD-XXXX`, `documentCode = DOC-YYYYMMDD-XXXX`, `requestCode = DREQ-YYYYMMDD-XXXX`; `XXXX` là 4 chữ số, unique toàn hệ thống.
 - **R21 — Hard-block ngày hết hạn:** create, replace và metadata-only đều từ chối nếu `expiryDate` đã hết hạn, sớm hơn ngày khởi hành hoặc không đáp ứng `DossierRequirement.validUntil`. FE validate sớm, BE bắt buộc kiểm tra lại; review không có quyền override và không có luồng warning rồi cho tiếp tục.
 - **R22 — Metadata-only không tạo version/audit:** sửa riêng metadata khi version hiện tại chưa được review chỉ cập nhật `ComplianceDocument`; không tạo `DocumentVersion` mới và không ghi `AuditDossier` event.
-- **R24 — ATA Carnet là `ComplianceRequirement` (đã chốt G26):** ATA thuộc loại CR (`category = CUSTOMS`), được yêu cầu như mọi DR khác và nộp/duyệt qua Mục 8–9 (hạn theo `ComplianceDocument.expiryDate`). Ngoài ra ERD V7 có `CustomsClearanceProof.ata_carnet_expiry_date` để TS ghi hạn ATA thực tế khi chốt hải quan (X4) và đối chiếu với hạn trên giấy tờ (X3).
-- **R25 — Hai luồng khi cơ quan không chấp thuận (đã chốt G29; TS quyết định luồng ở S3, nộp lại không giới hạn số lần):** (1) **Từ chối hẳn** (`AuthoritySubmission.status = REJECTED` của cơ quan bắt buộc) → CDos `CLOSED` ngay, không sửa, không nộp lại. (2) **Trả về để sửa** (`RETURNED`) → CDos về `IN_PREPARATION`; Customer bổ sung giấy tờ, TS chuyển `READY_FOR_SUBMISSION` (V4) rồi ghi nhận nộp lại ở S1 (`submissionNo` tăng). Một Booking chỉ có 1 CDos (`ComplianceDossier.transport_id` giữ unique như ERD V7).
+- **R24 — ATA Carnet là `ComplianceRequirement`:** ATA thuộc loại CR (`category = CUSTOMS`), được yêu cầu như mọi DR khác và nộp/duyệt qua Mục 8–9 (hạn theo `ComplianceDocument.expiryDate`). Ngoài ra ERD V7 có `CustomsClearanceProof.ata_carnet_expiry_date` để TS ghi hạn ATA thực tế khi chốt hải quan (X4) và đối chiếu với hạn trên giấy tờ (X3).
+- **R25 — Hai luồng khi cơ quan không chấp thuận** (TS quyết định luồng ở S3, nộp lại không giới hạn số lần): (1) **Từ chối hẳn** (`AuthoritySubmission.status = REJECTED` của cơ quan bắt buộc) → CDos `CLOSED` ngay, không sửa, không nộp lại. (2) **Trả về để sửa** (`RETURNED`) → CDos về `IN_PREPARATION`; Customer bổ sung giấy tờ, TS chuyển `READY_FOR_SUBMISSION` (V4) rồi ghi nhận nộp lại ở S1 (`submissionNo` tăng). Một Booking chỉ có 1 CDos (`ComplianceDossier.transport_id` giữ unique như ERD V7).
 
 ---
 
@@ -348,7 +335,7 @@ Danh sách quản trị thông thường:
 
 Danh sách gợi ý cho `SCR-F2-007`/UC-18:
 
-`GET /api/v1/dossier-templates?pageIndex=1&pageSize=20&status=ACTIVE&bookingId=8102&sortBy=recommendation:desc`
+`GET /api/v1/dossier-templates?pageIndex=1&pageSize=20&bookingId=e1ce73bd-d58a-432f-95c4-20e1a23cf245&sortBy=recommendation:desc`
 
 - `bookingId` là query có điều kiện dùng khi Apply Template. BE resolve Booking/Transport/Route để lấy `originCountry` và `destinationCountry`; FE không tự gửi hai country rời để tránh lệch dữ liệu Booking.
 - BE join `DossierTemplateItem → ComplianceRequirement`, chỉ xét template `ACTIVE`, chưa hết hiệu lực và chưa soft-delete.
@@ -356,16 +343,16 @@ Danh sách gợi ý cho `SCR-F2-007`/UC-18:
 - `ComplianceRequirement.country = null` nghĩa là dùng chung, vẫn hiển thị trong preview nhưng không được tính là một country match.
 - `country` vẫn là filter một quốc gia cho màn hình quản trị UC-17; `bookingId` mới là chế độ recommendation của UC-18. Không thêm country trùng lặp vào `DossierTemplate`.
 
-**Hợp đồng BE thực tế của chế độ gợi ý (cập nhật 26/10/2026)**
+**Quy tắc chế độ gợi ý:**
 
-- `bookingId` bắt buộc là booking `APPROVED` (`404 BOOKING_NOT_FOUND`, `409 BOOKING_NOT_APPROVED`). Chỉ trả các template **áp dụng được**: `ACTIVE`, còn hiệu lực, chưa xóa, có ít nhất 1 item và mọi yêu cầu trong template đều `ACTIVE`. `sortBy=recommendation:desc` mà thiếu `bookingId` trả `400`.
+- Khi có `bookingId`, chỉ TS được gọi (vai trò khác trả `403`). Booking phải `APPROVED` (`404 BOOKING_NOT_FOUND`, `409 BOOKING_NOT_APPROVED`). Chỉ trả các template **áp dụng được**: `ACTIVE`, còn hiệu lực, chưa xóa, có ít nhất 1 item và mọi yêu cầu trong template đều `ACTIVE`. `status` bị bỏ qua ở chế độ này. `sortBy=recommendation:desc` mà thiếu `bookingId` trả `400`.
 - BE đổi tên nước của booking sang mã ISO (27 nước EU và `GB`; booking cũng có thể lưu sẵn mã). Mỗi đầu tuyến có "nhãn": mã nước, thêm `EU` nếu là nước thành viên EU. Một yêu cầu có `country` thì áp dụng cho đầu tuyến nào có nhãn đó. Ví dụ Pháp có nhãn `FR` và `EU`; Anh chỉ có `GB`.
 - Nhóm xếp hạng (nhóm nhỏ xếp trước; cùng nhóm thì khớp nhiều nước hơn, rồi `updatedAt` mới hơn, rồi `templateCode`):
   1. Mọi yêu cầu có nước đều nằm trên tuyến, và khớp **cả hai** đầu tuyến.
   2. Mọi yêu cầu có nước đều nằm trên tuyến, và khớp **một** đầu tuyến.
   3. Template chỉ gồm yêu cầu dùng chung (`country = null`).
   4. Còn lại: template có yêu cầu của nước **không nằm trên tuyến** (ví dụ item `GB` cho chuyến Pháp sang Đức), hoặc không khớp nước nào.
-- `isRecommended = true` chỉ cho template xếp hạng 1 và chỉ khi thuộc nhóm 1 hoặc 2. `matchedCountries` là các nhãn nước của yêu cầu khớp tuyến (ví dụ `["EU","GB"]`).
+- `isRecommended = true` chỉ cho template xếp hạng 1 và chỉ khi thuộc nhóm 1 hoặc 2. `recommendationRank` là thứ hạng toàn bộ kết quả, trước khi phân trang. `matchedCountries` là các nhãn nước của yêu cầu khớp tuyến (ví dụ `["EU","GB"]`).
 - Chưa phân biệt chiều đi: template "EU sang GB" và chuyến "GB sang EU" khớp như nhau, vì `DossierTemplate` không có trường nước (xem ghi chú ở trên).
 - Không có `bookingId` thì response giữ nguyên, không có bốn trường gợi ý.
 
@@ -379,7 +366,7 @@ Danh sách gợi ý cho `SCR-F2-007`/UC-18:
   "value": {
     "items": [
       {
-        "dossierTemplateId": 3,
+        "dossierTemplateId": "7b0e3a52-1f04-4d6c-9a2e-5c8d1e4f6a10",
         "templateCode": "DT-UK-EU-01",
         "templateName": "UK-to-EU Cross-Border Racehorse Master Template",
         "versionNo": 2,
@@ -541,7 +528,7 @@ Soft delete (R2), chặn nếu `isReferenced = true` (UC-17 EXC-04): `409 TEMPLA
 | **D2** | [Khởi tạo CDos từ Template / thủ công](#d2-khởi-tạo-cdos-từ-template--thủ-công) | `POST /transports/{transportId}/compliance-dossier`        | 🔒   | TS   |
 | **D2I** | [Đồng bộ ngoại lệ Booking nội bộ](#d2i-đồng-bộ-ngoại-lệ-booking-nội-bộ) | `POST /internal/compliance-dossiers/sync-booking-status` | Service auth | Flow 1 |
 
-> **D1 vẫn nhận `bookingId`; chỉ D2 nhận `transportId`.** D1 tra CDos theo Booking cho CUS/TS/LM. D2 Apply Template trên `Transport/TransportPlan` do LM đã lập và phân công TS. Từ 16/10/2026 (`flow4.md` B-07, X7) một `Transport` có **tối đa hai** CDos: `MAIN` (D2 tạo) và `EXTRA` (hồ sơ bổ sung cho đoạn đường quay về, do BE tự tạo khi Flow 3 duyệt; xem `flow3.md` EC2/RP7); unique là `(transport_id, dossier_type)`. `TransportPlan.transport_id` trỏ về `Transport`. D2 luôn tạo `MAIN`. TS chỉ gọi D2 cho Transport có `TransportPlan.status = APPROVED` và được phân công đợt 1; sai → `403 FORBIDDEN`, chưa đạt điều kiện → `422 DEPOSIT_REQUIRED`.
+> **D1 vẫn nhận `bookingId`; chỉ D2 nhận `transportId`.** D1 tra CDos theo Booking cho CUS/TS/LM. D2 Apply Template trên `Transport/TransportPlan` do LM đã lập và phân công TS. Một `Transport` có **tối đa hai** CDos: `MAIN` (D2 tạo) và `EXTRA` (hồ sơ bổ sung cho đoạn đường quay về, do BE tự tạo khi Flow 3 duyệt; xem `flow3.md` EC2/RP7); unique là `(transport_id, dossier_type)`. `TransportPlan.transport_id` trỏ về `Transport`. D2 luôn tạo `MAIN`. TS chỉ gọi D2 cho Transport có `TransportPlan.status = APPROVED` và được phân công đợt 1; sai → `403 FORBIDDEN`, chưa đạt điều kiện → `422 DEPOSIT_REQUIRED`.
 
 ### D1. Kiểm tra CDos của Booking
 
@@ -549,7 +536,7 @@ Dùng để FE biết hiển thị nút "Apply DossierTemplate" hay chuyển th�
 
 `GET /api/v1/bookings/{bookingId}/compliance-dossier`
 
-**`200 OK`** (đã có CDos) — trả tóm tắt của CDos `MAIN`: `{ complianceDossierId, dossierCode, dossierType: "MAIN", status, ... }` (giữ các field tổng quan cũ) kèm `complianceDossiers[]` liệt kê mọi CDos của Booking: `[{ complianceDossierId, dossierCode, dossierType: "MAIN" | "EXTRA", status }]` (`flow4.md` X5). Customer không thấy CDos `DRAFT` (→ `404 DOSSIER_NOT_FOUND`).
+**`200 OK`** (đã có CDos) — trả tóm tắt của CDos `MAIN`: `{ complianceDossierId, dossierCode, dossierType: "MAIN", status, ... }` (giữ các field tổng quan cũ) kèm `complianceDossiers[]` liệt kê mọi CDos của Booking: `[{ complianceDossierId, dossierCode, dossierType: "MAIN" | "EXTRA", status }]`. Customer không thấy CDos `DRAFT` (→ `404 DOSSIER_NOT_FOUND`).
 
 **`404 NOT_FOUND`** (chưa có CDos) — UC-18 precondition / UC-20 EXC-02: `"ComplianceDossier has not been initialized. Waiting for transport booking approval."`
 
@@ -584,7 +571,7 @@ Tùy biến / Thủ công (gửi `items[]`):
 }
 ```
 
-**Xử lý (theo `screen/flow2-screen-data-llm-only` mục 5.4, nhân bản theo ngựa — R11/G27):**
+**Xử lý (theo `screen/flow2-screen-data-llm-only` mục 5.4, nhân bản theo ngựa — R11):**
 
 1. Trong cùng transaction, resolve `transportId → Transport → Booking`, kiểm tra Booking đang `APPROVED` và TransportPlan đang `APPROVED`; sau đó `INSERT ComplianceDossier` (`dossierCode` tự sinh — R20, `status = DRAFT` — R5, `openedAt = now`). Thay đổi Booking hậu khởi tạo chỉ đi qua ngoại lệ hotline R16/D2I.
 2. Với mỗi DTI được chọn: nếu `appliesPerHorse = false` → tạo 1 `DossierRequirement` (`horseId = null`); nếu `appliesPerHorse = true` → tạo 1 `DossierRequirement` cho **mỗi con ngựa** trong `BookingHorse` của booking đó (VD 5 ngựa × 5 DTI → 25 DR). Với `manualRequirements`, `horseId` do TS chỉ định (`null` = chung cả chuyến).
@@ -617,9 +604,9 @@ Tùy biến / Thủ công (gửi `items[]`):
 | 400  | `TEMPLATE_ITEM_INVALID` | A selected DossierTemplateItem does not belong to the given DossierTemplate, or the template is not ACTIVE |
 | 400  | `REQUIREMENT_INACTIVE` | A referenced ComplianceRequirement is not ACTIVE |
 
-**Hợp đồng BE thực tế của D2 (cập nhật 26/10/2026)**
+**Chi tiết xử lý của D2**
 
-- Endpoint: `POST /api/v1/transports/{transportId}/compliance-dossier` (xem trước: `POST /api/v1/transports/{transportId}/compliance-dossier/preview`). Id là UUID. *(Lưu ý: `flow3.md` đã chuẩn hóa D2 nhận `transportId`, bỏ endpoint cũ `/bookings/{bookingId}/compliance-dossier`).*
+- Endpoint: `POST /api/v1/transports/{transportId}/compliance-dossier` (xem trước: `POST /api/v1/transports/{transportId}/compliance-dossier/preview`). Id là UUID.
 - Từ template: gửi `dossierTemplateId` và **một trong hai**:
   - `selectedTemplateItemIds`: mảng UUID của `DossierTemplateItem` được giữ lại. Id không thuộc template trả `400 TEMPLATE_ITEM_INVALID`. Mảng rỗng, id trùng hoặc id rỗng trả `400`.
   - `items`: mảng `{ complianceRequirementId, isMandatory, appliesPerHorse, instruction }`. Dùng khi cần ghi đè `isMandatory`/`instruction` hoặc thêm yêu cầu ngoài template. **Nếu gửi cả hai thì `items` được dùng, `selectedTemplateItemIds` bị bỏ qua.**
@@ -629,7 +616,7 @@ Tùy biến / Thủ công (gửi `items[]`):
 
 ### D2I. Đồng bộ ngoại lệ Booking nội bộ
 
-Flow 1 gọi endpoint này **sau khi đã commit** thay đổi Booking do quy trình hotline; FE không gọi trực tiếp. Cách Flow 1 nhận và phê duyệt yêu cầu hotline là trách nhiệm nội bộ của Flow 1, không phải dependency còn mở của Flow 2.
+Flow 1 gọi endpoint này **sau khi đã commit** thay đổi Booking do quy trình hotline; FE không gọi trực tiếp. Cách Flow 1 nhận và phê duyệt yêu cầu hotline là trách nhiệm nội bộ của Flow 1.
 
 `POST /api/v1/internal/compliance-dossiers/sync-booking-status`
 
@@ -707,7 +694,7 @@ Hệ thống đồng thời tạo `Notification` báo Customer (R17).
 
 | HTTP | errorCode      | Message                                                                                        |
 | ---- | ---------------- | -------------------------------------------------------------------------------------------------- |
-| 409  | `DR_DUPLICATE` | This ComplianceRequirement is already required for this dossier/horse combination (kể cả `horseId = null`; xem G32 về unique index của DB) |
+| 409  | `DR_DUPLICATE` | This ComplianceRequirement is already required for this dossier/horse combination (kể cả `horseId = null`) |
 | 409  | `DOSSIER_LOCKED` | Cannot modify DossierRequirements after dossier submission to official authorities (EXC-02)      |
 | 400  | `REQUIREMENT_INACTIVE` | The ComplianceRequirement is not ACTIVE |
 | 400  | `HORSE_NOT_IN_BOOKING` | `horseId` does not belong to the booking of this dossier |
@@ -930,7 +917,7 @@ Nếu DR chưa có giấy tờ được nộp thì `document = null`. Nếu khô
 | **U3** | [Nộp version mới sau khi bị từ chối](#u3-nộp-version-mới)        | `POST /compliance-dossiers/{dossierId}/requirements/{requirementId}/document/versions` | 🔒   | CUS  |
 | **U4** | [Sửa metadata tại chỗ (Edit-in-place)](#u4-sửa-metadata-tại-chỗ)  | `PATCH /compliance-dossiers/{dossierId}/requirements/{requirementId}/document/metadata` | 🔒   | CUS  |
 
-> **G24 đã chốt:** TS không được upload/sửa giấy tờ thay Customer. U1/U3/U4 chỉ nhận Customer sở hữu Booking (R12); TS/LM gọi → `403 FORBIDDEN`. Các cột `created_by_account_id`, `updated_by_account_id`, `uploaded_by_account_id` của ERD V7 luôn là tài khoản Customer.
+> TS không được upload/sửa giấy tờ thay Customer. U1/U3/U4 chỉ nhận Customer sở hữu Booking (R12); TS/LM gọi → `403 FORBIDDEN`. Các cột `created_by_account_id`, `updated_by_account_id`, `uploaded_by_account_id` của ERD V7 luôn là tài khoản Customer.
 
 ### U1. Nộp giấy tờ lần đầu (v1)
 
@@ -1375,7 +1362,7 @@ Yêu cầu `ComplianceDossier.status = APPROVED` (R14). BE kiểm tra Escort/Dri
 | `quickNote`          | string  | Conditional | Bắt buộc khi `isHoldback = true`; lưu vào `submitted_note` |
 | `files`              | file[] | Yes      | Một hoặc nhiều ảnh, ≤ 10MB/file; mỗi file lưu 1 record `ProofAttachment` (`quarantine_proof_id` = proof này) |
 
-UC-28a còn wording “Escort chọn PASSED”, nhưng screen mới và ERD V7 xác định kết quả chính thức do TS chốt. Vì vậy submitter chỉ gửi `isHoldback`; trường hợp thường luôn tạo `PENDING_VERIFICATION`, không nhận `PASSED` từ client.
+Kết quả chính thức do TS chốt, vì vậy submitter chỉ gửi `isHoldback`; trường hợp thường luôn tạo `PENDING_VERIFICATION`, không nhận `PASSED` từ client.
 
 **`201 Created`**
 
@@ -1588,7 +1575,7 @@ Yêu cầu kết quả kiểm dịch mới nhất (Mục 12) = `PASSED`/`PASSED_
 
 > **Ghi chú nghiệp vụ:**
 > - Các trường `locationId` và `verifiedAt` có thể là `null`.
-> - Phục vụ giao diện danh sách proof thông quan của Transport Specialist và Logistics Manager (phụ trách bởi bạn **Văng Khánh Khuyên** trong `features/clearance`).
+> - Phục vụ giao diện danh sách proof thông quan của Transport Specialist và Logistics Manager.
 
 | HTTP | errorCode | Message |
 | :--- | :--- | :--- |
@@ -1803,30 +1790,11 @@ ERD V7 đã có bảng `AuditDossier` append-only. Mọi thao tác nghiệp vụ
 }
 ```
 
-> **Contract mới hơn UC-31 AC-003:** Customer tạm thời không được gọi endpoint audit (`403 FORBIDDEN`), kể cả event có `visibility = PUBLIC`. `visibility` vẫn được giữ trong DB để có thể mở quyền sau này mà không đổi mô hình dữ liệu.
+> Customer tạm thời không được gọi endpoint audit (`403 FORBIDDEN`), kể cả event có `visibility = PUBLIC`. `visibility` vẫn được giữ trong DB để có thể mở quyền sau này mà không đổi mô hình dữ liệu.
 >
 > **Không có** IP/device trong `AuditDossier` — bỏ khỏi response cho tới khi có nguồn dữ liệu thật (ví dụ log tầng API Gateway/WAF).
 >
 > **ALT-01 (Version History)** đã có sẵn ở [U2](#u2-chi-tiết-cdoc--lịch-sử-version) — không cần API riêng.
-
----
-
-## 16. Phụ lục — Đề xuất bổ sung ERD (so với V7)
-
-`dbdiagram/racehorse_transport_physical_erd_final_v7.dbml` đã có: `DossierRequirement.is_deleted/deleted_at/deleted_by_account_id` (G8), `DocumentReview.reviewed_by_account_id` (G9), `DocumentRequest.requested_by_account_id` (G10), `AuthoritySubmission.submitted_by_account_id/is_required/permit_*/revision_due_date` (G12/G25), `submitted_note` và `ata_carnet_expiry_date` của proof (G26), `ComplianceDocument.created_by/updated_by_account_id`, `DocumentVersion.uploaded_by_account_id`, `CatalogAuditLog` (G30), `ComplianceRequirement.bcp_code/legal_basis` (G1), `DossierTemplateItem.applies_per_horse` (G27). Các phần này **không** lặp lại ở đây.
-
-Các thay đổi còn cần DB xử lý để khớp contract (DBML):
-
-```dbml
-// ── G32: unique DossierRequirement ───────────────────────────────────
-// Thay unique (compliance_dossier_id, compliance_requirement_id, horse_id) bằng
-// partial unique index chỉ tính DR chưa xóa và coi horse_id NULL là một giá trị:
-//   CREATE UNIQUE INDEX ... ON DossierRequirement
-//     (compliance_dossier_id, compliance_requirement_id, COALESCE(horse_id, 0))
-//     WHERE is_deleted = false;
-
-// G33: không cần thay đổi DB — quy tắc "mã không được thuộc CDos khác" do BE kiểm tra (index thường hiện tại là đủ).
-```
 
 ---
 
