@@ -65,7 +65,7 @@
      - Hệ thống tải danh sách các kế hoạch lộ trình dự phòng (`RoutePlan` loại `BACKUP`) đã được lập sẵn và phê duyệt từ Flow 3 (UC-47).
      - RC chọn tuyến `BACKUP` phù hợp với vị trí xe hiện tại, xác định điểm rẽ tiếp nối (*Divert Junction Point*).
 3. **Kiểm tra tuân thủ điều kiện vận hành**:
-   - Hệ thống tự động kiểm tra giờ lái liên tục của tài xế theo BR-033 (tối đa 8h liên tục, mốc nghỉ tối thiểu 45 phút).
+   - Hệ thống tự động kiểm tra giờ lái liên tục của tài xế theo BR-033 (tối đa 24h liên tục, mốc nghỉ tối thiểu 45 phút).
    - Kiểm tra tổng hành trình tuyến `BACKUP`: Nếu kéo dài > 24 giờ, hệ thống bắt buộc kiểm tra sự hiện diện của trạm dừng nghỉ 24h có chuồng đệm rơm theo BR-034.
 4. **RC gửi Đề xuất Chuyển Lộ trình tới Quản lý Logistics (LM)**:
    - RC nhập lý do chuyển tuyến (`reroute_reason`), dự kiến chênh lệch thời gian đến nơi (ETA delay), và chi phí phát sinh nếu có (liên kết đề xuất chi phí tại UC-60).
@@ -204,7 +204,7 @@
 ## References
 
 ### Rules
-- **BR-033, BR-034**: Giới hạn thời gian lái xe liên tục tối đa 8h, dừng nghỉ 45p, nghỉ 24h nếu tổng hành trình > 24h.
+- **BR-033, BR-034**: Giới hạn thời gian lái xe liên tục tối đa 24h, dừng nghỉ 45p, nghỉ 24h nếu tổng hành trình > 24h.
 - **BR-048**: Quy định không rollback hồ sơ cũ khi RETURN, tự động tạo hồ sơ bổ sung loại EXTRA.
 - **BR-052**: Phân công nhân sự và kiểm tra xung đột tài xế.
 
