@@ -44,7 +44,6 @@ Kế thừa toàn bộ quy ước của `api-contract/flow1.md` (Base URL `/api/
 | 400  | `VALIDATION_ERROR` | Thiếu field bắt buộc hoặc sai kiểu/định dạng; `value.errors[]` liệt kê `{ field, message }` |
 | 403  | `FORBIDDEN` | Sai role, hoặc Customer truy cập CDos/giấy tờ của Booking không thuộc mình (R12), hoặc Escort/Driver không được phân công (R13) |
 | 404  | `NOT_FOUND` | Không tìm thấy bản ghi theo ID trên path (hoặc đã soft-delete) |
-| 409  | `BOOKING_CHANGE_IN_PROGRESS` | API ghi khi Booking đang `DRAFT` do xử lý hotline (R16/D2I) |
 | 409  | `DOSSIER_CLOSED` | API ghi khi CDos đã `CLOSED` (Booking bị hủy hoặc cơ quan từ chối hẳn — R5) |
 
 **Enums riêng Flow 2** (theo ERD V7 — xem [Mục 1](#1-️-các-gap-còn-mở) về phần còn mở):
@@ -107,7 +106,7 @@ Contract đã được đối chiếu với `dbdiagram/racehorse_transport_physi
 
 - **R14 — Điều kiện tiên quyết:** tạo CDos cần `Booking.status = APPROVED` và `TransportPlan` của Booking đã `APPROVED` (đã đặt cọc, Flow 3 R3); thêm/xoá/sửa DR cần CDos đang `DRAFT`/`IN_PREPARATION`/`READY_FOR_SUBMISSION` (bị khoá nếu `SUBMITTED` hoặc `APPROVED` — UC-19 EXC-02); chuyển `READY_FOR_SUBMISSION` cần 100% DR mandatory `SATISFIED`/`WAIVED`; ghi nhận nộp cơ quan cần CDos đang `READY_FOR_SUBMISSION`; nộp proof BCP cần CDos đang `APPROVED`; nộp proof Hải quan cần kết quả kiểm dịch mới nhất `PASSED`/`PASSED_WITH_CONDITIONS`.
 - **R15 — Ba nhóm trạng thái tách riêng cho một chuyến (đã xác nhận):** (1) `ComplianceDossier.status` phản ánh bộ hồ sơ trước chuyến và việc nộp hồ sơ ở UC-26/27; (2) kết quả kiểm dịch tại BCP nằm ở `QuarantineProof.status`; (3) kết quả hải quan nằm ở `CustomsClearanceProof.status`. `FAILED`, `HELD` hoặc `REJECTED` tại cửa khẩu tuyệt đối không ghi đè `ComplianceDossier.status`. Flow 3, Flow 5 và Flow 6 phải đọc cả ba nguồn.
-- **R16 — Ngoại lệ Booking sau phê duyệt:** D2 kiểm tra `Booking.status = APPROVED` trong cùng transaction khởi tạo CDos. Customer không được tự hủy Booking `APPROVED`; nếu gọi hotline và được nhân sự có thẩm quyền chấp thuận, Flow 1 commit trạng thái mới rồi gọi D2I. `DRAFT` → giữ status CDos nhưng khóa mọi write; `APPROVED` trở lại → mở khóa và giữ nguyên status CDos; `CANCELLED` → CDos `CLOSED`, ghi lý do/audit và khóa write vĩnh viễn. Flow 2 phát Web Notification và tín hiệu real-time để FE cảnh báo TS. Không dùng DB trigger.
+- **R16 — Ngoại lệ Booking sau phê duyệt:** D2 kiểm tra `Booking.status = APPROVED` trong cùng transaction khởi tạo CDos. Customer không được tự hủy Booking `APPROVED`; nếu gọi hotline và được Logistics Manager chấp thuận (UC-10 ALT-02, B12), Flow 1 commit `CANCELLED` rồi gọi D2I: CDos (`MAIN` và `EXTRA`) chuyển sang `CLOSED`, ghi lý do/audit và khóa write vĩnh viễn. Flow 2 phát Web Notification và tín hiệu real-time để FE cảnh báo TS. Không dùng DB trigger và không sử dụng trạng thái `DRAFT` trên Booking.
 - **R17 — Thông báo (Flow 8):** hành động nghiệp vụ tạo `Notification` + `AccountNotification`; Flow 8 phát Email và hiển thị Web Notification/inbox. Không có native mobile push trong phạm vi Flow 2.
 - **R18 — Kích hoạt Flow 5:** `QuarantineProof.status = FAILED` hoặc `CustomsClearanceProof.status = REJECTED` **và** `isFinalized = true` (X4 `FINALIZE`) → tạo `Notification` mức `URGENT` cho LM; không thay đổi CDos.
 - **R19 — Bất biến sau Finalize:** `QuarantineProof`/`CustomsClearanceProof` sau Finalize đặt `isFinalized = true`, mọi sửa sau đó → `409 RECORD_LOCKED`. `AuthoritySubmission` sau khi có quyết định cũng không cho sửa file/reference đã nộp.
@@ -643,9 +642,8 @@ Flow 1 gọi endpoint này **sau khi đã commit** thay đổi Booking do quy tr
 }
 ```
 
-- `DRAFT`: giữ nguyên `ComplianceDossier.status`; mọi write API trả `409 BOOKING_CHANGE_IN_PROGRESS`. Phát cảnh báo cho TS rằng Booking đang được xử lý theo yêu cầu hotline.
-- `APPROVED`: nếu CDos đang tạm khóa do `DRAFT`, mở lại thao tác ghi và giữ nguyên status CDos.
-- `CANCELLED`: chuyển CDos sang `CLOSED`, lưu `closedAt` và lý do, append `DOSSIER_STATUS_CHANGED`; trạng thái này khóa write vĩnh viễn.
+- `APPROVED`: giữ nguyên status CDos đang hoạt động.
+- `CANCELLED`: chuyển CDos (`MAIN` và `EXTRA`) sang `CLOSED`, lưu `closedAt` và lý do, append `DOSSIER_STATUS_CHANGED`; trạng thái này khóa write vĩnh viễn. *(Không sử dụng trạng thái `DRAFT` trên Booking).*
 - Không cập nhật từng DR sang một status giả như `DISABLED`; việc vô hiệu hóa được thực thi qua write guard của CDos/Booking để không phá enum DB.
 - Tạo `Notification`/`AccountNotification` cho TS liên quan và phát tín hiệu real-time để FE reload CDos rồi hiển thị `SCR-F2-UX-009`.
 - Booking chưa có CDos: trả `204 No Content`. Request lặp lại phải idempotent.
@@ -653,7 +651,7 @@ Flow 1 gọi endpoint này **sau khi đã commit** thay đổi Booking do quy tr
 | Field | Type | Bắt buộc | Mô tả |
 | ----- | ---- | -------- | ----- |
 | `bookingId` | number | Yes | |
-| `bookingStatus` | string | Yes | `DRAFT` \| `APPROVED` \| `CANCELLED` |
+| `bookingStatus` | string | Yes | `APPROVED` \| `CANCELLED` |
 | `reason` | string | No | Bắt buộc khi `CANCELLED` |
 | `occurredAt` | timestamp | Yes | Dùng để bỏ qua request cũ hơn trạng thái đã đồng bộ |
 
@@ -849,11 +847,10 @@ Không nằm trong UC gốc nhưng cột `waived_reason` đã có sẵn trong ER
 
 `quarantineStatus`/`customsClearanceStatus` là projection từ proof mới nhất, dạng `{ latestProofId, status, verifiedAt } | null` (R15) — không phải trạng thái của CDos.
 
-`writeLocked`/`writeLockReason` là projection do BE tính từ CDos và Booking hiện tại, không phải cột mới của `ComplianceDossier`:
+`writeLocked`/`writeLockReason` là projection do BE tính từ CDos hiện tại, không phải cột mới của `ComplianceDossier`:
 
-- Booking đang `DRAFT` do xử lý hotline → `writeLocked = true`, `writeLockReason = BOOKING_CHANGE_IN_PROGRESS`.
 - CDos `CLOSED` do Booking đã `CANCELLED` → `writeLocked = true`, `writeLockReason = DOSSIER_CLOSED`.
-- Booking được duyệt lại (`APPROVED`) → bỏ lock nếu CDos chưa bị khóa bởi chính vòng đời hồ sơ.
+- CDos vẫn đang hoạt động với Booking `APPROVED` → không khóa theo Booking.
 
 Lỗi: `403 FORBIDDEN` nếu Customer xem CDos không thuộc booking của mình (R12, EXC-01).
 

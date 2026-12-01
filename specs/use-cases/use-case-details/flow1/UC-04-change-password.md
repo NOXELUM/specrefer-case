@@ -16,7 +16,8 @@
 
 ### Preconditions
 
-- Người dùng đã đăng nhập thành công và có phiên làm việc còn hiệu lực.
+- Người dùng đã đăng nhập thành công và có phiên làm việc còn hiệu lực (`accessToken`).
+- Tài khoản hiện đã có mật khẩu cục bộ (Khách hàng đăng ký bằng Email/Mật khẩu hoặc Nhân sự nội bộ do LM cấp phát). *(Trường hợp tài khoản chỉ đăng ký qua Google OAuth chưa thiết lập mật khẩu cục bộ sẽ sử dụng chức năng Quên/Đặt mật khẩu qua OTP ở UC-03).*
 - Người dùng truy cập giao diện Web Cài đặt tài khoản (Account Settings) $\rightarrow$ Bảo mật (Security) $\rightarrow$ Thay đổi mật khẩu (Change Password).
 
 ### Trigger
@@ -32,12 +33,12 @@
 3. Người dùng nhập Mật khẩu hiện tại, Mật khẩu mới và Nhập lại mật khẩu mới vào các trường tương ứng.
 4. Người dùng nhấn nút "Update Password".
 5. Hệ thống kiểm tra dữ liệu đầu vào phía client: các trường không được để rỗng, Mật khẩu mới và Mật khẩu xác nhận phải trùng khớp, Mật khẩu mới đạt tiêu chuẩn độ dài/ký tự (BR-011).
-6. Hệ thống gửi yêu cầu đổi mật khẩu lên hệ thống kèm thông tin xác thực phiên làm việc.
-7. Hệ thống xác thực danh tính người dùng, kiểm tra đối chiếu Mật khẩu hiện tại nhập vào với mật khẩu lưu trong cơ sở dữ liệu (BR-011).
-8. Hệ thống kiểm tra Mật khẩu mới không được trùng khớp với Mật khẩu hiện tại (BR-011).
-9. Hệ thống tiến hành mã hóa và bảo mật Mật khẩu mới, lưu mật khẩu mới vào cơ sở dữ liệu, cập nhật mốc thời gian thay đổi mật khẩu.
-10. Hệ thống gia hạn mã phiên làm việc mới để duy trì đăng nhập an toàn.
-11. Hệ thống hiển thị thông báo thành công: "Password updated successfully." và xóa trắng dữ liệu trong biểu mẫu đổi mật khẩu.
+6. Hệ thống gửi yêu cầu đổi mật khẩu lên server (`PUT /api/v1/accounts/me/password`) kèm `accessToken` trong header `Authorization` (`currentPassword`, `newPassword`, `confirmPassword`).
+7. Hệ thống xác thực danh tính người dùng, kiểm tra đối chiếu `currentPassword` với `password_hash` lưu trong CSDL (BR-011).
+8. Hệ thống kiểm tra `newPassword == confirmPassword`, đạt chuẩn bảo mật và khác `currentPassword` (BR-011).
+9. Hệ thống mã hóa `newPassword`, cập nhật `password_hash` và `updated_at` vào bảng `Account`.
+10. Hệ thống trả về `200 OK` (`"Password changed successfully"`, `value: null`), đồng thời giữ nguyên phiên làm việc hiện tại (không trả `401` hay tự đăng xuất).
+11. Hệ thống hiển thị thông báo thành công: `"Password changed successfully"` và xóa trắng dữ liệu trong biểu mẫu đổi mật khẩu.
 
 ### Alternative Flow
 
@@ -47,9 +48,9 @@
 
 #### EXC-01: Mật khẩu hiện tại nhập không chính xác
 
-1. Tại bước 7 của Luồng chính, Mật khẩu hiện tại người dùng nhập không khớp với mật khẩu lưu trong cơ sở dữ liệu (BR-011).
-2. Hệ thống hiển thị thông báo lỗi nổi bật ngay dưới ô Current Password: "Incorrect current password. Please try again."
-3. Hệ thống không cập nhật cơ sở dữ liệu và giữ nguyên thông tin ô Mật khẩu mới để người dùng sửa lại ô Mật khẩu hiện tại.
+1. Tại bước 7 của Luồng chính, `currentPassword` người dùng nhập không khớp với `password_hash` trong CSDL (BR-011).
+2. Hệ thống trả về lỗi HTTP **`400 BAD_REQUEST`** (`CURRENT_PASSWORD_INCORRECT` — *"The current password is incorrect"*) — **không trả `401`** để giao diện không hiểu nhầm là hết phiên đăng nhập.
+3. Hệ thống không cập nhật CSDL và giữ nguyên thông tin để người dùng nhập lại `currentPassword`.
 
 #### EXC-02: Mật khẩu mới không đạt độ an toàn hoặc trùng với mật khẩu hiện tại
 
@@ -74,7 +75,7 @@
 
 - **Given**: Người dùng nhập sai Mật khẩu hiện tại nhưng Mật khẩu mới hợp lệ.
 - **When**: Người dùng nhấn "Update Password".
-- **Then**: Hệ thống từ chối cập nhật cơ sở dữ liệu và hiển thị thông báo "Incorrect current password." (BR-011).
+- **Then**: Hệ thống từ chối cập nhật cơ sở dữ liệu với mã lỗi `400 CURRENT_PASSWORD_INCORRECT` (*"The current password is incorrect"* — không trả `401`) (BR-011).
 
 #### AC-003: Chặn đổi mật khẩu khi Mật khẩu mới giống Mật khẩu cũ
 

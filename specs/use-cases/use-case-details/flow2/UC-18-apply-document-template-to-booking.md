@@ -70,12 +70,11 @@
 1. Transport Specialist cố gắng bấm khởi tạo lại hồ sơ chính cho đơn vận chuyển đã có sẵn `ComplianceDossier` loại `MAIN`.
 2. Hệ thống chặn thao tác và thông báo: "Đơn vận chuyển này đã có Bộ hồ sơ pháp lý chính (MAIN). Vui lòng quản lý từng mục giấy tờ trực tiếp trên hồ sơ hiện có." (Ràng buộc duy nhất phức hợp `(transport_id, dossier_type)`).
 
-#### EXC-03: Đơn vận chuyển bị thay đổi/hủy qua hotline CS
+#### EXC-03: Đơn vận chuyển bị hủy qua quy trình đàm phán / hotline CS (B12)
 
-1. Trong quá trình khởi tạo hoặc sau khi vừa khởi tạo, đơn vận chuyển bị thay đổi trạng thái qua quy trình hỗ trợ hotline (chuyển sang Bản nháp do đang sửa đổi, hoặc bị Hủy chuyến).
+1. Trong quá trình khởi tạo hoặc sau khi vừa khởi tạo hồ sơ, đơn vận chuyển đã duyệt (`APPROVED`) được Logistics Manager hủy theo đàm phán/hotline (`CANCELLED`, UC-10 ALT-02).
 2. Hệ thống tự động đồng bộ trạng thái:
-   - **Nếu Đơn vận chuyển bị Hủy**: Hệ thống tự động chuyển `ComplianceDossier` sang trạng thái đã đóng (`CLOSED`), lưu lý do hủy và khóa vĩnh viễn quyền nộp giấy tờ của Customer.
-   - **Nếu Đơn vận chuyển tạm chuyển sang Bản nháp**: Hệ thống tạm khóa các chức năng chỉnh sửa hồ sơ cho đến khi đơn được duyệt lại.
+   - `ComplianceDossier` (`MAIN` và `EXTRA`) tự động chuyển sang trạng thái đã đóng (`CLOSED`), lưu lý do hủy (`closedAt`, `reason`) và khóa vĩnh viễn mọi thao tác ghi của Customer và Transport Specialist. *(Ghi chú: Hệ thống không sử dụng trạng thái `DRAFT` trên Booking).*
 3. Hệ thống hiển thị cảnh báo real-time cho Transport Specialist: "Trạng thái Đơn vận chuyển liên quan đã thay đổi. Hồ sơ pháp lý đã được tự động đồng bộ."
 
 ## Acceptance Criteria

@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Điều phối viên Đội xe & Lộ trình (Route Coordinator), tôi muốn xây dựng kế hoạch lộ trình di chuyển hoàn chỉnh (`RoutePlan`) cho một chuyến vận chuyển (`Transport`) từ màn hình Chi tiết Kế hoạch Vận chuyển (`Transport Plan Detail`), xác định các chặng di chuyển, trạm dừng nghỉ, trạm kiểm dịch BCP và điểm tiếp nhiên liệu để chuẩn bị cho công tác kiểm tra hồ sơ pháp lý và điều phối phương tiện.
-- **Context**: UC-33 thuộc Flow 3. Khi Booking chuyển sang `APPROVED`, hệ thống tự động sinh `Transport` và `TransportPlan` tương ứng (BR-044). Dựa trên phân công của LM, Route Coordinator tiến hành lập lộ trình hoàn chỉnh (`RoutePlan`) bằng cách truy cập trực tiếp nút "Tạo / Chỉnh sửa Lộ trình" từ màn hình Chi tiết Transport Plan (`SCR-F3-005`). Nghiệp vụ Báo giá độc lập không can thiệp hay cản trở việc tạo Route Plan. Lộ trình này sau đó sẽ được Chuyên viên Pháp lý (Transport Specialist - TS) dựa vào để xác định danh mục giấy tờ pháp lý/kiểm dịch (`Compliance Dossier`). Nếu TS phát hiện khu vực/quốc gia nào trên tuyến đường không thể xin phép/không khả thi về pháp lý, TS sẽ báo lại cho RC để điều chỉnh. Khi tất cả giấy tờ của tuyến đường được xác nhận "xin được", Route Plan và bộ hồ sơ pháp lý mới được chốt chính thức để mở cho Khách hàng nộp hồ sơ.
+- **Context**: UC-33 thuộc Flow 3. Khi Booking chuyển sang `APPROVED`, hệ thống tự động sinh bản ghi `Transport` (`CREATED`), sau đó Logistics Manager chủ động tạo `TransportPlan` (`DRAFT` -> chuyển `APPROVED` khi Khách thanh toán `DEPOSIT PAID`) và phân công Đợt 1 cho TS + RC (BR-044, BR-052). Dựa trên phân công của LM, Route Coordinator tiến hành lập lộ trình hoàn chỉnh (`RoutePlan`) bằng cách truy cập trực tiếp nút "Tạo / Chỉnh sửa Lộ trình" từ màn hình Chi tiết Transport Plan (`SCR-F3-005`). Nghiệp vụ Báo giá độc lập không can thiệp hay cản trở việc tạo Route Plan. Lộ trình này sau đó sẽ được Chuyên viên Pháp lý (Transport Specialist - TS) dựa vào để xác định danh mục giấy tờ pháp lý/kiểm dịch (`Compliance Dossier`). Nếu TS phát hiện khu vực/quốc gia nào trên tuyến đường không thể xin phép/không khả thi về pháp lý, TS sẽ báo lại cho RC để điều chỉnh. Khi tất cả giấy tờ của tuyến đường được xác nhận "xin được", Route Plan và bộ hồ sơ pháp lý mới được chốt chính thức để mở cho Khách hàng nộp hồ sơ.
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -17,7 +17,7 @@
 ### Preconditions
 
 - Người dùng đăng nhập với vai trò `FLEET_ROUTE_COORDINATOR` hoặc `LOGISTICS_MANAGER`.
-- Yêu cầu vận chuyển (`Booking`) ở trạng thái `APPROVED`, đã tự động sinh `Transport` và `TransportPlan`.
+- Yêu cầu vận chuyển (`Booking`) ở trạng thái `APPROVED`, đã có `Transport` (`TR-...`) và `TransportPlan` đã được LM tạo & Khách thanh toán cọc (`APPROVED`).
 - Route Coordinator đã được phân công phụ trách.
 
 ### Trigger

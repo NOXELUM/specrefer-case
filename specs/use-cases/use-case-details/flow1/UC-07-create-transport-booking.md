@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Khách hàng (David Michael - Chủ sở hữu hoặc đại diện CLB Đua ngựa), tôi muốn khởi tạo một yêu cầu vận chuyển ngựa đua mới trên ứng dụng Web responsive bao gồm thông tin điểm đi, điểm đến và thời gian khởi hành mong muốn để yêu cầu công ty logistics kiểm tra và xử lý chuyến vận chuyển.
-- **Context**: UC-07 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Khách hàng sau khi đăng nhập thành công có thể khởi tạo yêu cầu đặt dịch vụ vận chuyển ngựa đua xuyên biên giới Châu Âu (BR-005). Yêu cầu được hệ thống sinh mã định danh duy nhất (Booking Code format `REQ-YYYYMMDD-XXXX`), mặc định chuyển sang trạng thái "Chờ duyệt" (`PENDING`) và lưu trữ mốc thời gian tạo. Hệ thống vận hành trên nền tảng Web responsive (BR-004) với giao diện Tiếng Anh (BR-005).
+- **Context**: UC-07 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Khách hàng sau khi đăng nhập thành công có thể khởi tạo yêu cầu đặt dịch vụ vận chuyển ngựa đua trong phạm vi **27 quốc gia EU + Vương quốc Anh (`GB`)** (BR-005). Yêu cầu được hệ thống sinh mã định danh duy nhất (Booking Code format `REQ-YYYYMMDD-XXXX`), mặc định chuyển sang trạng thái `PENDING` (ghi 1 dòng lịch sử `SUBMIT`: `null` $\rightarrow$ `PENDING`) và lưu trữ mốc thời gian tạo. Việc chọn loại hình vận chuyển (`ROAD`, `SEA`, `AIR`) cho từng chặng do Coordinator thiết lập ở Flow 3 (`UC-33`), và mốc giờ khởi hành chi tiết được lập ở `TransportPlan` (`UC-34`). Hệ thống vận hành trên nền tảng Web responsive (BR-004) với giao diện Tiếng Anh (BR-005).
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Todo
@@ -28,20 +28,23 @@
 ### Main Flow
 
 1. Khách hàng nhấp nút "+ New Booking" trên thanh menu hoặc giao diện quản lý yêu cầu.
-2. Hệ thống hiển thị biểu mẫu "Create Transport Booking" với các thông tin cần nhập:
-   - Pickup Address & Map Picker (Địa chỉ điểm đón kèm bản đồ Geoapify - tự động xác định `origin_latitude`, `origin_longitude` dạng `decimal(10,4)`)
-   - Destination Address & Map Picker (Địa chỉ điểm đến kèm bản đồ Geoapify - tự động xác định `destination_latitude`, `destination_longitude` dạng `decimal(10,4)`)
-   - Expected Departure Date & Time (Ngày và giờ mong muốn khởi hành)
-   - Transport Type (Loại hình vận chuyển: Đường bộ / Kết hợp hàng không - đường biển)
-   - General Notes (Ghi chú chung cho đơn hàng - không bắt buộc)
-3. Khách hàng tìm kiếm địa chỉ hoặc ghim vị trí trên bản đồ Geoapify, chọn thời gian khởi hành và loại hình vận chuyển.
-4. Khách hàng nhấp chọn "Save & Continue to Add Racehorses" hoặc "Submit Booking".
-5. Hệ thống kiểm tra dữ liệu đầu vào phía client:
-   - Điểm đi và điểm đến không được để trống, tọa độ hợp lệ và phải thuộc phạm vi địa lý Châu Âu (BR-005, BR-018).
-   - Thời gian khởi hành mong muốn phải tuân thủ thời gian đăng ký trước tối thiểu (BR-017, BR-030): tối thiểu 21 ngày với nội địa và 60 ngày với vận chuyển xuyên biên giới.
-6. Hệ thống tạo mã yêu cầu vận chuyển duy nhất (`REQ-YYYYMMDD-XXXX`), lưu thông tin cùng 4 trường tọa độ (`origin_latitude/longitude`, `destination_latitude/longitude`) vào CSDL với trạng thái `PENDING` (Chờ duyệt) và gắn thông tin người tạo (`created_by = Customer ID`).
-7. Hệ thống hiển thị thông báo thành công: "Transport booking REQ-YYYYMMDD-XXXX created successfully as PENDING."
-8. Hệ thống điều hướng khách hàng sang màn hình Thêm danh sách ngựa và yêu cầu đặc biệt (UC-08) hoặc màn hình Chi tiết yêu cầu (UC-12).
+2. Hệ thống hiển thị biểu mẫu "Create Transport Booking" gồm các thông tin (`POST /api/v1/bookings`):
+   - **Pickup Address, Country & Map Picker**: Địa chỉ (`originAddress`), quốc gia chuẩn ISO 3166-1 alpha-2 (`originCountry`), bản đồ Geoapify tự động lấy cặp tọa độ `originLatitude`, `originLongitude` dạng `decimal(10,4)` (bắt buộc đủ cả 4 trường tọa độ).
+   - **Destination Address, Country & Map Picker**: Địa chỉ (`destinationAddress`), quốc gia chuẩn ISO 3166-1 alpha-2 (`destinationCountry`), bản đồ Geoapify tự động lấy cặp tọa độ `destinationLatitude`, `destinationLongitude` dạng `decimal(10,4)`.
+   - **Requested Departure Date** (`requestedDepartureDate`): Ngày khởi hành mong muốn theo định dạng `date` (`YYYY-MM-DD`, không bao gồm giờ/phút).
+   - **Requested Arrival Date** (`requestedArrivalDate` - tùy chọn): Ngày mong muốn đến nơi theo định dạng `date` (`YYYY-MM-DD`, không được trước `requestedDepartureDate`).
+   - **Racehorses** (`horses` - tùy chọn khi tạo, tối đa **9 con ngựa/đơn**; có thể bổ sung sau ở UC-08-b trước khi duyệt): Mảng `[{ horseId, specialHandlingNotes }]` chọn từ danh sách ngựa của chính khách hàng.
+   - **Trip-level Special Requirements** (`specialRequirements` - tùy chọn): Yêu cầu đặc biệt cho cả chuyến (xe điều hòa, khoang đơn, bác sĩ thú y...).
+   - **Customer Note** (`customerNote` - tùy chọn): Ghi chú bổ sung của khách hàng.
+3. Khách hàng tìm kiếm/ghim điểm đi và điểm đến trên bản đồ Geoapify, chọn ngày khởi hành (`YYYY-MM-DD`), chọn ngựa tham gia (tối đa 9 con) và nhập ghi chú/yêu cầu đặc biệt nếu có.
+4. Khách hàng nhấp chọn **"Save & Continue to Add Racehorses"** hoặc **"Submit Booking"**.
+5. Hệ thống kiểm tra dữ liệu đầu vào (Client & Server):
+   - Điểm đi và điểm đến không rỗng, khác nhau, đủ cả 4 trường tọa độ hợp lệ (`lat ∈ [-90, 90]`, `lng ∈ [-180, 180]`, `decimal(10,4)`) và cả `originCountry`, `destinationCountry` thuộc danh sách **27 nước EU + Vương quốc Anh (`GB`)** chuẩn ISO 3166-1 alpha-2 (BR-005, BR-018).
+   - `requestedDepartureDate` tính theo ngày UTC phải cách hiện tại tối thiểu **21 ngày (3 tuần)** nếu cùng quốc gia (`originCountry == destinationCountry` — nội địa EU/UK) và tối thiểu **60 ngày (2 tháng)** nếu khác quốc gia (quốc tế), **không giới hạn ngày tối đa** (BR-017, BR-030). Nếu gửi `requestedArrivalDate`, phải `>= requestedDepartureDate`.
+   - Danh sách `horses` (nếu gửi): mỗi `horseId` phải thuộc quyền sở hữu của khách hàng, không được lặp lại (`DUPLICATE_HORSE_IN_BOOKING`) và tổng số ngựa trong 1 Booking **không vượt quá 9 con** (khớp sức chứa tối đa 1 xe chuyên dụng Tier L 7–9 ngựa).
+6. Hệ thống tạo mã yêu cầu vận chuyển duy nhất (`REQ-YYYYMMDD-XXXX`), lưu thông tin Booking với 4 trường tọa độ (`decimal(10,4)`) vào CSDL ở trạng thái `PENDING` (`submitted_at = UTC NOW`), đếm `total_racehorses`, đồng thời ghi nhận 1 bản ghi khởi tạo `SUBMIT` (`previous_status = null` $\rightarrow$ `new_status = PENDING`) vào `BookingStatusHistory`.
+7. Hệ thống trả về `201 Created` với thông báo *"Booking created successfully"* (`bookingId`, `bookingCode`).
+8. Hệ thống điều hướng khách hàng sang màn hình Chi tiết yêu cầu (UC-12) hoặc bổ sung danh sách ngựa & yêu cầu đặc biệt (UC-08-b).
 
 ### Alternative Flow
 
@@ -49,31 +52,30 @@
 
 ### Exception Flow
 
-#### EXC-01: Ngày khởi hành mong muốn không đủ thời gian chuẩn bị (Lead Time)
+#### EXC-01: Ngày khởi hành hoặc ngày đến không hợp lệ (Lead Time / Date Order)
 
-1. Tại bước 5 của Luồng chính, khách hàng chọn ngày khởi hành không đủ thời gian đăng ký trước tối thiểu (dưới 21 ngày cho nội địa hoặc dưới 60 ngày cho quốc tế).
-2. Hệ thống hiển thị thông báo lỗi dưới ô chọn thời gian: "Departure date must be at least 21 days in advance for domestic or 60 days for international transport to ensure quarantine and legal clearance."
-3. Khách hàng chọn lại thời gian hợp lệ và tiếp tục.
+1. Tại bước 5 của Luồng chính, `requestedDepartureDate` vi phạm lead time tối thiểu (dưới 21 ngày với tuyến nội địa cùng quốc gia EU/UK hoặc dưới 60 ngày với tuyến quốc tế) hoặc `requestedArrivalDate < requestedDepartureDate`.
+2. Hệ thống từ chối và trả lỗi `400 DEPARTURE_DATE_OUT_OF_RANGE` hoặc `400 ARRIVAL_DATE_INVALID`.
+3. Khách hàng chọn lại ngày hợp lệ (không bị giới hạn mức tối đa) và tiếp tục.
 
-#### EXC-02: Địa chỉ điểm đi và điểm đến trùng nhau
+#### EXC-02: Địa chỉ ngoài phạm vi EU + UK, trùng lặp hoặc tọa độ thiếu / vượt 9 ngựa
 
-1. Tại bước 5 của Luồng chính, địa chỉ Pickup Address và Destination Address giống hệt nhau hoặc tọa độ cách nhau dưới 100 mét.
-2. Hệ thống hiển thị thông báo lỗi: "Destination address must be different from pickup address."
-3. Khách hàng điều chỉnh lại địa chỉ và thực hiện lại thao tác.
+1. Tại bước 5 của Luồng chính: địa chỉ đi và đến trùng nhau, ngoài phạm vi 27 nước EU + UK (`GB`), thiếu/sai tọa độ (`400 INVALID_COORDINATES`), chọn trùng ngựa (`400 DUPLICATE_HORSE_IN_BOOKING`), hoặc chọn quá **9 con ngựa**.
+2. Hệ thống hiển thị thông báo lỗi tương ứng và chặn lưu.
 
 ## Acceptance Criteria
 
-### AC-001: Khởi tạo yêu cầu vận chuyển mới thành công với tọa độ bản đồ
+### AC-001: Khởi tạo yêu cầu vận chuyển mới thành công với tọa độ `decimal(10,4)` và ngày `YYYY-MM-DD`
 
 - **Given**: Khách hàng đã đăng nhập và đang ở màn hình tạo yêu cầu.
-- **When**: Khách hàng chọn điểm đi "Paris Stables, France" (tọa độ `48.8566`, `2.3522`), điểm đến "Aachen Equestrian Center, Germany" (tọa độ `50.7753`, `6.0839`), chọn ngày khởi hành sau 65 ngày và nhấn "Submit Booking".
-- **Then**: Hệ thống sinh mã yêu cầu `REQ-YYYYMMDD-XXXX`, lưu 4 trường tọa độ, đặt trạng thái `PENDING`, lưu thời gian tạo và điều hướng đến bước tiếp theo kèm thông báo "Transport booking created successfully."
+- **When**: Khách hàng chọn điểm đi tại Pháp `"Paris Stables, FR"` (`48.8566`, `2.3522`), điểm đến tại Đức `"Aachen Equestrian Center, DE"` (`50.7753`, `6.0839`), chọn `requestedDepartureDate` sau 65 ngày (`YYYY-MM-DD`), chọn 2 ngựa sở hữu và nhấn **"Submit Booking"**.
+- **Then**: Hệ thống trả `201 Created`, sinh mã `REQ-YYYYMMDD-XXXX`, lưu tọa độ `decimal(10,4)`, `total_racehorses = 2`, đặt trạng thái `PENDING`, ghi 1 bản ghi `SUBMIT` trong `BookingStatusHistory` và điều hướng tới UC-12/UC-08-b.
 
-### AC-002: Chặn chọn thời gian khởi hành không đủ Lead Time
+### AC-002: Chặn chọn ngày khởi hành không đủ Lead Time và cho phép không giới hạn ngày tối đa
 
-- **Given**: Khách hàng nhập điểm đi, điểm đến quốc tế và chọn ngày khởi hành sau 15 ngày.
-- **When**: Khách hàng nhấn "Submit Booking".
-- **Then**: Hệ thống báo lỗi yêu cầu thời gian chuẩn bị tối thiểu 60 ngày cho vận chuyển quốc tế và không lưu yêu cầu.
+- **Given**: Khách hàng chọn tuyến quốc tế (`FR` $\rightarrow$ `GB`) với `requestedDepartureDate` chỉ sau 15 ngày.
+- **When**: Khách hàng nhấn **"Submit Booking"**.
+- **Then**: Hệ thống trả `400 DEPARTURE_DATE_OUT_OF_RANGE` yêu cầu tối thiểu 60 ngày (21 ngày nếu nội địa trong 1 nước EU/UK). Nếu chọn ngày sau 400 ngày, hệ thống vẫn chấp nhận (không giới hạn ngày tối đa).
 
 ## References
 

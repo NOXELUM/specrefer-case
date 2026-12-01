@@ -2,8 +2,8 @@
 
 ## Metadata
 
-- **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn kiểm tra tính khả thi và thực hiện phê duyệt một yêu cầu vận chuyển ở trạng thái Chờ duyệt để đơn hàng chính thức được chuyển sang các luồng tiếp theo (Lập hồ sơ pháp lý & Lập kế hoạch điều phối lộ trình).
-- **Context**: UC-13 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Chỉ có vai trò Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) mới có quyền phê duyệt yêu cầu (BR-003). Khi phê duyệt, hệ thống kiểm tra trạng thái đơn hàng hiện tại phải là "Chờ duyệt" (`PENDING`), chuyển trạng thái đơn hàng sang "Đã duyệt" (`APPROVED`), ghi nhận mốc thời gian phê duyệt (`approved_at`), ID người phê duyệt (`approved_by = Manager ID`). Đồng thời, hệ thống gửi thông báo cho Khách hàng và tạo tác vụ chuẩn bị cho Chuyên viên thủ tục (Transport Specialist) và Điều phối viên (Fleet & Route Coordinator).
+- **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn kiểm tra tính khả thi và phê duyệt một yêu cầu vận chuyển ở trạng thái `PENDING` sang `APPROVED` để khởi tạo bản ghi Chuyến vận chuyển (`Transport` trạng thái `CREATED`), làm tiền đề cho tôi lập Kế hoạch tổng quát (`TransportPlan` - UC-34), lập Báo giá/Đặt cọc (Flow 6) và phân công TS/RC (UC-36) triển khai Flow 2 & Flow 3.
+- **Context**: UC-13 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Chỉ `LOGISTICS_MANAGER` mới có quyền phê duyệt yêu cầu (BR-003). Khi phê duyệt (`POST /api/v1/bookings/{bookingId}/approve` - không cần request body), hệ thống kiểm tra trạng thái phải là `PENDING` và số ngựa từ `1` đến `9` (`1 <= total_racehorses <= 9`), chuyển trạng thái Booking sang `APPROVED`, lưu `approved_at`, `assigned_employee_id = Manager ID`, ghi nhận 1 dòng lịch sử `APPROVE`, và **chỉ tự động tạo bản ghi `Transport` ở trạng thái `CREATED`** (`TR-YYYYMMDD-XXXX`, quan hệ 1-1 với Booking theo BR-044). `TransportPlan`, `ComplianceDossier` và `QUOTATION` **không** tự động sinh tại bước này: sau khi duyệt, LM chủ động tạo `TransportPlan` (`DRAFT`, UC-34) và tạo Báo giá/Hóa đơn cọc (UC-67); khi Khách hàng thanh toán cọc (`DEPOSIT PAID`), `TransportPlan` chuyển `APPROVED` mở quyền phân công Đợt 1 cho TS & RC (UC-36) bắt đầu Flow 2 & Flow 3.
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Todo
@@ -18,7 +18,7 @@
 
 - Người dùng đã đăng nhập thành công với vai trò `LOGISTICS_MANAGER`.
 - Yêu cầu vận chuyển tồn tại trên hệ thống và đang ở trạng thái "Chờ duyệt" (`PENDING`).
-- Đơn hàng đã có đầy đủ thông tin điểm đi, điểm đến, ngày khởi hành và có ít nhất 1 con ngựa đua trong danh sách.
+- Đơn hàng đã có đầy đủ thông tin điểm đi, điểm đến, ngày khởi hành và có từ **1 đến 9 con ngựa đua** trong danh sách (`1 <= total_racehorses <= 9`).
 
 ### Trigger
 
@@ -29,23 +29,23 @@
 ### Main Flow
 
 1. Logistics Manager xem thông tin chi tiết của yêu cầu vận chuyển `REQ-YYYYMMDD-XXXX` ở trạng thái `PENDING`.
-2. Manager kiểm tra các điều kiện vận tải (tuyến đường Châu Âu, số lượng ngựa, các yêu cầu chăm sóc đặc biệt).
-3. Manager nhấp chọn nút "Approve Booking".
-4. Hệ thống hiển thị hộp thoại xác nhận phê duyệt (Approval Confirmation Modal) bao gồm:
-   - Mã yêu cầu & Tên khách hàng
+2. Manager kiểm tra các điều kiện vận tải (tuyến đường trong phạm vi 27 nước EU + UK `GB`, ngày khởi hành, số lượng ngựa `1–9`, các yêu cầu chăm sóc đặc biệt).
+3. Manager nhấp chọn nút **"Approve Booking"**.
+4. Hệ thống hiển thị hộp thoại xác nhận phê duyệt (`Approval Confirmation Modal`) bao gồm:
+   - Mã yêu cầu (`REQ-YYYYMMDD-XXXX`) & Tên khách hàng
    - Tổng số lượng ngựa & Tuyến đường
-   - Ô nhập ghi chú phê duyệt (Approval Notes - tùy chọn)
-   - Nút "Confirm Approval" và "Cancel"
-5. Manager nhập ghi chú (nếu có) và nhấp chọn "Confirm Approval".
+   - Nút **"Confirm Approval"** và **"Cancel"** *(không cần nhập body/ghi chú phê duyệt theo contract B9)*.
+5. Manager nhấn chọn **"Confirm Approval"** (`POST /api/v1/bookings/{bookingId}/approve`).
 6. Hệ thống kiểm tra điều kiện phía server:
-   - Vai trò người thao tác là `LOGISTICS_MANAGER`.
-   - Trạng thái đơn hàng tại thời điểm lưu vẫn là `PENDING`.
-   - Đơn hàng chứa ít nhất 1 con ngựa (`total_racehorses >= 1`).
-7. Hệ thống cập nhật trạng thái yêu cầu sang `APPROVED` (Đã duyệt).
-8. Hệ thống lưu mốc thời gian phê duyệt (`approved_at`), ghi nhận ID người phê duyệt (`approved_by`), thông tin ghi chú phê duyệt và tạo bản ghi lịch sử chuyển trạng thái (UC-15).
-9. Hệ thống phát thông báo (Notification/Email) tới Khách hàng: "Your transport booking REQ-YYYYMMDD-XXXX has been Approved."
-10. Hệ thống tự động khởi tạo luồng chuẩn bị hồ sơ pháp lý (Flow 2 - Transport Specialist) và luồng điều phối đội xe (Flow 3 - Fleet & Route Coordinator).
-11. Hệ thống đóng hộp thoại, cập nhật giao diện chi tiết đơn hàng sang trạng thái `APPROVED` với nhãn màu xanh lá.
+   - Vai trò người thao tác là `LOGISTICS_MANAGER` (người khác trả `403 FORBIDDEN`).
+   - Booking tồn tại (`404 BOOKING_NOT_FOUND`).
+   - Trạng thái đơn hàng tại thời điểm lưu vẫn là `PENDING` (`409 INVALID_BOOKING_STATUS`).
+   - Đơn hàng chứa ít nhất 1 con ngựa (`total_racehorses >= 1`, tối đa 9; nếu bằng 0 trả `422 BOOKING_HAS_NO_HORSE`).
+7. Hệ thống cập nhật `Booking.status = APPROVED`.
+8. Hệ thống lưu mốc `approved_at = UTC NOW`, gán `assigned_employee_id = Manager ID` và ghi 1 bản ghi `APPROVE` (`PENDING` $\rightarrow$ `APPROVED`) vào `BookingStatusHistory` (UC-15).
+9. Hệ thống phát thông báo (Notification/Email) tới Khách hàng: *"Your transport booking REQ-YYYYMMDD-XXXX has been Approved."*
+10. Hệ thống **tự động khởi tạo duy nhất thực thể Chuyến vận chuyển (`Transport`, trạng thái `CREATED`, mã `TR-YYYYMMDD-XXXX`)** gắn 1-1 với Booking và trả thông tin `transport` về trong response `200 OK` (BR-044). *(Bước tiếp theo sau UC-13: LM chủ động tạo `TransportPlan` ở UC-34 và lập Báo giá/Cọc ở UC-67; khi Khách hàng thanh toán cọc `DEPOSIT PAID` tại UC-70, `TransportPlan` chuyển `APPROVED` và LM phân công Đợt 1 TS + RC tại UC-36 để bắt đầu Flow 2 và Flow 3).*
+11. Hệ thống đóng hộp thoại, cập nhật giao diện chi tiết đơn hàng sang trạng thái `APPROVED` với nhãn màu xanh lá và hiển thị mã chuyến `TR-YYYYMMDD-XXXX` kèm nút tạo `TransportPlan` (UC-34).
 
 ### Alternative Flow
 
@@ -76,7 +76,7 @@
 
 - **Given**: Logistics Manager Trần Anh Tuấn ở màn hình phê duyệt đơn hàng `REQ-20260915-0001` ở trạng thái `PENDING` có 2 con ngựa đua.
 - **When**: Ông Tuấn nhấn "Confirm Approval".
-- **Then**: Hệ thống chuyển trạng thái đơn hàng thành `APPROVED`, lưu mốc thời gian `approved_at`, lưu ID người phê duyệt, gửi thông báo cho khách hàng và hiển thị nhãn màu xanh `APPROVED`.
+- **Then**: Hệ thống trả `200 OK`, chuyển trạng thái đơn hàng thành `APPROVED`, lưu `approved_at` và `assigned_employee_id`, tự động tạo `Transport` (`TR-YYYYMMDD-XXXX`, `status = CREATED`) — **chưa** tự tạo `TransportPlan` — gửi thông báo cho khách hàng và hiển thị nhãn màu xanh `APPROVED`.
 
 ### AC-002: Chặn người dùng không có vai trò Logistics Manager phê duyệt
 
@@ -100,10 +100,13 @@
 
 - BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
 - BR-004: Quy định Nền tảng Truy cập (Responsive Web App Only)
-- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (European Scope & English Only)
+- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (EU + UK `GB` & English Only)
+- BR-022: Quy định Phê duyệt Yêu cầu Vận chuyển
+- BR-044: Quy định Khởi tạo `Transport (CREATED)` & LM chủ động lập `TransportPlan` (TP1)
 
 ### Dependencies
 
+- Thực thể Chuyến vận chuyển (`Transport`)
 - Dịch vụ Thông báo Hệ thống (Notification & Email Service)
 
 ## Non-Functional

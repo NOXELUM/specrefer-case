@@ -2,8 +2,8 @@
 
 ## Metadata
 
-- **Story**: Là Người dùng đã đăng nhập (Logged-in User), tôi muốn xem và chỉnh sửa thông tin cá nhân (Họ và tên, Số điện thoại liên hệ, Địa chỉ, Ảnh đại diện Avatar) trên ứng dụng Web responsive để hồ sơ trên hệ thống luôn chính xác và mới nhất.
-- **Context**: UC-05-a phục vụ Logged-in User quản lý thông tin cá nhân trên ứng dụng Web responsive (BR-004). Để bảo đảm an toàn dữ liệu và phân quyền, các thông tin quan trọng như Vai trò (Role) hiển thị ở dạng chỉ đọc (Read-only - BR-012). Tệp tin ảnh đại diện phải tuân thủ định dạng và dung lượng tối đa 10MB (BR-013). Mọi hình ảnh và văn bản giao diện hiển thị bằng Tiếng Anh (BR-005). Nếu người dùng tự sửa địa chỉ Email, email mới chỉ được lưu vào hệ thống sau khi đã xác thực (Verified) thành công (BR-014).
+- **Story**: Là Người dùng đã đăng nhập (Logged-in User), tôi muốn xem và chỉnh sửa thông tin hồ sơ cá nhân (`fullName`, `phone`, `address`, `country`, `email`, `avatar`, và đối với Khách hàng còn có `dateOfBirth`, `identityNumber`) trên ứng dụng Web responsive để hồ sơ trên hệ thống luôn chính xác và mới nhất.
+- **Context**: UC-05-a phục vụ Logged-in User (cả `CUSTOMER` và `EMPLOYEE`) quản lý thông tin cá nhân trên ứng dụng Web responsive (BR-004). Để bảo đảm an toàn dữ liệu và phân quyền, **Vai trò (`Role`)**, mã nhân viên (`employeeCode`), loại tài khoản (`accountType`) hiển thị ở dạng chỉ đọc (`Read-only` - BR-012). Tệp tin ảnh đại diện phải tuân thủ định dạng JPG/PNG và dung lượng tối đa 10MB (BR-013). Mọi giao diện hiển thị bằng Tiếng Anh và sử dụng mã quốc gia chuẩn ISO 3166-1 alpha-2 thuộc 27 nước EU + Vương quốc Anh `GB` (BR-005). Nếu người dùng tự sửa địa chỉ Email, hệ thống không ghi đè ngay mà lưu trạng thái chờ xác thực (`pendingEmail`), gửi mã OTP 6 số đến Email mới và chỉ áp dụng sau khi xác thực OTP thành công (BR-083).
 - **Sprint**: 1
 - **Priority**: Should
 - **Status**: Review
@@ -28,76 +28,89 @@
 ### Main Flow
 
 1. Người dùng nhấp vào biểu tượng Avatar trên thanh điều hướng (header bar) của Web app và chọn "My Profile".
-2. Hệ thống gửi yêu cầu truy vấn thông tin hồ sơ cá nhân lên hệ thống.
-3. Hệ thống truy vấn cơ sở dữ liệu và trả về thông tin hồ sơ hiện tại, hiển thị lên biểu mẫu Profile bao gồm:
-   - Avatar Image (Ảnh đại diện hiện tại)
-   - Full Name (Họ và tên - chỉnh sửa được)
-   - Email (Địa chỉ email - chỉnh sửa được - BR-014)
-   - Role (Vai trò hệ thống - Read-only - BR-012)
-   - Phone Number (Số điện thoại liên hệ - chỉnh sửa được)
-   - Address (Địa chỉ tại Châu Âu - chỉnh sửa được)
-   - Club/Organization Name (Tên CLB/Doanh nghiệp - chỉnh sửa được nếu là Khách hàng)
+2. Hệ thống gọi API lấy thông tin hồ sơ cá nhân (`GET /api/v1/accounts/me`).
+3. Hệ thống truy vấn CSDL (gộp từ `Account` và `Customer` hoặc `Employee`), trả về thông tin hồ sơ hiện tại (bao gồm `pendingEmail` nếu đang chờ xác thực đổi email) và hiển thị lên biểu mẫu tương ứng với loại tài khoản:
+   - **Trường dùng chung (Customer & Employee)**:
+     - `avatarUrl` (Ảnh đại diện hiện tại - chỉnh sửa/xóa được)
+     - `fullName` (Họ và tên - tối đa 150 ký tự - chỉnh sửa được)
+     - `email` (Địa chỉ email - chỉnh sửa được thông qua xác thực OTP 6 số - BR-083)
+     - `phone` (Số điện thoại liên hệ - tối đa 30 ký tự - chỉnh sửa được)
+     - `address` (Địa chỉ - tối đa 500 ký tự - chỉnh sửa được)
+     - `country` (Quốc gia, mã/tên chuẩn ISO 3166-1 alpha-2 - chỉnh sửa được)
+     - `role`, `accountType`, `status` (Vai trò & trạng thái tài khoản - **Read-only** - BR-012)
+   - **Chỉ hiển thị chỉnh sửa đối với Customer (`PATCH /api/v1/customers/me`)**:
+     - `dateOfBirth` (Ngày sinh `YYYY-MM-DD`, không được là ngày tương lai)
+     - `identityNumber` (Số giấy tờ định danh, tối đa 100 ký tự)
+   - **Chỉ hiển thị Read-only đối với Employee (`PATCH /api/v1/employees/me`)**:
+     - `employeeCode` (Mã nhân viên - **Read-only**) và thông tin công việc (`role`, `isActive` do LM quản lý tại UC-05-b). Nhân viên không tự sửa `dateOfBirth` và `identityNumber` ở màn này.
 4. Người dùng chỉnh sửa các trường thông tin cần cập nhật.
-5. (Tùy chọn) Người dùng nhấp chọn nút "Change Avatar" và chọn file ảnh từ máy tính/thiết bị (`.jpg`, `.png` - BR-013).
+5. (Tùy chọn) Người dùng nhấp chọn nút "Change Avatar" và chọn file ảnh từ máy tính/thiết bị (`.jpg`, `.png`, tối đa 10MB - BR-013).
 6. Hệ thống hiển thị xem trước (Image Preview) bức ảnh vừa chọn ngay trên màn hình Web.
-7. Người dùng nhấn nút "Save Changes".
-8. Hệ thống kiểm tra dữ liệu đầu vào phía client (format số điện thoại, format email, kiểm tra định dạng file ảnh `.png`/`.jpg` và dung lượng file $\le 10\text{MB}$ - BR-013).
-9. Hệ thống gửi yêu cầu cập nhật hồ sơ cá nhân và file ảnh đính kèm lên hệ thống.
+7. Người dùng nhấn nút **"Save Changes"**.
+8. Hệ thống kiểm tra dữ liệu đầu vào phía client (định dạng `email`, độ dài các trường, `dateOfBirth` không ở tương lai, file ảnh `.jpg`/`.png` dung lượng $\le 10\text{MB}$ - BR-013).
+9. Hệ thống gửi yêu cầu cập nhật hồ sơ (`multipart/form-data`) theo đúng loại tài khoản:
+   - `PATCH /api/v1/customers/me` đối với `CUSTOMER`
+   - `PATCH /api/v1/employees/me` đối với `EMPLOYEE`
 10. Hệ thống xử lý lưu thông tin:
-    - Lưu tải ảnh lên máy chủ lưu trữ tệp tin, cập nhật đường dẫn ảnh đại diện.
-    - Cập nhật các thông tin (Full Name, Phone Number, Address...) vào cơ sở dữ liệu.
-
-11. Hệ thống trả về thông tin hồ sơ đã cập nhật (trừ Email mới nếu chưa xác thực).
-12. Hệ thống cập nhật hiển thị Avatar mới trên thanh điều hướng header bar của Web app và hiển thị thông báo thành công: "Profile updated successfully." (Kèm thông báo yêu cầu kiểm tra email xác thực nếu có đổi email).
+    - Tải ảnh mới lên dịch vụ lưu trữ (Cloudinary) và cập nhật `Account.avatar_url` (nếu có ảnh mới).
+    - Cập nhật các trường hồ sơ thông thường (`fullName`, `phone`, `address`, `country`, và `dateOfBirth`/`identityNumber` đối với Customer) cùng `updated_at` vào CSDL ngay lập tức.
+    - **Nếu có gửi `email` mới khác email hiện tại**: Kiểm tra email mới không trùng với tài khoản khác (`409 EMAIL_ALREADY_EXISTS`); giữ nguyên `Account.email` cũ, lưu `pendingEmail` (vào bộ đệm/Redis), sinh mã **OTP 6 số** (hiệu lực 5 phút, tối đa 5 lần thử, cooldown 60s) gửi tới địa chỉ email mới (BR-083).
+11. Hệ thống trả về thông tin hồ sơ đã cập nhật (kèm trường `pendingEmail`).
+12. Hệ thống cập nhật Avatar/tên mới trên header bar và hiển thị thông báo *"Profile updated successfully."* Nếu có thay đổi Email (`pendingEmail != null`), giao diện hiển thị khung nhập OTP xác thực Email mới; người dùng nhập OTP 6 số (`POST /api/v1/auth/verify-email` với `purpose = EMAIL_CHANGE`), khi xác thực thành công `Account.email` mới chính thức được cập nhật vào CSDL và xóa `pendingEmail`.
 
 ### Alternative Flow
 
 #### ALT-01: Xóa ảnh đại diện hiện tại (Remove Avatar)
 
-1. Tại bước 5 của Luồng chính, người dùng nhấp chọn nút "Remove Avatar".
-2. Hệ thống đặt lại xem trước về hình ảnh đại diện mặc định của hệ thống.
-3. Người dùng nhấn "Save Changes".
-4. Hệ thống cập nhật ảnh đại diện về hình ảnh mặc định trong cơ sở dữ liệu và hiển thị thông báo thành công.
+1. Tại bước 5 của Luồng chính, người dùng nhấp chọn nút **"Remove Avatar"**.
+2. Hệ thống đặt lại xem trước về ảnh mặc định của giao diện và đánh dấu cờ xóa ảnh đại diện (`removeAvatar = true` / xóa tham chiếu ảnh).
+3. Người dùng nhấn **"Save Changes"**.
+4. Hệ thống cập nhật `Account.avatar_url = null` trong cơ sở dữ liệu (hiển thị avatar mặc định trên giao diện) và hiển thị thông báo thành công.
 
 ### Exception Flow
 
 #### EXC-01: File ảnh đại diện quá dung lượng hoặc sai định dạng
 
-1. Tại bước 8 của Luồng chính, file ảnh được chọn có dung lượng lớn hơn 10MB (ví dụ: 12MB) hoặc không phải định dạng JPG/PNG (ví dụ: `.gif`, `.pdf`, `.svg` - BR-013).
-2. Hệ thống hiển thị thông báo lỗi ngay dưới nút tải ảnh: "Avatar image must be in JPG or PNG format and less than 10MB in size."
-3. Hệ thống hủy xem trước file ảnh lỗi và chặn thao tác nhấn "Save Changes".
+1. Tại bước 8 hoặc 10 của Luồng chính, file ảnh được chọn có dung lượng lớn hơn 10MB (ví dụ: 12MB) hoặc không phải định dạng JPG/PNG (ví dụ: `.gif`, `.pdf`, `.svg` - BR-013).
+2. Hệ thống trả `400 INVALID_FILE` (*"The image must be a JPG or PNG file no larger than 10 MB"*) và hủy xem trước file ảnh lỗi.
 
-#### EXC-02: Định dạng Số điện thoại không hợp lệ
+#### EXC-02: Định dạng Số điện thoại / Ngày sinh không hợp lệ hoặc Email trùng lặp
 
-1. Tại bước 8 của Luồng chính, ô Phone Number nhập chứa các ký tự chữ cái hoặc chuỗi số không đúng định dạng quốc tế.
-2. Hệ thống hiển thị lỗi dưới ô nhập: "Please enter a valid contact phone number."
-3. Người dùng chỉnh sửa lại số điện thoại hợp lệ và nhấn "Save Changes".
+1. Tại bước 8 hoặc 10 của Luồng chính:
+   - Số điện thoại vượt quá 30 ký tự / sai định dạng, hoặc `dateOfBirth` là ngày tương lai, hoặc sai định dạng Email: hệ thống báo lỗi validation.
+   - Nếu `email` mới đã được tài khoản khác sử dụng: hệ thống trả `409 EMAIL_ALREADY_EXISTS` (*"The email address is already in use"*).
+2. Người dùng chỉnh sửa lại dữ liệu hợp lệ và nhấn **"Save Changes"**.
+
+#### EXC-03: Gọi sai API phân tách Customer / Employee
+
+1. Người dùng cố tình gọi nhầm endpoint không đúng `accountType` (ví dụ Employee gọi `/customers/me` hoặc ngược lại).
+2. Hệ thống chặn quyền và trả về `403 FORBIDDEN`.
 
 ## Acceptance Criteria
 
 #### AC-001: Cập nhật hồ sơ và ảnh đại diện thành công trên Web app
 
-- **Given**: Người dùng đã đăng nhập trên ứng dụng Web responsive, thay đổi số điện thoại hợp lệ và chọn file ảnh `.jpg` dung lượng hợp lệ dưới 10MB (ví dụ: 2MB - BR-013).
-- **When**: Người dùng nhấn "Save Changes".
-- **Then**: Hệ thống tải ảnh mới lên máy chủ lưu trữ, lưu thông tin mới vào cơ sở dữ liệu, cập nhật Avatar trên header bar và hiển thị thông báo "Profile updated successfully."
+- **Given**: Người dùng đã đăng nhập (`CUSTOMER` hoặc `EMPLOYEE`), thay đổi số điện thoại hợp lệ và chọn file ảnh `.jpg` dung lượng 2MB (BR-013).
+- **When**: Người dùng nhấn **"Save Changes"**.
+- **Then**: Hệ thống tải ảnh mới lên Cloudinary, lưu thông tin mới vào CSDL, cập nhật Avatar trên header bar và hiển thị thông báo *"Profile updated successfully."*
 
-#### AC-002: Chặn tải lên file ảnh sai quy định
+#### AC-002: Chặn tải lên file ảnh sai quy định (> 10MB hoặc sai định dạng)
 
-- **Given**: Người dùng chọn file ảnh có dung lượng 7MB (BR-013).
-- **When**: Người dùng chọn file.
-- **Then**: Hệ thống từ chối nhận file, hiển thị lỗi "Avatar image must be in JPG or PNG format and less than 10MB in size." và không cho phép lưu.
+- **Given**: Người dùng chọn file ảnh có dung lượng **12MB** (vượt quá giới hạn 10MB) hoặc file `.gif` (BR-013).
+- **When**: Người dùng chọn file / lưu thay đổi.
+- **Then**: Hệ thống từ chối nhận file (`400 INVALID_FILE`), hiển thị lỗi *"The image must be a JPG or PNG file no larger than 10 MB"* và không cho phép lưu.
 
-#### AC-003: Đảm bảo trường Vai trò (Role) là Read-only
+#### AC-003: Đảm bảo trường Vai trò (Role) và Mã nhân viên là Read-only
 
 - **Given**: Người dùng ở giao diện "My Profile".
-- **When**: Kiểm tra trường Role (BR-012).
-- **Then**: Trường Role hiển thị ở trạng thái vô hiệu hóa (disabled / read-only), không cho phép con trỏ chuột chỉnh sửa văn bản.
+- **When**: Kiểm tra trường `Role` (và `employeeCode` đối với Employee) (BR-012).
+- **Then**: Các trường này hiển thị ở trạng thái vô hiệu hóa (`disabled` / `read-only`), không cho phép chỉnh sửa trực tiếp từ Profile.
 
-#### AC-004: Xác thực Email khi thay đổi
+#### AC-004: Xác thực OTP 6 số khi thay đổi Email
 
-- **Given**: Người dùng ở giao diện "My Profile" và đổi Email.
-- **When**: Nhấn "Save Changes".
-- **Then**: Hệ thống lưu các thông tin khác, nhưng Email mới chưa cập nhật vào DB. Hệ thống gửi email xác thực và chỉ lưu Email mới sau khi quá trình xác thực hoàn tất (BR-014).
+- **Given**: Người dùng ở giao diện "My Profile" và nhập địa chỉ Email mới chưa từng được sử dụng.
+- **When**: Nhấn **"Save Changes"** và xác thực đúng OTP 6 số gửi về Email mới.
+- **Then**: Ở lần Save đầu tiên, các thông tin khác được lưu nhưng `Account.email` vẫn giữ email cũ và trả về `pendingEmail`; ngay sau khi nhập đúng OTP 6 số từ hộp thư mới, hệ thống cập nhật chính thức `Account.email` thành email mới và xóa `pendingEmail` (BR-083).
 
 ## References
 
@@ -108,10 +121,10 @@
 ### Rules
 
 - BR-004: Quy định Nền tảng Truy cập (Responsive Web App Only)
-- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (European Scope & English Only)
-- BR-012: Quy định Bảo vệ Trường Định danh Hồ sơ (Read-only Profile Fields)
-- BR-013: Quy định Định dạng & Dung lượng Ảnh đại diện (Avatar Image Policy)
-- BR-014: Quy định Xác thực Email khi thay đổi (Email Verification on Update)
+- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (EU + UK `GB` & English Only)
+- BR-012: Quy định Bảo vệ Trường Định danh Hồ sơ (Read-only `Role` / `employeeCode`)
+- BR-013: Quy định Định dạng & Dung lượng Ảnh đại diện (Avatar Image Policy: JPG/PNG $\le 10\text{MB}$)
+- BR-083: Quy định Xác thực Email qua OTP khi Thay đổi Hồ sơ (Email Verification on Update)
 
 ### Dependencies
 

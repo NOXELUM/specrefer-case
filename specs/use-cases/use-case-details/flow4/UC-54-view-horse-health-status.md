@@ -4,7 +4,7 @@
 
 - **Story**: 
   - Là **Fleet & Route Coordinator**, **Logistics Manager**, **Transport Specialist**, hoặc **Customer**, tôi muốn xem trạng thái sức khỏe của từng con ngựa trong chuyến vận chuyển trên màn hình theo dõi (Tab 3 - Track sức khỏe) với giao diện Accordion đổi màu theo mức độ rủi ro, và truy xuất chi tiết lịch sử kiểm tra sức khỏe từng lần của mỗi con ngựa, để đảm bảo ngựa được chăm sóc an toàn và phát hiện kịp thời các bất thường y tế.
-  - Là **Horse Escort** hoặc **Vehicle Driver**, tôi muốn xem nhanh trạng thái sức khỏe của đàn ngựa trên điện thoại di động (Mobile-first) qua Tab 3 khi bấm "Xem chặng" để nắm bắt lịch sử theo dõi và bàn giao ca chăm sóc giữa các chặng một cách liền mạch.
+  - Là **Horse Escort** hoặc **Driver** (`DRIVER`), tôi muốn xem nhanh trạng thái sức khỏe của đàn ngựa trên điện thoại di động (Mobile-first) qua Tab 3 khi bấm "Xem chặng" để nắm bắt lịch sử theo dõi và bàn giao ca chăm sóc giữa các chặng một cách liền mạch.
 - **Context**: 
   - Ngựa đua trong quá trình vận chuyển xuyên quốc gia có nguy cơ cao gặp phải các biến chứng như sốt vận chuyển (*Shipping Fever*), đau bụng co thắt (*Colic*), kiệt sức hoặc mất nước.
   - UC-54 là giao diện theo dõi sức khỏe chuyên sâu của Flow 4, tích hợp vào **Tab 3: Track sức khỏe** của màn hình **View Ongoing Transport** (UC-49).

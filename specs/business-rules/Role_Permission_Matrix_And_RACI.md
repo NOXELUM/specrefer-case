@@ -2,7 +2,7 @@
 ## Cross-Border Racehorse Transport System — Specification v2.0
 
 > **Mã tài liệu**: `SPEC-RBAC-RACI`  
-> **Áp dụng cho**: 6 Nhóm tác nhân (`Customer`, `Logistics Manager`, `Transport Specialist`, `Fleet & Route Coordinator`, `Vehicle Driver`, `Escort`).  
+> **Áp dụng cho**: 6 Nhóm tác nhân (`Customer`, `Logistics Manager`, `Transport Specialist`, `Fleet & Route Coordinator`, `Driver`, `Escort`).  
 > **Mục tiêu**: Phân định ranh giới thẩm quyền, quyền hạn trên giao diện (UI) và API endpoint, ngăn chặn xung đột vai trò hoặc rò rỉ dữ liệu tài sản giá trị cao.
 
 ---
@@ -53,42 +53,43 @@
 > - **LM**: Logistics Manager (Quản lý Điều hành Logistics)
 > - **TS**: Transport Specialist (Chuyên viên Pháp lý & Kiểm dịch)
 > - **FC**: Fleet & Route Coordinator (Điều phối viên Đội xe & Lộ trình)
-> - **DRV**: Vehicle Driver (Tài xế vận chuyển)
+> - **DRV**: Driver (`DRIVER` - Tài xế vận chuyển)
 > - **ESC**: Escort (Nhân viên đi kèm & Chăm sóc ngựa)
 
 ### 📊 BẢNG PHÂN QUYỀN FLOW 1 (ACCOUNT & BOOKING MANAGEMENT)
 
 | Entity / Object | GUE | CUS | LM | TS | FC | DRV | ESC |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Account** | C.O | RU.O | RU.O | RU.O | RU.O | RU.O | RU.O |
+| **Account** | C.O | RU.O | RU.O, CRUD.E | RU.O | RU.O | RU.O | RU.O |
 | **Customer** | - | RU.O | R.A | R.A | R.A | R.P | R.P |
-| **Employee** | - | - | R.A | R.O, R.P | R.O, R.P | R.O, R.P | R.O, R.P |
+| **Employee** | - | - | CRUD.A | R.O, R.P | R.O, R.P | R.O, R.P | R.O, R.P |
 | **Horse** | - | CRUD.O | R.A | R.A | R.A | R.P | R.P |
-| **Booking** | - | CR.O, UD.P | R.A, U.P | R.A | R.A | R.P | R.P |
-| **BookingStatusHistory** | - | R.O | R.A | R.A | R.A | R.P | R.P |
+| **Booking** | - | CR.O, UD.P | R.A, U.P | R.P | R.P | R.P | R.P |
+| **BookingStatusHistory** | - | R.O | R.A | R.P | R.P | R.P | R.P |
 | **Transport** | - | R.O | CRUD.A | R.A | R.A | R.P | R.P |
 
 #### 💡 Ghi chú giải thích chi tiết nghiệp vụ Flow 1
 
 - **Account (Tài khoản)**:
-  - **GUE**: Có quyền `C.O` khi tự đăng ký tài khoản Customer qua Google OAuth (UC-01).
-  - **CUS, LM, TS, FC, DRV, ESC**: Có quyền `RU.O` để đăng nhập (UC-02), thay đổi mật khẩu (UC-04) và đăng xuất (UC-06) cho chính phiên làm việc của mình. (Lưu ý: Tài khoản nhân sự nội bộ được quản trị viên cấp phát sẵn, không tự đăng ký).
+  - **GUE**: Có quyền `C.O` khi tự đăng ký tài khoản Customer qua Email/Password + OTP hoặc Google OAuth (UC-01).
+  - **CUS, LM, TS, FC, DRV, ESC**: Có quyền `RU.O` để đăng nhập (UC-02), thay đổi mật khẩu (UC-04), cập nhật hồ sơ cá nhân (UC-05-a) và đăng xuất (UC-06) cho chính phiên làm việc của mình.
+  - **LM (`CRUD.E`)**: Chỉ `LOGISTICS_MANAGER` có toàn quyền tạo mới, xem, sửa vai trò/isActive và khóa/xóa mềm tài khoản **Employee** (`UC-05-b`); không quản lý/sửa tài khoản Customer (`CRUD.A` trên `Employee`).
 - **Customer (Hồ sơ Khách hàng)**:
-  - **CUS**: Có quyền `RU.O` để xem và cập nhật thông tin hồ sơ cá nhân/CLB của chính mình (UC-05).
+  - **CUS**: Có quyền `RU.O` để xem và cập nhật thông tin hồ sơ cá nhân của chính mình (UC-05-a).
   - **LM, TS, FC**: Có quyền `R.A` để tra cứu thông tin khách hàng phục vụ kiểm duyệt và làm thủ tục.
   - **DRV, ESC**: Có quyền `R.P` để xem thông tin liên hệ của khách hàng thuộc chuyến vận chuyển mà mình được giao nhiệm vụ.
 - **Horse (Thông tin Ngựa đua)**:
-  - **CUS**: Có quyền `CRUD.O` để khai báo, chỉnh sửa, xem hoặc xóa thông tin ngựa đua thuộc quyền sở hữu của mình trong các đơn hàng (UC-08).
-  - **LM, TS, FC**: Có quyền `R.A` xem danh sách ngựa đua trên tất cả các đơn hàng để thẩm định năng lực vận chuyển và làm hồ sơ kiểm dịch.
+  - **CUS**: Có quyền `CRUD.O` để khai báo, chỉnh sửa, xem hoặc xóa mềm thông tin ngựa đua thuộc quyền sở hữu của mình (chặn sửa/xóa khi ngựa đang thuộc Booking `PENDING` hoặc `APPROVED`, UC-08-a).
+  - **LM, TS, FC**: Có quyền `R.A` xem danh sách ngựa đua để thẩm định và làm hồ sơ kiểm dịch/lộ trình.
   - **DRV, ESC**: Có quyền `R.P` xem thông tin chi tiết các con ngựa trên chuyến đi được phân công.
 - **Booking (Yêu cầu Vận chuyển)**:
-  - **CUS**: `CR.O`: Tạo yêu cầu mới (UC-07) và xem danh sách/chi tiết yêu cầu của riêng mình (UC-11, UC-12). `UD.P`: Cập nhật thông tin/danh sách ngựa (UC-08, UC-09) hoặc hủy yêu cầu (UC-10), nhưng chỉ thực hiện được khi yêu cầu đang ở trạng thái PENDING. Khi đơn đã APPROVED hoặc REJECTED, quyền này bị khóa.
-  - **LM**: `R.A`: Xem toàn bộ danh sách và chi tiết yêu cầu của tất cả khách hàng (UC-11, UC-12). `U.P`: Phê duyệt (UC-13) hoặc Từ chối (UC-14) đối với các đơn hàng đang ở trạng thái PENDING.
-  - **TS, FC**: Có quyền `R.A` để chuẩn bị trước các bộ hồ sơ mẫu (Flow 2) và lộ trình dự kiến (Flow 3) ngay khi yêu cầu được khởi tạo/phê duyệt.
+  - **CUS**: `CR.O`: Tạo yêu cầu mới (UC-07) và xem danh sách/chi tiết yêu cầu của riêng mình (UC-11, UC-12). `UD.P`: Cập nhật thông tin/danh sách ngựa (UC-08-b, UC-09 — giữ nguyên `PENDING`) hoặc hủy yêu cầu (UC-10), chỉ thực hiện được khi đơn ở trạng thái `PENDING`.
+  - **LM**: `R.A`: Xem toàn bộ danh sách và chi tiết yêu cầu (UC-11, UC-12). `U.P`: Phê duyệt (UC-13), Từ chối (UC-14) khi đơn `PENDING`, hoặc Hủy đàm phán `APPROVED` trước khi xe chạy (`UC-10` ALT-02, B12).
+  - **TS, FC (`R.P`)**: Xem thông tin các Booking `APPROVED` được giao nhiệm vụ thông qua Flow 3 (`UC-32`, API `AB1`/`AB2`) sau khi `TransportPlan` đã đặt cọc và phân công Đợt 1; không gọi API Flow 1 `UC-11`/`UC-12`.
 - **BookingStatusHistory (Nhật ký Trạng thái Yêu cầu)**:
-  - Là dữ liệu bất biến (Read-only Audit Trail) ghi vết tiến trình chuyển trạng thái đơn hàng. Tất cả các vai trò được cấp quyền xem (`R.O`, `R.A`, `R.P`) đều chỉ có thể đọc dữ liệu mà không thể sửa hoặc xóa (`U`, `D`).
+  - Là dữ liệu bất biến (Read-only Audit Trail) chỉ ghi nhận các mốc chuyển trạng thái `{ SUBMIT, APPROVE, REJECT, CANCEL }` (`BR-025`). Ở Flow 1 (`UC-15`), chỉ `CUSTOMER` (đơn của mình) và `LOGISTICS_MANAGER` (tất cả) truy cập trực tiếp.
 - **Transport (Chuyến vận chuyển thực tế)**:
-  - Tự động được khởi tạo/kích hoạt đồng thời với Kế hoạch vận chuyển tổng quát (`TransportPlan`) khi LM phê duyệt yêu cầu vận chuyển (`APPROVED`) ở UC-13 theo BR-044. LM nắm quyền quản lý toàn bộ (`CRUD.A`), trong khi Khách hàng và các vai trò vận hành khác chỉ có quyền xem theo phạm vi sở hữu/nhiệm vụ.
+  - Tự động được khởi tạo ở trạng thái `CREATED` (`TR-YYYYMMDD-XXXX`) ngay khi LM phê duyệt Booking (`APPROVED`) ở UC-13 (`BR-044`). Kế hoạch vận chuyển tổng quát (`TransportPlan`) do LM chủ động bấm Tạo ở `UC-34`. LM nắm quyền quản lý toàn bộ (`CRUD.A`), trong khi Khách hàng và các vai trò vận hành khác chỉ có quyền xem theo phạm vi sở hữu/nhiệm vụ.
 
 ### 🛂 BẢNG PHÂN QUYỀN FLOW 2: QUẢN LÝ HỒ SƠ PHÁP LÝ & KIỂM DỊCH THÔNG QUAN
 
@@ -243,16 +244,16 @@
 | **UC-03** | Quên / Khôi phục mật khẩu | R | R | R | R | R | R | GUE: R, SYS: A |
 | **UC-04** | Thay đổi mật khẩu | R/A | R/A | R/A | R/A | R/A | R/A | SYS: C |
 | **UC-05-a** | Cập nhật hồ sơ cá nhân | R/A | R/A | R/A | R/A | R/A | R/A | SYS: I |
-| **UC-05-b** | Quản lý tài khoản người dùng | I | A/R | I | I | I | I | SYS: I |
+| **UC-05-b** | Quản lý tài khoản nhân sự nội bộ | - | A/R | - | - | - | - | SYS: I (Chỉ LM; chỉ thao tác trên Employee) |
 | **UC-06** | Đăng xuất hệ thống | R | R | R | R | R | R | SYS: A |
 | **UC-07** | Tạo yêu cầu vận chuyển mới | R/A | I | I | I | - | - | SYS: I |
 | **UC-08-a** | Quản lý danh sách ngựa sở hữu | R/A | I | I | - | - | - | SYS: - |
 | **UC-08-b** | Quản lý ngựa tham gia và yêu cầu đặc biệt | R/A | I | C | C | - | - | SYS: - |
 | **UC-09** | Cập nhật thông tin yêu cầu | R/A | I | I | I | - | - | SYS: I |
-| **UC-10** | Hủy yêu cầu vận chuyển | R/A | I | I | I | - | - | SYS: I |
-| **UC-11** | Xem danh sách yêu cầu vận chuyển | R (Own) | R (All) | R (All) | R (All) | - | - | SYS: - |
-| **UC-12** | Xem chi tiết yêu cầu vận chuyển | R (Own) | R (All) | R (All) | R (All) | - | - | SYS: - |
-| **UC-13** | Phê duyệt yêu cầu vận chuyển | I | A/R | I | I | - | - | SYS: R (Tự động tạo Transport & TransportPlan - BR-044) |
+| **UC-10** | Hủy yêu cầu vận chuyển | R/A (PENDING) | A/R (APPROVED - ALT-02) | I | I | I | I | SYS: R (Cascade BR-078) |
+| **UC-11** | Xem danh sách yêu cầu vận chuyển | R (Own) | R (All) | - | - | - | - | TS/FC xem qua Flow 3 UC-32 |
+| **UC-12** | Xem chi tiết yêu cầu vận chuyển | R (Own) | R (All) | - | - | - | - | TS/FC xem qua Flow 3 UC-32 |
+| **UC-13** | Phê duyệt yêu cầu vận chuyển | I | A/R | I | I | - | - | SYS: R (Chỉ tự động tạo `Transport CREATED` - BR-044) |
 | **UC-14** | Từ chối yêu cầu vận chuyển | I | A/R | I | I | - | - | SYS: I |
 | **UC-15** | Xem lịch sử thay đổi trạng thái | R (Own) | R (All) | I | I | - | - | SYS: - |
 
@@ -289,7 +290,7 @@
 |:---:|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **UC-32** | Xem danh sách yêu cầu vận chuyển đã được phê duyệt | - | R | R | A/R | - | - | SYS: - |
 | **UC-33** | Tạo lộ trình | - | C/I | C | A/R | - | - | SYS: - |
-| **UC-34** | Tạo kế hoạch tổng quát | I | A/R | C | C | - | - | SYS: R (Tự động khởi tạo khi Booking APPROVED - BR-044) |
+| **UC-34** | Tạo kế hoạch tổng quát | I | A/R | C | C | - | - | SYS: - (LM bấm Tạo `DRAFT` TP1, `APPROVED` khi cọc PAID - BR-044) |
 | **UC-35** | Chỉnh sửa kế hoạch tổng quát | - | A/R | C | C | - | - | SYS: - |
 | **UC-36** | Phân công nhân sự | - | A/R | I | C | I | I | SYS: - |
 | **UC-37** | Quản lý lộ trình dự phòng | - | C/I | C | A/R | - | - | SYS: - |
@@ -363,7 +364,7 @@
 ### 4.1 Chính sách Cách ly Dữ liệu Khách hàng (Multi-Tenant Customer Data Isolation)
 - **Quy tắc tuyệt đối (Strict Isolation)**: Khách hàng (`CUSTOMER`) chỉ được phép truy xuất, xem và tương tác với các bản ghi thuộc quyền sở hữu của chính mình (`created_by = Current Customer ID`).
 - **Phạm vi áp dụng**: Áp dụng triệt để đối với danh sách ngựa đua (`Horse`), yêu cầu đặt chuyến (`Booking`), hồ sơ kiểm dịch (`ComplianceDocument`), hóa đơn thanh toán (`Invoice`), biên bản bàn giao (`HandoverRecord`) và phiếu khiếu nại (`Claim`).
-- **Ràng buộc hai tầng**: Cơ chế bảo vệ được thực thi đồng thời ở cả tầng Frontend (không hiển thị link, bộ lọc hoặc ID của khách hàng khác) và tầng Backend API (áp dụng Middleware/Filter bắt buộc HTTP `403 Forbidden` khi truy vấn chéo dữ liệu) theo quy chuẩn BR-024.
+- **Ràng buộc hai tầng**: Cơ chế bảo vệ được thực thi đồng thời ở cả tầng Frontend (không hiển thị link, bộ lọc hoặc ID của khách hàng khác) và tầng Backend API (trả HTTP `404 Not Found` cho `Booking` / `Horse` theo BR-024 và Flow 1 R14 để chống dò ID, hoặc HTTP `403 Forbidden` tùy phạm vi thực thể).
 
 ### 4.2 Chính sách Phân định Thẩm quyền Tác nghiệp Nội bộ (Separation of Operational Duties)
 - **Logistics Manager (LM)**: Nắm toàn quyền giám sát hệ thống (`Full Visibility`), phê duyệt đơn hàng, phân công nhân sự, quản trị chi phí phát sinh và phát hành hóa đơn.
@@ -371,7 +372,7 @@
 - **Fleet & Route Coordinator (FC)**: Chuyên trách thiết kế lộ trình, quản lý danh mục phương tiện xe tải chở ngựa chuyên dụng (`Horse Truck`) và đối tác vận tải (`TransportProvider`). FC không có quyền chỉnh sửa hồ sơ kiểm dịch hoặc phê duyệt chi phí vượt ngân sách.
 
 ### 4.3 Chính sách Giới hạn Hiển thị cho Nhân sự Hiện trường (Field Crew Least-Privilege Access)
-- **Tài xế (`Vehicle Driver`) & Người đi kèm (`Escort`)**:
+- **Tài xế (`Driver`) & Người đi kèm (`Escort`)**:
   - Giao diện thiết kế theo triết lý **Mobile-first tối giản**, loại bỏ hoàn toàn các chức năng quản trị hoặc dữ liệu tài chính nhạy cảm.
   - Chỉ được xem thông tin chuyến đi, chặng vận chuyển (Active `RoutePlanRoute`) và danh sách cá thể ngựa thuộc phạm vi nhiệm vụ được phân công (`Assigned Scope Only`).
   - Được quyền truy cập thông tin liên hệ khẩn cấp của Khách hàng để thực hiện thủ tục đón/trả và ký biên bản bàn giao (`HandoverRecord`). Tuyệt đối không được xem doanh thu, báo giá hay thông tin thương mại của đơn hàng.

@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Quản lý Điều hành Logistics (Logistics Manager - LM), tôi muốn tạo, chỉnh sửa và kích hoạt/vô hiệu hoá bảng giá định mức vận chuyển ngựa đua, để admin có thể cập nhật đơn giá và cấu hình thuế/cọc trong database mà không cần thay đổi source code.
-- **Context**: UC-78 thuộc Flow 6 (Tài chính & Báo cáo Quản trị). Hệ thống bổ sung bảng `PriceList` và `PriceListItem` để lưu trữ định mức giá tập trung, thay thế việc hard-code đơn giá trong source code. `PriceList` đóng vai trò header chứa thông tin currency, tax_rate, deposit_rate và trạng thái kích hoạt (`is_active`). Mỗi thời điểm chỉ được có một `PriceList` đang `is_active = true`. Khi booking được phê duyệt, hệ thống tự động sinh hóa đơn Báo giá (`QUOTATION`) theo bảng giá đang active mà không cho phép chỉnh sửa thủ công; các khoản thu phát sinh sau này sẽ thu qua hóa đơn phụ thu (`SUPPLEMENTARY`). Khi cần thay đổi định mức giá, Logistics Manager tạo bảng giá mới và kích hoạt nó — bảng giá cũ tự động bị vô hiệu hoá.
+- **Context**: UC-78 thuộc Flow 6 (Tài chính & Báo cáo Quản trị). Hệ thống bổ sung bảng `PriceList` và `PriceListItem` để lưu trữ định mức giá tập trung, thay thế việc hard-code đơn giá trong source code. `PriceList` đóng vai trò header chứa thông tin currency, tax_rate, deposit_rate và trạng thái kích hoạt (`is_active`). Mỗi thời điểm chỉ được có một `PriceList` đang `is_active = true`. Khi Booking ở trạng thái `APPROVED` và Logistics Manager lập hóa đơn Báo giá (`QUOTATION` trong Flow 6, `IV2`), hệ thống tự động tính toán và điền sẵn các dòng phí (`InvoiceItem`) theo bảng giá đang active (với booking 1–9 ngựa) mà không cho phép chỉnh sửa thủ công; các khoản thu phát sinh sau này sẽ thu qua hóa đơn phụ thu (`SUPPLEMENTARY`). Khi cần thay đổi định mức giá, Logistics Manager tạo bảng giá mới và kích hoạt nó — bảng giá cũ tự động bị vô hiệu hoá.
 - **Sprint**: 5
 - **Priority**: Must
 - **Status**: In Review (backend đã triển khai, chưa merge)
@@ -173,7 +173,7 @@ Kích hoạt lại bảng đã active không làm gì. Hệ thống **không** c
 ### Dependencies
 
 - **UC-79**: Quản lý dòng giá `PriceListItem` (bước tiếp theo sau khi tạo `PriceList`).
-- **Quotation Generation Engine (Backend Automated Service)**: Hệ thống tự động tra cứu `PriceList` đang `is_active` để tạo hóa đơn `QUOTATION` cố định (không cho phép chỉnh sửa) ngay khi Booking được duyệt; các chi phí phát sinh khác sẽ được thu qua hóa đơn phụ thu (`SUPPLEMENTARY`).
+- **Quotation Generation Engine (Backend Automated Service)**: Khi LM tạo hoặc cập nhật bản nháp hóa đơn `QUOTATION` (IV2/IV3 trong Flow 6 cho Booking `APPROVED`, 1–9 ngựa), hệ thống tự động tra cứu `PriceList` đang `is_active` để dựng sẵn các dòng phí cố định (không cho phép sửa dòng); các chi phí phát sinh khác sẽ được thu qua hóa đơn phụ thu (`SUPPLEMENTARY`).
 - **Services**: PriceList Service, Auth/RBAC Service.
 
 ---

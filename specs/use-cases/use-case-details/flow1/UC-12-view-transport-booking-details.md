@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Khách hàng (David Michael) hoặc Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn truy xuất xem toàn bộ thông tin chi tiết của một yêu cầu vận chuyển cụ thể bao gồm lịch trình, danh sách ngựa, yêu cầu đặc biệt và trạng thái phê duyệt để nắm rõ bức tranh toàn cảnh của đơn hàng.
-- **Context**: UC-12 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Khách hàng sử dụng giao diện này để theo dõi tiến độ và kiểm tra dữ liệu đơn hàng đã tạo; Logistics Manager xem chi tiết thông tin đơn hàng để đánh giá tính khả thi trước khi thực hiện Phê duyệt (UC-13) hoặc Từ chối (UC-14). Dữ liệu hiển thị tuân thủ phân quyền RBAC (BR-003) và giao diện responsive (BR-004) bằng Tiếng Anh (BR-005).
+- **Context**: UC-12 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Khách hàng (`CUSTOMER` - chỉ đơn của mình) sử dụng giao diện này để theo dõi tiến độ và kiểm tra dữ liệu đơn hàng; Logistics Manager (`LOGISTICS_MANAGER` - toàn bộ đơn) xem chi tiết để Phê duyệt (UC-13), Từ chối (UC-14), thực hiện Hủy đàm phán (UC-10 ALT-02), tạo `TransportPlan` (UC-34) hoặc liên kết sang Hóa đơn/Hồ sơ/Hành trình (`GET /api/v1/bookings/{bookingId}`). *(Chuyên viên thủ tục `TS` và Điều phối viên `RC` xem chi tiết booking được giao qua Flow 3 UC-32 / API `AB2`)*. Truy cập chéo đơn của khách hàng khác trả về `404 BOOKING_NOT_FOUND` (BR-024). Giao diện responsive (BR-004) bằng Tiếng Anh (BR-005).
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Todo
@@ -28,65 +28,69 @@
 ### Main Flow
 
 1. Người dùng nhấp chọn mã yêu cầu `REQ-YYYYMMDD-XXXX` hoặc nút "View Details" tại trang danh sách.
-2. Hệ thống kiểm tra quyền truy cập chi tiết đơn hàng của người dùng phía server:
-   - **Nếu là CUSTOMER**: Kiểm tra đơn hàng thuộc về chính khách hàng đó (`created_by == Current Customer ID`).
-   - **Nếu là LOGISTICS_MANAGER**: Cho phép xem toàn bộ.
+2. Hệ thống kiểm tra quyền truy cập chi tiết đơn hàng của người dùng phía server (`GET /api/v1/bookings/{bookingId}`):
+   - **Nếu là `CUSTOMER`**: Kiểm tra đơn hàng thuộc về chính khách hàng đó (`created_by == Current Customer ID`). Nếu không khớp, trả về `404 NOT_FOUND` (`BOOKING_NOT_FOUND`) để bảo mật tránh dò ID.
+   - **Nếu là `LOGISTICS_MANAGER`**: Cho phép xem toàn bộ.
 3. Hệ thống truy vấn CSDL và trả về đầy đủ các khối thông tin của yêu cầu vận chuyển:
-   - **Header Summary**: Mã yêu cầu (`booking_code`), Trạng thái đơn hàng hiện tại (`Booking.status`: `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED` theo chuẩn DB V9), Trạng thái chuyến vận chuyển (`Transport.status`, nếu đã duyệt: `CREATED`, `PLANNING`, `READY`, `IN_TRANSIT`, `COMPLETED`, `CANCELLED`), Ngày tạo, Người tạo.
-   - **Customer Information**: Họ tên khách hàng, Tên CLB/Đơn vị, Email liên hệ, Số điện thoại.
-   - **Route & Schedule & Map**: 
-     - Pickup Address & Tọa độ (`origin_latitude`, `origin_longitude`).
-     - Destination Address & Tọa độ (`destination_latitude`, `destination_longitude`).
+   - **Header Summary**: Mã yêu cầu (`bookingCode`: `REQ-YYYYMMDD-XXXX`), Trạng thái đơn hàng hiện tại (`status`: `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`; `statusName` Tiếng Anh), Thông tin Chuyến vận chuyển (`transport`: `transportId`, `transportCode` `TR-YYYYMMDD-XXXX`, `status` khi đã duyệt), `submittedAt`, `createdAt`, `updatedAt`.
+   - **Customer Information**: `customerId`, `fullName`, `email`, `phone`.
+   - **Route, Dates & Map**:
+     - Pickup Address, Country & Tọa độ (`originAddress`, `originCountry` ISO-2, `originLatitude`, `originLongitude` `decimal(10,4)`).
+     - Destination Address, Country & Tọa độ (`destinationAddress`, `destinationCountry` ISO-2, `destinationLatitude`, `destinationLongitude` `decimal(10,4)`).
      - Bản đồ Geoapify trực quan hiển thị ghim điểm đón và điểm đến.
-     - Expected Departure Date/Time, Transport Mode.
-   - **Racehorses List**: Bảng chi tiết từng con ngựa (Horse Name, Passport ID, Breed, Age, Weight, Estimated Value, Individual Notes).
-   - **Special Requirements**: Loại khoang xe yêu cầu, Yêu cầu Escort chăm sóc riêng, Chế độ ăn uống/khí hậu.
-   - **Approval & Decision Log**: Định danh người phê duyệt/từ chối, Thời điểm thực hiện, Lý do từ chối/hủy (nếu có).
-4. Hệ thống hiển thị các nút thao tác ngữ cảnh dựa trên vai trò và trạng thái đơn hàng:
-   - Với `CUSTOMER` khi đơn ở trạng thái `PENDING`: Hiển thị "Edit Booking" (bảo toàn trạng thái PENDING theo BR-020), "Manage Racehorses", "Cancel Booking".
-   - Với `LOGISTICS_MANAGER` khi đơn ở trạng thái `PENDING`: Hiển thị nút "Approve Booking" (UC-13) và "Reject Booking" (UC-14).
-   - Mọi trạng thái khác: Hiển thị giao diện xem chỉ đọc (Read-only) và nút "View Status History" (UC-15).
+     - Ngày khởi hành mong muốn (`requestedDepartureDate`: `YYYY-MM-DD`) và Ngày đến mong muốn (`requestedArrivalDate`: `YYYY-MM-DD`, nếu có). *(Không có trường `Transport Mode` trên Booking — do Coordinator chọn theo từng chặng ở Flow 3 `UC-33`).*
+   - **Racehorses List (`totalHorses`, 1–9 con)**: Bảng chi tiết từng con ngựa (`horseId`, `horseName`, `passportNumber`, `microchipNumber`, `breed`, `sex` `{MALE, FEMALE, GELDING}`, `dateOfBirth` — có thể hiển thị kèm tuổi tham chiếu từ `dateOfBirth`, `weightKg`, `heightCm`, `avatarUrl`, và ghi chú chăm sóc riêng `specialHandlingNotes`).
+   - **Special Requirements & Notes**: Yêu cầu đặc biệt chung của chuyến (`specialRequirements`) và ghi chú khách hàng (`customerNote`).
+   - **Approval & Decision Log**: Nhân sự xử lý (`assignedEmployee`: LM đã duyệt/từ chối), `approvedAt` / `rejectedAt` / `cancelledAt`, `rejectionReason` / `cancellationReason` (nếu có).
+4. Hệ thống hiển thị các nút thao tác & tab điều hướng liên luồng dựa trên vai trò và trạng thái đơn hàng:
+   - **Mọi trạng thái**: Nút **"View Status History"** (UC-15).
+   - **Khi `Booking.status == PENDING`**:
+     - `CUSTOMER`: **"Edit Booking"** (UC-09, bảo toàn trạng thái `PENDING`), **"Manage Racehorses"** (UC-08-b), **"Cancel Booking"** (UC-10).
+     - `LOGISTICS_MANAGER`: **"Approve Booking"** (UC-13), **"Reject Booking"** (UC-14).
+   - **Khi `Booking.status == APPROVED`**: Thông tin gốc của Booking ở chế độ chỉ đọc (Read-only), đồng thời hiển thị đầy đủ tác nghiệp & tab liên luồng:
+     - `LOGISTICS_MANAGER`: Nút **"Hủy Đơn Đã Duyệt (Đàm phán)"** (UC-10 ALT-02 khi `Transport` chưa `IN_TRANSIT`/`COMPLETED`), **"Create / View Transport Plan"** (UC-34), **"Invoices / Quotation"** (Flow 6 UC-67).
+     - `CUSTOMER` & `LOGISTICS_MANAGER`: Tab **"Legal Dossier"** (Flow 2 UC-20 / UC-21), Tab **"Tracking / Live Progress"** (Flow 4 UC-49 / UC-53), Tab **"Invoices & Claims"** (Flow 6 UC-63 / UC-69).
+   - **Khi `Booking.status == REJECTED` hoặc `CANCELLED`**: Toàn bộ ở chế độ chỉ đọc kèm lý do từ chối/hủy và lịch sử trạng thái (UC-15).
 
 ### Alternative Flow
 
-#### ALT-01: Chuyển hướng sang xem lịch sử trạng thái
+#### ALT-01: Chuyển hướng sang xem lịch sử trạng thái hoặc các tab liên luồng
 
-1. Tại màn hình chi tiết, người dùng nhấp nút "View Status History".
-2. Hệ thống mở màn hình / hộp thoại hiển thị toàn bộ tiến trình thay đổi trạng thái của yêu cầu theo mốc thời gian (UC-15).
+1. Tại màn hình chi tiết, người dùng nhấp nút **"View Status History"** (mở UC-15) hoặc chọn các tab **Legal Dossier** (Flow 2), **Tracking** (Flow 4), **Invoices & Claims** (Flow 6) khi Booking ở trạng thái `APPROVED`.
 
 ### Exception Flow
 
 #### EXC-01: Yêu cầu không tồn tại hoặc đã bị xóa
 
-1. Khách hàng truy cập vào URL chi tiết yêu cầu với ID không hợp lệ hoặc không tồn tại trong hệ thống.
-2. Hệ thống trả về lỗi HTTP 404 và hiển thị màn hình thông báo: "Transport booking not found."
+1. Người dùng truy cập vào URL chi tiết yêu cầu với ID không hợp lệ hoặc không tồn tại trong hệ thống.
+2. Hệ thống trả về lỗi HTTP `404` (`BOOKING_NOT_FOUND` — *"Booking not found"*) và hiển thị thông báo: *"Transport booking not found."*
 3. Người dùng nhấp nút "Back to List" để quay về danh sách.
 
-#### EXC-02: Truy cập trái phép đơn hàng của khách hàng khác (Unauthorized Access)
+#### EXC-02: Truy cập trái phép đơn hàng của khách hàng khác (Unauthorized Data Isolation)
 
-1. Khách hàng A nhập thủ công URL xem chi tiết đơn hàng thuộc sở hữu của Khách hàng B.
-2. Hệ thống kiểm tra và phát hiện `created_by != Customer A ID`.
-3. Hệ thống chặn truy cập, trả về lỗi HTTP 403 Forbidden và hiển thị thông báo: "You do not have permission to view this transport booking."
+1. Khách hàng A nhập thủ công URL hoặc gọi API xem chi tiết đơn hàng thuộc sở hữu của Khách hàng B (`created_by != Customer A ID`).
+2. Hệ thống kiểm tra và phát hiện khách hàng không sở hữu đơn hàng này.
+3. Để tránh rò rỉ sự tồn tại của mã đơn (BR-024), hệ thống chặn truy cập và trả về lỗi HTTP **`404 NOT_FOUND`** (`BOOKING_NOT_FOUND` — *"Booking not found"*).
 
 ## Acceptance Criteria
 
-### AC-001: Hiển thị đầy đủ thông tin chi tiết yêu cầu cho Customer hợp lệ
+### AC-001: Hiển thị đầy đủ thông tin chi tiết yêu cầu chuẩn DB cho Customer hợp lệ
 
 - **Given**: Khách hàng David Michael mở xem chi tiết đơn hàng `REQ-20260915-0001` do chính mình khởi tạo.
 - **When**: Trang chi tiết tải xong.
-- **Then**: Hệ thống hiển thị chính xác thông tin điểm đi/đến, danh sách 2 con ngựa đua, các yêu cầu đặc biệt và trạng thái `PENDING`.
+- **Then**: Hệ thống hiển thị chính xác điểm đi/đến kèm tọa độ `decimal(10,4)`, `requestedDepartureDate` (`YYYY-MM-DD`), danh sách ngựa với `passportNumber`, `microchipNumber`, `dateOfBirth`, `weightKg`, `heightCm`, `specialHandlingNotes` (không có `Estimated Value` hay `Transport Mode`), `specialRequirements` và trạng thái `PENDING`.
 
-### AC-002: Chặn khách hàng xem đơn hàng của người khác (Security & Isolation)
+### AC-002: Chặn khách hàng xem đơn hàng của người khác bằng `404 BOOKING_NOT_FOUND` (Data Isolation)
 
-- **Given**: Khách hàng A cố gắng truy cập URL chi tiết đơn hàng của Khách hàng B.
+- **Given**: Khách hàng A cố gắng truy cập `GET /api/v1/bookings/{bookingId}` của Khách hàng B.
 - **When**: Gửi yêu cầu GET API.
-- **Then**: Hệ thống từ chối với mã lỗi 403 Forbidden và hiển thị "You do not have permission to view this transport booking."
+- **Then**: Hệ thống từ chối với mã lỗi **`404 NOT_FOUND`** (`BOOKING_NOT_FOUND` — *"Booking not found"*).
 
-### AC-003: Hiển thị các nút thao tác phê duyệt/từ chối cho Logistics Manager
+### AC-003: Hiển thị nút phê duyệt/từ chối khi `PENDING` và điều hướng liên luồng khi `APPROVED`
 
-- **Given**: Logistics Manager Trần Anh Tuấn mở xem đơn hàng `REQ-20260915-0001` đang ở trạng thái `PENDING`.
-- **When**: Giao diện chi tiết hiển thị.
-- **Then**: Hệ thống hiển thị rõ ràng nút "Approve Booking" và "Reject Booking" trên thanh công cụ thao tác.
+- **Given**: Logistics Manager mở xem đơn hàng `REQ-20260915-0001`.
+- **When**: (a) Đơn đang `PENDING`; (b) Đơn đã `APPROVED`.
+- **Then**: Ở (a), hiển thị nút **"Approve Booking"** và **"Reject Booking"**; ở (b), hiển thị nút **"Create / View Transport Plan"** (UC-34), **"Hủy Đơn Đã Duyệt (Đàm phán)"** (UC-10 ALT-02) và các tab Legal Dossier / Tracking / Invoices.
 
 ## References
 

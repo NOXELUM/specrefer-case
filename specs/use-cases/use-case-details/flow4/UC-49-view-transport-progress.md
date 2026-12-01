@@ -4,7 +4,7 @@
 
 - **Story**: 
   - Là **Fleet & Route Coordinator**, **Logistics Manager**, hoặc **Transport Specialist** (Back Office), tôi muốn xem tiến độ tổng thể của chuyến vận chuyển trên giao diện Desktop với đầy đủ 4 tab (Tổng quan, Track đường đi, Track sức khỏe, và Real-time GPS Map) để giám sát hành trình, kịp thời phát hiện sự cố và điều phối xe.
-  - Là **Vehicle Driver** hoặc **Horse Escort**, tôi muốn xem nhanh tiến độ hành trình trên giao diện di động (Mobile-first, tối ưu 3 tab không bản đồ nặng) bằng nút "Xem chặng" từ màn hình chính để nắm rõ chặng hiện tại, người phối hợp và tình hình chuyến đi.
+  - Là **Driver** (`DRIVER`) hoặc **Escort**, tôi muốn xem nhanh tiến độ hành trình trên giao diện di động (Mobile-first, tối ưu 3 tab không bản đồ nặng) bằng nút "Xem chặng" từ màn hình chính để nắm rõ chặng hiện tại, người phối hợp và tình hình chuyến đi.
   - Là **Customer**, tôi muốn theo dõi tiến độ chuyến đi của ngựa đua qua Web Portal để an tâm về lộ trình và thời gian dự kiến đến nơi.
 - **Context**: UC-49 là trung tâm hiển thị tiến độ thời gian thực của Flow 4 (Cập nhật Trạng thái & Nhật ký Hành trình).
   - Tích hợp dữ liệu từ: Kế hoạch lộ trình (`RoutePlan`, `RoutePlanRoute`), Tọa độ định vị GPS di động gửi định kỳ 15s (UC-53), Biên bản bàn giao (`HandoverRecord` - UC-62), Nhật ký sức khỏe do Escort cập nhật (UC-51, UC-54), và các sự cố phát sinh (Flow 5).
@@ -65,7 +65,7 @@
    - **Trạng thái ngựa hiện tại**: Tóm tắt tổng thể (ví dụ: *5/5 Ngựa bình thường* hoặc *4/5 Ngựa bình thường, 1 Cần theo dõi*).
    - **Thời gian**: Thời gian xuất phát và đến nơi dự kiến (ETA).
    - **Nhân sự phụ trách hiện tại / Provider**:
-     - Nếu chặng nội bộ: Hiển thị tên và số điện thoại của **Vehicle Driver** và **Horse Escort**.
+     - Nếu chặng nội bộ: Hiển thị tên và số điện thoại của **Driver** và **Escort**.
      - Nếu chặng thuê ngoài: Hiển thị tên đơn vị vận chuyển (`TransportProvider`, ví dụ: *EuroTunnel Le Shuttle / Air France Cargo*).
    - **Danh mục vấn đề / Sự cố phát sinh (Active Incidents)**:
      - **Dành riêng cho Back Office & Field Staff (`LOGISTICS_MANAGER`, `FLEET_ROUTE_COORDINATOR`, `TRANSPORT_SPECIALIST`, `DRIVER`, `ESCORT`)**:

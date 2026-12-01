@@ -29,12 +29,12 @@
 1. Người dùng nhấp chọn biểu tượng đại diện tài khoản trên thanh điều hướng Web app và chọn "Log Out".
 2. Hệ thống hiển thị hộp thoại xác nhận: "Are you sure you want to log out?" kèm hai tùy chọn "Cancel" và "Log Out".
 3. Người dùng nhấp chọn "Log Out".
-4. Hệ thống gửi yêu cầu đăng xuất lên hệ thống.
-5. Hệ thống phía Server thực hiện thu hồi phiên làm việc trong cơ sở dữ liệu và ghi nhận mốc thời gian đăng xuất (BR-014).
-6. Hệ thống phía Client xóa toàn bộ mã phiên làm việc và thông tin người dùng lưu trữ trên trình duyệt (BR-014).
+4. Hệ thống gửi yêu cầu đăng xuất lên server (`POST /api/v1/auth/logout`) kèm `{ "refreshToken": "..." }`.
+5. Hệ thống phía Server thực hiện thu hồi `RefreshToken` của phiên làm việc hiện tại trong cơ sở dữ liệu (đánh dấu `revoked_at`) và ghi nhận mốc thời gian đăng xuất (BR-014).
+6. Hệ thống phía Client xóa toàn bộ `accessToken`, `refreshToken` và thông tin người dùng lưu trữ trên trình duyệt (BR-014).
 7. Hệ thống chuyển hướng giao diện trình duyệt về trang Đăng nhập.
-8. Hệ thống hiển thị thông báo thành công: "You have been logged out successfully."
-9. Hệ thống vô hiệu hóa bộ nhớ đệm cache các trang nội bộ đối với phiên hiện tại (BR-015).
+8. Hệ thống hiển thị thông báo thành công: "Logout successful" (BR-005).
+9. Hệ thống vô hiệu hóa bộ nhớ đệm cache các trang nội bộ đối với phiên hiện tại (`Cache-Control: no-store` - BR-015).
 
 ### Alternative Flow
 

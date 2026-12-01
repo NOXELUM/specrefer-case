@@ -23,8 +23,8 @@ Request:
 
 | Trường | Ghi chú |
 |---|---|
-| `status` | `CANCELLED` hoặc `DRAFT`. Chỉ `CANCELLED` có phần kéo theo trong tài liệu này. `DRAFT` (trả về để khách sửa) giữ nguyên hành vi cũ |
-| `reason` | Bắt buộc, tối đa 2000 ký tự. Được ghi vào Booking, Transport, các bản ghi bị đóng và thông báo |
+| `status` | `CANCELLED` (trạng thái hủy sau đàm phán B12; không còn sử dụng trạng thái `DRAFT` trên Booking) |
+| `reason` | Bắt buộc (tối thiểu 10 ký tự, tối đa 2000 ký tự). Được ghi vào Booking, Transport, các bản ghi bị đóng và thông báo |
 
 Response `200` (không đổi):
 
@@ -97,5 +97,5 @@ Không gửi mail riêng cho từng hóa đơn bị hủy. Customer đã có mai
 
 - Hủy riêng lẻ một TransportPlan hay RoutePlan (RoutePlan chỉ hủy được khi `DRAFT`) và nhả xe, nhân sự khi đó.
 - Khóa tài khoản nhân viên đang nằm trong kế hoạch chưa xong (hiện không bị chặn).
-- Luồng hoàn tiền cọc (không làm theo quyết định nghiệp vụ).
-- `DRAFT` (trả Booking về cho khách sửa) không kéo theo thay đổi nào ngoài hành vi cũ.
+- Luồng hoàn tiền cọc (không làm theo quyết định nghiệp vụ — tiền cọc và hóa đơn đã thanh toán không được hoàn lại).
+- Trạng thái `DRAFT` trên Booking (không tồn tại trong hệ thống; mọi chỉnh sửa khi `PENDING` giữ nguyên `PENDING`, đơn `APPROVED` chỉ xử lý hủy đàm phán sang `CANCELLED`).

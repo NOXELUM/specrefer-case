@@ -4,7 +4,7 @@
 
 - **Story**: 
   - Là Quản lý Điều hành Logistics (Logistics Manager - LM) hoặc Điều phối viên Đội xe & Lộ trình (Fleet & Route Coordinator - RC), tôi muốn tiếp nhận các thông báo cảnh báo khẩn cấp tức thời (sự cố xe hỏng, va chạm giao thông, ngựa nguy kịch, yêu cầu chi phí phát sinh khẩn cấp, yêu cầu chuyển lộ trình RETURN) trên bảng điều khiển trung tâm kèm chuông cảnh báo và biểu ngữ nổi bật, để ngay lập tức nắm bắt tình hình nguy cấp và điều hướng trực tiếp đến màn hình xử lý sự cố.
-  - Là Tài xế (Vehicle Driver) hoặc Nhân viên áp tải (Horse Escort), tôi muốn tiếp nhận kịp thời thông báo chỉ đạo khẩn cấp từ Quản lý Logistics (LM) khi phương án quay đầu RETURN không được duyệt kèm nguyên văn nội dung NOTE do LM ghi, để an tâm tạm dừng chờ đợi (Hold & Wait) và nghiêm túc làm theo hướng dẫn tại hiện trường cho đến khi có cập nhật mới.
+  - Là Tài xế (`Driver`) hoặc Nhân viên áp tải (Horse Escort), tôi muốn tiếp nhận kịp thời thông báo chỉ đạo khẩn cấp từ Quản lý Logistics (LM) khi phương án quay đầu RETURN không được duyệt kèm nguyên văn nội dung NOTE do LM ghi, để an tâm tạm dừng chờ đợi (Hold & Wait) và nghiêm túc làm theo hướng dẫn tại hiện trường cho đến khi có cập nhật mới.
 - **Context**: UC-57 thuộc Flow 5 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp).
   - Vận chuyển ngựa đua đường dài xuyên biên giới đòi hỏi thời gian phản ứng khi xảy ra sự cố phải tính bằng phút. Mọi sự chậm trễ trong việc tiếp nhận thông tin sự cố hỏng điều hòa, ngựa đau bụng Colic hay tắc đường cửa khẩu đều có thể dẫn tới thiệt hại nghiêm trọng.
   - Trung tâm cảnh báo khẩn cấp hoạt động dựa trên hai thực thể cốt lõi trong DB v9: `Notification` và `AccountNotification`.

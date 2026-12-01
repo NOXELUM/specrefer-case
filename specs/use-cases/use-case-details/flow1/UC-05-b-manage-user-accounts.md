@@ -1,11 +1,9 @@
-# UC-05-b: Quản lý tài khoản người dùng (Manage User Accounts)
+# UC-05-b: Quản lý tài khoản nhân sự nội bộ (Manage Employee Accounts)
 
 ## Metadata
 
-- **Story**: Là Logistics Manager (LM) hoặc Quản lý (Manager), tôi muốn quản lý thông tin và trạng thái tài khoản của Nhân viên (Employee) và Khách hàng (Customer) trên ứng dụng Web để đảm bảo thông tin chính xác và kiểm soát quyền truy cập hệ thống.
-- **Context**: Chức năng dành riêng cho Logistics Manager (LM) và Employee có quyền quản lý tài khoản. _(Ghi chú: Trong Use Case này, Logistics Manager - LM được xem như Admin của hệ thống)_. Phân quyền cụ thể:
-  - **Logistics Manager (LM)**: Có toàn quyền chỉnh sửa thông tin làm việc (working info), thông tin tài khoản (account). Có quyền vô hiệu hóa (disable) và kích hoạt lại (active) tài khoản cho bất kỳ ai (Employee hay Customer).
-  - **Employee**: Có quyền chỉnh sửa mọi thông tin của người dùng (Customer, Employee khác), **ngoại trừ** Account Type (Loại tài khoản) và Verified (Trạng thái xác thực). Không được quyền disable / active tài khoản.
+- **Story**: Là Logistics Manager (`LOGISTICS_MANAGER`), tôi muốn xem danh sách, cấp phát tài khoản mới, chỉnh sửa vai trò/trạng thái làm việc và vô hiệu hóa/xóa mềm tài khoản của Nhân viên nội bộ (`EMPLOYEE`) trên ứng dụng Web để kiểm soát nhân sự vận hành và bảo mật quyền truy cập hệ thống.
+- **Context**: Chức năng quản trị tài khoản **chỉ dành riêng cho `LOGISTICS_MANAGER`** và **chỉ thao tác trên tài khoản `EMPLOYEE`** (mọi `employee_role`, bao gồm LM, TS, FC, Driver, Escort - BR-002). Toàn bộ tài khoản Khách hàng (`CUSTOMER`) tự đăng ký/cập nhật qua UC-01 và UC-05-a, không nằm trong phạm vi quản lý của UC-05-b. Mọi nhân sự nội bộ không phải LM gọi các API này đều bị từ chối `403 FORBIDDEN`.
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Review
@@ -18,67 +16,84 @@
 
 ### Preconditions
 
-- Người quản trị (LM hoặc Employee được phân quyền) đã đăng nhập thành công.
-- Có sẵn các tài khoản Employee và Customer trong hệ thống.
-- Người quản trị truy cập trang danh sách Người dùng (Users Management) trên hệ thống.
+- Người dùng đã đăng nhập với vai trò **`LOGISTICS_MANAGER`**.
+- Người dùng truy cập trang Quản lý Nhân viên (`Employee Management`) trên hệ thống.
 
 ### Trigger
 
-- Người quản trị chọn một tài khoản từ danh sách và thực hiện cập nhật thông tin hoặc thay đổi trạng thái (disable/active).
+- Logistics Manager thực hiện tạo nhân viên mới, chọn nhân viên từ danh sách để cập nhật vai trò/trạng thái làm việc, hoặc thay đổi trạng thái tài khoản (`ACTIVE`, `INACTIVE`, `SUSPENDED`).
 
 ## Flow
 
-### Main Flow: Cập nhật thông tin tài khoản (Update Account Info)
+### Main Flow: Xem danh sách & Cấp phát tài khoản nhân viên mới (View List & Create Employee Account)
 
-1. Tại màn hình Quản lý Người dùng, người quản trị chọn một tài khoản cụ thể (Employee hoặc Customer) và nhấn "Edit".
-2. Hệ thống truy vấn thông tin chi tiết của tài khoản đó và hiển thị trên biểu mẫu cập nhật.
-3. Tùy thuộc vào Vai trò (Role) của người đang thao tác, hệ thống cấp quyền tương ứng:
-   - **Nếu là Logistics Manager (LM)**: Tất cả các trường thông tin bao gồm Working Info (Thông tin làm việc), Account Info (Account Type, Trạng thái Verified, v.v.) đều mở để chỉnh sửa.
-   - **Nếu là Employee**: Tất cả các trường thông tin đều mở, **ngoại trừ** Account Type (Loại tài khoản) và Verified status (Trạng thái xác thực) bị khóa (Read-only / Disabled).
-4. Người quản trị chỉnh sửa các trường thông tin cần thiết.
-5. Người quản trị nhấn "Save Changes".
-6. Hệ thống xác thực quyền phía server, đảm bảo Employee không thể vượt quyền cập nhật Account Type hoặc Verified status.
-7. Hệ thống cập nhật các thay đổi vào cơ sở dữ liệu.
-8. Hệ thống trả về thông báo thành công: "User account updated successfully." và quay về màn hình hoặc làm mới lại chi tiết tài khoản.
+1. Tại màn hình Quản lý Nhân viên, hệ thống gọi `GET /api/v1/employees` để hiển thị danh sách tài khoản `EMPLOYEE` (lọc theo `role`, `accountStatus` `{ACTIVE, INACTIVE}`, `isActive`, tìm kiếm theo tên/email/SĐT/`employeeCode`). Tài khoản đã xóa mềm hoặc `SUSPENDED` không hiển thị trong danh sách.
+2. Để cấp tài khoản mới, LM nhấn nút **"Create Employee"** và nhập thông tin bắt buộc (`POST /api/v1/employees`):
+   - `role`: một trong 5 vai trò nội bộ `{ LOGISTICS_MANAGER, TRANSPORT_SPECIALIST, FLEET_ROUTE_COORDINATOR, DRIVER, ESCORT }`
+   - `email`: Email đăng nhập, duy nhất trên toàn hệ thống (không cần gửi OTP xác thực)
+   - `phone`: Số điện thoại (tối đa 30 ký tự)
+   - `fullName`: Họ và tên (tối đa 150 ký tự)
+3. LM nhấn **"Create"**.
+4. Hệ thống kiểm tra quyền `LOGISTICS_MANAGER`, kiểm tra Email chưa tồn tại (`409 EMAIL_ALREADY_EXISTS`), sau đó trong một giao dịch nguyên tử:
+   - Sinh mã nhân viên duy nhất `employeeCode` định dạng `EMP-XXXX-XXX` (BR-016).
+   - Tạo `Account` với `accountType = EMPLOYEE`, `status = ACTIVE`, `email_verified_at = UTC NOW`, mật khẩu khởi tạo mặc định (băm an toàn, không trả trong response hay ghi log).
+   - Tạo `Employee` gắn với `Account`, `is_active = true`.
+5. Hệ thống trả về `201 Created` (`"Employee account created successfully"`) kèm `employeeCode` mới sinh để LM bàn giao thông tin đăng nhập cho nhân viên (nhân viên sẽ đổi mật khẩu lần đầu tại UC-04).
 
 ### Alternative Flow
 
-#### ALT-01: LM Disable / Active Tài Khoản
+#### ALT-01: Cập nhật vai trò và trạng thái làm việc (`Update Role & isActive`)
 
-1. Tại màn hình Quản lý Người dùng, LM chọn một tài khoản (Employee hoặc Customer).
-2. LM nhấn vào nút "Disable" (nếu tài khoản đang Active) hoặc "Active" (nếu tài khoản đang Disable). _(Lưu ý: Employee không nhìn thấy và không có quyền thực hiện nút này)_.
-3. Hệ thống hiển thị hộp thoại xác nhận hành động thay đổi trạng thái.
-4. LM xác nhận.
-5. Hệ thống cập nhật trạng thái hoạt động của tài khoản trong cơ sở dữ liệu. Nếu tài khoản bị Disable, người dùng đó sẽ bị buộc đăng xuất và không thể đăng nhập trong tương lai.
-6. Hệ thống hiển thị thông báo "Account status updated successfully."
+1. LM chọn một nhân viên từ danh sách, xem chi tiết (`GET /api/v1/employees/{employeeId}`; `employeeCode` là Read-only - BR-012) và nhấn **"Edit"**.
+2. LM chỉnh sửa một hoặc hai trường công việc (`PATCH /api/v1/employees/{employeeId}`):
+   - `role`: đổi vai trò trong 5 `employee_role`
+   - `isActive`: `true` / `false` (`Employee.is_active`)
+   *(Ghi chú: Thông tin cá nhân như `fullName`, `phone`, `email`, `address` do chính nhân viên tự cập nhật tại UC-05-a).*
+3. **Kiểm tra ràng buộc chuyến đang vận hành (Trip Assignment Check)**: Nếu đổi `role` hoặc đặt `isActive = false`, hệ thống kiểm tra xem nhân viên có đang được phân công trong các `TransportPlan` / `RoutePlan` chưa hoàn thành ở Flow 3 hay không. Nếu có, hệ thống cảnh báo LM hoặc yêu cầu điều phối viên/LM phân công nhân sự thay thế (`UC-36`) trước khi vô hiệu hóa.
+4. Khi đặt `isActive = false`, hệ thống đồng thời thu hồi các `RefreshToken` đang hoạt động của nhân viên đó.
+5. Hệ thống lưu thay đổi và hiển thị thông báo *"Employment information updated successfully."*
+
+#### ALT-02: Đổi trạng thái tài khoản (`ACTIVE` / `INACTIVE`) hoặc Xóa mềm (`SUSPENDED`)
+
+1. Tại danh sách/chi tiết nhân viên, LM chọn thao tác đổi trạng thái (`PATCH /api/v1/employees/{employeeId}/status`):
+   - **Disable (`ACTIVE` $\rightarrow$ `INACTIVE`)**: Vô hiệu hóa tạm thời; tài khoản vẫn giữ trong danh sách `A12` và có thể kích hoạt lại; toàn bộ `RefreshToken` bị thu hồi và nhân viên không thể đăng nhập.
+   - **Activate (`INACTIVE` $\rightarrow$ `ACTIVE`)**: Kích hoạt lại tài khoản để nhân viên đăng nhập bình thường.
+   - **Delete (`ACTIVE` / `INACTIVE` $\rightarrow$ `SUSPENDED`)**: Xóa mềm vĩnh viễn; hệ thống hiển thị hộp thoại xác nhận cảnh báo không thể khôi phục.
+2. **Kiểm tra ràng buộc chuyến đang vận hành**: Nếu chuyển sang `INACTIVE` hoặc `SUSPENDED`, hệ thống kiểm tra phân công hiện tại ở Flow 3 (cảnh báo/chặn nếu nhân viên đang phụ trách chuyến `IN_TRANSIT` hoặc chặng đang mở mà chưa bàn giao người thay thế).
+3. Khi LM xác nhận `SUSPENDED`, hệ thống đặt `Account.status = SUSPENDED`, `Account.is_deleted = true`, `Employee.is_deleted = true`, ghi `deleted_at`, `deleted_by_account_id` (BR-080), thu hồi mọi `RefreshToken` và loại tài khoản khỏi danh sách nhân viên.
+4. Hệ thống hiển thị thông báo *"Account status updated successfully."*
 
 ### Exception Flow
 
-#### EXC-01: Không đủ quyền cập nhật (Unauthorized Action)
+#### EXC-01: Không phải Logistics Manager cố tình truy cập/thao tác
 
-1. Nếu một Employee gửi yêu cầu API (bypass giao diện) cố gắng thay đổi Account Type, Verified status, hoặc gọi API Disable/Active tài khoản của người khác.
-2. Hệ thống kiểm tra quyền (Authorization) phía server và phát hiện vi phạm phân quyền.
-3. Hệ thống từ chối yêu cầu, không lưu dữ liệu và trả về mã lỗi 403 Forbidden cùng thông báo: "You do not have permission to perform this action."
+1. Người dùng có vai trò khác (`TRANSPORT_SPECIALIST`, `FLEET_ROUTE_COORDINATOR`, `DRIVER`, `ESCORT`, `CUSTOMER`) gọi API quản lý nhân viên.
+2. Hệ thống chặn quyền tại API Backend và trả về mã lỗi `403 FORBIDDEN`.
+
+#### EXC-02: Nhân viên không tồn tại, đã xóa mềm hoặc Email trùng
+
+1. LM tạo nhân viên với Email đã tồn tại (`409 EMAIL_ALREADY_EXISTS`), hoặc truy cập nhân viên đã `SUSPENDED` / không tồn tại (`404 EMPLOYEE_NOT_FOUND`).
+2. Hệ thống từ chối thao tác và hiển thị thông báo lỗi tương ứng.
 
 ## Acceptance Criteria
 
-#### AC-001: LM cập nhật toàn quyền
+#### AC-001: Chỉ Logistics Manager mới được cấp, sửa và khóa tài khoản Employee
 
-- **Given**: LM đang ở giao diện chỉnh sửa tài khoản của một Employee/Customer.
-- **When**: LM thay đổi Working Info, Account Type, và trạng thái.
-- **Then**: Hệ thống cho phép thao tác và lưu thành công mọi thay đổi vào DB.
+- **Given**: Người dùng đăng nhập bằng vai trò `LOGISTICS_MANAGER` và một người dùng khác có vai trò `TRANSPORT_SPECIALIST` (hoặc `DRIVER`).
+- **When**: Cả hai truy cập/gọi API tạo nhân viên (`POST /api/v1/employees`), sửa `role`/`isActive` (`PATCH /api/v1/employees/{id}`) hoặc đổi status (`PATCH /api/v1/employees/{id}/status`).
+- **Then**: `LOGISTICS_MANAGER` thao tác thành công; tài khoản không phải LM nhận `403 FORBIDDEN`. Không tồn tại quyền quản lý/chỉnh sửa tài khoản `CUSTOMER` trong màn hình này.
 
-#### AC-002: Employee cập nhật giới hạn
+#### AC-002: Tạo nhân viên mới sinh mã `EMP-XXXX-XXX` và `employeeCode` bất biến
 
-- **Given**: Employee (có quyền quản lý) đang ở giao diện chỉnh sửa tài khoản của một Customer.
-- **When**: Employee cố gắng thay đổi các trường Account Type hoặc Verified.
-- **Then**: Giao diện khóa (disable) hai trường này không cho phép chỉnh sửa. Các trường thông tin cá nhân/liên lạc khác vẫn cập nhật được bình thường.
+- **Given**: LM điền đúng `role`, `email`, `phone`, `fullName` chưa trùng trên hệ thống.
+- **When**: Nhấn "Create".
+- **Then**: Hệ thống trả `201 Created` kèm `employeeCode` (`EMP-XXXX-XXX`), `status = ACTIVE`, `isActive = true`. Ở màn hình Edit, `employeeCode` hiển thị ở trạng thái Read-only không thể chỉnh sửa.
 
-#### AC-003: Quyền Disable/Active Account
+#### AC-003: Xóa mềm sang `SUSPENDED` thu hồi phiên và không thể kích hoạt lại
 
-- **Given**: LM và Employee cùng ở màn hình quản lý người dùng.
-- **When**: Kiểm tra khả năng Disable/Active tài khoản.
-- **Then**: Nút Disable/Active chỉ xuất hiện đối với LM. Employee không thể sử dụng chức năng này.
+- **Given**: LM xác nhận xóa mềm một tài khoản Employee từ `ACTIVE`/`INACTIVE` sang `SUSPENDED`.
+- **When**: Hệ thống hoàn tất cập nhật.
+- **Then**: `Account.is_deleted = true`, `Employee.is_deleted = true`, toàn bộ `RefreshToken` bị thu hồi, tài khoản biến mất khỏi danh sách A12 và các truy vấn sau đó trả `404 EMPLOYEE_NOT_FOUND`.
 
 ## References
 
@@ -88,8 +103,12 @@
 
 ### Rules
 
-- BR-012: Quy định Bảo vệ Trường Định danh Hồ sơ
+- BR-002: Cấp phát Tài khoản Nhân sự Nội bộ & Mã Nhân viên (`EMP-XXXX-XXX`)
+- BR-003: Phân quyền Truy cập theo Vai trò (RBAC)
+- BR-012: Quy định Bảo vệ Trường Định danh Hồ sơ (`employeeCode` Read-only)
+- BR-016: Quy định Mã Định danh (`EMP-XXXX-XXX`)
+- BR-080: Quy định Xóa Mềm Thống Nhất (Soft Delete `Account`, `Employee`)
 
 ## Non-Functional
 
-- Security: Mọi hành động cập nhật thông tin nhạy cảm và phân quyền phải được xác thực ở phía Server để tránh lỗ hổng Insecure Direct Object Reference (IDOR).
+- Security: Phân quyền nghiêm ngặt chỉ `LOGISTICS_MANAGER` được phép truy cập (`R15` Flow 1); thu hồi `RefreshToken` tức thì khi `isActive = false` hoặc đổi status sang `INACTIVE`/`SUSPENDED`. Không ghi log hay trả mật khẩu mặc định qua API.

@@ -2,7 +2,7 @@
 
 ## Metadata
 
-- **Story**: Là Nhân viên chăm sóc đi kèm ngựa (Horse Escort) hoặc Tài xế (Vehicle Driver) được phân công vào chuyến, tôi muốn báo cáo sự cố sức khỏe đột ngột hoặc tình trạng nguy cấp của cá thể ngựa đua (chấn thương, sốt cao, mất nước nặng, hội chứng đau bụng ngựa/Colic, suy hô hấp, hoảng loạn dữ dội) kèm chỉ số sinh hiệu, hình ảnh cận cảnh và hướng dẫn sơ cứu từ bác sĩ thú y từ xa, để Quản lý Logistics và Điều phối viên kích hoạt phương án cấp cứu, điều động bác sĩ thú y gần nhất hoặc chuyển hướng xe vào bệnh viện thú y kịp thời nhằm cứu chữa và bảo vệ tính mạng ngựa đua.
+- **Story**: Là Nhân viên chăm sóc đi kèm ngựa (Horse Escort) hoặc Tài xế (`Driver`) được phân công vào chuyến, tôi muốn báo cáo sự cố sức khỏe đột ngột hoặc tình trạng nguy cấp của cá thể ngựa đua (chấn thương, sốt cao, mất nước nặng, hội chứng đau bụng ngựa/Colic, suy hô hấp, hoảng loạn dữ dội) kèm chỉ số sinh hiệu, hình ảnh cận cảnh và hướng dẫn sơ cứu từ bác sĩ thú y từ xa, để Quản lý Logistics và Điều phối viên kích hoạt phương án cấp cứu, điều động bác sĩ thú y gần nhất hoặc chuyển hướng xe vào bệnh viện thú y kịp thời nhằm cứu chữa và bảo vệ tính mạng ngựa đua.
 - **Context**: UC-56 thuộc Flow 5 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp).
   - Ngựa đua chuyên nghiệp là tài sản sinh học có giá trị đặc biệt lớn (hàng triệu USD mỗi cá thể) và rất nhạy cảm với stress vận chuyển đường dài. Hội chứng đau bụng (*Colic*) hoặc sốc nhiệt (*Heat stroke*) có thể gây tử vong trong vòng vài giờ nếu không can thiệp kịp thời.
   - Sự cố sức khỏe ngựa được ghi nhận trong bảng `IncidentReport` (phân loại `category = HORSE_HEALTH` hoặc `BOTH`) và bản ghi chi tiết tại `HorseHealthIncidentDetail`.

@@ -27,10 +27,9 @@
 * **Cập nhật tiến độ:** Cập nhật thủ công hoặc theo dõi trạng thái tiến độ chuyến đi theo từng chặng (*Khởi hành, Đến điểm dừng, Đã thông quan, Đã giao*).
 * **Điều chỉnh & Cảnh báo:** Điều chỉnh lịch trình và gửi cảnh báo khi phát sinh sự cố giao thông, thời tiết xấu hoặc tắc nghẽn cửa khẩu.
 
-#### 2.4 Vehicle Driver (Tài xế)
-* **Lịch trình & Nhiệm vụ:** Xem lịch trình chuyến đi, danh sách ngựa phụ trách và danh sách điểm dừng nghỉ được phân công.
-* **Báo cáo mốc di chuyển:** Báo cáo trạng thái chuyến đi thủ công tại mỗi điểm mốc (*Đã xuất phát, Đã tới điểm dừng, Đã hoàn thành thông quan*).
-* **Báo cáo sự cố:** Gửi báo cáo sự cố khẩn cấp (*Hỏng xe, Kẹt xe kéo dài*) về trung tâm điều hành.
+#### 2.4 Driver (`DRIVER` - Tài xế)
+* **Lịch trình & Tiến độ:** Xem lịch trình chặng hành trình trên trình duyệt di động (`UC-49`), bật chia sẻ tọa độ GPS thời gian thực (`UC-53`) và thực hiện biên bản bàn giao chặng (`UC-62`).
+* **Bằng chứng cửa khẩu & Sự cố:** Nộp bằng chứng kiểm dịch/hải quan tại hiện trường (`UC-28a`/`UC-29a`) và gửi báo cáo sự cố khẩn cấp (`UC-55`) về trung tâm điều hành.
 
 #### 2.5 Escort (Nhân viên đi kèm)
 * **Nhật ký trạng thái ngựa:** Ghi nhận nhật ký trạng thái của ngựa trong suốt chuyến đi (*Sức khỏe ổn định, Bỏ ăn, Căng thẳng, Khí hậu thay đổi*) bằng văn bản và hình ảnh.

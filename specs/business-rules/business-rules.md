@@ -5,18 +5,18 @@
 
 ## 🔐 1. Nhóm Quy Tắc Quản Lý Tài Khoản & Xác Thực (Account & Authentication)
 
-### BR-001: Đăng ký & Đăng nhập Khách hàng qua Google Account & Định danh CUS-CODE
-* **Mô tả:** Khách hàng (Customer) thực hiện đăng ký và đăng nhập hệ thống thông qua tài khoản Google (`Google OAuth 2.0`), hệ thống cấp mã định danh `CUS-XXXX-XXX`.
+### BR-001: Đăng ký & Đăng nhập Khách hàng (Google OAuth & Email/Password + OTP) & Định danh CUS-CODE
+* **Mô tả:** Khách hàng (Customer) thực hiện đăng ký và đăng nhập hệ thống thông qua tài khoản Google (`Google OAuth 2.0`) hoặc biểu mẫu Email/Mật khẩu kèm xác thực OTP 6 số qua Email, hệ thống cấp mã định danh `CUS-XXXX-XXX`.
 * **Chi tiết:** 
-  * Khách hàng chọn "Continue with Google" để ủy quyền đăng nhập.
-  * Hệ thống tự động trích xuất thông tin `Email`, `Full Name`, `Avatar` từ Google Profile.
-  * **Định danh Không Rào cản (No Identity Barrier):** Khách hàng tạo tài khoản và sử dụng hệ thống mà không gặp rào cản xác minh danh tính/giấy tờ cá nhân phức tạp (do quy định pháp lý của các quốc gia Châu Âu rất đa dạng và phức tạp). Xác thực qua Google OAuth là đủ điều kiện kích hoạt tài khoản `status = ACTIVE` và khởi tạo `CustomerProfile`.
+  * **Đăng ký/Đăng nhập qua Email & Mật khẩu (`UC-01` Main Flow, `UC-02`):** Khách hàng nhập họ tên, email, mật khẩu, SĐT, địa chỉ, quốc gia (`EU + GB`); hệ thống gửi mã **OTP 6 số** (lưu Redis TTL 5 phút, tối đa 5 lần thử, cooldown 60s) để xác thực `email_verified_at` trước khi kích hoạt quyền đăng nhập.
+  * **Đăng ký/Đăng nhập nhanh qua Google OAuth 2.0 (`UC-01` ALT-01, `UC-02`):** Khách hàng chọn "Continue with Google" để ủy quyền đăng nhập; hệ thống trích xuất `Email`, `Full Name`, `Avatar` từ Google Profile (`email_verified_at` gán tự động).
+  * **Bảo mật liên kết Google OAuth với tài khoản chưa xác thực (Account Takeover Guard):** Nếu Email từ Google khớp với một tài khoản Email/Mật khẩu **chưa xác thực** (`email_verified_at == null`), hệ thống bắt buộc ghi đè `password_hash` sang giá trị ngẫu nhiên an toàn, thu hồi toàn bộ `RefreshToken` cũ, lưu Google `subject` và đánh dấu `email_verified_at` trước khi cấp token.
 
 ### BR-002: Cấp phát Tài khoản Nhân sự Nội bộ & Mã Nhân viên EMP-CODE
-* **Mô tả:** Nhân sự nội bộ không tự đăng ký tài khoản trên hệ thống, được cấp mã định danh nhân viên `EMP-XXXX-XXX`.
+* **Mô tả:** Nhân sự nội bộ không tự đăng ký tài khoản trên hệ thống, được Logistics Manager (`LOGISTICS_MANAGER`) cấp phát tài khoản (`UC-05-b`) kèm mã định danh nhân viên bất biến `EMP-XXXX-XXX`.
 * **Chi tiết:** 
-  * Các vai trò bao gồm Logistics Manager, Transport Specialist, Fleet & Route Coordinator, Vehicle Driver, Escort bắt buộc phải được Quản trị viên (Admin) cấp phát tài khoản trực tiếp trên bảng quản trị.
-  * **Quy chuẩn Mã Nhân viên (`EMP-CODE`):** Tất cả nhân sự nội bộ được cấp một mã nhân viên duy nhất theo định dạng `EMP-XXXX-XXX` (ví dụ: `EMP-2026-102`).
+  * Các vai trò bao gồm `LOGISTICS_MANAGER`, `TRANSPORT_SPECIALIST`, `FLEET_ROUTE_COORDINATOR`, `DRIVER`, `ESCORT` bắt buộc phải được Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) cấp phát tài khoản trực tiếp trên bảng quản trị (không dùng chung vai trò khác; truy cập từ Employee khác bị trả `403 FORBIDDEN`).
+  * **Quy chuẩn Mã Nhân viên (`EMP-CODE`):** Tất cả nhân sự nội bộ được cấp một mã nhân viên duy nhất theo định dạng `EMP-XXXX-XXX` (ví dụ: `EMP-2026-102`), không thể chỉnh sửa sau khi tạo.
 
 ### BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
 * **Mô tả:** Mỗi người dùng sau khi đăng nhập được phân quyền truy cập chức năng chính xác theo vai trò (`Role`).
@@ -26,11 +26,11 @@
 * **Mô tả:** Hệ thống vận hành duy nhất trên nền tảng Web đáp ứng (Responsive Web Application).
 * **Chi tiết:** Hệ thống chạy trên trình duyệt web của các thiết bị (Desktop, Laptop, Tablet, Mobile). Không phát triển ứng dụng di động riêng (Native / Hybrid Mobile App).
 
-### BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống
-* **Mô tả:** Hệ thống chỉ phục vụ các dịch vụ vận chuyển trong khu vực Châu Âu và hiển thị duy nhất ngôn ngữ Tiếng Anh.
+### BR-005: Quy định Giới hạn Địa lý (27 Nước EU + UK) & Ngôn ngữ Hệ thống
+* **Mô tả:** Hệ thống chỉ phục vụ các dịch vụ vận chuyển trong khu vực Liên minh Châu Âu & Vương quốc Anh (`27 EU + GB`) và hiển thị duy nhất ngôn ngữ Tiếng Anh.
 * **Chi tiết:** 
-  * Tất cả nhãn giao diện, thông báo phản hồi và dữ liệu quốc gia chỉ giới hạn trong khu vực Châu Âu và hiển thị bằng Tiếng Anh (`English`).
-  * Danh sách quốc gia được thống nhất theo chuẩn mã **ISO 3166-1 alpha-2**, bao gồm 27 quốc gia thành viên: `AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE`.
+  * Tất cả nhãn giao diện, thông báo phản hồi API và dữ liệu quốc gia hiển thị bằng Tiếng Anh (`English`).
+  * Danh sách quốc gia được thống nhất theo chuẩn mã **ISO 3166-1 alpha-2**, bao gồm **27 quốc gia thành viên EU + Vương quốc Anh (`GB`)**: `AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE, GB`.
 
 ### BR-006: Quy định Khóa Tài khoản Tạm thời khi Đăng nhập Sai
 * **Mô tả:** Hệ thống tự động khóa tài khoản tạm thời khi phát hiện hành vi nhập sai mật khẩu liên tiếp.
@@ -42,28 +42,28 @@
 
 ### BR-008: Quy định Kiểm tra Trạng thái Tài khoản khi Đăng nhập
 * **Mô tả:** Chỉ cho phép các tài khoản ở trạng thái hoạt động đăng nhập thành công.
-* **Chi tiết:** Hệ thống từ chối cấp phiên làm việc cho các tài khoản không ở trạng thái hoạt động (như tài khoản bị khóa hoặc ngưng hoạt động) và hiển thị thông báo hướng dẫn liên hệ bộ phận hỗ trợ.
+* **Chi tiết:** Hệ thống từ chối cấp phiên làm việc cho các tài khoản chưa xác thực Email (`email_verified_at == null`), bị vô hiệu hóa (`INACTIVE`), bị xóa mềm (`SUSPENDED` / `is_deleted = true`) hoặc nhân viên có `Employee.is_active = false`.
 
-### BR-009: Quy định Khôi phục Mật khẩu qua Email Link
-* **Mô tả:** Quy định an toàn cho tính năng quên và khôi phục mật khẩu.
+### BR-009: Quy định Khôi phục Mật khẩu qua OTP 6 Số trên Redis
+* **Mô tả:** Quy định an toàn cho tính năng quên và khôi phục mật khẩu (`UC-03`).
 * **Chi tiết:** 
-  * Khôi phục mật khẩu chỉ được thực hiện qua Email giao dịch (không qua SMS/điện thoại).
-  * Liên kết chứa mã khôi phục mật khẩu có hiệu lực tối đa 15 phút (900 giây) và chỉ được dùng 1 lần duy nhất (`Single-use token`).
-  * Khi mật khẩu mới được cập nhật thành công, tất cả các phiên làm việc hiện tại trên mọi thiết bị sẽ bị hủy tự động.
+  * Khôi phục mật khẩu chỉ được thực hiện qua Email giao dịch bằng **mã OTP 6 chữ số lưu trong Redis** (không qua SMS/điện thoại).
+  * Mã OTP có hiệu lực tối đa **5 phút (300 giây)**, chỉ dùng 1 lần, bị hủy ngay nếu nhập sai quá **5 lần**, và có cooldown gửi lại **60 giây** (BR-010).
+  * Khi mật khẩu mới được cập nhật thành công, toàn bộ các `RefreshToken` hiện tại của tài khoản trên mọi thiết bị sẽ bị thu hồi tự động.
 
-### BR-010: Quy định Giới hạn Tần suất Yêu cầu Khôi phục Mật khẩu (Rate Limiting)
-* **Mô tả:** Giới hạn tần suất gửi yêu cầu khôi phục mật khẩu để chống spam.
-* **Chi tiết:** Hệ thống yêu cầu thời gian chờ tối thiểu 60 giây giữa các lần nhấn gửi lại Email khôi phục mật khẩu (`Resend Link`).
+### BR-010: Quy định Giới hạn Tần suất Yêu cầu OTP (Rate Limiting)
+* **Mô tả:** Giới hạn tần suất gửi yêu cầu OTP để chống spam.
+* **Chi tiết:** Hệ thống yêu cầu thời gian chờ tối thiểu **60 giây** (`otp-cooldown`) giữa các lần nhấn gửi lại mã OTP (`EMAIL_VERIFICATION`, `EMAIL_CHANGE`, `PASSWORD_RESET`).
 
 ### BR-011: Quy định Tiêu chuẩn Mật khẩu & Xác thực Mật khẩu Hiện tại
 * **Mô tả:** Ràng buộc an toàn khi người dùng chủ động thay đổi mật khẩu.
 * **Chi tiết:** 
-  * Bắt buộc người dùng nhập đúng Mật khẩu hiện tại trước khi thiết lập mật khẩu mới.
+  * Bắt buộc người dùng nhập đúng Mật khẩu hiện tại trước khi thiết lập mật khẩu mới (nhập sai trả `400 CURRENT_PASSWORD_INCORRECT`, không trả `401`).
   * Mật khẩu mới phải đáp ứng tiêu chuẩn độ an toàn (tối thiểu 8 ký tự, có chữ hoa, chữ thường, chữ số, ký tự đặc biệt) và phải khác Mật khẩu hiện tại.
 
 ### BR-012: Quy định Bảo vệ Trường Định danh Hồ sơ (Read-only Profile Fields)
-* **Mô tả:** Bảo vệ tính toàn vẹn của dữ liệu định danh người dùng.
-* **Chi tiết:** Địa chỉ Email định danh và Vai trò (`Role`) trong hồ sơ người dùng hiển thị ở chế độ chỉ đọc (`Read-only`), không cho phép người dùng tự thay đổi từ trang thông tin cá nhân.
+* **Mô tả:** Bảo vệ tính toàn vẹn của dữ liệu định danh hệ thống trong hồ sơ người dùng.
+* **Chi tiết:** Vai trò (`Role`), loại tài khoản (`AccountType`), và mã nhân viên (`EmployeeCode`) trong hồ sơ cá nhân (`UC-05-a`) hiển thị ở chế độ chỉ đọc (`Read-only`), không cho phép người dùng tự thay đổi từ trang thông tin cá nhân. Riêng địa chỉ **Email** được phép cập nhật thông qua quy trình xác thực OTP 6 số tới Email mới (`BR-083`).
 
 ### BR-013: Quy định Định dạng & Dung lượng Ảnh đại diện (Avatar Image Policy)
 * **Mô tả:** Ràng buộc tệp tin ảnh đại diện tải lên hệ thống.
@@ -140,23 +140,21 @@
     * `3 digits`: Mã quốc gia 3 chữ số tương thích ISO 3166 (3-digit ISO-3166-compatible country code).
     * `12 digits`: Mã động vật cá thể 12 chữ số (12-digit numeric individual animal code).
     * *Ví dụ:* `826123456789012`.
-  * **Ràng buộc duy nhất:** `PassportNumber` và `MicrochipNumber` phải là duy nhất trên toàn hệ thống và trong cùng một yêu cầu vận chuyển.
+  * **Ràng buộc duy nhất & Bất biến khi đang có Booking hoạt động:** `PassportNumber` và `MicrochipNumber` là bắt buộc khi tạo ngựa, phải duy nhất trên toàn hệ thống (chỉ xét các bản ghi chưa xóa mềm `is_deleted = false`) và trong cùng một yêu cầu vận chuyển; hai trường này là **Read-only** khi chỉnh sửa. Để bảo toàn tính nhất quán với hồ sơ đang thẩm định/pháp lý, hệ thống **chặn cả thao tác chỉnh sửa (`PUT`) lẫn xóa mềm (`DELETE`)** khi con ngựa đang thuộc bất kỳ `Booking` nào ở trạng thái `PENDING` hoặc `APPROVED` (`409 HORSE_IN_ACTIVE_BOOKING`).
 
-### BR-020: Quy định Chỉnh sửa Yêu cầu Vận chuyển Chờ duyệt & Thương lượng sau Phê duyệt
-* **Mô tả:** Điều kiện và cơ chế xử lý khi khách hàng thực hiện chỉnh sửa đơn hàng ở trạng thái `PENDING`, cập nhật trực tiếp bảng Booking theo chuẩn DB V9, cảnh báo real-time cho LM, và quy trình thương lượng với Customer Support sau khi đơn đã duyệt.
+### BR-020: Quy định Chỉnh sửa Yêu cầu Vận chuyển Chờ duyệt & Xử lý sau Phê duyệt
+* **Mô tả:** Điều kiện và cơ chế xử lý khi khách hàng thực hiện chỉnh sửa đơn hàng ở trạng thái `PENDING` (bảo toàn `PENDING`, cập nhật trực tiếp DB kèm khóa lạc quan `lastUpdatedAt`), cảnh báo real-time cho LM, và quy tắc không hoàn nguyên sang `DRAFT` sau khi đơn đã duyệt.
 * **Chi tiết:** 
   * **Chỉnh sửa khi Đơn đang Chờ duyệt (`PENDING`):**
-    * Khách hàng được quyền chỉnh sửa thông tin đơn hàng (địa điểm, tọa độ bản đồ, thời gian mong muốn, thêm/bớt ngựa, ghi chú đặc biệt).
-    * **Bảo toàn trạng thái `PENDING`:** Việc chỉnh sửa **giữ nguyên trạng thái `PENDING`**. Đơn hàng vẫn hiển thị trên danh sách của Quản lý Logistics (`LOGISTICS_MANAGER`).
-    * **Cập nhật Bảng Booking Trực tiếp (DB V9 In-Place Update):** Hệ thống cập nhật trực tiếp dữ liệu mới vào bảng `Booking` và ghi nhận mốc `updated_at = UTC NOW`. Không ghi thêm bản ghi vào `BookingStatusHistory` do trạng thái không thay đổi (bảng `BookingStatusHistory` trong DB V9 chỉ ghi nhận chuyển trạng thái qua `booking_history_type` gồm `{ SUBMIT, APPROVE, REJECT, CANCEL }`).
+    * Khách hàng được quyền chỉnh sửa thông tin đơn hàng (địa điểm, tọa độ bản đồ `decimal(10,4)`, ngày khởi hành/đến mong muốn `YYYY-MM-DD`, thêm/bớt ngựa tối đa 9 con, ghi chú đặc biệt) thông qua `PATCH /bookings/{bookingId}` và `POST/PATCH/DELETE /bookings/{bookingId}/horses`.
+    * **Bảo toàn trạng thái `PENDING`:** Việc chỉnh sửa **giữ nguyên trạng thái `PENDING`** (tuyệt đối không tồn tại trạng thái `DRAFT` trên `Booking`). Đơn hàng vẫn hiển thị trên danh sách của Quản lý Logistics (`LOGISTICS_MANAGER`).
+    * **Cập nhật Bảng Booking Trực tiếp (DB In-Place Update):** Hệ thống cập nhật trực tiếp dữ liệu mới vào bảng `Booking`, kiểm tra khóa lạc quan `lastUpdatedAt` (`409 BOOKING_MODIFIED` nếu đã bị thay đổi trước đó) và ghi nhận mốc `updated_at = UTC NOW`. Không ghi thêm bản ghi vào `BookingStatusHistory` do trạng thái không thay đổi (bảng `BookingStatusHistory` chỉ ghi nhận chuyển trạng thái qua `booking_history_type` gồm `{ SUBMIT, APPROVE, REJECT, CANCEL }`).
   * **Cảnh báo Real-time cho LM (`Booking updated by customer`):** 
     * Nếu Quản lý Logistics (`LM`) đang mở xem màn hình chi tiết của booking đó đúng vào thời điểm khách hàng lưu chỉnh sửa, hệ thống sẽ tự động hiển thị thông báo/toast cập nhật thời gian thực qua WebSocket/SSE: *"Booking updated by customer. Please review the updated details."*
     * Đảm bảo LM nắm bắt ngay các thông tin vừa thay đổi mà không cần tải lại trang.
-  * **Chỉnh sửa Đơn hàng đã Phê duyệt (`APPROVED`):**
-    * Khi đơn hàng đã chuyển sang trạng thái "Đã duyệt" (`APPROVED`), khách hàng KHÔNG ĐƯỢC tự ý chỉnh sửa trực tiếp trên giao diện hệ thống.
-    * Khách hàng muốn chỉnh sửa thông tin phải liên hệ trực tiếp bộ phận Chăm sóc khách hàng (Customer Support - CS) để trao đổi/thương lượng.
-    * Đây là quy trình làm việc thủ công giữa người với người (off-system negotiation), hệ thống không ràng buộc điều kiện thương lượng.
-    * Nếu công ty chấp thuận yêu cầu, nhân sự có thẩm quyền (CS/Admin/LM) sẽ thực hiện thao tác **"Mở khóa đơn hàng" (Unlock Booking)** trên hệ thống để chuyển booking về trạng thái cho phép cập nhật.
+  * **Xử lý sau khi Đơn hàng đã Phê duyệt (`APPROVED`):**
+    * Khi đơn hàng đã chuyển sang trạng thái "Đã duyệt" (`APPROVED`), khách hàng **KHÔNG ĐƯỢC** tự ý chỉnh sửa hoặc hủy trực tiếp trên giao diện hệ thống, và hệ thống **không hỗ trợ thao tác mở khóa/hoàn nguyên Booking về `DRAFT`**.
+    * Nếu có thay đổi bắt buộc trước khi xe khởi hành (`IN_TRANSIT`), khách hàng phải liên hệ bộ phận Chăm sóc khách hàng (CS) / Logistics Manager để xử lý hủy chuyến theo đàm phán (`UC-10 ALT-02`, `PATCH /bookings/{bookingId}/negotiated-status` với `status = CANCELLED`, áp dụng Cascade Cancellation BR-078), sau đó tạo yêu cầu đặt chuyến mới.
 
 ### BR-021: Quy định Hủy Yêu cầu Vận chuyển từ Khách hàng
 * **Mô tả:** Ràng buộc khi khách hàng chủ động hủy yêu cầu vận chuyển.
@@ -170,8 +168,8 @@
 * **Mô tả:** Điều kiện và phân quyền phê duyệt đơn vận chuyển.
 * **Chi tiết:** 
   * Chỉ người dùng có vai trò Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) mới có quyền phê duyệt đơn hàng.
-  * Đơn hàng chỉ đủ điều kiện phê duyệt khi đang ở trạng thái `PENDING` và có ít nhất 1 con ngựa đua trong danh sách (`total_racehorses >= 1`).
-  * Khi phê duyệt thành công, đơn hàng chuyển sang trạng thái `APPROVED`, đồng thời kích hoạt các luồng lập hồ sơ pháp lý (Flow 2) và điều phối lộ trình (Flow 3).
+  * Đơn hàng chỉ đủ điều kiện phê duyệt khi đang ở trạng thái `PENDING` và có từ **1 đến 9 con ngựa đua** trong danh sách (`1 <= total_racehorses <= 9`).
+  * Khi phê duyệt thành công (`POST /bookings/{bookingId}/approve`), đơn hàng chuyển sang trạng thái `APPROVED` và hệ thống tự động tạo duy nhất thực thể `Transport` ở trạng thái `CREATED` (`TR-YYYYMMDD-XXXX`); sau đó LM lập `TransportPlan` (`UC-34`), khách hàng thanh toán cọc `DEPOSIT` (`PAID`) để mở phân công Đợt 1 cho Flow 2 & Flow 3 (tuân thủ BR-044 & BR-052).
 
 ### BR-023: Quy định Từ chối Yêu cầu Vận chuyển
 * **Mô tả:** Điều kiện và thủ tục từ chối tiếp nhận đơn vận chuyển.
@@ -183,8 +181,8 @@
 ### BR-024: Quy định Phân quyền Truy cập & Cách ly Dữ liệu Yêu cầu (Data Isolation)
 * **Mô tả:** Đảm bảo an toàn và bảo mật dữ liệu đơn hàng giữa các khách hàng.
 * **Chi tiết:** 
-  * Khách hàng (`CUSTOMER`) chỉ có quyền truy xuất danh sách, chi tiết và lịch sử của các yêu cầu do chính tài khoản đó khởi tạo (`created_by = Current Customer ID`). Hệ thống chặn mọi hành vi truy cập chéo dữ liệu giữa các khách hàng ở cả tầng Giao diện và API Backend (HTTP 403 Forbidden).
-  * Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) được xem và xử lý toàn bộ các yêu cầu vận chuyển trên hệ thống.
+  * Khách hàng (`CUSTOMER`) chỉ có quyền truy xuất danh sách, chi tiết, lịch sử của các yêu cầu (`Booking`) và danh sách ngựa (`Horse`) do chính tài khoản đó sở hữu (`created_by = Current Customer ID` / `Horse.customer_id`). Hệ thống chặn mọi hành vi truy cập chéo dữ liệu giữa các khách hàng ở cả tầng Giao diện và API Backend, trả về **HTTP `404 Not Found` (`BOOKING_NOT_FOUND` / `HORSE_NOT_FOUND`)** để không làm lộ sự tồn tại của mã/ID thuộc khách hàng khác (`Flow 1 R14`).
+  * Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) được xem và xử lý toàn bộ các yêu cầu vận chuyển trên hệ thống; `TRANSPORT_SPECIALIST` và `FLEET_ROUTE_COORDINATOR` xem các đơn `APPROVED` được phân công qua Flow 3 (`UC-32`).
 
 ### BR-025: Quy định Nhật ký Lịch sử Trạng thái & Tính Bất biến (Immutable BookingStatusHistory Policy)
 * **Mô tả:** Quy định ghi vết và bảo toàn lịch sử chuyển trạng thái đơn hàng vào bảng `BookingStatusHistory` theo chuẩn DB V9.
@@ -204,15 +202,15 @@
   * **Vận chuyển Nội địa (Domestic Transport - cùng 1 quốc gia):** Đăng ký trước tối thiểu **3 tuần (21 ngày)** so với thời gian khởi hành mong muốn.
   * **Vận chuyển Quốc tế / Xuyên biên giới (Cross-Border Transport):** Đăng ký trước tối thiểu **2 tháng (60 ngày)** so với thời gian khởi hành mong muốn để thực hiện xét nghiệm y tế, cấp sổ ATA Carnet và nộp thông báo cửa khẩu BCP.
 
-### BR-BOOKING-02: Giới hạn Sức chứa Phương tiện (Capacity Constraint)
-* Mỗi xe tải chuyên dụng (Horse Truck) chỉ được chở tối đa từ 2 đến 9 cá thể ngựa.
+### BR-BOOKING-02: Giới hạn Số lượng Ngựa mỗi Booking & Sức chứa Phương tiện (Capacity Constraint)
+* Mỗi yêu cầu vận chuyển (`Booking`) được phép đăng ký từ **1 đến 9 cá thể ngựa** (phê duyệt yêu cầu tối thiểu 1 ngựa, tối đa 9 ngựa để khớp với giới hạn sức chứa xe chuyên dụng cao nhất Tier L 7–9 ngựa; phân cấp báo giá Tier S: 1–3 ngựa, Tier M: 4–6 ngựa, Tier L: 7–9 ngựa). Một xe tải chuyên dụng (`Horse Truck`) có cấu hình sức chứa khai báo trong đội xe từ 2 đến 9 cá thể ngựa.
 * Tuyệt đối không xếp chung ngựa đực giống (Stallions) cạnh ngựa cái (Mares) mà không có vách ngăn kiên cố cách ly tối thiểu 1 ô chuồng trống hoặc chuồng ngăn cách âm.
 
 ### BR-031: Điều kiện chỉnh sửa/hủy yêu cầu bởi khách hàng
 * **Chi tiết:**
-  * Khi đơn hàng đang ở trạng thái `PENDING`, khách hàng thực hiện chỉnh sửa thông tin hoặc danh sách ngựa thì đơn hàng **vẫn giữ nguyên trạng thái `PENDING`**, hệ thống cập nhật dữ liệu và `updated_at` trực tiếp trong bảng `Booking` mà không thay đổi trạng thái (tuân thủ BR-016 & BR-020).
+  * Khi đơn hàng đang ở trạng thái `PENDING`, khách hàng thực hiện chỉnh sửa thông tin hoặc danh sách ngựa (tối đa 9 con) thì đơn hàng **vẫn giữ nguyên trạng thái `PENDING`**, hệ thống cập nhật dữ liệu và `updated_at` trực tiếp trong bảng `Booking` mà không thay đổi trạng thái (tuân thủ BR-016 & BR-020).
   * Khi đơn hàng ở trạng thái `PENDING`, nếu khách hàng bấm Hủy (`Cancel`), hệ thống yêu cầu nhập lý do hủy ($\ge 10$ ký tự) và chuyển thẳng sang trạng thái `CANCELLED` (tuân thủ BR-021).
-  * Khi đơn hàng đã chuyển sang trạng thái `APPROVED`, khách hàng phải liên hệ trực tiếp bộ phận Chăm sóc khách hàng (Customer Support) để thương lượng mở khóa chỉnh sửa/hủy đơn (tuân thủ BR-020).
+  * Khi đơn hàng đã chuyển sang trạng thái `APPROVED`, khách hàng không thể tự sửa/hủy trực tiếp mà phải liên hệ bộ phận Chăm sóc khách hàng (CS) / Logistics Manager để xử lý hủy theo đàm phán sang `CANCELLED` (UC-10 ALT-02, BR-078) trước khi xe lăn bánh (`IN_TRANSIT`), không mở khóa về `DRAFT`.
 
 ### BR-038: Quy định Xử lý Xung đột Đồng thời & Giao dịch khi Gửi Yêu cầu (Multi-Device Concurrency & Transaction Control)
 * **Mô tả:** Ràng buộc xử lý kỹ thuật khi 1 tài khoản truy cập từ nhiều thiết bị và gửi thao tác/yêu cầu cùng một thời điểm.
@@ -290,7 +288,7 @@
     * *(Ghi chú: Các giá trị `PENDING`, `REJECTED`, `IN_TRANSIT`, `ON_HOLD` còn sót lại trong schema CSDL là các trạng thái lỗi thời/unreachable, tuyệt đối không sử dụng trong logic nghiệp vụ).*
   * **Cơ chế Phê duyệt Lộ trình (TS Review RP7 / Dossier IN_PREPARATION):** 
     * Khi Chuyên viên Pháp lý (`Transport Specialist` - TS) thẩm định lộ trình khả thi về mặt giấy tờ pháp lý/cửa khẩu BCP (Use Case UC-47, API RP7) hoặc khi chuyển `ComplianceDossier` sang `IN_PREPARATION`, hệ thống tự động cập nhật `RoutePlan.status` từ `DRAFT` sang `CONFIRMED`.
-  * **Điều kiện Mở Phân công Đợt 2 (Driver & Escort):** Khi `RoutePlan` đạt trạng thái `CONFIRMED`, hệ thống chính thức mở quyền cho Logistics Manager thực hiện Phân công Nhân sự Đợt 2 (gán `Vehicle Driver` và `Escort` cho các chặng vận chuyển nội bộ). Chặn tuyệt đối gán tài xế khi RoutePlan còn ở `DRAFT`.
+  * **Điều kiện Mở Phân công Đợt 2 (Driver & Escort):** Khi `RoutePlan` đạt trạng thái `CONFIRMED`, hệ thống chính thức mở quyền cho Logistics Manager thực hiện Phân công Nhân sự Đợt 2 (gán `Driver` và `Escort` cho các chặng vận chuyển nội bộ). Chặn tuyệt đối gán tài xế khi RoutePlan còn ở `DRAFT`.
 
 ### BR-042: Quy định Quan hệ Thực thể giữa Booking, Transport, TransportPlan & RoutePlan (Entity Relationships & Cancellation Propagation)
 * **Mô tả:** Đảm bảo quan hệ 1-1 giữa Booking và Transport, quan hệ 1-N giữa TransportPlan và RoutePlan, và cơ chế lan truyền trạng thái hủy theo chuẩn CSDL V9.
@@ -399,8 +397,8 @@
 ### BR-052: Quy định Phân công Nhân sự Hai Đợt (Two-Phase Personnel Assignment Policy)
 * **Mô tả:** Quy định chuẩn hóa quy trình phân công nhân sự theo 2 giai đoạn bắt buộc.
 * **Chi tiết:**
-  * **Đợt 1 (Sau Booking APPROVED):** Manager phân công `Transport Specialist` (TS) và `Fleet & Route Coordinator` (RC) để lập hồ sơ pháp lý và xây dựng lộ trình.
-  * **Đợt 2 (Sau RoutePlan CONFIRMED):** Chỉ sau khi `RoutePlan` đạt trạng thái `CONFIRMED` (TS xác nhận khả thi pháp lý), Manager mới được phép phân công `Vehicle Driver` và `Escort` cho từng chặng vận chuyển nội bộ.
+  * **Đợt 1 (Sau khi `TransportPlan` đạt `APPROVED` / `DEPOSIT PAID`):** Sau khi Booking được duyệt (`APPROVED`), LM tạo `TransportPlan` (`DRAFT` ở UC-34) và Khách hàng hoàn tất thanh toán hóa đơn cọc `DEPOSIT` (`PAID` ở Flow 6 — BR-044), `TransportPlan` chuyển sang `APPROVED` cho phép LM phân công `Transport Specialist` (TS) và `Fleet & Route Coordinator` (RC) lập hồ sơ pháp lý và xây dựng lộ trình.
+  * **Đợt 2 (Sau RoutePlan CONFIRMED):** Chỉ sau khi `RoutePlan` đạt trạng thái `CONFIRMED` (TS xác nhận khả thi pháp lý), Manager mới được phép phân công `Driver` (`DRIVER`) và `Escort` (`ESCORT`) cho từng chặng vận chuyển nội bộ.
   * **Ràng buộc phân công Đợt 2:** Hệ thống chặn gán Driver/Escort khi `RoutePlan` chưa ở trạng thái `CONFIRMED`.
   * **Kiểm tra xung đột lịch làm việc:** Hệ thống tự động kiểm tra tài xế không bị trùng lịch chuyến khác trong cùng khoảng thời gian.
   * **Quy tắc thuê ngoài bên thứ 3:** Đối với chặng sử dụng `TransportProvider` bên ngoài, cặp `driver_id` + `escort_id` được thay thế bằng `provider_id`. Hệ thống không quản lý chi tiết tài xế bên thứ 3.
@@ -674,7 +672,7 @@
 * **Chi tiết chuỗi hủy liên hoàn:**
   * **Transport & TransportPlan:** Chuyển sang trạng thái `CANCELLED`.
   * **RoutePlan:** Mọi lộ trình thuộc chuyến (bao gồm Primary, Backup, Return) chưa hoàn thành đều chuyển sang `RoutePlanStatus.CANCELLED`.
-  * **ComplianceDossier:** Bộ hồ sơ tuân thủ chuyển sang `ComplianceDossierStatus.CANCELLED`. Toàn bộ các yêu cầu bổ sung giấy tờ đang mở (`DocumentRequest` ở trạng thái `OPEN`) đều chuyển sang `CANCELLED` kèm lý do.
+  * **ComplianceDossier:** Bộ hồ sơ tuân thủ chuyển sang `ComplianceDossierStatus.CLOSED`. Toàn bộ các yêu cầu bổ sung giấy tờ đang mở (`DocumentRequest` ở trạng thái `OPEN`) đều chuyển sang `CANCELLED` kèm lý do.
   * **HandoverRecord:** Mọi biên bản bàn giao chặng ở trạng thái `PLANNED` hoặc `IN_PROGRESS` đều lập tức chuyển sang `CANCELLED`.
   * **Invoices:** Toàn bộ hóa đơn chưa thanh toán (`DRAFT`, `ISSUED`, `OVERDUE`) chưa có chứng từ hợp lệ đều chuyển sang `CANCELLED` và ghi nhận lịch sử vào `InvoiceStatusHistory`.
   * **Giải phóng Phương tiện (Vehicle Release):** Mọi xe chuyên dụng đang ở trạng thái `VehicleStatus.ASSIGNED` thuộc chuyến này được giải phóng ngay lập tức về trạng thái `VehicleStatus.AVAILABLE` (trừ khi xe đó đồng thời đang bị giữ bởi một chuyến vận chuyển khác còn hiệu lực).
@@ -706,7 +704,7 @@
 * **Chi tiết nghiệp vụ:**
   * **Xử lý Tọa độ Chưa Xác Minh (Null Coordinates):** Trong số 300 địa điểm danh mục, các cơ sở chưa được kiểm chứng tọa độ thực địa chính xác (35 cặp tọa độ) được thiết lập giá trị `latitude = null`, `longitude = null`.
   * **Hành vi Hệ thống đối với Tọa độ Null:** Các địa điểm có tọa độ `null` vẫn hỗ trợ tìm kiếm và chọn theo tên cơ sở trong form lộ trình, nhưng **tuyệt đối không tham gia vào tính năng tìm kiếm cơ sở lân cận (radius check)** và **vô hiệu hóa cơ chế tự động ghi nhận đến đích bằng bán kính Geofence 500m**. Tại các điểm này, việc ghi nhận đến điểm bắt buộc phải do tài xế/giám mã thao tác thủ công.
-  * **Độ chính xác Số thập phân:** Tọa độ địa lý khi có giá trị phải tuân thủ Migration `20261011130000_SetLocationCoordinatePrecision`, lưu trữ kiểu số thực với độ chính xác tối thiểu 6 chữ số thập phân (`decimal(9,6)` / `decimal(10,6)`).
+  * **Độ chính xác Số thập phân:** Tọa độ địa lý khi có giá trị phải lưu trữ kiểu số thực với độ chính xác 4 chữ số thập phân (**`decimal(10,4)`**) theo chuẩn Physical ERD V10 và BR-018.
 
 ### BR-082: Quy định Điều kiện Tiên quyết Bật Vị trí khi Nhận Bàn giao Chặng Đầu (Driver First Leg Pickup Location Sharing Prerequisite)
 * **Nguồn trích xuất từ Code & Biên bản Handover:** `HandoverRecordsController.cs`, `handover.md`, `flow5-be-viec-can-sua-flow3-flow4.md`, `UC-53 ALT-03`, `UC-62`.
@@ -715,6 +713,13 @@
   * **Khóa Biên bản PICKUP khi Thiếu Vị trí:** Tại chặng đầu tiên (`PICKUP`), nút bấm tạo hoặc ký biên bản bàn giao của tài xế trên giao diện di động bị khóa cho đến khi thiết bị di động của tài xế cấp quyền và kích hoạt thành công dịch vụ chia sẻ vị trí GPS (`location-sharing`).
   * **Kiểm tra Phương tiện Đang Bận (`VEHICLE_STILL_ON_ANOTHER_TRIP`):** Hệ thống kiểm tra phương tiện được phân công. Nếu xe đó vẫn đang nằm trong một biên bản bàn giao chưa hoàn tất hoặc một chuyến vận chuyển khác chưa đóng, hệ thống chặn tạo biên bản PICKUP với mã lỗi `409 Conflict` (`VEHICLE_STILL_ON_ANOTHER_TRIP`). Điều phối viên (RC) bắt buộc phải giải phóng xe hoặc thực hiện đổi xe qua `PATCH /vehicles` trước khi tài xế có thể tiếp tục.
 
+### BR-083: Quy định Xác thực Email qua OTP 6 Số khi Cập nhật Hồ sơ (Email Verification on Profile Update)
+* **Mô tả:** Cho phép người dùng (`CUSTOMER` hoặc `EMPLOYEE`) tự thay đổi địa chỉ Email trong trang hồ sơ cá nhân (`UC-05-a`) nhưng bắt buộc xác thực sở hữu Email mới trước khi áp dụng chính thức.
+* **Chi tiết nghiệp vụ:**
+  * Khi gửi `email` mới khác email hiện tại qua `PATCH /api/v1/customers/me` hoặc `PATCH /api/v1/employees/me`, hệ thống kiểm tra tính duy nhất của email (`409 EMAIL_ALREADY_EXISTS`), giữ nguyên `Account.email` cũ và lưu email mới vào trạng thái chờ (`pendingEmail` trong Redis), đồng thời lưu các trường hồ sơ khác bình thường.
+  * Hệ thống gửi mã **OTP 6 số** (`purpose = EMAIL_CHANGE`, lưu Redis TTL 5 phút, tối đa 5 lần thử sai, cooldown gửi lại 60 giây) tới địa chỉ email mới.
+  * Chỉ sau khi người dùng xác thực OTP thành công (`POST /api/v1/auth/verify-email` với `purpose = EMAIL_CHANGE`), hệ thống mới ghi đè `Account.email` bằng email mới và xóa `pendingEmail`.
+
 ---
 
 ## 📌 Phụ lục: Bảng Mã Định danh Toàn hệ thống
@@ -722,6 +727,7 @@
 | Loại mã | Định dạng | Ví dụ |
 |---|---|---|
 | Booking Code | `REQ-YYYYMMDD-XXXX` | `REQ-20260925-4821` |
+| Transport Code | `TR-YYYYMMDD-XXXX` | `TR-20260925-0001` |
 | Transport Plan Code | `TP-YYYYMMDD-XXXX` | `TP-20260925-1042` |
 | Customer Code | `CUS-XXXX-XXX` | `CUS-2026-892` |
 | Employee Code | `EMP-XXXX-XXX` | `EMP-2026-102` |

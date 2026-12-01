@@ -2,7 +2,7 @@
 
 ## Metadata
 
-- **Story**: Là Tài xế điều khiển phương tiện chuyên dụng (Vehicle Driver) hoặc Nhân viên đi kèm (Horse Escort) được phân công vào chuyến, tôi muốn báo cáo sự cố liên quan đến xe hoặc tình trạng giao thông bất khả kháng (hỏng xe, tai nạn, nổ lốp, hỏng động cơ, hỏng hệ thống thông gió/nhiệt độ khoang ngựa, kẹt xe kéo dài) trực tiếp trên giao diện Web Responsive di động kèm hình ảnh và định vị hiện trường, để trung tâm điều hành và Quản lý Logistics kịp thời nắm bắt, kích hoạt phương án cứu hộ, điều chỉnh lộ trình hoặc điều phối xe thay thế nhằm đảm bảo an toàn tối đa cho đàn ngựa.
+- **Story**: Là Tài xế điều khiển phương tiện chuyên dụng (`Driver`) hoặc Nhân viên đi kèm (Horse Escort) được phân công vào chuyến, tôi muốn báo cáo sự cố liên quan đến xe hoặc tình trạng giao thông bất khả kháng (hỏng xe, tai nạn, nổ lốp, hỏng động cơ, hỏng hệ thống thông gió/nhiệt độ khoang ngựa, kẹt xe kéo dài) trực tiếp trên giao diện Web Responsive di động kèm hình ảnh và định vị hiện trường, để trung tâm điều hành và Quản lý Logistics kịp thời nắm bắt, kích hoạt phương án cứu hộ, điều chỉnh lộ trình hoặc điều phối xe thay thế nhằm đảm bảo an toàn tối đa cho đàn ngựa.
 - **Context**: UC-55 thuộc Flow 5 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp).
   - Vận chuyển ngựa đua giá trị cao yêu cầu phương tiện chuyên dụng (`Vehicle` - loại `Horse Truck`) phải luôn đảm bảo tiêu chuẩn nhiệt độ, thông gió và độ êm ái.
   - **Quy tắc hình ảnh hiện trường (BR-049)**: Hỗ trợ đính kèm danh sách nhiều đường dẫn ảnh chụp hiện trường (Multi-photo URLs: ảnh tổng thể xe, cận cảnh bộ phận hư hỏng, tình trạng giao thông).
@@ -36,7 +36,7 @@
 
 ### Preconditions
 
-1. Tài xế (`Vehicle Driver`) hoặc Nhân viên đi kèm (`Escort`) được phân công vào chuyến vận chuyển đã đăng nhập vào hệ thống trên giao diện Web Responsive của thiết bị di động. Điều phối viên (`FLEET_ROUTE_COORDINATOR`) không tạo báo cáo sự cố (chỉ xem và bổ sung).
+1. Tài xế (`DRIVER`) hoặc Nhân viên đi kèm (`ESCORT`) được phân công vào chuyến vận chuyển đã đăng nhập vào hệ thống trên giao diện Web Responsive của thiết bị di động. Điều phối viên (`FLEET_ROUTE_COORDINATOR`) không tạo báo cáo sự cố (chỉ xem và bổ sung).
 2. Chuyến vận chuyển (`Transport`) đang ở trạng thái `IN_TRANSIT` và tài xế đang trực tiếp phụ trách chặng hiện tại (`RoutePlanRoute.status = IN_TRANSIT`).
 3. Phương tiện chuyên dụng (`Vehicle`) được phân công đang ở trạng thái vận hành (`vehicle_status = IN_USE`).
 

@@ -49,7 +49,7 @@ Logistics Manager truy cập vào mục **"Reports & Analytics"** trên thanh đ
    - Khoảng thời gian: Tuần này, Tháng này, Quý này, Năm nay, hoặc Tùy chọn khoảng ngày.
    - Tuyến đường / Cặp quốc gia vận chuyển (`Route` / Country Pair, ví dụ: UK $\rightarrow$ France, France $\rightarrow$ Belgium).
    - Đối tác vận chuyển bên ngoài (`TransportProvider`, ví dụ: hãng phà Eurotunnel, hãng bay Air France Cargo).
-   - Đội xe chuyên dụng nội bộ hoặc theo từng Tài xế (`Vehicle Driver`).
+   - Đội xe chuyên dụng nội bộ hoặc theo từng Tài xế (`Driver`).
 3. Manager chọn phạm vi thời gian (mặc định: Tháng hiện tại) và nhấn **"Áp Dụng Bộ Lọc"**.
 4. Hệ thống thực hiện truy vấn tổng hợp và hiển thị các khối trực quan hóa dữ liệu:
    - **Khối chỉ số tổng quan (KPI Summary Cards)**:

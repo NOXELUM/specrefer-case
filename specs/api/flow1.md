@@ -87,19 +87,19 @@
 
 | #   | Quy tắc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| R1  | Xác thực email và khôi phục mật khẩu bằng **OTP 6 số**, lưu trong **Redis** (xem [mục 5](#5-lưu-otp-bằng-redis)). Hiệu lực 5 phút, gửi lại cách nhau tối thiểu 60 giây, nhập sai quá 5 lần thì mã bị hủy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| R2  | `accessToken` hết hạn sau **15 phút**, `refreshToken` sau **7 ngày**. Mỗi lần làm mới, hệ thống trả cặp token mới và vô hiệu `refreshToken` cũ. Refresh token lưu ở bảng `RefreshToken`; access token không lưu                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| R3  | Đăng ký tạo 1 `Account` (`CUSTOMER`) + 1 `Customer`. Chưa xác thực email thì không đăng nhập được. Nhân sự nội bộ không tự đăng ký, xem R3a                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| R3a | Tài khoản Employee **do LM cấp** ([A14](#a14-cấp-tài-khoản-employee)). Khi tạo `Account` + `Employee`, BE tự sinh `employeeCode` duy nhất; mã này là định danh bất biến, không nhận từ client và không được sửa sau khi cấp. Giá trị mặc định: `account_type = EMPLOYEE`, `status = ACTIVE`, `Employee.is_active = true`, mật khẩu `123@Abc.` (cấu hình phía BE, lưu dạng hash). Email do LM nhập, **không cần xác thực OTP**: BE gán `email_verified_at` = thời điểm tạo để tài khoản đăng nhập được (A4 chặn tài khoản chưa xác thực)                                                                                                                                                                |
-| R4  | Chỉ cho Employee đăng nhập khi `Account.status = ACTIVE`, `Account.is_deleted = false`, `Employee.is_active = true` và `Employee.is_deleted = false`. `Account.status = INACTIVE` là khóa tạm thời và có thể chuyển lại `ACTIVE`; `SUSPENDED` luôn đi cùng xóa mềm và không thể khôi phục qua API quản lý tài khoản                                                                                                                                                                                                                                                                                                                                                                                    |
-| R5  | **Ngựa thuộc về khách hàng** (`Horse.customer_id`): khách tạo ngựa một lần, dùng lại cho nhiều yêu cầu. `microchipNumber` và `passportNumber` không được trùng trong toàn hệ thống                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| R6  | Mỗi yêu cầu có **không giới hạn** số ngựa, nhưng một con ngựa chỉ xuất hiện 1 lần trong 1 yêu cầu. Chỉ được chọn ngựa của chính mình                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| R7  | Điểm đi và điểm đến **không bắt buộc** khác quốc gia                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| R8  | `requestedDepartureDate` phải cách ngày hiện tại (UTC) tối thiểu **3 tuần (21 ngày)** với tuyến nội địa (cùng nước, hiện chỉ Vương quốc Anh) và tối thiểu **2 tháng** với tuyến quốc tế (hai nước khác nhau). **Không có ngày tối đa.** BE kiểm cả khi tạo và khi sửa (theo tuyến sau khi sửa). `requestedArrivalDate` (nếu có) không được trước ngày khởi hành |
-| R9  | Chỉ Customer tạo yêu cầu mới được sửa yêu cầu và danh sách ngựa trong yêu cầu, và chỉ khi yêu cầu đang `PENDING`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| R10 | **Hủy bởi Customer:** chỉ trước khi chuyển sang `IN_TRANSIT`, bắt buộc lý do. **Duyệt / Từ chối:** chỉ LM, chỉ khi `PENDING`; từ chối bắt buộc lý do; phải có ít nhất 1 ngựa mới được duyệt. LM xử lý được lưu vào `Booking.assigned_employee_id`. **Hủy Booking đã duyệt bởi LM (B12):** qua `PATCH /bookings/{bookingId}/negotiated-status` (`status = CANCELLED`), chỉ khi `Transport` chưa `IN_TRANSIT` hoặc `COMPLETED`. Khi hủy, hệ thống tự động đóng toàn bộ theo cascade trong cùng một transaction: Transport/TransportPlan/RoutePlan (`CANCELLED`), Dossier MAIN/EXTRA (`CLOSED`), DocumentRequest OPEN (`CANCELLED`), Handover PLANNED/IN_PROGRESS (`CANCELLED`), Hóa đơn chưa trả (`CANCELLED`), xe gán về `AVAILABLE`. Tiền đã trả không hoàn. |
-| R11 | Không tạo bảng `AuditLog` dùng chung. `BookingStatusHistory` là audit trail nghiệp vụ của Booking: mọi thao tác tạo, sửa nội dung hoặc đổi trạng thái Booking phải ghi một bản ghi lịch sử trong cùng transaction với thay đổi Booking. Bản ghi lưu `booking_id`, `previous_status`, `new_status`, `reason`, `changed_by_account_id` và `changed_at`. Khi tạo: `previous_status = null`, `new_status = PENDING`; khi sửa nội dung: `previous_status = new_status = PENDING`, `reason` mô tả thay đổi; khi duyệt, từ chối hoặc hủy: lưu trạng thái trước/sau và lý do nếu có. API chỉ trả đúng hai trạng thái DB, không sinh enum `action`. |
-| R12 | Khi yêu cầu được duyệt, hệ thống **tự tạo 1 `Transport`** (trạng thái `CREATED`) gắn với yêu cầu đó (quan hệ 1-1) để chuyển sang Flow 2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| R1  | Xác thực email (`EMAIL_VERIFICATION`), xác thực đổi email hồ sơ (`EMAIL_CHANGE`) và khôi phục mật khẩu (`PASSWORD_RESET`) bằng **OTP 6 số**, lưu trong **Redis** (xem [mục 5](#5-lưu-otp-bằng-redis)). Hiệu lực 5 phút (300 giây), gửi lại cách nhau tối thiểu 60 giây, nhập sai quá 5 lần thì mã bị hủy |
+| R2  | `accessToken` hết hạn sau **15 phút**, `refreshToken` sau **7 ngày**. Mỗi lần làm mới, hệ thống trả cặp token mới và vô hiệu `refreshToken` cũ. Refresh token lưu ở bảng `RefreshToken`; access token không lưu |
+| R3  | Đăng ký tạo 1 `Account` (`CUSTOMER`) + 1 `Customer` kèm `customerCode` (`CUS-XXXX-XXX`). Khách hàng đăng ký qua Email/Mật khẩu ([A1](#a1-đăng-ký), chưa xác thực email thì không đăng nhập được) hoặc Google OAuth 2.0 ([A1b](#a1b-đăng-nhập--đăng-ký-qua-google-oauth)). Nhân sự nội bộ không tự đăng ký, xem R3a |
+| R3a | Tài khoản Employee **do LM cấp** ([A14](#a14-cấp-tài-khoản-employee)). Khi tạo `Account` + `Employee`, BE tự sinh `employeeCode` duy nhất (`EMP-XXXX-XXX`); mã này là định danh bất biến, không nhận từ client và không được sửa sau khi cấp. Giá trị mặc định: `account_type = EMPLOYEE`, `status = ACTIVE`, `Employee.is_active = true`, mật khẩu mặc định cấu hình phía BE, lưu dạng hash. Email do LM nhập, **không cần xác thực OTP**: BE gán `email_verified_at` = thời điểm tạo để tài khoản đăng nhập được (A4 chặn tài khoản chưa xác thực) |
+| R4  | Chỉ cho Employee đăng nhập khi `Account.status = ACTIVE`, `Account.is_deleted = false`, `Employee.is_active = true` và `Employee.is_deleted = false`. `Account.status = INACTIVE` là khóa tạm thời và có thể chuyển lại `ACTIVE`; `SUSPENDED` luôn đi cùng xóa mềm và không thể khôi phục qua API quản lý tài khoản |
+| R5  | **Ngựa thuộc về khách hàng** (`Horse.customer_id`): khách tạo ngựa một lần, dùng lại cho nhiều yêu cầu. `microchipNumber` (15 chữ số) và `passportNumber` (15 ký tự) là bắt buộc (BR-019), không được trùng trong các bản ghi chưa xóa mềm (`is_deleted = false`) và **chỉ đọc (read-only)** khi chỉnh sửa. Chặn cả **sửa (`PUT`) lẫn xóa (`DELETE`)** khi ngựa đang thuộc Booking ở trạng thái `PENDING` hoặc `APPROVED` |
+| R6  | Mỗi yêu cầu có từ **1 đến 9 con ngựa** (tối đa **9 ngựa** mỗi Booking, khớp giới hạn sức chứa xe chuyên dụng Tier L), mỗi con ngựa chỉ xuất hiện 1 lần trong 1 yêu cầu. Chỉ được chọn ngựa của chính mình |
+| R7  | Điểm đi và điểm đến **không bắt buộc** khác quốc gia, nhưng bắt buộc nằm trong phạm vi **27 quốc gia EU + Vương quốc Anh (`GB`)** sử dụng mã **ISO 3166-1 alpha-2** (BR-005). Tọa độ lưu `decimal(10,4)` |
+| R8  | `requestedDepartureDate` (`date` `YYYY-MM-DD`) phải cách ngày hiện tại (UTC) tối thiểu **3 tuần (21 ngày)** với tuyến nội địa (cùng 1 nước thuộc 27 nước EU + `GB`) và tối thiểu **2 tháng (60 ngày)** với tuyến quốc tế (hai nước EU/UK khác nhau). **Không có ngày tối đa.** BE kiểm cả khi tạo và khi sửa (theo tuyến sau khi sửa). `requestedArrivalDate` (nếu có) không được trước ngày khởi hành |
+| R9  | Chỉ Customer tạo yêu cầu mới được sửa yêu cầu và danh sách ngựa trong yêu cầu, và chỉ khi yêu cầu đang `PENDING` |
+| R10 | **Hủy bởi Customer:** chỉ khi Booking đang **`PENDING`**, bắt buộc lý do (tối thiểu 10 ký tự). **Duyệt / Từ chối:** chỉ LM, chỉ khi `PENDING`; từ chối bắt buộc lý do (tối thiểu 10 ký tự); phải có **1–9 ngựa** mới được duyệt. LM xử lý được lưu vào `Booking.assigned_employee_id`. **Hủy Booking đã duyệt bởi LM (B12):** qua `PATCH /bookings/{bookingId}/negotiated-status` (`status = CANCELLED`, lý do tối thiểu 10 ký tự), chỉ khi `Transport` chưa `IN_TRANSIT` hoặc `COMPLETED`. Khi hủy, hệ thống tự động đóng toàn bộ theo cascade trong cùng một transaction: Transport/TransportPlan/RoutePlan (`CANCELLED`), Dossier MAIN/EXTRA (`CLOSED`), DocumentRequest OPEN (`CANCELLED`), Handover PLANNED/IN_PROGRESS (`CANCELLED`), Hóa đơn chưa trả (`CANCELLED`), xe gán về `AVAILABLE`. Tiền đã trả không hoàn. |
+| R11 | Không tạo bảng `AuditLog` dùng chung. `BookingStatusHistory` chỉ ghi nhận các sự kiện **chuyển trạng thái** của Booking theo DB `booking_history_type` (`SUBMIT`, `APPROVE`, `REJECT`, `CANCEL`): khi tạo (`SUBMIT`: `previous_status = null`, `new_status = PENDING`), duyệt (`APPROVE`: `PENDING → APPROVED`), từ chối (`REJECT`: `PENDING → REJECTED`), hủy (`CANCEL`: `PENDING/APPROVED → CANCELLED`). Thao tác chỉnh sửa nội dung/danh sách ngựa khi đang `PENDING` (B2–B5) cập nhật trực tiếp `Booking.updated_at` và **không** tạo bản ghi `PENDING → PENDING` trong `BookingStatusHistory`. Không có trạng thái `DRAFT` trên Booking. |
+| R12 | Khi yêu cầu được duyệt, hệ thống **tự tạo duy nhất 1 `Transport`** (trạng thái `CREATED`, mã `TR-YYYYMMDD-XXXX`) gắn với yêu cầu đó (quan hệ 1-1). `TransportPlan` và `QUOTATION` do LM chủ động tạo ở Flow 3 (UC-34) và Flow 6 (UC-67) theo BR-044 |
 | R13 | Khi yêu cầu được duyệt hoặc bị từ chối, hệ thống **gửi email** thông báo cho khách hàng                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | R14 | Customer chỉ xem được yêu cầu và ngựa của mình. Truy cập dữ liệu của người khác trả `404`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | R15 | **Quản lý tài khoản Employee (UC-05-b) chỉ dành cho LM:** chỉ LM dùng được A12–A16, và chỉ trên tài khoản Employee. Employee (mọi `employee_role` khác) gọi các API này bị `403`; hồ sơ của mình dùng A9 / A10b. Không có API nào cho LM hoặc Employee xem, tạo, sửa Customer, vì Customer tự đăng ký (A1). Phải kiểm tra phía server, không chỉ ẩn nút trên FE (chống IDOR)                                                                                                                                                                                                                                                                                                                           |
@@ -109,8 +109,9 @@
 
 | #    | API                                                                          | Method & Endpoint            | Auth |
 | ---- | ---------------------------------------------------------------------------- | ---------------------------- | ---- |
-| A1   | [Đăng ký](#a1-đăng-ký)                                                       | `POST /auth/register`        | —    |
-| A2   | [Xác thực email](#a2-xác-thực-email)                                         | `POST /auth/verify-email`    | —    |
+| A1   | [Đăng ký (Email/Password)](#a1-đăng-ký)                                           | `POST /auth/register`        | —      |
+| A1b  | [Đăng nhập / Đăng ký qua Google OAuth](#a1b-đăng-nhập--đăng-ký-qua-google-oauth) | `POST /auth/oauth/google`    | —      |
+| A2   | [Xác thực email (đăng ký / đổi email)](#a2-xác-thực-email)                        | `POST /auth/verify-email`    | — / 🔒 |
 | A3   | [Gửi lại OTP](#a3-gửi-lại-otp)                                               | `POST /auth/resend-otp`      | —    |
 | A4   | [Đăng nhập](#a4-đăng-nhập)                                                   | `POST /auth/login`           | —    |
 | A5   | [Làm mới token](#a5-làm-mới-token)                                           | `POST /auth/refresh-token`   | —    |
@@ -149,6 +150,9 @@ Customer tạo tài khoản. Hệ thống kiểm tra trùng email, tạo `Accoun
 | `email`           | string | Yes      | Không trùng với tài khoản khác                  |
 | `password`        | string | Yes      | Tối thiểu 8 ký tự, có chữ hoa, chữ thường và số |
 | `confirmPassword` | string | Yes      | Phải trùng `password`                           |
+| `phone`           | string | No       | Số điện thoại liên hệ, tối đa 30 ký tự          |
+| `address`         | string | No       | Địa chỉ tại EU / UK, tối đa 500 ký tự           |
+| `country`         | string | No       | Mã quốc gia ISO 3166-1 alpha-2 (27 nước EU + `GB`) |
 
 ```json
 {
@@ -178,16 +182,31 @@ Customer tạo tài khoản. Hệ thống kiểm tra trùng email, tạo `Accoun
 | 400  | `PASSWORD_MISMATCH`    | The password confirmation does not match |
 | 409  | `EMAIL_ALREADY_EXISTS` | The email address is already in use      |
 
+### A1b. Đăng nhập / Đăng ký qua Google OAuth
+
+Customer xác thực bằng Google OAuth 2.0 (`ID Token`). Nếu Email chưa tồn tại, hệ thống tạo mới `Account` (`CUSTOMER`, `ACTIVE`, `email_verified_at = UTC NOW`, `customerCode = CUS-XXXX-XXX`) + `Customer`.
+
+> **Bảo vệ chống chiếm đoạt tài khoản chưa xác thực (E2E G5):** Nếu Email từ Google trùng với một tài khoản Email/Mật khẩu hiện có nhưng `email_verified_at == null`, BE bắt buộc ghi đè `password_hash` thành chuỗi ngẫu nhiên an toàn, thu hồi mọi `RefreshToken` cũ, lưu Google `subject` và đánh dấu `email_verified_at = UTC NOW` trước khi cấp token.
+
+`POST /api/v1/auth/oauth/google`
+
+```json
+{ "idToken": "<GOOGLE_ID_TOKEN>" }
+```
+
+**`200 OK`** — cấu trúc `value` giống [A4](#a4-đăng-nhập). Trả `401 INVALID_GOOGLE_TOKEN`, `403 ACCOUNT_SUSPENDED` hoặc `403 ACCOUNT_INACTIVE` nếu tài khoản bị khóa.
+
 ### A2. Xác thực email
 
-Người dùng nhập OTP nhận trong email để kích hoạt tài khoản. Thành công thì FE chuyển về màn hình Đăng nhập.
+Người dùng nhập OTP 6 số nhận trong email để kích hoạt tài khoản mới (`purpose = EMAIL_VERIFICATION`, mặc định) hoặc xác nhận đổi email hồ sơ (`purpose = EMAIL_CHANGE` từ A10a/A10b).
 
 `POST /api/v1/auth/verify-email`
 
-| Field   | Type   | Bắt buộc | Mô tả            |
-| ------- | ------ | -------- | ---------------- |
-| `email` | string | Yes      | Email đã đăng ký |
-| `otp`   | string | Yes      | 6 chữ số         |
+| Field     | Type   | Bắt buộc | Mô tả                                                             |
+| --------- | ------ | -------- | ----------------------------------------------------------------- |
+| `email`   | string | Yes      | Email đã đăng ký (hoặc `pendingEmail` khi `purpose = EMAIL_CHANGE`) |
+| `otp`     | string | Yes      | 6 chữ số                                                          |
+| `purpose` | string | No       | `EMAIL_VERIFICATION` (mặc định) hoặc `EMAIL_CHANGE`               |
 
 ```json
 { "email": "<EMAIL_1>", "otp": "482913" }
@@ -220,7 +239,7 @@ Dùng cho cả xác thực email và quên mật khẩu.
 | Field     | Type   | Bắt buộc | Mô tả                                      |
 | --------- | ------ | -------- | ------------------------------------------ |
 | `email`   | string | Yes      | Email nhận OTP                             |
-| `purpose` | string | Yes      | `EMAIL_VERIFICATION` hoặc `PASSWORD_RESET` |
+| `purpose` | string | Yes      | `EMAIL_VERIFICATION`, `EMAIL_CHANGE` hoặc `PASSWORD_RESET` |
 
 ```json
 { "email": "<EMAIL_1>", "purpose": "EMAIL_VERIFICATION" }
@@ -298,6 +317,7 @@ Trả về token và thông tin phân quyền. FE dựa vào `role` để điề
 | 403  | `ACCOUNT_NOT_VERIFIED` | The account email has not been verified |
 | 403  | `ACCOUNT_SUSPENDED`    | The account is suspended                |
 | 403  | `ACCOUNT_INACTIVE`     | The account is inactive                 |
+| 429  | `ACCOUNT_LOCKED`       | Account temporarily locked for 15 minutes due to 5 consecutive failed login attempts |
 
 ### A5. Làm mới token
 
@@ -448,7 +468,7 @@ Người dùng mở email, lấy OTP nhận được ở A6, rồi nhập OTP c�
     "fullName": "Nguyễn Minh Khang",
     "phone": "<PHONE_1>",
     "address": "12 Nguyễn Huệ, Quận 1, TP.HCM",
-    "country": "Vietnam",
+    "country": "FR",
     "avatarUrl": "https://cdn.example.com/avatars/501.jpg",
     "customer": {
       "customerId": 301,
@@ -477,9 +497,7 @@ Người dùng mở email, lấy OTP nhận được ở A6, rồi nhập OTP c�
 | `email`          | string        | No       | Email mới, không trùng tài khoản khác. **Xem BR đổi email bên dưới** |
 | `avatar`         | file          | No       | JPG/PNG, tối đa 10 MB                                                 |
 
-> **BR — Đổi email (áp dụng cho A10a và A10b):** gửi `email` mới **không** đổi ngay `Account.email`. Hệ thống gửi OTP 6 số tới email mới; chỉ sau khi người dùng xác thực OTP thì email mới mới được áp dụng và hiển thị. Trước đó `value.email` vẫn là email hiện tại (đã verified), `value.pendingEmail` là email đang chờ xác thực; các field khác trong cùng request vẫn được lưu bình thường. Gửi email trùng email hiện tại thì bỏ qua.
->
-> ⏳ **Chờ chốt:** contract chưa có API nhập OTP cho email mới (đề xuất tái dùng A2/A3 với `purpose = EMAIL_CHANGE`) và chưa có chỗ lưu email chờ xác thực (Redis hay cột riêng). Nếu FE cần hiện trạng thái "chờ xác thực" sau khi tải lại trang thì A9 cũng phải trả `pendingEmail`.
+> **BR — Đổi email (áp dụng cho A10a và A10b, BR-083):** gửi `email` mới **không** đổi ngay `Account.email`. Hệ thống kiểm tra trùng email, giữ `Account.email` hiện tại, lưu `pendingEmail` vào Redis (`email-change-pending:{accountId}`, đồng bộ trả `pendingEmail` trong A9/A10a/A10b), và gửi OTP 6 số (`purpose = EMAIL_CHANGE`, TTL 5 phút, tối đa 5 lần thử sai, cooldown 60s) tới email mới. Người dùng gọi `POST /api/v1/auth/verify-email` (`{ email: pendingEmail, otp, purpose: "EMAIL_CHANGE" }`) để áp dụng `Account.email` mới và xóa `pendingEmail`. Các field khác trong cùng request A10a/A10b vẫn được lưu bình thường. Gửi email trùng email hiện tại thì bỏ qua.
 
 **`200 OK`** — `value` có cấu trúc giống [A9](#a9-xem-hồ-sơ), thêm `pendingEmail` (string \| null): email mới đang chờ xác thực, `null` nếu không có.
 
@@ -695,7 +713,7 @@ Các giá trị sau **do server đặt**, client không gửi:
 
 | Field           | Type   | Bắt buộc | Mô tả                                                                                                               |
 | --------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------- |
-| `role`          | string | No       | Một trong `employee_role`                                                                                           |
+| `role`          | string | No       | Một trong `employee_role` *(nếu đổi `role` hoặc đặt `isActive = false`, cần kiểm tra/cảnh báo nếu nhân sự đang được phân công chuyến chưa hoàn thành ở Flow 3)* |
 | `isActive`      | boolean | No       | Cập nhật trực tiếp `Employee.is_active`; `false` áp dụng R4, R16 |
 
 ```json
@@ -721,9 +739,9 @@ Các giá trị sau **do server đặt**, client không gửi:
 
 🔒 **Chỉ LM.** Đổi trạng thái tài khoản Employee chưa bị xóa mềm. FE hiện hộp thoại xác nhận trước khi gọi.
 
-- `ACTIVE → INACTIVE`: vô hiệu hóa tạm thời; tài khoản vẫn xuất hiện trong A12 và có thể kích hoạt lại.
+- `ACTIVE → INACTIVE`: vô hiệu hóa tạm thời; tài khoản vẫn xuất hiện trong A12 và có thể kích hoạt lại (kiểm tra/cảnh báo nếu nhân sự đang được gán trên chuyến chưa hoàn thành ở Flow 3).
 - `INACTIVE → ACTIVE`: kích hoạt lại tài khoản.
-- `ACTIVE` / `INACTIVE → SUSPENDED`: xóa mềm vĩnh viễn trong phạm vi nghiệp vụ; BE đồng thời đặt `Account.is_deleted = true` và `Employee.is_deleted = true`, ghi thông tin xóa, thu hồi token và loại tài khoản khỏi A12.
+- `ACTIVE` / `INACTIVE → SUSPENDED`: xóa mềm vĩnh viễn trong phạm vi nghiệp vụ; kiểm tra/cảnh báo nếu nhân sự đang phụ trách chuyến chưa hoàn thành ở Flow 3; BE đồng thời đặt `Account.is_deleted = true` và `Employee.is_deleted = true`, ghi thông tin xóa, thu hồi token và loại tài khoản khỏi A12.
 - Employee đã `SUSPENDED` không còn được tìm thấy bởi A12–A16 và không thể chuyển lại `ACTIVE` hoặc `INACTIVE`.
 - Gửi lại đúng `ACTIVE` hoặc `INACTIVE` hiện tại thì trả `200`, không thay đổi dữ liệu.
 
@@ -787,8 +805,9 @@ Danh sách ngựa riêng của từng Customer (bảng `Horse`). Khi tạo yêu 
 | --- | -------------------------------------------- | ----------------------- | ------------ |
 | H1  | [Danh sách ngựa](#h1-danh-sách-ngựa)         | `GET /horses`           | Customer     |
 | H2  | [Thêm ngựa](#h2-thêm-ngựa)                   | `POST /horses`          | Customer     |
-| H3  | [Sửa thông tin ngựa](#h3-sửa-thông-tin-ngựa) | `PUT /horses/{horseId}` | Customer     |
-| H4  | [Chi tiết ngựa](#h4-chi-tiết-ngựa)           | `GET /horses/{horseId}` | Customer, LM |
+| H3  | [Sửa thông tin ngựa](#h3-sửa-thông-tin-ngựa) | `PUT /horses/{horseId}`    | Customer     |
+| H4  | [Chi tiết ngựa](#h4-chi-tiết-ngựa)           | `GET /horses/{horseId}`    | Customer, LM |
+| H5  | [Xóa mềm ngựa](#h5-xóa-mềm-ngựa)             | `DELETE /horses/{horseId}` | Customer     |
 
 **Object `Horse`**
 
@@ -796,13 +815,13 @@ Danh sách ngựa riêng của từng Customer (bảng `Horse`). Khi tạo yêu 
 | ------------------------- | ------------- | ------------------ | -------------------------------------------------------- |
 | `horseId`                 | number        | —                  | Chỉ có trong response                                    |
 | `horseName`               | string        | Yes                | Tên ngựa, tối đa 150 ký tự                               |
-| `sex`                     | string        | No                 | `HorseSex`                                               |
+| `sex`                     | string        | No                 | `HorseSex` (`MALE`, `FEMALE`, `GELDING`)                 |
 | `breed`                   | string        | No                 | Giống ngựa                                               |
-| `dateOfBirth`             | string (date) | No                 | Ngày sinh                                                |
+| `dateOfBirth`             | string (date) | No                 | Ngày sinh (`YYYY-MM-DD`)                                 |
 | `color`                   | string        | No                 | Màu lông                                                 |
 | `countryOfOrigin`         | string        | No                 | Nước xuất xứ                                             |
-| `passportNumber`          | string        | No                 | Số hộ chiếu ngựa, không trùng toàn hệ thống              |
-| `microchipNumber`         | string        | No                 | Mã chip định danh cấy dưới da, không trùng toàn hệ thống |
+| `passportNumber`          | string        | Yes (khi tạo)      | Số hộ chiếu ngựa (15 ký tự chuẩn BR-019), không trùng toàn hệ thống (`is_deleted = false`), Read-only khi sửa |
+| `microchipNumber`         | string        | Yes (khi tạo)      | Mã chip định danh cấy dưới da (15 chữ số chuẩn BR-019), không trùng toàn hệ thống (`is_deleted = false`), Read-only khi sửa |
 | `identificationNotes`     | string        | No                 | Đặc điểm nhận dạng                                       |
 | `avatar`                  | object        | No                 | Chỉ gửi khi thêm/sửa: `{ "publicId": "avatars/..." }` của ảnh vừa upload (xem mục Avatar ngựa) |
 | `avatarUrl`               | string        | —                  | Chỉ có trong response: URL ảnh đại diện, `null` nếu chưa có |
@@ -856,10 +875,10 @@ Danh sách ngựa riêng của từng Customer (bảng `Horse`). Khi tạo yêu 
   "breed": "Thoroughbred",
   "dateOfBirth": "2022-10-02",
   "color": "Grey",
-  "countryOfOrigin": "Australia",
+  "countryOfOrigin": "FR",
   "weightKg": 520.5,
   "heightCm": 165.2,
-  "passportNumber": "AUS-TB-2022-0001",
+  "passportNumber": "250TB2022000001",
   "microchipNumber": "985112003456782",
   "identificationNotes": "White mark on forehead",
   "avatar": { "publicId": "avatars/9b2e4a10-6c3d-4e8f-a1b2-7d9c0e5f3a21/5f1d8c2a7b3e4c9d8a6b1e2f3c4d5a6b" }
@@ -928,14 +947,14 @@ Request dùng cùng cấu trúc H2 và cập nhật toàn bộ field
 }
 ```
 
-| HTTP | errorCode                   | Message                                                        |
-| ---- | --------------------------- | -------------------------------------------------------------- |
-| 404  | `HORSE_NOT_FOUND`           | Horse not found                                                |
-| 409  | `HORSE_IN_APPROVED_BOOKING` | The horse belongs to an approved booking and cannot be updated |
+| HTTP | errorCode                 | Message                                                                            |
+| ---- | ------------------------- | ---------------------------------------------------------------------------------- |
+| 404  | `HORSE_NOT_FOUND`         | Horse not found                                                                    |
+| 409  | `HORSE_IN_ACTIVE_BOOKING` | The horse belongs to an active booking (PENDING or APPROVED) and cannot be updated |
 
-Cùng các lỗi của H2.
+Cùng các lỗi của H2 (`passportNumber` và `microchipNumber` là Read-only không được sửa).
 
-> Chặn sửa khi ngựa đã nằm trong yêu cầu `APPROVED` (quy tắc R15): hồ sơ đã được duyệt dựa trên thông tin cũ, sửa sau sẽ làm giấy tờ và dữ liệu không khớp.
+> Chặn sửa khi ngựa đã nằm trong yêu cầu đang hoạt động (`PENDING` hoặc `APPROVED` — quy tắc R5): bảo vệ hồ sơ thẩm định và chứng từ pháp lý không bị sai lệch với dữ liệu gốc của ngựa.
 
 ### H4. Chi tiết ngựa
 
@@ -959,8 +978,8 @@ Cùng các lỗi của H2.
     "heightCm": 165.2,
     "dateOfBirth": "2021-09-14",
     "color": "Bay",
-    "countryOfOrigin": "Australia",
-    "passportNumber": "AUS-TB-2021-0457",
+    "countryOfOrigin": "GB",
+    "passportNumber": "826ABC123456789",
     "microchipNumber": "985112003456781",
     "identificationNotes": "Đốm trắng trên trán",
     "avatarUrl": "https://res.cloudinary.com/.../image/upload/v1/avatars/.../golden.png",
@@ -973,6 +992,19 @@ Cùng các lỗi của H2.
 | HTTP | errorCode         | Message         |
 | ---- | ----------------- | --------------- |
 | 404  | `HORSE_NOT_FOUND` | Horse not found |
+
+### H5. Xóa mềm ngựa
+
+🔒 Customer xóa mềm con ngựa thuộc quyền sở hữu của mình (`Horse.is_deleted = true`, BR-080). Bị chặn nếu con ngựa đang thuộc bất kỳ Booking nào ở trạng thái `PENDING` hoặc `APPROVED` (R5). Sau khi xóa mềm, `passportNumber` và `microchipNumber` không còn chặn tạo hồ sơ ngựa mới.
+
+`DELETE /api/v1/horses/{horseId}`
+
+**`200 OK`** — `{ "isSuccess": true, "code": 200, "message": "Horse deleted successfully", "value": null }`
+
+| HTTP | errorCode                 | Message                                                                            |
+| ---- | ------------------------- | ---------------------------------------------------------------------------------- |
+| 404  | `HORSE_NOT_FOUND`         | Horse not found                                                                    |
+| 409  | `HORSE_IN_ACTIVE_BOOKING` | The horse belongs to an active booking (PENDING or APPROVED) and cannot be deleted |
 
 ---
 
@@ -991,6 +1023,7 @@ Cùng các lỗi của H2.
 | B9  | [Phê duyệt](#b9-phê-duyệt)                             | `POST /bookings/{bookingId}/approve`            | LM           |
 | B10 | [Từ chối](#b10-từ-chối)                                | `POST /bookings/{bookingId}/reject`             | LM           |
 | B11 | [Lịch sử](#b11-lịch-sử-yêu-cầu)                        | `GET /bookings/{bookingId}/histories`           | Customer, LM |
+| B12 | [Hủy đàm phán sau duyệt](#b12-hủy-đàm-phán-sau-duyệt)  | `PATCH /bookings/{bookingId}/negotiated-status` | LM           |
 
 > Tất cả đều 🔒. **LM** = Logistics Manager.
 
@@ -1000,7 +1033,7 @@ Cùng các lỗi của H2.
 | ---- | ----------------------------- | --------------------------------------------------------------------------- | ---------------- |
 | 400  | `DEPARTURE_DATE_OUT_OF_RANGE` | A domestic booking needs a departure date at least 3 weeks from today / An international booking needs a departure date at least 2 months from today | B1, B5           |
 | 400  | `ARRIVAL_DATE_INVALID`        | The arrival date cannot be earlier than the departure date                  | B1, B5           |
-| 404  | `BOOKING_NOT_FOUND`           | Booking not found                                                           | B2 → B11         |
+| 404  | `BOOKING_NOT_FOUND`           | Booking not found                                                           | B2 → B12         |
 | 404  | `HORSE_NOT_FOUND`             | Horse not found                                                             | B1, B2           |
 | 409  | `INVALID_BOOKING_STATUS`      | This action cannot be performed while the booking is in {statusName} status | B2 → B6, B9, B10 |
 
@@ -1011,46 +1044,46 @@ Trả về ở B1, B5, B8.
 | Field                                       | Type                  | Mô tả                                                                                                                   |
 | ------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `bookingId`                                 | number                | ID yêu cầu                                                                                                              |
-| `bookingCode`                               | string                | Mã yêu cầu, hệ thống tự sinh (ví dụ `BK-20260917-0001`)                                                                 |
-| `status` / `statusName`                     | string                | `BookingStatus` và tên hiển thị                                                                                         |
+| `bookingCode`                               | string                | Mã yêu cầu, hệ thống tự sinh (ví dụ `REQ-20260917-0001`)                                                                |
+| `status` / `statusName`                     | string                | `BookingStatus` và tên hiển thị Tiếng Anh (`Pending`, `Approved`, `Rejected`, `Cancelled`)                              |
 | `customer`                                  | object                | `customerId`, `fullName`, `phone`                                                                                       |
-| `originAddress` / `originCountry`           | string                | Điểm đi                                                                                                                 |
-| `originLatitude` / `originLongitude`        | number \| null        | Toạ độ điểm đi Customer chọn trên bản đồ; `null` với yêu cầu tạo trước khi có tính năng này                         |
-| `destinationAddress` / `destinationCountry` | string                | Điểm đến                                                                                                                |
-| `destinationLatitude` / `destinationLongitude` | number \| null    | Toạ độ điểm đến; `null` với yêu cầu cũ                                                                                  |
-| `requestedDepartureDate`                    | string (date)         | Ngày mong muốn khởi hành                                                                                                |
-| `requestedArrivalDate`                      | string (date) \| null | Ngày mong muốn đến nơi                                                                                                  |
-| `totalHorses`                               | number                | Tổng số ngựa, hệ thống tự đếm                                                                                           |
-| `horses`                                    | array                 | Ngựa trong yêu cầu: `horseId`, `horseName`, `sex`, `breed`, `microchipNumber`, `passportNumber`, `specialHandlingNotes` |
-| `specialRequirements`                       | string \| null        | Yêu cầu đặc biệt cho cả chuyến (xe chuyên dụng, người đi kèm…)                                                          |
+| `originAddress` / `originCountry`           | string                | Điểm đi và mã quốc gia ISO 3166-1 alpha-2 (27 nước EU + `GB`)                                                           |
+| `originLatitude` / `originLongitude`        | number \| null        | Toạ độ điểm đi Customer chọn trên bản đồ (`decimal(10,4)`)                                                              |
+| `destinationAddress` / `destinationCountry` | string                | Điểm đến và mã quốc gia ISO 3166-1 alpha-2 (27 nước EU + `GB`)                                                          |
+| `destinationLatitude` / `destinationLongitude` | number \| null    | Toạ độ điểm đến (`decimal(10,4)`)                                                                                       |
+| `requestedDepartureDate`                    | string (date)         | Ngày mong muốn khởi hành (`YYYY-MM-DD`)                                                                                 |
+| `requestedArrivalDate`                      | string (date) \| null | Ngày mong muốn đến nơi (`YYYY-MM-DD`)                                                                                   |
+| `totalHorses`                               | number                | Tổng số ngựa (`1–9`), hệ thống tự đếm                                                                                   |
+| `horses`                                    | array                 | Ngựa trong yêu cầu: `horseId`, `horseName`, `sex`, `breed`, `dateOfBirth`, `weightKg`, `heightCm`, `microchipNumber`, `passportNumber`, `specialHandlingNotes` |
+| `specialRequirements`                       | string \| null        | Yêu cầu đặc biệt cho cả chuyến (xe chuyên dụng, khoang đơn…)                                                            |
 | `customerNote`                              | string \| null        | Ghi chú của khách                                                                                                       |
 | `assignedEmployee`                          | object \| null        | LM đã duyệt / từ chối: `employeeId`, `fullName`                                                                         |
 | `submittedAt`                               | string                | Thời điểm gửi yêu cầu (= lúc tạo)                                                                                       |
 | `approvedAt` / `rejectedAt` / `cancelledAt` | string \| null        | Thời điểm duyệt / từ chối / hủy                                                                                         |
 | `rejectionReason` / `cancellationReason`    | string \| null        | Lý do từ chối / hủy                                                                                                     |
-| `transport`                                 | object \| null        | Chuyến vận chuyển tạo ra khi duyệt: `transportId`, `transportCode`, `status`                                            |
+| `transport`                                 | object \| null        | Chuyến vận chuyển tạo ra khi duyệt (`TR-YYYYMMDD-XXXX`): `transportId`, `transportCode`, `status`                       |
 | `createdAt` / `updatedAt`                   | string                | Thời điểm tạo / sửa gần nhất. `updatedAt` dùng ở B5 để chống ghi đè                                                     |
 
 ```json
 {
   "bookingId": 1024,
-  "bookingCode": "BK-20260917-0001",
+  "bookingCode": "REQ-20260917-0001",
   "status": "PENDING",
-  "statusName": "Chờ duyệt",
+  "statusName": "Pending",
   "customer": {
     "customerId": 301,
-    "fullName": "Nguyễn Minh Khang",
+    "fullName": "David Michael",
     "email": "<EMAIL_3>",
     "phone": "<PHONE_1>"
   },
-  "originAddress": "Flemington Racecourse, 448 Epsom Rd, Melbourne",
-  "originCountry": "Australia",
-  "originLatitude": -37.7886,
-  "originLongitude": 144.9111,
-  "destinationAddress": "Sha Tin Racecourse, Tai Po Road, Sha Tin",
-  "destinationCountry": "Hong Kong",
-  "destinationLatitude": 22.4008,
-  "destinationLongitude": 114.2032,
+  "originAddress": "Paris Stables, 14 Avenue Foch, Paris",
+  "originCountry": "FR",
+  "originLatitude": 48.8566,
+  "originLongitude": 2.3522,
+  "destinationAddress": "Aachen Equestrian Center, Albert-Servais-Allee 50",
+  "destinationCountry": "DE",
+  "destinationLatitude": 50.7753,
+  "destinationLongitude": 6.0839,
   "requestedDepartureDate": "2026-10-20",
   "requestedArrivalDate": "2026-10-22",
   "totalHorses": 1,
@@ -1061,11 +1094,11 @@ Trả về ở B1, B5, B8.
       "sex": "MALE",
       "breed": "Thoroughbred",
       "microchipNumber": "985112003456781",
-      "passportNumber": "AUS-TB-2021-0457",
-      "specialHandlingNotes": "Chỉ ăn cỏ khô, không ngũ cốc"
+      "passportNumber": "826ABC123456789",
+      "specialHandlingNotes": "Hay only, no grain"
     }
   ],
-  "specialRequirements": "Xe có điều hòa, khoang đơn; cần bác sĩ thú y đi kèm",
+  "specialRequirements": "Air-conditioned single stall with temperature stability",
   "customerNote": null,
   "assignedEmployee": null,
   "submittedAt": "2026-09-17T02:15:30Z",
@@ -1082,42 +1115,42 @@ Trả về ở B1, B5, B8.
 
 ### B1. Tạo yêu cầu
 
-Customer tạo yêu cầu mới, chọn ngựa từ danh sách của mình (H1). Yêu cầu mới có trạng thái `PENDING`, hệ thống ghi lịch sử `CREATED`.
+Customer tạo yêu cầu mới, chọn ngựa từ danh sách của mình (H1, tối đa **9 ngựa** mỗi yêu cầu). Yêu cầu mới có trạng thái `PENDING`, hệ thống ghi lịch sử `SUBMIT` (`previous_status = null → new_status = PENDING`).
 
 `POST /api/v1/bookings`
 
 | Field                    | Type          | Bắt buộc | Mô tả                                                                                        |
 | ------------------------ | ------------- | -------- | -------------------------------------------------------------------------------------------- |
 | `originAddress`          | string        | Yes      | Địa chỉ điểm đi                                                                              |
-| `originCountry`          | string        | Yes      | Quốc gia điểm đi                                                                             |
+| `originCountry`          | string        | Yes      | Mã quốc gia điểm đi ISO 3166-1 alpha-2 (27 nước EU + `GB`)                                   |
 | `destinationAddress`     | string        | Yes      | Địa chỉ điểm đến                                                                             |
-| `destinationCountry`     | string        | Yes      | Quốc gia điểm đến                                                                            |
+| `destinationCountry`     | string        | Yes      | Mã quốc gia điểm đến ISO 3166-1 alpha-2 (27 nước EU + `GB`)                                  |
 | `originLatitude`         | number        | Yes      | −90 … 90. Điểm đi Customer chọn trên bản đồ (`decimal(10,4)`)                                |
-| `originLongitude`        | number        | Yes      | −180 … 180                                                                                   |
-| `destinationLatitude`    | number        | Yes      | −90 … 90. Điểm đến                                                                           |
-| `destinationLongitude`   | number        | Yes      | −180 … 180                                                                                   |
-| `requestedDepartureDate` | string (date) | Yes      | Theo quy tắc R8                                                                              |
-| `requestedArrivalDate`   | string (date) | No       | Không trước ngày khởi hành                                                                   |
-| `horses`                 | array         | No       | `[{ horseId, specialHandlingNotes }]`. `horseId` phải là ngựa của chính khách, không lặp lại |
+| `originLongitude`        | number        | Yes      | −180 … 180 (`decimal(10,4)`)                                                                 |
+| `destinationLatitude`    | number        | Yes      | −90 … 90. Điểm đến (`decimal(10,4)`)                                                         |
+| `destinationLongitude`   | number        | Yes      | −180 … 180 (`decimal(10,4)`)                                                                 |
+| `requestedDepartureDate` | string (date) | Yes      | Ngày khởi hành `YYYY-MM-DD` theo quy tắc R8                                                  |
+| `requestedArrivalDate`   | string (date) | No       | Ngày đến `YYYY-MM-DD`, không trước ngày khởi hành                                            |
+| `horses`                 | array         | No       | `[{ horseId, specialHandlingNotes }]`. `horseId` phải là ngựa của chính khách, không lặp lại, tối đa **9 con** |
 | `specialRequirements`    | string        | No       | Yêu cầu đặc biệt cho cả chuyến                                                               |
 | `customerNote`           | string        | No       | Ghi chú                                                                                      |
 
 ```json
 {
-  "originAddress": "Flemington Racecourse, 448 Epsom Rd, Melbourne",
-  "originCountry": "Australia",
-  "originLatitude": -37.7886,
-  "originLongitude": 144.9111,
-  "destinationAddress": "Sha Tin Racecourse, Tai Po Road, Sha Tin",
-  "destinationCountry": "Hong Kong",
-  "destinationLatitude": 22.4008,
-  "destinationLongitude": 114.2032,
+  "originAddress": "Paris Stables, 14 Avenue Foch, Paris",
+  "originCountry": "FR",
+  "originLatitude": 48.8566,
+  "originLongitude": 2.3522,
+  "destinationAddress": "Aachen Equestrian Center, Albert-Servais-Allee 50",
+  "destinationCountry": "DE",
+  "destinationLatitude": 50.7753,
+  "destinationLongitude": 6.0839,
   "requestedDepartureDate": "2026-10-20",
   "requestedArrivalDate": "2026-10-22",
   "horses": [
-    { "horseId": 71, "specialHandlingNotes": "Chỉ ăn cỏ khô, không ngũ cốc" }
+    { "horseId": 71, "specialHandlingNotes": "Hay only, no grain" }
   ],
-  "specialRequirements": "Xe có điều hòa, khoang đơn; cần bác sĩ thú y đi kèm"
+  "specialRequirements": "Air-conditioned single stall with temperature stability"
 }
 ```
 
@@ -1128,20 +1161,21 @@ Customer tạo yêu cầu mới, chọn ngựa từ danh sách của mình (H1).
   "isSuccess": true,
   "code": 201,
   "message": "Booking created successfully",
-  "value": { "bookingId": 1024, "bookingCode": "BK-20260917-0001" }
+  "value": { "bookingId": 1024, "bookingCode": "REQ-20260917-0001" }
 }
 ```
 
 | HTTP | errorCode                    | Message                                       |
 | ---- | ---------------------------- | --------------------------------------------- |
 | 400  | `DUPLICATE_HORSE_IN_BOOKING` | A horse can only be selected once per booking |
+| 400  | `HORSE_LIMIT_EXCEEDED`       | A booking cannot exceed 9 horses              |
 | 400  | `INVALID_COORDINATES`        | Latitude/longitude is invalid                 |
 
 Thiếu một trong 4 field toạ độ → `400 VALIDATION_ERROR`. Cùng các lỗi `DEPARTURE_DATE_OUT_OF_RANGE`, `ARRIVAL_DATE_INVALID`, `HORSE_NOT_FOUND`.
 
 ### B2. Thêm ngựa vào yêu cầu
 
-Thêm 1 con ngựa (của khách) vào yêu cầu. Hệ thống tính lại `totalHorses` và ghi lịch sử `UPDATED`.
+Thêm 1 con ngựa (của khách) vào yêu cầu đang `PENDING` (tổng số ngựa sau khi thêm $\le 9$ con). Hệ thống tính lại `totalHorses`, cập nhật `Booking.updated_at` và giữ nguyên trạng thái `PENDING` (không ghi dòng lịch sử mới).
 
 `POST /api/v1/bookings/{bookingId}/horses`
 
@@ -1170,13 +1204,14 @@ Thêm 1 con ngựa (của khách) vào yêu cầu. Hệ thống tính lại `tot
 
 | HTTP | errorCode                  | Message                             |
 | ---- | -------------------------- | ----------------------------------- |
+| 400  | `HORSE_LIMIT_EXCEEDED`     | A booking cannot exceed 9 horses    |
 | 409  | `HORSE_ALREADY_IN_BOOKING` | The horse is already in the booking |
 
 Cùng các lỗi `BOOKING_NOT_FOUND`, `HORSE_NOT_FOUND`, `INVALID_BOOKING_STATUS`.
 
 ### B3. Sửa ghi chú ngựa trong yêu cầu
 
-Sửa lưu ý chăm sóc của 1 con ngựa **trong yêu cầu này**. Thông tin gốc của ngựa (tên, giống…) sửa ở H3. Ghi lịch sử `UPDATED`.
+Sửa lưu ý chăm sóc của 1 con ngựa **trong yêu cầu này**. Thông tin gốc của ngựa sửa ở H3. Cập nhật `Booking.updated_at`, không ghi dòng lịch sử chuyển trạng thái.
 
 `PATCH /api/v1/bookings/{bookingId}/horses/{horseId}`
 
@@ -1203,7 +1238,7 @@ Cùng các lỗi `BOOKING_NOT_FOUND`, `INVALID_BOOKING_STATUS`.
 
 ### B4. Gỡ ngựa khỏi yêu cầu
 
-Gỡ ngựa khỏi yêu cầu (xóa dòng `BookingHorse`). Ngựa **vẫn còn** trong danh sách ngựa của khách. Ghi lịch sử `UPDATED`.
+Gỡ ngựa khỏi yêu cầu (xóa dòng `BookingHorse`), cập nhật `Booking.updated_at` (không ghi dòng lịch sử mới). Ngựa **vẫn còn** trong danh sách ngựa của khách.
 
 `DELETE /api/v1/bookings/{bookingId}/horses/{horseId}`
 
@@ -1222,7 +1257,7 @@ Lỗi riêng: giống B3.
 
 ### B5. Cập nhật yêu cầu
 
-Sửa thông tin chung của yêu cầu, chỉ gửi field cần đổi. Hệ thống cập nhật `updatedAt` và ghi lịch sử `UPDATED`.
+Sửa thông tin chung của yêu cầu đang `PENDING`, chỉ gửi field cần đổi. Hệ thống kiểm tra khóa đồng thời `lastUpdatedAt`, cập nhật `updatedAt` và giữ nguyên trạng thái `PENDING` (không ghi bản ghi vào `BookingStatusHistory` - R11).
 
 `PATCH /api/v1/bookings/{bookingId}`
 
@@ -1266,12 +1301,12 @@ Cùng các lỗi `DEPARTURE_DATE_OUT_OF_RANGE`, `ARRIVAL_DATE_INVALID`, `BOOKING
 
 ### B6. Hủy yêu cầu
 
-Customer hủy yêu cầu đang `PENDING`. Hệ thống lưu `cancelled_at`, `cancellation_reason` và ghi lịch sử `CANCELLED`.
+Customer hủy yêu cầu đang `PENDING` (lý do bắt buộc tối thiểu 10 ký tự). Hệ thống lưu `cancelled_at`, `cancellation_reason` và ghi lịch sử `CANCEL` (`PENDING → CANCELLED`).
 
 `POST /api/v1/bookings/{bookingId}/cancel`
 
 ```json
-{ "reason": "Giải đua bị hoãn, không cần vận chuyển nữa" }
+{ "reason": "Event postponed by race organizer, transport no longer needed" }
 ```
 
 **`200 OK`**
@@ -1285,9 +1320,9 @@ Customer hủy yêu cầu đang `PENDING`. Hệ thống lưu `cancelled_at`, `ca
 }
 ```
 
-| HTTP | errorCode         | Message                 |
-| ---- | ----------------- | ----------------------- |
-| 400  | `REASON_REQUIRED` | Please provide a reason |
+| HTTP | errorCode         | Message                                        |
+| ---- | ----------------- | ---------------------------------------------- |
+| 400  | `REASON_REQUIRED` | Please provide a reason (minimum 10 characters) |
 
 Cùng các lỗi `BOOKING_NOT_FOUND`, `INVALID_BOOKING_STATUS`.
 
@@ -1295,7 +1330,7 @@ Cùng các lỗi `BOOKING_NOT_FOUND`, `INVALID_BOOKING_STATUS`.
 
 Customer chỉ thấy yêu cầu của mình, LM thấy toàn bộ.
 
-`GET /api/v1/bookings?pageIndex=1&pageSize=10&status=PENDING&search=BK-2026&sortBy=requestedDepartureDate:asc`
+`GET /api/v1/bookings?pageIndex=1&pageSize=10&status=PENDING&search=REQ-2026&sortBy=requestedDepartureDate:asc`
 
 | Query       | Type   | Bắt buộc | Mô tả                                                                    |
 | ----------- | ------ | -------- | ------------------------------------------------------------------------ |
@@ -1316,12 +1351,12 @@ Customer chỉ thấy yêu cầu của mình, LM thấy toàn bộ.
     "items": [
       {
         "bookingId": 1024,
-        "bookingCode": "BK-20260917-0001",
+        "bookingCode": "REQ-20260917-0001",
         "status": "PENDING",
-        "statusName": "Chờ duyệt",
-        "customerName": "Nguyễn Minh Khang",
-        "originCountry": "Australia",
-        "destinationCountry": "Hong Kong",
+        "statusName": "Pending",
+        "customerName": "David Michael",
+        "originCountry": "FR",
+        "destinationCountry": "DE",
         "requestedDepartureDate": "2026-10-20",
         "totalHorses": 2,
         "createdAt": "2026-09-17T02:15:30Z"
@@ -1370,7 +1405,7 @@ Không cần body.
     "status": "APPROVED",
     "transport": {
       "transportId": 88,
-      "transportCode": "TP-20260917-0001",
+      "transportCode": "TR-20260917-0001",
       "status": "CREATED"
     }
   }
@@ -1385,12 +1420,12 @@ Cùng các lỗi `BOOKING_NOT_FOUND`, `INVALID_BOOKING_STATUS`.
 
 ### B10. Từ chối
 
-LM từ chối yêu cầu đang `PENDING` (kể cả khi thấy yêu cầu không thể thực hiện), bắt buộc có lý do. Hệ thống lưu `assigned_employee_id`, `rejected_at`, `rejection_reason`, ghi lịch sử `REJECTED` và gửi email báo khách.
+LM từ chối yêu cầu đang `PENDING` (kể cả khi thấy yêu cầu không thể thực hiện), bắt buộc có lý do tối thiểu 10 ký tự. Hệ thống lưu `assigned_employee_id`, `rejected_at`, `rejection_reason`, ghi lịch sử `REJECT` (`PENDING → REJECTED`) và gửi email báo khách.
 
 `POST /api/v1/bookings/{bookingId}/reject`
 
 ```json
-{ "reason": "Không có chuyến bay chở ngựa phù hợp trong thời gian yêu cầu" }
+{ "reason": "No specialized vehicle available for the requested departure window" }
 ```
 
 **`200 OK`**
@@ -1404,21 +1439,21 @@ LM từ chối yêu cầu đang `PENDING` (kể cả khi thấy yêu cầu khôn
 }
 ```
 
-| HTTP | errorCode         | Message                 |
-| ---- | ----------------- | ----------------------- |
-| 400  | `REASON_REQUIRED` | Please provide a reason |
+| HTTP | errorCode         | Message                                        |
+| ---- | ----------------- | ---------------------------------------------- |
+| 400  | `REASON_REQUIRED` | Please provide a reason (minimum 10 characters) |
 
 Cùng các lỗi `BOOKING_NOT_FOUND`, `INVALID_BOOKING_STATUS`.
 
 ### B11. Lịch sử yêu cầu
 
-Toàn bộ lịch sử của yêu cầu từ bảng `BookingStatusHistory`, sắp xếp từ cũ đến mới.
+Toàn bộ lịch sử **chuyển trạng thái** của yêu cầu từ bảng `BookingStatusHistory` (`booking_history_type` `{ SUBMIT, APPROVE, REJECT, CANCEL }`), sắp xếp từ cũ đến mới (`changed_at ASC`). *(Các thao tác cập nhật nội dung/ngựa khi `PENDING` không tạo dòng lịch sử mới theo R11).*
 
 Luồng ghi nhận:
 
 1. BE xác thực quyền thao tác và trạng thái hiện tại của Booking.
-2. BE cập nhật Booking (hoặc dữ liệu liên quan như `BookingHorse`) và tạo một dòng `BookingStatusHistory` trong **cùng database transaction**.
-3. `changed_by_account_id` lấy từ access token; `changed_at` do server tạo; `previous_status` và `new_status` phản ánh trạng thái trước/sau thao tác; `reason` lưu lý do hoặc mô tả nội dung đã sửa.
+2. Khi Booking chuyển trạng thái (Tạo `SUBMIT`, Duyệt `APPROVE`, Từ chối `REJECT`, Hủy `CANCEL`), BE cập nhật Booking và tạo một dòng `BookingStatusHistory` trong **cùng database transaction**.
+3. `changed_by_account_id` lấy từ access token; `changed_at` do server tạo; `previous_status` và `new_status` phản ánh trạng thái trước/sau thao tác; `reason` lưu lý do từ chối hoặc hủy (`null` khi tạo/duyệt).
 4. Nếu cập nhật Booking hoặc ghi lịch sử thất bại, transaction rollback toàn bộ để không có thay đổi thiếu audit trail.
 5. B11 đọc các dòng lịch sử theo `changed_at` tăng dần và trả về người thao tác, thời điểm, trạng thái trước/sau và lý do.
 
@@ -1439,7 +1474,7 @@ Luồng ghi nhận:
       "reason": null,
       "changedBy": {
         "accountId": 501,
-        "fullName": "Nguyễn Minh Khang",
+        "fullName": "David Michael",
         "role": "CUSTOMER"
       },
       "changedAt": "2026-09-17T02:15:30Z"
@@ -1447,23 +1482,11 @@ Luồng ghi nhận:
     {
       "historyId": 5002,
       "previousStatus": "PENDING",
-      "newStatus": "PENDING",
-      "reason": "Added horse Silver Arrow",
-      "changedBy": {
-        "accountId": 501,
-        "fullName": "Nguyễn Minh Khang",
-        "role": "CUSTOMER"
-      },
-      "changedAt": "2026-09-17T03:00:00Z"
-    },
-    {
-      "historyId": 5003,
-      "previousStatus": "PENDING",
       "newStatus": "APPROVED",
       "reason": null,
       "changedBy": {
         "accountId": 402,
-        "fullName": "Lê Hoàng Phúc",
+        "fullName": "Trần Anh Tuấn",
         "role": "LOGISTICS_MANAGER"
       },
       "changedAt": "2026-09-17T07:00:00Z"
@@ -1474,18 +1497,33 @@ Luồng ghi nhận:
 
 Lỗi riêng: `BOOKING_NOT_FOUND`.
 
+### B12. Hủy đàm phán sau duyệt
+
+🔒 **Chỉ LM.** Thực hiện Cascade Cancellation cho Booking đang `APPROVED` khi khách hàng yêu cầu hủy qua hotline trước lúc xe khởi hành (`Transport` chưa `IN_TRANSIT` hoặc `COMPLETED`). Chi tiết chuỗi hủy xem `business-rules/BOOKING_CANCELLATION_CASCADE.md` và `BR-078`.
+
+`PATCH /api/v1/bookings/{bookingId}/negotiated-status`
+
+```json
+{
+  "status": "CANCELLED",
+  "reason": "Customer requested cancellation via hotline before departure"
+}
+```
+
+**`200 OK`** — trả `bookingId`, `status = CANCELLED`, `complianceDossierId`, `dossierStatus = CLOSED`, `reason` và ghi lịch sử `CANCEL` (`APPROVED → CANCELLED`). Trả `409 TRANSPORT_ALREADY_DEPARTED` nếu chuyến đã `IN_TRANSIT` hoặc `COMPLETED` (hướng dẫn dùng tuyến `RETURN`).
+
 ---
 
 ## 5. Lưu OTP bằng Redis
 
 | Key                              | Value                                  | TTL      | Dùng ở                                            |
 | -------------------------------- | -------------------------------------- | -------- | ------------------------------------------------- |
-| `otp:{purpose}:{email}`          | `{ "codeHash": "...", "attempts": 0 }` | 300 giây | A1, A3, A6 ghi; A2, A7 đọc                        |
-| `otp-cooldown:{purpose}:{email}` | `1`                                    | 60 giây  | A3, A6: còn key này thì trả `OTP_RESEND_TOO_SOON` |
+| `otp:{purpose}:{email}`          | `{ "codeHash": "...", "attempts": 0 }` | 300 giây | A1, A3, A6, A10a/A10b ghi; A2, A7 đọc             |
+| `otp-cooldown:{purpose}:{email}` | `1`                                    | 60 giây  | A3, A6, A10a/A10b: còn key này thì trả `OTP_RESEND_TOO_SOON` |
 
-`{purpose}` là `EMAIL_VERIFICATION` hoặc `PASSWORD_RESET`.
+`{purpose}` là `EMAIL_VERIFICATION`, `EMAIL_CHANGE` hoặc `PASSWORD_RESET`.
 
-**Gửi OTP (A1, A3, A6):**
+**Gửi OTP (A1, A3, A6, A10a/A10b):**
 
 1. Sinh 6 chữ số ngẫu nhiên.
 2. Ghi đè key `otp:...` (mã cũ, nếu có, mất hiệu lực) và tạo key `otp-cooldown:...`.
@@ -1497,7 +1535,8 @@ Lỗi riêng: `BOOKING_NOT_FOUND`.
 2. So `codeHash` với mã người dùng nhập:
    - **Sai:** tăng `attempts`. Đủ 5 lần thì xóa key và trả `OTP_TOO_MANY_ATTEMPTS`; chưa đủ thì trả `OTP_INVALID`.
    - **Đúng:** xóa key (mỗi mã chỉ dùng 1 lần), rồi xử lý tiếp:
-     - A2: gán `email_verified_at`.
-     - A7: đổi mật khẩu và thu hồi mọi refresh token.
+     - A2 (`EMAIL_VERIFICATION`): gán `email_verified_at`.
+     - A2 (`EMAIL_CHANGE`): cập nhật `Account.email` bằng `pendingEmail` và xóa key `email-change-pending:{accountId}`.
+     - A7 (`PASSWORD_RESET`): đổi mật khẩu và thu hồi mọi refresh token.
 
 > Chỉ lưu **bản băm** của mã (ví dụ SHA-256), không lưu mã gốc.

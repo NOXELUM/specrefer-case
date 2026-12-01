@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Quản lý Điều hành Logistics (Logistics Manager - LM), tôi muốn thêm, chỉnh sửa và xoá các dòng giá (`PriceListItem`) trong một bảng giá định mức, để cấu hình linh hoạt từng loại phí (cước xe, dinh dưỡng, y tế, xử lý, khử trùng...) theo mã item, đơn vị tính và đơn giá — mà không cần thay đổi source code.
-- **Context**: UC-79 thuộc Flow 6 (Tài chính & Báo cáo Quản trị). `PriceListItem` là bảng con của `PriceList`, mỗi dòng xác định một hạng mục phí cụ thể với `item_code`, `item_name`, `item_type` (ánh xạ trực tiếp sang `invoice_item_type`), `unit`, `unit_price` và `vehicle_tier` (nullable cho phí tính theo Tier S/M/L). Backend sử dụng các dòng giá này để tự động tính toán và tạo hóa đơn Báo giá (`QUOTATION`) khi Booking được phê duyệt; báo giá này là cố định và **không được phép chỉnh sửa**. Mọi khoản chi phí hoặc phụ phí phát sinh khác sẽ được lập qua hóa đơn phụ thu (`SUPPLEMENTARY`). Các trường `description`, `quantity`, `unit_price`, `line_amount` trên `InvoiceItem` đóng vai trò **snapshot** tại thời điểm hệ thống sinh hóa đơn — `price_list_item_id` (FK nullable) dùng để truy vết nguồn gốc dòng giá định mức.
+- **Context**: UC-79 thuộc Flow 6 (Tài chính & Báo cáo Quản trị). `PriceListItem` là bảng con của `PriceList`, mỗi dòng xác định một hạng mục phí cụ thể với `item_code`, `item_name`, `item_type` (ánh xạ trực tiếp sang `invoice_item_type`), `unit`, `unit_price` và `vehicle_tier` (nullable cho phí tính theo Tier S/M/L). Backend sử dụng các dòng giá này để tự động dựng các dòng phí của hóa đơn Báo giá (`QUOTATION`) khi Booking đã `APPROVED` và LM khởi tạo/lưu hóa đơn ở Flow 6 (IV2/IV3, 1–9 ngựa); các dòng phí báo giá này là cố định và **không được phép chỉnh sửa**. Mọi khoản chi phí hoặc phụ phí phát sinh khác sẽ được lập qua hóa đơn phụ thu (`SUPPLEMENTARY`). Các trường `description`, `quantity`, `unit_price`, `line_amount` trên `InvoiceItem` đóng vai trò **snapshot** tại thời điểm hệ thống sinh hóa đơn — `price_list_item_id` (FK nullable) dùng để truy vết nguồn gốc dòng giá định mức.
 
   **Danh sách `item_code` chuẩn của hệ thống:**
 
@@ -179,7 +179,7 @@
 ### Dependencies
 
 - **UC-78**: Quản lý bảng giá `PriceList` (bước tạo header trước khi thêm dòng giá).
-- **Quotation Generation Engine (Backend Automated Service)**: Tự động truy vấn `PriceListItem` của bảng giá đang hoạt động để sinh các dòng `InvoiceItem` cho `QUOTATION` (không cho phép chỉnh sửa).
+- **Quotation Generation Engine (Backend Automated Service)**: Tự động truy vấn `PriceListItem` của bảng giá đang hoạt động để sinh các dòng `InvoiceItem` khi LM tạo/lưu hóa đơn `QUOTATION` ở Flow 6 (IV2/IV3 cho Booking `APPROVED` 1–9 ngựa, không cho phép sửa dòng).
 - **UC-67**: Lập hóa đơn thanh toán (`DEPOSIT`, `FINAL`, `SUPPLEMENTARY`, `CREDIT_NOTE` — các khoản phát sinh ngoài báo giá được kê khai qua `SUPPLEMENTARY`).
 - **Services**: PriceList Service, PriceListItem Service.
 

@@ -51,7 +51,9 @@ Toàn bộ các dòng phí được ánh xạ trực tiếp theo `invoice_item_t
 
 ---
 
-## 3. Bảng Tra Báo Giá Gợi Ý Nhanh: Từ 2 Đến 9 Con Ngựa (Hành Trình Mẫu 2 Ngày)
+## 3. Bảng Tra Báo Giá Gợi Ý Nhanh: Từ 1 Đến 9 Con Ngựa (Hành Trình Mẫu 2 Ngày)
+
+*(Lưu ý: Hệ thống hỗ trợ công thức báo giá tự động từ **1 đến 9 con ngựa**; đơn 1 con áp dụng xe **Tier S (1–3 ngựa)** cùng bảng dưới đây minh họa chi tiết từ 2–9 con).*
 
 | Số ngựa | Dòng xe | `TRANSPORT_FEE` | `HORSE_SERVICE_FEE` | `HANDLING_FEE` | `COMPLIANCE_FEE` + `OTHER` | `Subtotal` | Thuế VAT 20% | `Grand Total` | `DEPOSIT` (40%) | `FINAL` (60%) | Bình quân / con |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -75,7 +77,7 @@ Toàn bộ các dòng phí được ánh xạ trực tiếp theo `invoice_item_t
 
 ```typescript
 interface QuotationInput {
-  horseCount: number;  // 2 đến 9
+  horseCount: number;  // 1 đến 9 (Tier S: 1–3, Tier M: 4–6, Tier L: 7–9)
   transitDays: number; // Mặc định: 2
 }
 
@@ -230,10 +232,10 @@ export function generateEquineQuotation(input: QuotationInput): QuotationOutput 
 [Khách Gửi Đơn Booking] 
           │
           ▼
-[LM Duyệt Đơn: Tự Động Tạo QUOTATION]
+[LM Duyệt Đơn (Tạo Transport CREATED) & Lập TransportPlan (DRAFT)]
           │
           ▼
-[Hệ Thống Sinh Hóa Đơn Cọc DEPOSIT (40%)]
+[LM Lập Báo Giá QUOTATION & Hóa Đơn Cọc DEPOSIT (40%)]
           │
           ├──> [Khách Thanh Toán Cọc Thành Công: DEPOSIT PAID]
           │          │
@@ -262,9 +264,8 @@ export function generateEquineQuotation(input: QuotationInput): QuotationOutput 
 1. **Tỷ lệ cọc:** Mức cọc mặc định là 40% giá trị báo giá. Tỷ lệ là `deposit_rate` của bảng giá đang active, cấu hình từ 0% đến 100% (UC-78 BR-012); khuyến nghị giữ trong khoảng 30%–50%.
 2. **Khấu trừ cọc tự động:** Tiền cọc không hoàn trả bằng tiền mặt. Khi lập hóa đơn `FINAL`, hệ thống tự động sinh 1 dòng khấu trừ mang số tiền âm đúng bằng số cọc đã thu (`isDepositDeduction = true`).
 3. **Kích hoạt kế hoạch vận chuyển:** Kế hoạch vận chuyển `TransportPlan` chuyển từ `DRAFT` sang `APPROVED` ngay khi hóa đơn `DEPOSIT` đạt trạng thái `PAID`.
-4. **Chính sách hủy đơn sau khi cọc:**
-   * Hủy trước 7 ngày khởi hành: Khấu trừ 50% tiền cọc.
-   * Hủy trong vòng 7 ngày trước khởi hành: Khấu trừ 100% tiền cọc.
+4. **Chính sách hủy đơn sau khi cọc (B12 / BR-078):**
+   * Khi Logistics Manager thực hiện hủy đàm phán cho Booking `APPROVED` trước khi xe khởi hành (`IN_TRANSIT`), các hóa đơn chưa thanh toán (`DRAFT`, `ISSUED`, `OVERDUE`) chuyển sang `CANCELLED`; các khoản đặt cọc / hóa đơn đã thanh toán (`PAID`, `PARTIALLY_PAID`) **không được hoàn lại** (`No refund policy`, nhất quán với UC-10 và `BOOKING_CANCELLATION_CASCADE.md`).
 
 ---
 *Cập nhật lần cuối: 19/10/2026.*

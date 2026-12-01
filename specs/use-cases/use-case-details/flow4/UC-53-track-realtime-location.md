@@ -4,7 +4,7 @@
 
 - **Story**: 
   - Là **Fleet & Route Coordinator**, **Logistics Manager**, hoặc **Customer**, tôi muốn xem vị trí thực tế của xe chở ngựa trên bản đồ số thời gian thực (Tab 4 - Real-time GPS Track) trên màn hình máy tính (Desktop), để nắm bắt chính xác xe đang ở đâu, tốc độ di chuyển và thời gian dự kiến đến điểm dừng/đích tiếp theo (ETA).
-  - Là **Vehicle Driver**, tôi muốn hệ thống tự động chia sẻ vị trí GPS an toàn từ trình duyệt web trên điện thoại di động khi đang chạy xe (không đòi hỏi lắp đặt cảm biến IoT phần cứng phức tạp) để trung tâm theo dõi mà không phải gọi điện hỏi đường liên tục.
+  - Là **Driver** (`DRIVER`), tôi muốn hệ thống tự động chia sẻ vị trí GPS an toàn từ trình duyệt web trên điện thoại di động khi đang chạy xe (không đòi hỏi lắp đặt cảm biến IoT phần cứng phức tạp) để trung tâm theo dõi mà không phải gọi điện hỏi đường liên tục.
 - **Context**: 
   - Vận chuyển ngựa đua đòi hỏi kiểm soát chặt chẽ vị trí phương tiện để đảm bảo an toàn và tuân thủ các quy định về thời gian di chuyển/nghỉ ngơi (BR-033).
   - **Phương án Kỹ thuật Tối ưu Chi phí**: Hệ thống **không sử dụng thiết bị cảm biến phần cứng IoT rời** (nhằm giảm thiểu chi phí đầu tư và tương thích linh hoạt với nhiều xe/nhà xe khác nhau). Thay vào đó, hệ thống sử dụng cơ chế chia sẻ vị trí trực tiếp từ trình duyệt Web Responsive trên điện thoại của Tài xế (`HTML5 Geolocation API` - `navigator.geolocation.watchPosition`).

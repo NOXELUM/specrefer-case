@@ -44,7 +44,7 @@
    - Cập nhật tuyến đường mới vào `RoutePlan` active của chuyến đi.
    - Phát cảnh báo cho Transport Specialist (TS) để kiểm tra/sinh hồ sơ pháp lý bổ sung (`dossier_type = EXTRA`, BR-048) và cập nhật khai báo chứng từ kiểm dịch khẩn cấp với cửa khẩu BCP mới.
    - Cập nhật thời gian dự kiến đến (New ETA) trên giao diện tracking của Khách hàng (`Customer`) mà không phát cảnh báo hay tiết lộ chi tiết sự cố nội bộ hoảng loạn (Customer bị loại trừ khỏi danh sách nhận thông báo sự cố chuyến).
-   - Tự động gửi lộ trình mới xuống ứng dụng di động Responsive Web của Tài xế (`Vehicle Driver`).
+   - Tự động gửi lộ trình mới xuống ứng dụng di động Responsive Web của Tài xế (`Driver`).
    - Ghi nhận chi phí chênh lệch (số nguyên VND) vào hồ sơ báo cáo sự cố (Incident Report) để làm căn cứ lập hóa đơn phụ thu (`SUPPLEMENTARY`) ở Flow 6 nếu có.
 6. Hệ thống hiển thị thông báo phê duyệt thành công và cập nhật sơ đồ tuyến đường di chuyển thời gian thực.
 

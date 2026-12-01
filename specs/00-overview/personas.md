@@ -85,7 +85,7 @@ Người dùng truy cập các tính năng và công cụ của hệ thống d�
 
 ---
 
-### 5. Vehicle Driver (Tài xế Vận chuyển)
+### 5. Driver (`DRIVER` - Tài xế Vận chuyển)
 
 * **Tên đại diện (Persona Name):** Nguyễn Văn Hùng (Mr. Hùng)
 * **Chức danh:** Tài xế Xe tải Chuyên dụng Vận chuyển Ngựa

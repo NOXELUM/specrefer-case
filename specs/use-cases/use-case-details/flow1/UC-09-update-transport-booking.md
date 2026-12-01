@@ -2,8 +2,8 @@
 
 ## Metadata
 
-- **Story**: Là Khách hàng (David Michael - Chủ sở hữu hoặc đại diện CLB Đua ngựa), tôi muốn thay đổi các thông tin tổng quan của yêu cầu vận chuyển (Điểm đi, Điểm đến, Thời gian khởi hành mong muốn, Loại hình vận chuyển, Ghi chú) khi yêu cầu đang ở trạng thái Chờ duyệt để đảm bảo thông tin luôn chính xác trước khi Logistics Manager phê duyệt.
-- **Context**: UC-09 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Khách hàng có thể cần điều chỉnh địa điểm hoặc thời gian di chuyển do thay đổi lịch thi đấu hoặc lịch kiểm dịch. Điều kiện tiên quyết là yêu cầu vận chuyển phải ở trạng thái "Chờ duyệt" (`PENDING`). Khi cập nhật, hệ thống ghi nhận mốc thời gian cập nhật (`updated_at`) và thông tin phiên bản dữ liệu mới nhất. Hệ thống chạy trên nền tảng Web responsive (BR-004) với giao diện Tiếng Anh (BR-005).
+- **Story**: Là Khách hàng (David Michael - Chủ sở hữu hoặc đại diện CLB Đua ngựa), tôi muốn thay đổi các thông tin tổng quan của yêu cầu vận chuyển (Điểm đi, Điểm đến, Ngày khởi hành/ngày đến mong muốn, Yêu cầu đặc biệt toàn chuyến, Ghi chú) khi yêu cầu đang ở trạng thái `PENDING` để đảm bảo thông tin luôn chính xác trước khi Logistics Manager phê duyệt.
+- **Context**: UC-09 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Khách hàng có thể cần điều chỉnh địa điểm hoặc ngày di chuyển do thay đổi lịch thi đấu hoặc lịch kiểm dịch (`PATCH /api/v1/bookings/{bookingId}`). Điều kiện tiên quyết là yêu cầu vận chuyển phải ở trạng thái `PENDING` (chỉ Customer sở hữu mới được cập nhật; nếu đã `APPROVED`, khách hàng liên hệ CS/LM để xử lý hủy theo đàm phán ở UC-10 ALT-02 — hệ thống không hoàn nguyên đơn về `DRAFT`). Khi cập nhật, hệ thống sử dụng khóa lạc quan (`lastUpdatedAt`) chống ghi đè, giữ nguyên trạng thái `PENDING`, cập nhật `updated_at` và **không** sinh bản ghi mới trong `BookingStatusHistory`. Hệ thống chạy trên nền tảng Web responsive (BR-004) với giao diện Tiếng Anh và phạm vi 27 nước EU + UK (`GB`) (BR-005).
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Todo
@@ -30,23 +30,27 @@
 
 1. Khách hàng xem thông tin chi tiết một yêu cầu vận chuyển ở trạng thái `PENDING`.
 2. Khách hàng nhấp chọn nút "Edit Booking".
-3. Hệ thống hiển thị biểu mẫu chỉnh sửa thông tin yêu cầu vận chuyển chứa dữ liệu hiện tại:
-   - Pickup Address & Map Picker (Địa chỉ & tọa độ điểm đón `origin_latitude`, `origin_longitude`)
-   - Destination Address & Map Picker (Địa chỉ & tọa độ điểm đến `destination_latitude`, `destination_longitude`)
-   - Expected Departure Date & Time (Thời gian khởi hành mong muốn)
-   - Transport Type (Loại hình vận chuyển)
-   - General Notes (Ghi chú chung)
-4. Khách hàng thực hiện chỉnh sửa các thông tin cần thay đổi (ví dụ: ghim lại tọa độ mới trên bản đồ Geoapify hoặc điều chỉnh ngày khởi hành).
-5. Khách hàng nhấp chọn "Save Changes".
-6. Hệ thống thực hiện kiểm tra tính hợp lệ dữ liệu đầu vào:
-   - Trạng thái yêu cầu vẫn đang là `PENDING` tại thời điểm lưu.
-   - Địa chỉ điểm đi và điểm đến không được để trống, tọa độ hợp lệ và phải thuộc Châu Âu (BR-005, BR-018).
-   - Thời gian khởi hành mới phải tuân thủ quy định tối thiểu 21 ngày với nội địa và 60 ngày với vận chuyển quốc tế (BR-017, BR-030).
-7. Hệ thống cập nhật các trường thông tin mới và 4 trường tọa độ vào CSDL:
-   - **Bảo toàn trạng thái PENDING & Cập nhật Booking:** Đơn hàng **giữ nguyên trạng thái `PENDING`** (tuyệt đối không có trạng thái `DRAFT` trong CSDL, tuân thủ BR-016 & BR-020). Hệ thống cập nhật trực tiếp dữ liệu và tọa độ mới vào bảng `Booking`, đồng thời cập nhật mốc `updated_at = UTC NOW`. Không ghi thêm bản ghi vào `BookingStatusHistory` do không có sự thay đổi trạng thái (tuân thủ DB V9 `booking_history_type` chỉ gồm `SUBMIT, APPROVE, REJECT, CANCEL`).
+3. Hệ thống hiển thị biểu mẫu chỉnh sửa thông tin yêu cầu vận chuyển chứa dữ liệu hiện tại (`PATCH /api/v1/bookings/{bookingId}`):
+   - Pickup Address, Country & Map Picker (`originAddress`, `originCountry`, `originLatitude`, `originLongitude` dạng `decimal(10,4)`)
+   - Destination Address, Country & Map Picker (`destinationAddress`, `destinationCountry`, `destinationLatitude`, `destinationLongitude` dạng `decimal(10,4)`)
+   - Requested Departure Date (`requestedDepartureDate`, định dạng `date` `YYYY-MM-DD`)
+   - Requested Arrival Date (`requestedArrivalDate`, định dạng `date` `YYYY-MM-DD`, tùy chọn)
+   - Special Requirements (`specialRequirements` - yêu cầu đặc biệt cho cả chuyến)
+   - Customer Note (`customerNote` - ghi chú của khách hàng)
+   *(Ghi chú: Hệ thống đính kèm `lastUpdatedAt` — giá trị `updatedAt` hiện tại mà FE đang giữ — để kiểm tra đồng thời khi lưu).*
+4. Khách hàng thực hiện chỉnh sửa các thông tin cần thay đổi (nếu đổi vị trí trên bản đồ Geoapify, FE gửi đủ địa chỉ, quốc gia ISO-2 và cả cặp tọa độ latitude/longitude).
+5. Khách hàng nhấp chọn **"Save Changes"**.
+6. Hệ thống thực hiện kiểm tra tính hợp lệ phía Backend:
+   - Quyền sở hữu: đúng khách hàng tạo đơn (truy cập đơn của người khác trả `404 BOOKING_NOT_FOUND`).
+   - Trạng thái yêu cầu vẫn đang là `PENDING` (nếu đã đổi trạng thái trả `409 INVALID_BOOKING_STATUS`).
+   - Kiểm tra đồng thời (`lastUpdatedAt`): nếu `Booking.updated_at` trong DB đã mới hơn `lastUpdatedAt`, trả `409 BOOKING_MODIFIED` (*"The booking was just modified. Please reload the page"*).
+   - Địa chỉ điểm đi và điểm đến không được để trống, cặp tọa độ `lat`/`lng` (`decimal(10,4)`) phải gửi cùng nhau và cả hai quốc gia thuộc 27 nước EU + Vương quốc Anh (`GB`, chuẩn ISO 3166-1 alpha-2 - BR-005, BR-018).
+   - `requestedDepartureDate` sau khi chỉnh sửa phải tuân thủ Lead Time dựa theo **tuyến sau khi sửa** (tối thiểu 21 ngày với cùng 1 quốc gia EU/UK, tối thiểu 60 ngày với khác quốc gia, tính theo UTC, **không giới hạn ngày tối đa** - BR-017, BR-030); `requestedArrivalDate` (nếu có) không được trước `requestedDepartureDate`.
+7. Hệ thống cập nhật các trường thông tin mới và tọa độ vào CSDL:
+   - **Bảo toàn trạng thái PENDING & Cập nhật Booking:** Đơn hàng **giữ nguyên trạng thái `PENDING`** (tuyệt đối không có trạng thái `DRAFT` trong CSDL, tuân thủ BR-016 & BR-020). Hệ thống cập nhật trực tiếp dữ liệu vào bảng `Booking`, cập nhật mốc `updated_at = UTC NOW` và trả `updatedAt` mới trong response `200 OK`. Không ghi thêm bản ghi vào `BookingStatusHistory` do không có sự thay đổi trạng thái (DB `booking_history_type` chỉ gồm `SUBMIT, APPROVE, REJECT, CANCEL`).
    - **Thông báo real-time:** Nếu Logistics Manager đang mở xem chi tiết đơn hàng này, hệ thống gửi tín hiệu cập nhật thời gian thực qua WebSocket/SSE để LM thấy ngay nội dung mới (BR-020).
-8. Hệ thống hiển thị thông báo thành công: "Transport booking REQ-YYYYMMDD-XXXX has been updated successfully."
-9. Hệ thống điều hướng khách hàng về lại màn hình Chi tiết yêu cầu với thông tin mới vừa cập nhật.
+8. Hệ thống hiển thị thông báo thành công và cập nhật `updatedAt` mới cho lần chỉnh sửa kế tiếp.
+9. Hệ thống điều hướng khách hàng về lại màn hình Chi tiết yêu cầu (UC-12).
 
 ### Alternative Flow
 
@@ -58,34 +62,33 @@
 
 ### Exception Flow
 
-#### EXC-01: Yêu cầu đã chuyển sang trạng thái Đã duyệt (APPROVED) trong lúc khách hàng đang chỉnh sửa
+#### EXC-01: Yêu cầu đã chuyển sang trạng thái Đã duyệt (`APPROVED`) hoặc bị ghi đè đồng thời
 
-1. Khách hàng mở biểu mẫu chỉnh sửa khi trạng thái đang là `PENDING`. Trong lúc khách hàng nhập liệu, Logistics Manager thực hiện phê duyệt yêu cầu trên hệ thống (`PENDING` $\rightarrow$ `APPROVED`).
-2. Khách hàng nhấp nút "Save Changes".
-3. Hệ thống kiểm tra phía server và phát hiện trạng thái yêu cầu đã chuyển thành `APPROVED`.
-4. Hệ thống chặn thao tác lưu, giữ nguyên dữ liệu đã phê duyệt và hiển thị thông báo lỗi: "This transport booking has just been Approved by Logistics Manager and can no longer be updated directly. Please contact Customer Support."
-5. Hệ thống làm mới trang và hiển thị giao diện Chi tiết yêu cầu ở chế độ chỉ đọc.
+1. Khách hàng mở biểu mẫu chỉnh sửa khi trạng thái đang là `PENDING`. Trong lúc khách hàng nhập liệu, Logistics Manager thực hiện phê duyệt/từ chối đơn (`PENDING` $\rightarrow$ `APPROVED`/`REJECTED`) hoặc thiết bị khác vừa lưu bản cập nhật mới hơn.
+2. Khách hàng nhấp nút **"Save Changes"**.
+3. Hệ thống phát hiện trạng thái không còn `PENDING` (`409 INVALID_BOOKING_STATUS`) hoặc `lastUpdatedAt` không khớp (`409 BOOKING_MODIFIED`).
+4. Hệ thống chặn thao tác lưu và thông báo lỗi tương ứng. Nếu đơn đã `APPROVED`, khách hàng không thể tự chỉnh sửa và phải liên hệ CS/LM để xử lý đàm phán (UC-10 ALT-02).
+5. Hệ thống làm mới trang để hiển thị trạng thái/dữ liệu mới nhất.
 
-#### EXC-02: Thời gian khởi hành mới không đáp ứng quy định Lead Time (21/60 ngày)
+#### EXC-02: Ngày khởi hành mới hoặc ngày đến không hợp lệ
 
-1. Tại bước 4 của Luồng chính, khách hàng thay đổi thời gian khởi hành mới không đáp ứng đủ 21 ngày (nội địa) hoặc 60 ngày (quốc tế).
-2. Tại bước 6, hệ thống kiểm tra và phát hiện khoảng thời gian không đủ điều kiện.
-3. Hệ thống hiển thị thông báo lỗi: "New departure date must be at least 21 days in advance for domestic or 60 days for international transport."
-4. Khách hàng chọn lại thời gian phù hợp và tiếp tục.
+1. Tại bước 4 của Luồng chính, `requestedDepartureDate` mới không đáp ứng đủ 21 ngày (nội địa EU/UK) hoặc 60 ngày (quốc tế) theo tuyến sau chỉnh sửa, hoặc `requestedArrivalDate < requestedDepartureDate`.
+2. Tại bước 6, hệ thống trả `400 DEPARTURE_DATE_OUT_OF_RANGE` hoặc `400 ARRIVAL_DATE_INVALID`.
+3. Khách hàng chọn lại ngày hợp lệ và tiếp tục.
 
 ## Acceptance Criteria
 
-### AC-001: Cập nhật thông tin yêu cầu thành công khi trạng thái PENDING & Giữ nguyên PENDING
+### AC-001: Cập nhật thông tin yêu cầu thành công khi trạng thái `PENDING` & Bảo toàn `PENDING`
 
-- **Given**: Khách hàng đang ở biểu mẫu chỉnh sửa yêu cầu `REQ-20260915-0002` ở trạng thái `PENDING`.
-- **When**: Khách hàng đổi Destination Address thành "Chantilly Racecourse, France" kèm tọa độ Geoapify mới (`49.1931`, `2.4853`), chọn thời gian khởi hành mới hợp lệ và nhấn "Save Changes".
-- **Then**: Hệ thống lưu dữ liệu và tọa độ mới vào bảng `Booking`, cập nhật `updated_at`, giữ nguyên trạng thái `PENDING`, hiển thị thông báo "Transport booking has been updated successfully" và hiển thị thông tin mới.
+- **Given**: Khách hàng đang ở biểu mẫu chỉnh sửa yêu cầu `REQ-20260915-0002` (`PENDING`) với `lastUpdatedAt` hiện hành.
+- **When**: Khách hàng đổi Destination Address thành `"Chantilly Racecourse, FR"` kèm tọa độ Geoapify mới (`49.1931`, `2.4853`), đổi `requestedDepartureDate` (`YYYY-MM-DD`) hợp lệ và nhấn **"Save Changes"**.
+- **Then**: Hệ thống lưu dữ liệu và tọa độ `decimal(10,4)` mới vào bảng `Booking`, cập nhật `updated_at`, **giữ nguyên trạng thái `PENDING`**, không tạo dòng `BookingStatusHistory` mới và trả `updatedAt` mới.
 
 ### AC-002: Chặn cập nhật khi yêu cầu đã được phê duyệt hoặc từ chối
 
 - **Given**: Yêu cầu `REQ-20260915-0002` đã được đổi trạng thái sang `APPROVED` hoặc `REJECTED`.
-- **When**: Khách hàng cố gắng gửi yêu cầu lưu thay đổi.
-- **Then**: Hệ thống từ chối lưu, hiển thị lỗi "This transport booking has just been Approved by Logistics Manager and can no longer be updated directly. Please contact Customer Support." và cập nhật lại giao diện chỉ đọc.
+- **When**: Khách hàng cố gắng gửi `PATCH /api/v1/bookings/{bookingId}`.
+- **Then**: Hệ thống từ chối lưu với mã lỗi `409 INVALID_BOOKING_STATUS` và cập nhật lại giao diện chỉ đọc.
 
 ## References
 
@@ -100,7 +103,7 @@
 - BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (European Scope & English Only)
 - BR-017 & BR-030: Quy định Thời gian Khởi hành Mong muốn Tối thiểu (Lead Time 21/60 ngày)
 - BR-018: Quy định Địa điểm Khởi hành, Điểm đến & Tọa độ Bản đồ (Geoapify Map Coordinates)
-- BR-020: Quy định Chỉnh sửa Yêu cầu Vận chuyển Chờ duyệt & Thương lượng sau Phê duyệt (Bảo toàn PENDING & UPDATE Action)
+- BR-020: Quy định Chỉnh sửa Yêu cầu Vận chuyển Chờ duyệt & Xử lý sau Phê duyệt (Bảo toàn PENDING)
 
 ### Dependencies
 

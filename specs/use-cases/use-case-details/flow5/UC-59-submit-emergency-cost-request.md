@@ -2,7 +2,7 @@
 
 ## Metadata
 
-- **Story**: Là Tài xế (Vehicle Driver), Nhân viên đi kèm (Horse Escort), hoặc Điều phối viên (Fleet & Route Coordinator - RC), tôi muốn tạo đề xuất chi phí phát sinh khẩn cấp (cứu hộ kéo xe, sửa chữa phụ tùng, viện phí thú y tại chỗ, thuốc men cấp cứu, thuê chuồng khẩn cấp, hoặc phụ phí đổi tuyến) liên kết trực tiếp với sự cố đang diễn ra, để Quản lý Logistics (Logistics Manager - LM) kịp thời thẩm định và phê duyệt hạn mức chi trả nhằm xử lý ngay sự cố tại hiện trường hoặc triển khai phương án chuyển lộ trình.
+- **Story**: Là Tài xế (`Driver`), Nhân viên đi kèm (Horse Escort), hoặc Điều phối viên (Fleet & Route Coordinator - RC), tôi muốn tạo đề xuất chi phí phát sinh khẩn cấp (cứu hộ kéo xe, sửa chữa phụ tùng, viện phí thú y tại chỗ, thuốc men cấp cứu, thuê chuồng khẩn cấp, hoặc phụ phí đổi tuyến) liên kết trực tiếp với sự cố đang diễn ra, để Quản lý Logistics (Logistics Manager - LM) kịp thời thẩm định và phê duyệt hạn mức chi trả nhằm xử lý ngay sự cố tại hiện trường hoặc triển khai phương án chuyển lộ trình.
 - **Context**: UC-59 thuộc Flow 5 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp).
   - Bảng cơ sở dữ liệu DB v9: **`EmergencyCostRequest`**.
     - Mỗi đề xuất chi phí khẩn cấp bắt buộc phải liên kết với một sự cố đã được báo cáo (`incident_report_id`).

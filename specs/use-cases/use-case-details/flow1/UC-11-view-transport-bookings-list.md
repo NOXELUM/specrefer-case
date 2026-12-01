@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Khách hàng (David Michael) hoặc Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn xem danh sách các yêu cầu vận chuyển kèm các thông tin tóm tắt và bộ lọc tìm kiếm trên ứng dụng Web responsive để dễ dàng theo dõi, phân loại và quản lý tiến độ xử lý các đơn vận chuyển.
-- **Context**: UC-11 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Chức năng áp dụng cơ chế Phân quyền truy cập theo vai trò (BR-003): Khách hàng (`CUSTOMER`) chỉ được xem các yêu cầu do chính mình khởi tạo (`created_by = current_user_id`); trong khi Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) xem được toàn bộ yêu cầu của tất cả khách hàng trên hệ thống. Danh sách hỗ trợ phân trang (Pagination), lọc theo trạng thái (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`), tìm kiếm theo mã đơn hàng hoặc địa điểm đi/đến. Hệ thống chạy trên Web responsive (BR-004) với giao diện Tiếng Anh (BR-005).
+- **Context**: UC-11 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Chức năng áp dụng cơ chế Phân quyền truy cập theo vai trò (BR-003): Khách hàng (`CUSTOMER`) chỉ được xem các yêu cầu do chính mình khởi tạo (`created_by = current_customer_id`); trong khi Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) xem được toàn bộ yêu cầu của tất cả khách hàng trên hệ thống (`GET /api/v1/bookings`). *(Ghi chú: Điều phối viên `FLEET_ROUTE_COORDINATOR` và Chuyên viên thủ tục `TRANSPORT_SPECIALIST` theo dõi danh sách đơn đã duyệt được phân công ở Flow 3 tại UC-32 / API `AB1`)*. Danh sách hỗ trợ phân trang (Pagination), lọc theo trạng thái (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`), tìm kiếm theo mã đơn hàng hoặc tên khách hàng (LM). Hệ thống chạy trên Web responsive (BR-004) với giao diện Tiếng Anh và phạm vi 27 nước EU + UK (`GB`) (BR-005).
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Todo
@@ -31,14 +31,14 @@
 2. Hệ thống xác định vai trò (`Role`) và ID người dùng từ JWT Token:
    - **Nếu người dùng là CUSTOMER**: Hệ thống chỉ truy vấn các yêu cầu có `created_by = Customer ID`.
    - **Nếu người dùng là LOGISTICS_MANAGER**: Hệ thống truy vấn toàn bộ yêu cầu vận chuyển trên hệ thống.
-3. Hệ thống trả về bảng danh sách các yêu cầu vận chuyển đáp ứng tiêu chí, hiển thị thông tin gồm:
+3. Hệ thống trả về bảng danh sách các yêu cầu vận chuyển đáp ứng tiêu chí (`GET /api/v1/bookings`), hiển thị thông tin gồm:
    - Booking Code (Mã đơn hàng: `REQ-YYYYMMDD-XXXX`)
-   - Customer Name (Tên khách hàng/CLB - hiển thị cho Logistics Manager)
-   - Pickup & Destination Locations (Điểm đi và Điểm đến tóm tắt)
-   - Expected Departure Date (Ngày khởi hành mong muốn)
-   - Total Racehorses (Tổng số lượng ngựa)
-   - Status (Trạng thái đơn hàng: `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED` với mã màu trực quan)
-   - Created At (Thời điểm tạo)
+   - Customer Name (Tên khách hàng - hiển thị cho Logistics Manager)
+   - Origin & Destination Country / Locations (Quốc gia đi/đến chuẩn ISO 3166-1 alpha-2 thuộc EU + UK `GB`)
+   - Requested Departure Date (Ngày khởi hành mong muốn `YYYY-MM-DD`)
+   - Total Racehorses (Tổng số lượng ngựa `totalHorses`, từ 1–9 ngựa)
+   - Status & Status Name (Trạng thái đơn hàng: `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`, tên hiển thị Tiếng Anh chuẩn `statusName`: *"Pending"*, *"Approved"*, *"Rejected"*, *"Cancelled"*)
+   - Created At (Thời điểm tạo UTC)
    - Actions (Nút thao tác: View Details, Edit, Cancel, Approve/Reject tùy theo vai trò và trạng thái)
 4. Hệ thống phân trang (mặc định 10 đơn hàng/trang).
 5. Người dùng có thể thực hiện tìm kiếm hoặc lọc dữ liệu (xem Alternative Flows).

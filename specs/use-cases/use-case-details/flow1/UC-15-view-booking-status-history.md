@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Khách hàng (David Michael) hoặc Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn xem danh sách lịch sử tất cả các mốc thay đổi trạng thái của một yêu cầu vận chuyển để theo dõi diễn biến xử lý đơn hàng và đảm bảo tính minh bạch, khả năng truy vết dữ liệu.
-- **Context**: UC-15 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Mọi thao tác tác động làm chuyển dịch trạng thái của một yêu cầu vận chuyển (từ `PENDING` $\rightarrow$ `APPROVED` / `REJECTED` / `CANCELLED`) đều được hệ thống ghi nhận thành một bản ghi nhật ký không thể sửa đổi (Audit Log / Audit Trail). Nhật ký ghi nhận các trường: Trạng thái cũ (`from_status`), Trạng thái mới (`to_status`), Thời điểm thực hiện (`timestamp`), Định danh & Vai trò người thực hiện (`performed_by`, `user_role`), Ghi chú / Lý do đi kèm (`notes` / `reason`). Khách hàng chỉ xem được lịch sử đơn hàng của mình; Logistics Manager xem được toàn bộ. Hệ thống vận hành trên Web responsive (BR-004) bằng Tiếng Anh (BR-005).
+- **Context**: UC-15 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Mọi thao tác làm chuyển dịch trạng thái của một yêu cầu vận chuyển (chỉ các sự kiện đổi trạng thái: `SUBMIT` `null` $\rightarrow$ `PENDING`, `APPROVE` `PENDING` $\rightarrow$ `APPROVED`, `REJECT` `PENDING` $\rightarrow$ `REJECTED`, `CANCEL` `PENDING`/`APPROVED` $\rightarrow$ `CANCELLED`) đều được ghi nhận thành một bản ghi nhật ký bất biến trong `BookingStatusHistory`. Nhật ký lưu: `previousStatus`, `newStatus`, `changedAt` (UTC), `changedBy` (`accountId`, `fullName`, `role`), `reason`. Khách hàng (`CUSTOMER`) chỉ xem được lịch sử đơn của chính mình (truy cập đơn của người khác trả `404 BOOKING_NOT_FOUND` theo BR-024); Logistics Manager (`LOGISTICS_MANAGER`) xem được toàn bộ (`GET /api/v1/bookings/{bookingId}/histories`). Hệ thống vận hành trên Web responsive (BR-004) bằng Tiếng Anh (BR-005).
 - **Sprint**: 1
 - **Priority**: Should
 - **Status**: Todo
@@ -33,16 +33,16 @@
    - Khách hàng: Chỉ truy xuất lịch sử đơn hàng do chính mình tạo.
    - Logistics Manager: Được phép truy xuất lịch sử mọi đơn hàng.
 4. Hệ thống truy vấn CSDL bảng Lịch sử trạng thái đơn hàng (`BookingStatusHistory`) tương ứng với mã yêu cầu.
-5. Hệ thống hiển thị giao diện Dòng thời gian tiến trình (Status Timeline UI) sắp xếp theo thứ tự thời gian tăng dần hoặc giảm dần bao gồm các mốc:
-   - **Loại sự kiện & Chuyển trạng thái (DB V9 `booking_history_type` & `booking_status`)**:
-     - Mốc khởi tạo đơn (`SUBMIT`): Khởi tạo đơn hàng từ `null` $\rightarrow$ `PENDING`.
-     - Mốc phê duyệt (`APPROVE`): Logistics Manager phê duyệt từ `PENDING` $\rightarrow$ `APPROVED`.
-     - Mốc từ chối (`REJECT`): Logistics Manager từ chối từ `PENDING` $\rightarrow$ `REJECTED` kèm lý do.
-     - Mốc hủy đơn (`CANCEL`): Khách hàng hủy từ `PENDING` (hoặc `APPROVED`) $\rightarrow$ `CANCELLED` kèm lý do.
-     *(Lưu ý chuẩn DB V9: `booking_history_type` chỉ gồm 4 giá trị `{ SUBMIT, APPROVE, REJECT, CANCEL }`; `booking_status` gồm 4 giá trị `{ PENDING, APPROVED, REJECTED, CANCELLED }`. Thao tác chỉnh sửa nội dung khi đang PENDING cập nhật trực tiếp vào `Booking.updated_at` chứ không sinh bản ghi chuyển trạng thái; trạng thái hoàn tất chuyến đi được quản lý tại `Transport.status = COMPLETED`).*
-   - **Performed By**: Người thao tác (`changed_by_account_id` liên kết thông tin họ tên & vai trò).
-   - **Timestamp**: Mốc ngày giờ chính xác: `changed_at` (`YYYY-MM-DD HH:mm:ss UTC`).
-   - **Reason**: Lý do đi kèm (`BookingStatusHistory.reason`) khi phê duyệt, từ chối hoặc hủy đơn hàng.
+5. Hệ thống truy vấn API `GET /api/v1/bookings/{bookingId}/histories` (sắp xếp theo thứ tự thời gian từ cũ đến mới `changed_at ASC`) và hiển thị giao diện Dòng thời gian tiến trình (`Status Timeline UI`):
+   - **Loại sự kiện & Chuyển trạng thái (DB V10 `booking_history_type` & `booking_status`)**:
+     - Mốc khởi tạo đơn (`SUBMIT`): `null` $\rightarrow$ `PENDING`.
+     - Mốc phê duyệt (`APPROVE`): `PENDING` $\rightarrow$ `APPROVED`.
+     - Mốc từ chối (`REJECT`): `PENDING` $\rightarrow$ `REJECTED` kèm lý do.
+     - Mốc hủy đơn (`CANCEL`): `PENDING` (hoặc `APPROVED` bởi LM ở UC-10 ALT-02) $\rightarrow$ `CANCELLED` kèm lý do.
+     *(Lưu ý chuẩn DB V10: `booking_history_type` chỉ gồm 4 giá trị `{ SUBMIT, APPROVE, REJECT, CANCEL }`; `booking_status` gồm 4 giá trị `{ PENDING, APPROVED, REJECTED, CANCELLED }`, tuyệt đối không có `DRAFT` hay bản ghi `PENDING -> PENDING`. Thao tác chỉnh sửa nội dung khi đang `PENDING` chỉ cập nhật trực tiếp `Booking.updated_at`; trạng thái hoàn tất chuyến đi nằm ở `Transport.status = COMPLETED`).*
+   - **Changed By**: Người thao tác (`changed_by_account_id` liên kết họ tên & `role`).
+   - **Timestamp**: Mốc ngày giờ UTC (`changed_at`, ISO 8601).
+   - **Reason**: Lý do đi kèm (`BookingStatusHistory.reason`) khi từ chối hoặc hủy đơn hàng (`null` khi khởi tạo hoặc duyệt).
 6. Người dùng xem chi tiết từng mốc lịch sử và có thể nhấp chọn "Close" để quay về màn hình Chi tiết yêu cầu.
 
 ### Alternative Flow
@@ -62,8 +62,8 @@
 
 #### EXC-02: Truy cập trái phép lịch sử của yêu cầu thuộc người dùng khác
 
-1. Khách hàng cố gắng truy vấn API lấy lịch sử chuyển trạng thái của một yêu cầu không thuộc sở hữu của mình.
-2. Hệ thống kiểm tra phía server, từ chối truy xuất và trả về lỗi HTTP 403 Forbidden.
+1. Khách hàng cố gắng truy vấn `GET /api/v1/bookings/{bookingId}/histories` của một yêu cầu không thuộc sở hữu của mình.
+2. Hệ thống kiểm tra quyền sở hữu phía server, từ chối truy xuất và trả về lỗi HTTP **`404 NOT_FOUND`** (`BOOKING_NOT_FOUND` — *"Booking not found"*) theo quy định cách ly dữ liệu BR-024.
 
 ## Acceptance Criteria
 
@@ -95,7 +95,9 @@
 
 - BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
 - BR-004: Quy định Nền tảng Truy cập (Responsive Web App Only)
-- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (European Scope & English Only)
+- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (EU + UK `GB` & English Only)
+- BR-024: Quy định Cách ly Dữ liệu Khách hàng (`404 BOOKING_NOT_FOUND`)
+- BR-025: Quy định Nhật ký Lịch sử Trạng thái & Tính Bất biến (`BookingStatusHistory`)
 
 ### Dependencies
 

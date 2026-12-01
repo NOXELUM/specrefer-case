@@ -31,9 +31,8 @@ Các quy định bắt buộc phải tuân thủ trong tất cả Use Case của
 
 ### 📍 Flow 4: Cập nhật Trạng thái & Nhật ký Lộ trình (Live Tracking & Trip Status Updates)
 
-- **Đồng bộ Mốc di chuyển của Tài xế (`Vehicle Driver`):**
-  - Driver sử dụng Responsive Web UI trên di động để cập nhật các mốc di chuyển (Xuất phát, Đến BCP, Đến Cửa khẩu Hải quan, Đã thông quan, Đã giao hàng).
-  - Khi Driver nộp bằng chứng kiểm dịch (UC-28a) hoặc bằng chứng thông quan (UC-29a), hệ thống đồng thời ghi nhận mốc thời gian (Timestamp) và vị trí GPS của Driver vào nhật ký hành trình của Flow 4.
+- **Đồng bộ theo dõi & bàn giao của Tài xế (`Driver`):**
+  - Driver sử dụng Responsive Web UI trên di động để xem chặng (`UC-49b`), bật chia sẻ GPS (`UC-53`), thực hiện biên bản bàn giao (`UC-62`) và nộp bằng chứng kiểm dịch (`UC-28a`) / thông quan (`UC-29a`). *(Lưu ý: `UC-50` cập nhật mốc thủ công đã bị loại bỏ và thay bằng GPS 500m geofence + `HandoverRecord`)*.
 
 ### 🚨 Flow 5: Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp (Emergency & Exception Handling)
 

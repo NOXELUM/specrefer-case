@@ -78,18 +78,15 @@
 6. Hệ thống thực hiện kiểm tra:
    - Quyền hạn người gọi là `LOGISTICS_MANAGER`.
    - Chuyến `Transport` chưa khởi hành (không ở trạng thái `IN_TRANSIT` hoặc `COMPLETED`).
-7. Hệ thống thực hiện Cascade Cancellation trong 1 transaction duy nhất:
-   - `Booking` và `Transport` $ightarrow$ `CANCELLED`.
-   - `ComplianceDossier` $ightarrow$ `CLOSED`.
-   - `TransportPlan` và `RoutePlan` $ightarrow$ `CANCELLED`.
-   - Các biên bản bàn giao chưa xong $ightarrow$ `CANCELLED`.
-   - Hóa đơn chưa thanh toán $ightarrow$ `CANCELLED`.
-   - Phương tiện đang gán $ightarrow$ `AVAILABLE`.
+7. Hệ thống thực hiện Cascade Cancellation trong 1 transaction duy nhất (`PATCH /api/v1/bookings/{bookingId}/negotiated-status` với `{ "status": "CANCELLED", "reason": "..." }`):
+   - `Booking` và `Transport` $\rightarrow$ `CANCELLED`.
+   - `ComplianceDossier` $\rightarrow$ `CLOSED` (xóa mềm `DossierRequirement`), `DocumentRequest` đang `OPEN` $\rightarrow$ `CANCELLED`.
+   - `TransportPlan` và `RoutePlan` chưa hoàn thành $\rightarrow$ `CANCELLED`.
+   - Các biên bản bàn giao `PLANNED` / `IN_PROGRESS` $\rightarrow$ `CANCELLED`.
+   - Hóa đơn `DRAFT` / `ISSUED` / `OVERDUE` chưa thanh toán $\rightarrow$ `CANCELLED`.
+   - Phương tiện đang `ASSIGNED` $\rightarrow$ `AVAILABLE` (nếu không còn kế hoạch khác giữ xe).
 8. Hệ thống gửi thông báo/email mức `HIGH` cho Khách hàng và Transport Specialist; gửi thông báo ứng dụng cho RC, Tài xế, Hộ tống được phân công.
 9. Giao diện cập nhật nhãn `CANCELLED` trên toàn bộ các màn hình liên quan.
-
-1. Tại bước 4 của Luồng chính, khách hàng nhấp chọn nút "Keep Booking" hoặc đóng hộp thoại xác nhận.
-2. Hệ thống đóng hộp thoại, giữ nguyên trạng thái `PENDING` của yêu cầu và không lưu bất kỳ thay đổi nào.
 
 ### Exception Flow
 
@@ -136,18 +133,22 @@
 
 - BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
 - BR-004: Quy định Nền tảng Truy cập (Responsive Web App Only)
-- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (European Scope & English Only)
+- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (EU + UK `GB` & English Only)
+- BR-021: Quy định Hủy Yêu cầu Vận chuyển từ Khách hàng
+- BR-025: Quy định Nhật ký Lịch sử Trạng thái (BookingStatusHistory)
+- BR-078: Quy định Lan Truyền Hủy Toàn Diện Khi Booking Bị Hủy (Cascade Cancellation Propagation Policy)
 
 ### Dependencies
 
 - Hệ thống Lịch sử Trạng thái Yêu cầu (Booking Status Log Entity)
+- Tài liệu đặc tả Cascade Cancellation (`BOOKING_CANCELLATION_CASCADE.md`)
 
 ## Non-Functional
 
-- Security: Đảm bảo khách hàng chỉ hủy được yêu cầu do chính mình sở hữu; Không cho phép khôi phục yêu cầu đã hủy (`CANCELLED` là trạng thái kết thúc luồng).
+- Security: Đảm bảo khách hàng chỉ hủy được yêu cầu do chính mình sở hữu (truy cập đơn của người khác trả `404 BOOKING_NOT_FOUND`); chỉ `LOGISTICS_MANAGER` được thực hiện hủy đàm phán đơn `APPROVED`. Không cho phép khôi phục yêu cầu đã hủy (`CANCELLED` là trạng thái kết thúc luồng).
 - Compatibility: Hoạt động mượt mà trên ứng dụng Web responsive.
 
 ## Out of Scope
 
 - Hủy các chuyến xe đang di chuyển trên đường (`IN_TRANSIT`) — bắt buộc phải sử dụng quy trình Lộ trình Quay đầu khẩn cấp (`RETURN`) tại UC-48/UC-58.
-- Hoàn tiền dịch vụ (quy định không hoàn tiền đặt cọc và tiền đã thanh toán khi hủy theo B12).
+- Hoàn tiền dịch vụ (quy định không hoàn tiền đặt cọc và các hóa đơn đã thanh toán `PAID`/`PARTIALLY_PAID` khi hủy theo BR-078 & `BOOKING_CANCELLATION_CASCADE.md`).

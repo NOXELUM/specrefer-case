@@ -5,7 +5,7 @@
 - **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn phân công nhân sự phụ trách thực hiện chuyến đi theo 2 giai đoạn chuẩn mực (Giai đoạn 1: TS & Coordinator; Giai đoạn 2: Driver & Escort sau khi chốt lộ trình & hồ sơ), đồng thời xử lý gán ProviderID đối với các chặng thuê bên thứ 3 để đảm bảo quy trình vận hành và pháp lý diễn ra chính xác.
 - **Context**: UC-36 thuộc Flow 3. Quy trình phân công nhân sự tuân thủ nghiêm ngặt mô hình 2 đợt:
   1. **Đợt 1 (Sau khi Khách hàng Duyệt Báo giá)**: Kế tiếp quá trình tạo Transport Plan (UC-34), khi khách hàng đã đồng ý báo giá, Manager phân công Chuyên viên Pháp lý (`Transport Specialist` - TS) và Điều phối viên Lộ trình (`Fleet & Route Coordinator` - RC) để lập hồ sơ mẫu và xây dựng lộ trình. TS và RC lúc này sẽ có quyền truy cập xem các thông tin của Booking và Transport Plan.
-  2. **Đợt 2 (Sau khi Duyệt Lộ trình & Hồ sơ Pháp lý hoàn chỉnh - UC-47)**: Sau khi Lộ trình và Bộ hồ sơ được thẩm định "ok xin được hết" và chốt chính thức, Manager mới phân công Tài xế (`Vehicle Driver`) và Nhân viên đi kèm chăm sóc ngựa (`Escort`) cho chuyến đi.
+  2. **Đợt 2 (Sau khi Duyệt Lộ trình & Hồ sơ Pháp lý hoàn chỉnh - UC-47)**: Sau khi Lộ trình và Bộ hồ sơ được thẩm định "ok xin được hết" và chốt chính thức, Manager mới phân công Tài xế (`Driver` - `DRIVER`) và Nhân viên đi kèm chăm sóc ngựa (`Escort`) cho chuyến đi.
   3. **Quy tắc Thuê ngoài Bên thứ 3 (3rd Party Provider Mapping)**: Nếu chặng vận chuyển sử dụng bên thứ 3 (hãng hàng không, đơn vị xe tải thuê ngoài), hệ thống **không quản lý chi tiết đơn hàng/tài xế bên thứ 3**, cặp `driver_id` + `escort_id` được thay thế bằng `provider_id`. Hệ thống gắn `provider_id` và tuyến đường (`Route`) trực tiếp với nhau.
 - **Sprint**: 3
 - **Priority**: Must
@@ -44,7 +44,7 @@
 
 5. Khi `RoutePlan` chuyển sang trạng thái `CONFIRMED` (do TS đồng ý khả thi pháp lý và chuyển dossier sang `IN_PREPARATION`), Manager mở lại trang Phân công Nhân sự để thực hiện phân công Đợt 2.
 6. Hệ thống hiển thị giao diện phân công Giai đoạn 2 cho các chặng vận chuyển:
-   - **Đối với Chặng Nội bộ (Internal Fleet Route)**: Manager chọn Vehicle Driver (`driver_id`) và Escort (`escort_id`) phù hợp dựa trên bằng cấp, lịch làm việc và sức chứa xe.
+   - **Đối với Chặng Nội bộ (Internal Fleet Route)**: Manager chọn Driver (`driver_id`) và Escort (`escort_id`) phù hợp dựa trên bằng cấp, lịch làm việc và sức chứa xe.
    - **Đối với Chặng Thuê ngoài Bên thứ 3 (3rd Party Provider Route)**: Hệ thống ẩn ô chọn `driver_id` và `escort_id` cá nhân; Manager chọn Nhà cung cấp (`provider_id` - `TransportProvider`). Hệ thống tiến hành gắn `provider_id` trực tiếp vào chặng `RoutePlanRoute`.
 7. Manager nhấp chọn "Xác nhận & Giao nhiệm vụ Chuyến đi".
 8. Hệ thống kiểm tra điều kiện (kiểm tra tài xế không bị trùng lịch chuyến khác, đúng bằng lái xe chở động vật sống).

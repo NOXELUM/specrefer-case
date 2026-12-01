@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Khách hàng (Chủ sở hữu hoặc đại diện CLB Đua ngựa), tôi muốn quản lý (thêm mới, xem, chỉnh sửa, xóa) danh sách các con ngựa đua thuộc sở hữu của mình để hệ thống lưu trữ hồ sơ và dễ dàng tái sử dụng khi tạo các yêu cầu vận chuyển.
-- **Context**: UC-08-a phục vụ việc số hóa hồ sơ chiến mã. Mỗi con ngựa có thông tin chi tiết về đặc điểm sinh học và định danh. Các trường thông tin định danh như Passport Number, Microchip Number được sử dụng làm căn cứ xác thực pháp lý và kiểm dịch (BR-019).
+- **Context**: UC-08-a phục vụ việc số hóa hồ sơ chiến mã thuộc sở hữu của Khách hàng (`Horse.customer_id`). Mỗi con ngựa có thông tin chi tiết về đặc điểm sinh học, ảnh đại diện (tải qua Cloudinary luồng avatar), và định danh pháp lý. Các trường `PassportNumber` (15 ký tự) và `MicrochipNumber` (15 chữ số) là bắt buộc, duy nhất trên toàn hệ thống (chỉ xét các bản ghi chưa bị xóa mềm `is_deleted = false`) và là Read-only khi chỉnh sửa (BR-019). Để bảo vệ tính nhất quán với hồ sơ pháp lý và đơn vận chuyển đang xử lý, hệ thống **chặn cả thao tác chỉnh sửa lẫn xóa** nếu con ngựa đang thuộc một Booking ở trạng thái hoạt động (`PENDING` hoặc `APPROVED`).
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Todo
@@ -26,68 +26,75 @@
 
 ### Main Flow: Thêm mới hồ sơ Ngựa (Add New Horse)
 
-1. Khách hàng truy cập trang "My Horses" và nhấp nút "+ Add Horse".
-2. Hệ thống hiển thị biểu mẫu nhập thông tin hồ sơ ngựa đua bao gồm:
-   - **Editable Fields (Bắt buộc & Tùy chọn)**:
-     - Horse Name (Tên ngựa)
-     - Sex (Giới tính, ví dụ: Gelding, Mare, Stallion)
-     - Breed (Giống ngựa, ví dụ: Thoroughbred)
-     - Date of Birth (Ngày sinh)
-     - Color (Màu sắc)
-     - Country of Origin (Quốc gia xuất xứ)
-     - Weight (Cân nặng - kg)
-     - Height (Chiều cao - cm)
-     - Identification Notes (Ghi chú nhận dạng)
-     - Passport Number (Mã số Hộ chiếu ngựa)
-     - Microchip Number (Mã số Microchip)
-3. Khách hàng nhập đầy đủ các thông tin hợp lệ và nhấn "Save".
-4. Hệ thống kiểm tra dữ liệu đầu vào (tên ngựa không để trống, Passport Number và Microchip Number không trùng lặp với ngựa khác trong toàn hệ thống - BR-019).
-5. Hệ thống lưu hồ sơ ngựa mới vào cơ sở dữ liệu, tự động sinh mã định danh nội bộ (`Horse ID`) và cập nhật thời gian tạo (`Created At`).
-6. Hệ thống quay về trang danh sách ngựa và hiển thị thông báo "Horse profile created successfully."
+1. Khách hàng truy cập trang "My Horses" (`GET /api/v1/horses`) và nhấp nút **"+ Add Horse"**.
+2. Hệ thống hiển thị biểu mẫu nhập thông tin hồ sơ ngựa đua (`POST /api/v1/horses`):
+   - **Thông tin bắt buộc**:
+     - `horseName`: Tên ngựa (tối đa 150 ký tự)
+     - `passportNumber`: Mã số Hộ chiếu ngựa (15 ký tự chuẩn BR-019, duy nhất trên toàn hệ thống với `is_deleted = false`)
+     - `microchipNumber`: Mã số Microchip (15 chữ số chuẩn BR-019, duy nhất trên toàn hệ thống với `is_deleted = false`)
+   - **Thông tin sinh học & hồ sơ tùy chọn**:
+     - `sex`: Giới tính theo enum chuẩn `{ MALE, FEMALE, GELDING }`
+     - `breed`: Giống ngựa (ví dụ: `Thoroughbred`)
+     - `dateOfBirth`: Ngày sinh (`YYYY-MM-DD`)
+     - `color`: Màu lông
+     - `countryOfOrigin`: Quốc gia xuất xứ
+     - `weightKg`: Cân nặng (kg, không âm)
+     - `heightCm`: Chiều cao (cm, không âm)
+     - `identificationNotes`: Đặc điểm nhận dạng
+     - `avatar`: Ảnh đại diện ngựa (JPG/PNG $\le 10\text{MB}$, tải qua bước xin chữ ký `POST /api/v1/uploads/signature` rồi gửi `{ "publicId": "..." }`).
+3. Khách hàng nhập đầy đủ các thông tin hợp lệ (tải ảnh đại diện nếu muốn) và nhấn **"Save"**.
+4. Hệ thống kiểm tra dữ liệu đầu vào: `horseName`, `passportNumber`, `microchipNumber` bắt buộc và đúng định dạng BR-019; `passportNumber` & `microchipNumber` không trùng với bất kỳ ngựa chưa xóa mềm nào khác trên toàn hệ thống; `weightKg`/`heightCm` không âm.
+5. Hệ thống lưu hồ sơ ngựa mới vào bảng `Horse` (gắn `customer_id = Current Customer ID`), sinh `horseId`, xác nhận `avatarUrl` (nếu có) và cập nhật `created_at`.
+6. Hệ thống trả `201 Created` (`"Horse added successfully"`), quay về danh sách ngựa và hiển thị thông báo thành công.
 
 ### Alternative Flow
 
-#### ALT-01: Xem và Chỉnh sửa hồ sơ Ngựa (Edit Horse)
+#### ALT-01: Xem chi tiết và Chỉnh sửa hồ sơ Ngựa (Edit Horse)
 
-1. Tại danh sách ngựa, khách hàng chọn một con ngựa và nhấn "Edit".
-2. Hệ thống hiển thị biểu mẫu chi tiết. Dựa trên thiết kế UI, các trường thông tin định danh và hệ thống sẽ ở trạng thái **Read-only** (không thể sửa đổi):
-   - Horse ID
-   - Passport Number
-   - Microchip Number
-   - Created At
-   - Updated At
-   *(Các trường thông tin sinh học như Weight, Height, Color... có thể chỉnh sửa bình thường)*.
-3. Khách hàng cập nhật thông tin cho phép và nhấn "Update".
-4. Hệ thống xác thực, cập nhật thời gian `Updated At` và lưu vào DB. Thông báo "Horse profile updated successfully."
+1. Tại danh sách ngựa, khách hàng chọn một con ngựa và nhấn **"Edit"** (`GET /api/v1/horses/{horseId}`). *(Lưu ý: `LOGISTICS_MANAGER` cũng được quyền gọi API xem chi tiết `GET /api/v1/horses/{horseId}` để đối chiếu khi duyệt đơn).*
+2. **Kiểm tra trạng thái Booking đang hoạt động**: Nếu con ngựa đang thuộc ít nhất 1 `Booking` có trạng thái `PENDING` hoặc `APPROVED`, hệ thống **chặn toàn bộ thao tác chỉnh sửa** (`409 HORSE_IN_ACTIVE_BOOKING` / `HORSE_IN_APPROVED_BOOKING`) và hiển thị ở chế độ chỉ đọc (Read-only).
+3. Nếu ngựa không thuộc Booking `PENDING`/`APPROVED`, biểu mẫu cho phép cập nhật thông tin sinh học và ảnh đại diện (`PUT /api/v1/horses/{horseId}`), trong khi các trường định danh & hệ thống sau luôn là **Read-only**:
+   - `horseId`
+   - `passportNumber`
+   - `microchipNumber`
+   - `createdAt`, `updatedAt`
+4. Khách hàng cập nhật thông tin hợp lệ (hoặc tải ảnh đại diện mới) và nhấn **"Update"**.
+5. Hệ thống xác thực lại quyền sở hữu, ràng buộc Booking đang hoạt động và lưu thay đổi vào DB (`updated_at = UTC NOW`). Thông báo *"Horse information updated successfully"*.
 
-#### ALT-02: Xóa hồ sơ Ngựa (Delete Horse)
+#### ALT-02: Xóa mềm hồ sơ Ngựa (Delete Horse)
 
-1. Tại danh sách ngựa, khách hàng nhấn "Delete" cạnh một con ngựa.
+1. Tại danh sách ngựa, khách hàng nhấn **"Delete"** cạnh một con ngựa.
 2. Hệ thống hiển thị hộp thoại xác nhận.
-3. Khách hàng nhấn "Confirm".
-4. Hệ thống kiểm tra: Nếu con ngựa này đang nằm trong một Yêu cầu vận chuyển (Booking) đang hoạt động, chặn việc xóa và báo lỗi. Nếu không, tiến hành xóa (hoặc soft-delete) và thông báo thành công.
+3. Khách hàng nhấn **"Confirm"** (`DELETE /api/v1/horses/{horseId}`).
+4. Hệ thống kiểm tra: Nếu con ngựa đang thuộc bất kỳ `Booking` nào ở trạng thái **`PENDING` hoặc `APPROVED`**, hệ thống **chặn xóa** và trả `409` (`HORSE_IN_ACTIVE_BOOKING` / `HORSE_IN_APPROVED_BOOKING`).
+5. Nếu ngựa không thuộc booking `PENDING`/`APPROVED`, hệ thống thực hiện xóa mềm (`is_deleted = true`, `deleted_at`, `deleted_by_account_id` theo BR-080). Giá trị `passportNumber`/`microchipNumber` của bản ghi đã xóa mềm không còn chặn tạo mới hồ sơ ngựa khác.
 
 ### Exception Flow
 
-#### EXC-01: Trùng lặp thông tin định danh (Passport/Microchip)
+#### EXC-01: Trùng lặp thông tin định danh (`DUPLICATE_PASSPORT` / `DUPLICATE_MICROCHIP`)
 
-1. Tại bước 4 (Main Flow), nếu Passport Number hoặc Microchip Number đã tồn tại trên hệ thống.
-2. Hệ thống báo lỗi ngay dưới trường dữ liệu: "Passport Number / Microchip Number already exists in the system."
-3. Chặn hành động lưu và yêu cầu Khách hàng kiểm tra lại thông tin.
+1. Tại bước 4 (Main Flow), nếu `passportNumber` hoặc `microchipNumber` trùng với một con ngựa chưa xóa mềm trên hệ thống.
+2. Hệ thống trả lỗi `409 DUPLICATE_PASSPORT` hoặc `409 DUPLICATE_MICROCHIP` và chặn lưu.
+
+#### EXC-02: Ngựa đang nằm trong Booking hoạt động (`PENDING` hoặc `APPROVED`) hoặc truy cập ngựa người khác
+
+1. Khách hàng cố gắng sửa (`PUT`) hoặc xóa (`DELETE`) con ngựa đang thuộc một Booking ở trạng thái `PENDING` hoặc `APPROVED`.
+2. Hệ thống chặn thao tác và trả lỗi `409`.
+3. Nếu khách hàng cố gắng xem/sửa/xóa ngựa không thuộc quyền sở hữu của mình (`Horse.customer_id != Current Customer ID`), hệ thống trả `404 HORSE_NOT_FOUND`.
 
 ## Acceptance Criteria
 
-### AC-001: Thêm mới ngựa thành công với đầy đủ thuộc tính
+### AC-001: Thêm mới ngựa thành công với đầy đủ thuộc tính bắt buộc & enum chuẩn
 
 - **Given**: Khách hàng ở màn hình tạo mới ngựa.
-- **When**: Nhập hợp lệ các trường (Horse Name, Sex, Breed, Date of Birth, Passport Number, Microchip Number...) và nhấn Save.
-- **Then**: Hệ thống lưu thành công, tự động cấp Horse ID và hiển thị trong danh sách ngựa của khách hàng.
+- **When**: Nhập hợp lệ `horseName`, `passportNumber` (15 ký tự), `microchipNumber` (15 chữ số), `sex` (`MALE`/`FEMALE`/`GELDING`), `breed`, `dateOfBirth` và nhấn **"Save"**.
+- **Then**: Hệ thống trả `201 Created`, tự động cấp `horseId` và hiển thị con ngựa (kèm `avatarUrl` nếu có) trong danh sách sở hữu.
 
-### AC-002: Giới hạn chỉnh sửa thông tin định danh
+### AC-002: Giới hạn chỉnh sửa thông tin định danh và chặn sửa/xóa khi ngựa nằm trong Booking `PENDING` hoặc `APPROVED`
 
-- **Given**: Khách hàng đang ở màn hình Edit của một con ngựa đã lưu.
-- **When**: Cố gắng sửa các trường Horse ID, Passport Number, Microchip Number.
-- **Then**: Hệ thống hiển thị các trường này ở dạng Read-only (grayed out) và không cho phép thay đổi.
+- **Given**: Khách hàng mở màn hình Edit của một con ngựa.
+- **When**: (a) Ngựa chưa tham gia Booking `PENDING`/`APPROVED` và khách hàng kiểm tra trường `horseId`, `passportNumber`, `microchipNumber`; hoặc (b) Ngựa đang nằm trong Booking `PENDING` hoặc `APPROVED` và khách hàng gửi `PUT` hoặc `DELETE`.
+- **Then**: Ở (a), `horseId`, `passportNumber`, `microchipNumber` luôn Read-only. Ở (b), hệ thống chặn cả sửa lẫn xóa với mã lỗi `409`.
 
 ## References
 
