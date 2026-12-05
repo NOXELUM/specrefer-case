@@ -104,7 +104,7 @@ def main():
         rel = p.relative_to(root).as_posix()
         if p.resolve() in skip or rel in by_path:
             continue
-        if p.name.upper() in ("README.MD", "LINK_CHANGELOG.MD", "AGENTS.MD", "CLAUDE.MD"):
+        if p.name.upper() in ("README.MD", "LINK_CHANGELOG.MD", "AGENTS.MD"):
             continue
         if any(part.startswith(".") or part == "node_modules" for part in p.parts):
             continue

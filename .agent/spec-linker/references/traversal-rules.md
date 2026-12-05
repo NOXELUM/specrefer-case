@@ -25,7 +25,7 @@ Goal: list documents that **should be considered for review or update**. This is
 5. Output candidates grouped by hop, each with the link type and `why` that brought it in, and a one-line note on what to check. Mark low-confidence candidates.
 6. Do not modify candidate documents unless the user asks.
 
-## Suggested snippet for `AGENTS.md` / `CLAUDE.md`
+## Suggested snippet for `AGENTS.md`
 
 ```markdown
 ## Specifications

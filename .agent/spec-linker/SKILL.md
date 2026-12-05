@@ -137,4 +137,4 @@ When the user later corrects links, record those corrections under `Human revisi
 
 ## Reading the links later (for consumer and maintainer agents)
 
-See `references/traversal-rules.md` for the rules agents follow when *using* the index and links (task-time retrieval and change-time review). Read it when the user asks how to use the links, or wants those rules added to `AGENTS.md`/`CLAUDE.md`.
+See `references/traversal-rules.md` for the rules agents follow when *using* the index and links (task-time retrieval and change-time review). Read it when the user asks how to use the links, or wants those rules added to `AGENTS.md`.
