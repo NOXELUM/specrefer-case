@@ -14,6 +14,8 @@ links:
       why: "Đơn giá được chụp khi tạo báo giá"
     - ref: UC-40
       why: "Dòng giá thuộc bảng giá đã tạo"
+    - ref: API-F2-PRICE-LIST
+      why: "API thêm, sửa và xóa dòng giá"
 ---
 # UC-41: Quản lý dòng giá định mức (Manage PriceListItem)
 

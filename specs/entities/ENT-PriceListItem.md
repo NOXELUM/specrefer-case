@@ -8,6 +8,8 @@ links:
       why: "Mã, đơn vị tính và giá từng dòng"
     - ref: UC-41
       why: "Mã, đơn vị tính và giá từng dòng"
+    - ref: API-F2-PRICE-LIST
+      why: "Mã, đơn vị và giá của từng dòng"
 ---
 # ENT-PriceListItem: PriceListItem
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1265-1282

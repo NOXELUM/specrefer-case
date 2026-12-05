@@ -10,6 +10,9 @@ links:
       why: "IV4/IV5/IV6 xem danh sách và chi tiết hóa đơn"
     - ref: UC-21
       why: "IV8/IV11/IV12 thanh toán và xử lý webhook"
+  related:
+    - ref: API-F2-PRICE-LIST
+      why: "Hóa đơn dùng bảng giá đang hoạt động"
 ---
 # API-F1-HOA-DON-THANH-TOAN: 6. Hóa đơn & Thanh toán (UC-18, UC-19, UC-20, UC-21)
 Nguồn: archive/split-sources/api/flow1.md:1545-2320

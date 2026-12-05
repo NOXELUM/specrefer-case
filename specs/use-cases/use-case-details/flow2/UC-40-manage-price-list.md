@@ -15,6 +15,8 @@ links:
       why: "Mã, đơn vị tính và giá từng dòng"
     - ref: ENT-Invoice
       why: "Thuế suất và bảng giá chụp tại lúc lập"
+    - ref: API-F2-PRICE-LIST
+      why: "API tạo, sửa, kích hoạt và nhân bản bảng giá"
 ---
 # UC-40: Quản lý bảng giá định mức (Manage PriceList)
 

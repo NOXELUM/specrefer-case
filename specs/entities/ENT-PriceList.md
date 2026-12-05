@@ -8,6 +8,8 @@ links:
       why: "Trạng thái kích hoạt và thuế suất bảng giá"
     - ref: UC-41
       why: "Trạng thái kích hoạt và thuế suất bảng giá"
+    - ref: API-F2-PRICE-LIST
+      why: "Các trường và trạng thái của bảng giá"
 ---
 # ENT-PriceList: PriceList
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1248-1264

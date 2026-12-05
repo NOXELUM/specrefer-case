@@ -683,3 +683,14 @@ Thêm: depends_on 168 (kèm required_by tương ứng), related 16 cặp.
 - + UC-72 depends_on API-F4-BIEN-BAN-BAN-GIAO-CHANG (why: HO3 và HO5 trả mã lỗi xe bận)
 - + 9 required_by đối ứng.
 - Human revisions: User xác nhận QUOTATION chỉ sau Booking APPROVED, 1–9 ngựa; Driver/Escort đều tự đóng sự cố; BR-082, UC-72 và API dùng thống nhất `409 VEHICLE_STILL_ON_ANOTHER_TRIP`.
+
+## 2026-12-05 — Mode B — đưa API bảng giá vào Flow 2
+
+- + UC-40 depends_on API-F2-PRICE-LIST (why: API tạo, sửa, kích hoạt và nhân bản bảng giá)
+- + UC-41 depends_on API-F2-PRICE-LIST (why: API thêm, sửa và xóa dòng giá)
+- + API-F2-PRICE-LIST depends_on BR-073 (why: Kích hoạt và khóa bảng giá đang hoạt động)
+- + API-F2-PRICE-LIST depends_on ENT-PriceList (why: Các trường và trạng thái của bảng giá)
+- + API-F2-PRICE-LIST depends_on ENT-PriceListItem (why: Mã, đơn vị và giá của từng dòng)
+- + API-F2-PRICE-LIST related API-F1-HOA-DON-THANH-TOAN (why: Hóa đơn dùng bảng giá đang hoạt động)
+- + 5 required_by và 1 related đối ứng.
+- Human revisions: (điền sau khi duyệt: giữ / sửa / bỏ, theo từng link)
