@@ -236,6 +236,4 @@ ID cũ là ID lúc import (trước `b006f12`); cột Flow là thư mục trư�
 ## Nhánh links-br
 
 - Tách từ `fill-ids` (fd3b7f0). Xóa `specs/use-cases/usecase-catalog.md` và `usecase-catalog-english.md` (còn trong lịch sử git).
-- Chuyển `tools/check_links.py` sang chuẩn spec-linker (`ref`, `required_by`, `related` đối xứng, `SPEC_INDEX.md`).
 - Thêm front matter link cho BR và `MAN-01`; chi tiết và điểm cần duyệt: [LINK_CHANGELOG.md](LINK_CHANGELOG.md).
-- `specs/SPEC_INDEX.md` sinh bằng `tools/build_index.py`; cột Role lấy từ tiêu đề H1.
