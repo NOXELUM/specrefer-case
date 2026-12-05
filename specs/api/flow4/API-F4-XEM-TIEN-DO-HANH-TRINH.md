@@ -13,6 +13,7 @@ links:
       why: "API OT1–OT4: danh sách chuyến và các tab"
 ---
 # API-F4-XEM-TIEN-DO-HANH-TRINH: 4. Xem tiến độ hành trình (UC-63)
+Nguồn: archive/split-sources/api/flow4.md:504-813
 Mã endpoint: OT1, OT2, OT3, OT4
 ## 4. Xem tiến độ hành trình (UC-63)
 

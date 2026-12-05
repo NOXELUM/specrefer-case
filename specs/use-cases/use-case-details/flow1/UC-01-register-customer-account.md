@@ -1,3 +1,28 @@
+---
+id: UC-01
+links:
+  depends_on:
+    - ref: BR-001
+      why: "Đăng ký, đăng nhập Customer và xác thực OTP"
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-010
+      why: "Thời gian chờ gửi lại OTP"
+    - ref: BR-011
+      why: "Chuẩn mật khẩu khi Customer đăng ký"
+    - ref: BR-016
+      why: "Sinh mã Customer CUS-XXXX-XXX"
+    - ref: ENT-Account
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: ENT-Customer
+      why: "Thông tin chủ tài khoản Customer"
+    - ref: ENT-RefreshToken
+      why: "Thu hồi token khi liên kết Google chưa xác thực"
+    - ref: API-F1-TAI-KHOAN
+      why: "A1/A1b/A2/A3 đăng ký và xác thực email"
+---
 # UC-01: Đăng ký tài khoản khách hàng (Customer Registration)
 
 ## Metadata

@@ -19,6 +19,7 @@ links:
       why: "API CO5: duyệt hoặc từ chối chi phí"
 ---
 # API-F3-CHUYEN-LO-TRINH-CHI-PHI-KHAN-CAP-KHI-CO-SU-CO: 13. Chuyển lộ trình & Chi phí khẩn cấp khi có sự cố (UC-59, UC-60, UC-61)
+Nguồn: archive/split-sources/api/flow3.md:3039-3638
 Mã endpoint: RT1, RT2, RT3, CO1, CO2, CO3, CO4, CO5
 ## 13. Chuyển lộ trình & Chi phí khẩn cấp khi có sự cố (UC-59, UC-60, UC-61)
 

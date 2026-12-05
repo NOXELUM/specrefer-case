@@ -1,4 +1,12 @@
+---
+id: ENT-AuditDossier
+links:
+  required_by:
+    - ref: UC-39
+      why: "Bản ghi kiểm toán hồ sơ pháp lý"
+---
 # ENT-AuditDossier: AuditDossier
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1132-1150
 # 49. `AuditDossier`
 
 **Ý nghĩa bảng:** AuditDossier: Nhật ký append-only của `ComplianceDossier`. Bản ghi chỉ được thêm mới, không được sửa/xóa qua API.

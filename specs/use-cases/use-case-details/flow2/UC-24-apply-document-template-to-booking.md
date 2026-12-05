@@ -1,3 +1,32 @@
+---
+id: UC-24
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-048
+      why: "Vòng đời MAIN và EXTRA của hồ sơ pháp lý"
+    - ref: ENT-Booking
+      why: "Chủ sở hữu và tuyến của yêu cầu vận chuyển"
+    - ref: ENT-Transport
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: ENT-DossierTemplate
+      why: "Trạng thái và tiêu chí bộ mẫu hồ sơ"
+    - ref: ENT-DossierTemplateItem
+      why: "Các mục giấy tờ gắn vào bộ mẫu"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-DossierRequirement
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: ENT-BookingHorse
+      why: "Danh sách ngựa của Booking để nhân bản"
+    - ref: API-F2-KHOI-TAO-COMPLIANCEDOSSIER-TU-TEMPLATE
+      why: "D1/D2 khởi tạo hồ sơ từ mẫu"
+    - ref: API-F2-DOSSIERTEMPLATE
+      why: "T1 gợi ý bộ mẫu theo tuyến Booking"
+    - ref: UC-23
+      why: "Áp dụng bộ mẫu đã tạo và kích hoạt"
+---
 # UC-24: Khởi tạo hồ sơ chuyến đi từ bộ mẫu (Apply Dossier Template to Transport)
 
 ## Metadata

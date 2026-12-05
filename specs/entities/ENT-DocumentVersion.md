@@ -1,4 +1,18 @@
+---
+id: ENT-DocumentVersion
+links:
+  required_by:
+    - ref: UC-27
+      why: "Tệp và số phiên bản chứng từ"
+    - ref: UC-28
+      why: "Tệp và số phiên bản chứng từ"
+    - ref: UC-29
+      why: "Tệp và số phiên bản chứng từ"
+    - ref: UC-39
+      why: "Tệp và số phiên bản chứng từ"
+---
 # ENT-DocumentVersion: DocumentVersion
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:942-959
 # 40. `DocumentVersion`
 
 **Ý nghĩa bảng:** DocumentVersion: Một phiên bản file cụ thể của ComplianceDocument. Khi giấy tờ bị sửa hoặc upload lại thì tạo version mới, không tạo ComplianceDocument mới.

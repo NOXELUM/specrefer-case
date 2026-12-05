@@ -1,4 +1,5 @@
 # ENT-HandoverRecord: HandoverRecord
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:437-489
 # 20. `HandoverRecord`
 
 **Ý nghĩa bảng:** HandoverRecord: Một lần bàn giao trong Transport. from_type/to_type xác định bên giao/nhận là CUSTOMER, EMPLOYEE hay PROVIDER (đối tác vận chuyển); from/to_route_plan_route_id xác định chặng vừa kết thúc và chặng tiếp theo.

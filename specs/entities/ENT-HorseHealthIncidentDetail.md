@@ -1,4 +1,5 @@
 # ENT-HorseHealthIncidentDetail: HorseHealthIncidentDetail
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:573-598
 # 24. `HorseHealthIncidentDetail`
 
 **Ý nghĩa bảng:** Chi tiết ảnh hưởng sức khỏe lên từng Horse trong một IncidentReport.

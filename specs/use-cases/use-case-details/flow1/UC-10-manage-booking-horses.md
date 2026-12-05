@@ -1,3 +1,20 @@
+---
+id: UC-10
+links:
+  depends_on:
+    - ref: BR-020
+      why: "Chỉ sửa Booking và danh sách ngựa khi hợp lệ"
+    - ref: BR-BOOKING-02
+      why: "Giới hạn một đến chín ngựa mỗi Booking"
+    - ref: ENT-Booking
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: ENT-BookingHorse
+      why: "Liên kết ngựa với yêu cầu vận chuyển"
+    - ref: ENT-Horse
+      why: "Định danh và quyền sở hữu ngựa"
+    - ref: API-F1-YEU-CAU-VAN-CHUYEN
+      why: "B2/B3/B4 quản lý ngựa trong Booking"
+---
 # UC-10: Quản lý ngựa tham gia và yêu cầu đặc biệt của chuyến vận chuyển (Manage Booking Racehorses & Special Requirements)
 
 ## Metadata

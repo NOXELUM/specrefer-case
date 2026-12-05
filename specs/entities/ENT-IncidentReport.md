@@ -1,4 +1,5 @@
 # ENT-IncidentReport: IncidentReport
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:522-548
 # 22. `IncidentReport`
 
 **Cập nhật BE:** bổ sung `transport_id`, `emergency_settlement_required`; `incident_category` bổ sung `ROUTE_CHANGE`.

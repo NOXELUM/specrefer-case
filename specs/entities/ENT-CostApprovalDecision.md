@@ -1,4 +1,5 @@
 # ENT-CostApprovalDecision: CostApprovalDecision
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:642-656
 # 26. `CostApprovalDecision`
 
 **Ý nghĩa bảng:** Quyết định duyệt hoặc từ chối một EmergencyCostRequest.

@@ -11,6 +11,7 @@ links:
       why: "API TP4: sửa Transport Plan"
 ---
 # API-F3-TRANSPORT-PLAN: 6. Transport Plan (UC-44, UC-45)
+Nguồn: archive/split-sources/api/flow3.md:835-1027
 Mã endpoint: TP1, TP2, TP3, TP4
 ## 6. Transport Plan (UC-44, UC-45)
 

@@ -1,4 +1,5 @@
 # ENT-IncidentPhoto: IncidentPhoto
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:624-641
 # 56. `IncidentPhoto`
 
 **Ý nghĩa bảng:** Bảng ảnh dùng chung cho ảnh sự cố, ảnh chi tiết xe/ngựa và ảnh chứng từ chi phí khẩn cấp.

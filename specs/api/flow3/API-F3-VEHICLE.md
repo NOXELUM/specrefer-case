@@ -15,6 +15,7 @@ links:
       why: "API VH5: đổi trạng thái thủ công"
 ---
 # API-F3-VEHICLE: 8. Vehicle (UC-53 → UC-56)
+Nguồn: archive/split-sources/api/flow3.md:1320-1650
 Mã endpoint: VH1, VH2, VH3, VH4, VH5
 ## 8. Vehicle (UC-53 → UC-56)
 

@@ -1,3 +1,25 @@
+---
+id: UC-36
+links:
+  required_by:
+    - ref: UC-37
+      why: "Thẩm định minh chứng hải quan do Driver nộp"
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-004
+      why: "Thao tác trên giao diện Web responsive"
+    - ref: ENT-Transport
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-QuarantineProof
+      why: "Minh chứng và kết quả kiểm dịch BCP"
+    - ref: ENT-CustomsClearanceProof
+      why: "Minh chứng và kết quả thông quan hải quan"
+    - ref: API-F2-THONG-QUAN-HAI-QUAN
+      why: "X1 nộp minh chứng thông quan"
+---
 # UC-36: Nộp nhanh bằng chứng thông quan hải quan tại cửa khẩu (Submit Customs Clearance Proof)
 
 ## Metadata

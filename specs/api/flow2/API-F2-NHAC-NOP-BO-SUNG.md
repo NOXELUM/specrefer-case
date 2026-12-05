@@ -1,4 +1,12 @@
+---
+id: API-F2-NHAC-NOP-BO-SUNG
+links:
+  required_by:
+    - ref: UC-31
+      why: "V5 nhắc nộp giấy tờ còn thiếu"
+---
 # API-F2-NHAC-NOP-BO-SUNG: 10. Nhắc nộp bổ sung (UC-31)
+Nguồn: archive/split-sources/api/flow2.md:1185-1219
 Mã endpoint: V5
 ## 10. Nhắc nộp bổ sung (UC-31)
 

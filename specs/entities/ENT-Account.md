@@ -1,4 +1,22 @@
+---
+id: ENT-Account
+links:
+  required_by:
+    - ref: UC-01
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: UC-02
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: UC-03
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: UC-04
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: UC-05
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: UC-06
+      why: "Trạng thái, email và quyền tài khoản"
+---
 # ENT-Account: Account
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:27-48
 # 1. `Account`
 
 **Ý nghĩa bảng:** Tài khoản đăng nhập dùng chung cho Customer hoặc Employee.

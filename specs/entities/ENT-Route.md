@@ -1,4 +1,5 @@
 # ENT-Route: Route
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:288-310
 # 13. `Route`
 
 **Ý nghĩa bảng:** Route: Một tuyến đường có hướng nối từ một Location bắt đầu đến một Location kết thúc. Route có thể được tái sử dụng trong nhiều RoutePlan.

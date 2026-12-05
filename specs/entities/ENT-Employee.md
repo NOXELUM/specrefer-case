@@ -1,4 +1,14 @@
+---
+id: ENT-Employee
+links:
+  required_by:
+    - ref: UC-05
+      why: "Vai trò và hồ sơ nhân viên"
+    - ref: UC-06
+      why: "Vai trò và hồ sơ nhân viên"
+---
 # ENT-Employee: Employee
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:90-113
 # 4. `Employee`
 
 **Cập nhật BE:** bổ sung `date_of_birth date`, `address varchar(500)` và `country varchar(100)`.

@@ -1,4 +1,5 @@
 # ENT-EmployeeTransportPlan: EmployeeTransportPlan
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:424-436
 # 19. `EmployeeTransportPlan`
 
 **Ý nghĩa bảng:** Bảng N-N phân công Employee tham gia một TransportPlan.

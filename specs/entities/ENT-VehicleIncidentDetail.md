@@ -1,4 +1,5 @@
 # ENT-VehicleIncidentDetail: VehicleIncidentDetail
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:549-572
 # 23. `VehicleIncidentDetail`
 
 **Ý nghĩa bảng:** Chi tiết phần Vehicle của một IncidentReport.

@@ -1,4 +1,5 @@
 # ENT-Location: Location
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:264-287
 # 12. `Location`
 
 **Ý nghĩa bảng:** Location: Địa điểm master trên bản đồ. Một địa điểm chỉ tạo một lần và có thể được nhiều Route tái sử dụng, ví dụ Thành phố Hồ Chí Minh.

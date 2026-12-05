@@ -1,4 +1,34 @@
+---
+id: ENT-ComplianceDossier
+links:
+  required_by:
+    - ref: UC-24
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-25
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-26
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-27
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-29
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-31
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-32
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-33
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-34
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-36
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-38
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: UC-39
+      why: "Trạng thái và loại hồ sơ pháp lý"
+---
 # ENT-ComplianceDossier: ComplianceDossier
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:869-894
 # 37. `ComplianceDossier`
 
 **Cập nhật BE:** bổ sung `dossier_template_id uuid` nullable, liên kết tới `DossierTemplate`; **V9:** thêm `dossier_type`; `transport_id` không còn unique riêng mà unique theo cặp `(transport_id, dossier_type)`, nên một `Transport` có tối đa một hồ sơ `MAIN` và một hồ sơ `EXTRA`.

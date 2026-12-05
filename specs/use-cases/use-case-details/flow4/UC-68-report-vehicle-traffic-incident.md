@@ -2,31 +2,31 @@
 id: UC-68
 links:
   depends_on:
-    - ref: API-F4-BAO-CAO-XU-LY-SU-CO
-      why: "API IN1–IN12: báo cáo và xử lý sự cố"
-    - ref: BR-049
-      why: "Đính kèm nhiều ảnh hiện trường"
-    - ref: BR-051
-      why: "Phát cảnh báo khẩn cấp tức thời"
-    - ref: BR-065
-      why: "Phân cấp cảnh báo theo mức độ"
-    - ref: BR-064
-      why: "Vòng đời trạng thái báo cáo sự cố"
-    - ref: BR-067
-      why: "Tổ lái tự đánh dấu đã xử lý"
-    - ref: BR-076
-      why: "Xe chưa bị khóa khi báo, hủy báo nhầm"
-    - ref: BR-036
-      why: "Điều chỉnh lộ trình khi sự cố giao thông"
-    - ref: BR-043
-      why: "Đội xe nội bộ chỉ đường bộ"
+  - ref: BR-064
+    why: Vòng đời và quyền tự đóng sự cố xe
+  - ref: BR-067
+    why: Điều kiện tổ lái tự đóng sự cố xe
+  - ref: API-F4-BAO-CAO-XU-LY-SU-CO
+    why: IN11 xử lý quyền và điều kiện tự đóng
+  - ref: BR-049
+    why: Đính kèm nhiều ảnh hiện trường
+  - ref: BR-051
+    why: Phát cảnh báo khẩn cấp tức thời
+  - ref: BR-065
+    why: Phân cấp cảnh báo theo mức độ
+  - ref: BR-076
+    why: Xe chưa bị khóa khi báo, hủy báo nhầm
+  - ref: BR-036
+    why: Điều chỉnh lộ trình khi sự cố giao thông
+  - ref: BR-043
+    why: Đội xe nội bộ chỉ đường bộ
   related:
-    - ref: UC-70
-      why: "Báo cáo sự cố sinh cảnh báo khẩn cấp"
-    - ref: UC-59
-      why: "Sự cố dẫn tới quyết định đổi lộ trình"
-    - ref: MAN-01
-      why: "Hướng dẫn phân loại mức độ sự cố"
+  - ref: UC-70
+    why: Báo cáo sự cố sinh cảnh báo khẩn cấp
+  - ref: UC-59
+    why: Sự cố dẫn tới quyết định đổi lộ trình
+  - ref: MAN-01
+    why: Hướng dẫn phân loại mức độ sự cố
 ---
 # UC-68: Báo cáo sự cố phương tiện và giao thông (Report Vehicle and Traffic Incident)
 
@@ -41,7 +41,7 @@ links:
     - Riêng **Khách hàng** chỉ nhận thông báo khi sự cố từ `HIGH` trở lên (xem dòng bên dưới).
     - **Khách hàng (`CUSTOMER`)** không nhận thông báo kỹ thuật nội bộ; riêng sự cố có `severity` từ `HIGH` trở lên (`HIGH`, `CRITICAL`) thì chủ Booking của Transport nhận **thông báo đã làm sạch** và bấm vào xem được **chi tiết sự cố** (IN8 bản Customer: ẩn chi phí, nút hành động, số điện thoại) (khi tạo, mỗi lần tăng mức kể cả `HIGH` lên `CRITICAL`, khi đóng hoặc hủy; `type = INCIDENT`, không email, không nêu loại sự cố, ngựa, xe, chi phí, vị trí) theo IN8 và R21 của API contract Flow 4.
   - **Cho phép cập nhật trạng thái sự cố (`status`)**: Báo cáo sự cố không cố định chỉ đọc mà cho phép cập nhật chuyển đổi trạng thái (DB v9: `REPORTED` $\rightarrow$ `PENDING` $\rightarrow$ `RESOLVED` / `CANCELLED`; UI hiển thị: "Đang xử lý / In Progress") theo tiến trình xử lý thực tế.
-  - **Tài xế tự đánh dấu đã xử lý tức thời**: Tài xế có quyền tự đánh dấu sự cố đã báo là đã giải quyết xong (`status = RESOLVED`) dù cấp trên chưa kịp phê duyệt nếu có phương án xử lý tức thời tại chỗ mà không làm phát sinh thêm bất kỳ chi phí nào (`emergency_settlement_required = false`, không có yêu cầu chi phí chờ duyệt).
+  - **Tổ lái tự đóng sự cố tức thời**: Driver hoặc Escort được phân công có quyền tự đánh dấu sự cố đã báo là đã giải quyết xong (`status = RESOLVED`) dù cấp trên chưa kịp phê duyệt nếu có phương án xử lý tức thời tại chỗ mà không làm phát sinh thêm bất kỳ chi phí nào (`emergency_settlement_required = false`, không có yêu cầu chi phí chờ duyệt).
   - **Định vị sự cố**: Ghi nhận tọa độ GPS thời gian thực từ thiết bị di động của tài xế và liên kết với địa điểm gần nhất (`Location`).
 - **Sprint**: 4
 - **Priority**: Must
@@ -159,22 +159,22 @@ Tài xế nhấn nút khẩn cấp **"Báo cáo Sự cố"** (Report Incident) t
 3. Tài xế tải thêm ảnh biên lai sửa xe, cập nhật chi phí thực tế hoặc ghi chú sửa chữa (`repair_note`).
 4. Hệ thống lưu bổ sung thông tin và cập nhật `updated_at`.
 
-#### ALT-03: Tài xế tự đánh dấu sự cố đã xử lý tức thời không phát sinh chi phí
-1. Sau khi gửi báo cáo, tài xế tìm ra phương án xử lý tức thời tại chỗ mà **không phát sinh chi phí** (ví dụ: tự thay lốp sơ cua thành công, khởi động lại hệ thống làm mát chạy bình thường, hoặc đoạn đường tắc nghẽn đã giải tỏa thông xe).
-2. Mặc dù cấp trên (`Logistics Manager` / `Coordinator`) chưa kịp phê duyệt hay ra chỉ thị, tài xế mở chi tiết sự cố trên thiết bị di động và nhấn nút **"Đã Tự Xử Lý Xong"** (Mark as Resolved).
+#### ALT-03: Driver hoặc Escort tự đóng sự cố đã xử lý tức thời không phát sinh chi phí
+1. Sau khi sự cố được báo cáo, Driver hoặc Escort được phân công tìm ra phương án xử lý tức thời tại chỗ mà **không phát sinh chi phí** (ví dụ: tự thay lốp sơ cua thành công, khởi động lại hệ thống làm mát chạy bình thường, hoặc đoạn đường tắc nghẽn đã giải tỏa thông xe).
+2. Mặc dù cấp trên (`Logistics Manager` / `Coordinator`) chưa kịp phê duyệt hay ra chỉ thị, Driver hoặc Escort mở chi tiết sự cố trên thiết bị di động và nhấn nút **"Đã Tự Xử Lý Xong"** (Mark as Resolved).
 3. Hệ thống hiển thị biểu mẫu xác nhận:
-   - Tài xế nhập tóm tắt phương án đã xử lý (`immediate_action` / `resolution_summary`, tối thiểu 20 ký tự, ví dụ: *Đã tự thay lốp dự phòng xong lúc 14:20, kiểm tra áp suất lốp an toàn, xe tiếp tục lăn bánh bình thường*).
-   - Hệ thống xác nhận cờ `emergency_settlement_required = false` và không có yêu cầu chi phí nào đang ở trạng thái `PENDING`.
+   - Người tự đóng nhập tóm tắt phương án đã xử lý (`immediate_action` / `resolution_summary`, tối thiểu 20 ký tự, ví dụ: *Đã tự thay lốp dự phòng xong lúc 14:20, kiểm tra áp suất lốp an toàn, xe tiếp tục lăn bánh bình thường*).
+   - Hệ thống xác nhận sự cố còn `REPORTED`, chuyến `IN_TRANSIT`, `emergency_settlement_required = false` và không có yêu cầu chi phí `PENDING` hoặc `APPROVED`.
 4. Hệ thống thực hiện cập nhật:
    - `IncidentReport.status = incident_status.RESOLVED`
    - `IncidentReport.resolved_at = now()`
-   - Cập nhật trạng thái xe `Vehicle.status = IN_USE` (nếu trước đó bị tạm dừng).
-   - Sinh thông báo cập nhật (`priority = NORMAL`) gửi tới `Logistics Manager` và `Fleet & Route Coordinator` báo tin: *Sự cố [incident_code] đã được tài xế tự xử lý an toàn tại chỗ mà không phát sinh chi phí.*
+   - Không tự động hoàn tác `Vehicle.status`; trạng thái xe được xử lý theo quy trình phương tiện.
+   - Sinh thông báo cập nhật (`priority = NORMAL`) gửi tới `Logistics Manager` và `Fleet & Route Coordinator` báo tin: *Sự cố [incident_code] đã được Driver/Escort tự xử lý an toàn tại chỗ mà không phát sinh chi phí.*
 
 #### ALT-04: Cập nhật thay đổi trạng thái (status) của báo cáo sự cố
-1. Trạng thái sự cố (`status`) thay đổi theo các quy tắc sau (Điều phối viên và Tài xế không đổi trạng thái thủ công, trừ tự xử lý ở ALT-03):
+1. Trạng thái sự cố (`status`) thay đổi theo các quy tắc sau (Điều phối viên và tổ lái không đổi trạng thái thủ công, trừ tự đóng ở ALT-03):
    - Chuyển `REPORTED` $\rightarrow$ `PENDING` (UI hiển thị: "Đang xử lý / In Progress"): **Hệ thống tự chuyển** khi có hành động xử lý đầu tiên (ví dụ: đề xuất đổi lộ trình, đề xuất chi phí); không có nút chuyển thủ công (IN4).
-   - Chuyển `REPORTED` / `PENDING` $\rightarrow$ `RESOLVED`: do `LOGISTICS_MANAGER` đóng sự cố sau khi các yêu cầu chi phí đã có quyết định (UC-71), hoặc do tổ lái tự xử lý ở ALT-03.
+   - Chuyển `REPORTED` / `PENDING` $\rightarrow$ `RESOLVED`: do `LOGISTICS_MANAGER` đóng sự cố sau khi các yêu cầu chi phí đã có quyết định (UC-71), hoặc do Driver/Escort tự đóng ở ALT-03 khi sự cố còn `REPORTED`.
    - Chuyển `REPORTED` / `PENDING` $\rightarrow$ `CANCELLED`: `LOGISTICS_MANAGER` có quyền hủy khi sự cố ở trạng thái `REPORTED` hoặc `PENDING`. Ngoài ra, Tài xế hoặc Hộ tống được phân công có quyền **tự hủy sự cố của chính mình** nếu sự cố đang ở trạng thái `REPORTED` và chưa phát sinh bất kỳ yêu cầu chi phí nào. Bắt buộc nhập lý do hủy (tối thiểu 10 ký tự). Sự cố đã `RESOLVED` / `CANCELLED` không mở lại.
 2. Hệ thống ghi nhận lịch sử thay đổi trạng thái và mốc thời gian cập nhật `updated_at`.
 
@@ -225,12 +225,12 @@ Tài xế nhấn nút khẩn cấp **"Báo cáo Sự cố"** (Report Incident) t
 - **When**: Tài xế tải lên cả 4 ảnh và gửi báo cáo.
 - **Then**: Hệ thống lưu trữ thành công danh sách URL của cả 4 ảnh trong chi tiết sự cố, không giới hạn duy nhất 1 ảnh.
 
-### AC-004: Tài xế tự đánh dấu Đã xử lý (RESOLVED) khi có phương án xử lý tức thời không phát sinh chi phí
-- **Given**: Sự cố hỏng lốp xe đã được báo cáo với `status = REPORTED` và `emergency_settlement_required = false`. Cấp trên chưa kịp duyệt.
-- **When**: Tài xế tự thay lốp dự phòng thành công và nhấn nút "Đã Tự Xử Lý Xong" kèm nội dung tóm tắt cách xử lý.
+### AC-004: Driver hoặc Escort tự đóng sự cố xe (RESOLVED) khi xử lý tức thời không phát sinh chi phí
+- **Given**: Sự cố hỏng lốp xe còn `REPORTED`, chuyến `IN_TRANSIT`, `emergency_settlement_required = false` và không có yêu cầu chi phí `PENDING`/`APPROVED`. Cấp trên chưa kịp duyệt.
+- **When**: Driver hoặc Escort được phân công khắc phục sự cố và nhấn "Đã Tự Xử Lý Xong" với tóm tắt ít nhất 20 ký tự.
 - **Then**:
   - `IncidentReport.status` chuyển sang `RESOLVED`, lưu `resolved_at = now()`.
-  - `Vehicle.status` cập nhật trở lại `IN_USE`.
+  - `Vehicle.status` không tự động thay đổi khi đóng sự cố.
   - Hệ thống gửi thông báo cập nhật mức `NORMAL` cho LM và RC, không yêu cầu cấp trên phải thực hiện thêm thao tác phê duyệt đóng sự cố.
 
 ### AC-005: Cho phép cập nhật chuyển trạng thái của báo cáo sự cố

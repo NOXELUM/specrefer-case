@@ -6,6 +6,7 @@ links:
       why: "API PS1–PS6: phân công hai đợt"
 ---
 # API-F3-PHAN-CONG-NHAN-SU: 11. Phân công nhân sự (UC-46)
+Nguồn: archive/split-sources/api/flow3.md:2416-2799
 Mã endpoint: PS6, PS1, PS5, PS2, PS3, PS4
 ## 11. Phân công nhân sự (UC-46)
 

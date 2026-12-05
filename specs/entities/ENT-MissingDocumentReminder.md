@@ -1,4 +1,12 @@
+---
+id: ENT-MissingDocumentReminder
+links:
+  required_by:
+    - ref: UC-31
+      why: "Lịch sử nhắc nộp giấy tờ còn thiếu"
+---
 # ENT-MissingDocumentReminder: MissingDocumentReminder
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1211-1229
 # 54. `MissingDocumentReminder`
 
 **Ý nghĩa bảng:** Hàng đợi durable cho email nhắc Customer bổ sung hồ sơ còn thiếu. Worker cập nhật trạng thái gửi và retry khi lỗi.

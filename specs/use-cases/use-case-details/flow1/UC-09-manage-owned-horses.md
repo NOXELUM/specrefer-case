@@ -1,3 +1,18 @@
+---
+id: UC-09
+links:
+  depends_on:
+    - ref: BR-019
+      why: "Passport và microchip của ngựa phải duy nhất"
+    - ref: BR-080
+      why: "Xóa mềm hồ sơ ngựa đã sử dụng"
+    - ref: ENT-Horse
+      why: "Định danh và quyền sở hữu ngựa"
+    - ref: ENT-Booking
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: API-F1-NGUA-CUA-KHACH-HANG
+      why: "H1 đến H5 quản lý hồ sơ ngựa"
+---
 # UC-09: Quản lý danh sách ngựa sở hữu (Manage Owned Racehorses)
 
 ## Metadata

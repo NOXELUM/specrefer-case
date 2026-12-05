@@ -1,4 +1,14 @@
+---
+id: API-F2-NOP-CAP-NHAT-KET-QUA-CO-QUAN-CHUC-NANG
+links:
+  required_by:
+    - ref: UC-32
+      why: "S1/S2 ghi nhận nộp cho cơ quan"
+    - ref: UC-33
+      why: "S3 cập nhật kết quả cơ quan"
+---
 # API-F2-NOP-CAP-NHAT-KET-QUA-CO-QUAN-CHUC-NANG: 11. Nộp & Cập nhật kết quả cơ quan chức năng — AuthoritySubmission (UC-32, UC-33)
+Nguồn: archive/split-sources/api/flow2.md:1220-1338
 Mã endpoint: S1, S2, S3
 ## 11. Nộp & Cập nhật kết quả cơ quan chức năng — AuthoritySubmission (UC-32, UC-33)
 

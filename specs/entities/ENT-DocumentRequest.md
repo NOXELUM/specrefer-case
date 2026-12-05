@@ -1,4 +1,18 @@
+---
+id: ENT-DocumentRequest
+links:
+  required_by:
+    - ref: UC-27
+      why: "Yêu cầu sửa hoặc nộp lại chứng từ"
+    - ref: UC-28
+      why: "Yêu cầu sửa hoặc nộp lại chứng từ"
+    - ref: UC-30
+      why: "Yêu cầu sửa hoặc nộp lại chứng từ"
+    - ref: UC-39
+      why: "Yêu cầu sửa hoặc nộp lại chứng từ"
+---
 # ENT-DocumentRequest: DocumentRequest
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:989-1011
 # 43. `DocumentRequest`
 
 **Ý nghĩa bảng:** DocumentRequest: Yêu cầu gửi tới Customer để cung cấp, sửa, upload lại hoặc bổ sung thông tin cho một DossierRequirement.

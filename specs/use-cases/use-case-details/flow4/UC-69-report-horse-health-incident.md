@@ -2,25 +2,25 @@
 id: UC-69
 links:
   depends_on:
-    - ref: API-F4-BAO-CAO-XU-LY-SU-CO
-      why: "API IN1–IN12: báo cáo và xử lý sự cố"
-    - ref: BR-049
-      why: "Nhiều ảnh thể trạng và sự cố ngựa"
-    - ref: BR-050
-      why: "Ngưỡng sinh hiệu hợp lệ"
-    - ref: BR-051
-      why: "Cảnh báo khi CRITICAL, hồ sơ y tế bất biến"
-    - ref: BR-065
-      why: "Phân cấp cảnh báo theo mức độ"
-    - ref: BR-064
-      why: "Vòng đời trạng thái báo cáo sự cố"
-    - ref: BR-067
-      why: "Escort tự đánh dấu đã xử lý"
+  - ref: BR-064
+    why: Vòng đời và quyền tự đóng sự cố ngựa
+  - ref: BR-067
+    why: Điều kiện tổ lái tự đóng sự cố ngựa
+  - ref: API-F4-BAO-CAO-XU-LY-SU-CO
+    why: IN11 xử lý quyền và điều kiện tự đóng
+  - ref: BR-049
+    why: Nhiều ảnh thể trạng và sự cố ngựa
+  - ref: BR-050
+    why: Ngưỡng sinh hiệu hợp lệ
+  - ref: BR-051
+    why: Cảnh báo khi CRITICAL, hồ sơ y tế bất biến
+  - ref: BR-065
+    why: Phân cấp cảnh báo theo mức độ
   related:
-    - ref: UC-70
-      why: "Sự cố ngựa sinh cảnh báo khẩn cấp"
-    - ref: MAN-01
-      why: "Hướng dẫn phân loại mức độ sự cố"
+  - ref: UC-70
+    why: Sự cố ngựa sinh cảnh báo khẩn cấp
+  - ref: MAN-01
+    why: Hướng dẫn phân loại mức độ sự cố
 ---
 # UC-69: Báo cáo sự cố sức khỏe ngựa khẩn cấp (Report Horse Health Emergency Incident)
 
@@ -41,7 +41,7 @@ links:
     - **Mọi mức độ** (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`): hệ thống đều gửi cảnh báo tới `Logistics Manager`, và `Fleet & Route Coordinator`, `Transport Specialist` được phân công (quyết định 20/10, theo API contract Flow 4). Mức `LOW` không còn là "lưu âm thầm".
     - Riêng **Khách hàng** chỉ nhận thông báo khi sự cố từ `HIGH` trở lên (xem dòng bên dưới).
     - **Khách hàng (`CUSTOMER`)** không nhận thông báo kỹ thuật nội bộ; riêng sự cố có `severity` từ `HIGH` trở lên (`HIGH`, `CRITICAL`) thì chủ Booking của Transport nhận **thông báo đã làm sạch** và bấm vào xem được **chi tiết sự cố** (IN8 bản Customer: ẩn chi phí, nút hành động, số điện thoại) (khi tạo, mỗi lần tăng mức kể cả `HIGH` lên `CRITICAL`, khi đóng hoặc hủy; `type = INCIDENT`, không email, không nêu loại sự cố, ngựa, xe, chi phí, vị trí) theo IN8 và R21 của API contract Flow 4.
-  - **Escort tự đánh dấu đã xử lý tức thời**: Nhân viên áp tải có quyền tự đánh dấu sự cố là đã xử lý xong (`status = RESOLVED`) dù cấp trên chưa kịp phê duyệt nếu có phương án can thiệp sơ cứu tức thời tại chỗ mà không làm phát sinh thêm bất kỳ chi phí nào (ví dụ: chườm mát hạ sốt, bù điện giải, ngựa ổn định trở lại).
+  - **Tổ lái tự đóng sự cố tức thời**: Driver hoặc Escort được phân công có quyền tự đánh dấu sự cố là đã xử lý xong (`status = RESOLVED`) dù cấp trên chưa kịp phê duyệt nếu có phương án can thiệp sơ cứu tức thời tại chỗ mà không làm phát sinh thêm bất kỳ chi phí nào (ví dụ: chườm mát hạ sốt, bù điện giải, ngựa ổn định trở lại).
 - **Sprint**: 4
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -149,22 +149,22 @@ Escort nhấn nút khẩn cấp **"Báo cáo Sự cố Sức khỏe Ngựa"** (R
 2. Escort mở lại báo cáo sự cố y tế và ghi nhận kết quả chẩn đoán chính thức vào `outcome_note`, thuốc đã tiêm (`medication_given`) và cập nhật `horse_transportable` (cho phép đi tiếp hay cần nhập viện lưu chuồng).
 3. Hệ thống ghi nhận cập nhật và gửi thông báo cập nhật tình hình tới Quản lý Logistics.
 
-#### ALT-03: Escort tự đánh dấu sự cố đã xử lý tức thời không phát sinh chi phí
-1. Sau khi gửi báo cáo sự cố, Escort thực hiện các biện pháp sơ cứu tại chỗ thành công (ví dụ: cho ngựa uống điện giải, chườm lạnh hạ nhiệt độ về mức an toàn 38.2°C, xoa bóp trấn an ngựa hết hoảng loạn) mà **không phát sinh chi phí** (`emergency_settlement_required = false`, không thuê thú y ngoài).
-2. Dù cấp trên (`Logistics Manager` / `Coordinator`) chưa kịp phê duyệt hay chỉ thị, Escort mở chi tiết sự cố trên thiết bị di động và nhấn nút **"Đã Tự Xử Lý Xong"** (Mark as Resolved).
+#### ALT-03: Driver hoặc Escort tự đóng sự cố đã xử lý tức thời không phát sinh chi phí
+1. Sau khi sự cố được báo cáo, Driver hoặc Escort được phân công thực hiện các biện pháp sơ cứu tại chỗ thành công (ví dụ: cho ngựa uống điện giải, chườm lạnh hạ nhiệt độ về mức an toàn 38.2°C, xoa bóp trấn an ngựa hết hoảng loạn) mà **không phát sinh chi phí** (`emergency_settlement_required = false`, không thuê thú y ngoài).
+2. Dù cấp trên (`Logistics Manager` / `Coordinator`) chưa kịp phê duyệt hay chỉ thị, Driver hoặc Escort mở chi tiết sự cố trên thiết bị di động và nhấn nút **"Đã Tự Xử Lý Xong"** (Mark as Resolved).
 3. Hệ thống hiển thị biểu mẫu xác nhận:
-   - Escort nhập tóm tắt phương án sơ cứu đã hoàn tất (`immediate_action` / `resolution_summary`, ví dụ: *Đã chườm mát và cho ngựa uống 15 lít nước điện giải, thân nhiệt hạ về 38.2°C, nhịp tim ổn định 38 bpm, ngựa đã bình tĩnh và ăn cỏ trở lại*).
-   - Xác nhận `emergency_settlement_required = false` và không có yêu cầu chi phí nào `PENDING`.
+   - Người tự đóng nhập tóm tắt phương án sơ cứu đã hoàn tất (ít nhất 20 ký tự) (`immediate_action` / `resolution_summary`, ví dụ: *Đã chườm mát và cho ngựa uống 15 lít nước điện giải, thân nhiệt hạ về 38.2°C, nhịp tim ổn định 38 bpm, ngựa đã bình tĩnh và ăn cỏ trở lại*).
+   - Xác nhận sự cố còn `REPORTED`, chuyến `IN_TRANSIT`, `emergency_settlement_required = false` và không có yêu cầu chi phí `PENDING` hoặc `APPROVED`.
 4. Hệ thống thực hiện:
    - `IncidentReport.status = incident_status.RESOLVED`
    - `IncidentReport.resolved_at = now()`
-   - Cập nhật trạng thái sức khỏe ngựa trên giám sát chuyến trở lại `STABLE / NORMAL`.
-   - Sinh thông báo cập nhật (`priority = NORMAL`) gửi tới `Logistics Manager` và `Fleet & Route Coordinator` báo tin: *Sự cố y tế của ngựa [Tên ngựa] đã được Escort xử lý an toàn tại chỗ mà không phát sinh chi phí.*
+   - Không tự động hoàn tác `HorseHealthLog`; sức khỏe ngựa được cập nhật qua quy trình theo dõi riêng.
+   - Sinh thông báo cập nhật (`priority = NORMAL`) gửi tới `Logistics Manager` và `Fleet & Route Coordinator` báo tin: *Sự cố y tế của ngựa [Tên ngựa] đã được Driver/Escort xử lý an toàn tại chỗ mà không phát sinh chi phí.*
 
 #### ALT-04: Cập nhật thay đổi trạng thái (status) của sự cố y tế
-1. Trong quá trình điều trị, cấp trên hoặc Escort có thể cập nhật trạng thái sự cố (`status`):
-   - Chuyển `REPORTED` $\rightarrow$ `PENDING` (UI hiển thị: "Đang xử lý / In Progress"): Khi bác sĩ thú y đang trên đường tiếp cận hoặc đang theo dõi tích cực.
-   - Chuyển `PENDING` $\rightarrow$ `RESOLVED`: Khi ngựa đã qua cơn nguy kịch và đủ điều kiện tiếp tục di chuyển.
+1. Trong quá trình điều trị, hệ thống và người có quyền cập nhật trạng thái sự cố (`status`) theo quy tắc sau:
+   - Chuyển `REPORTED` $\rightarrow$ `PENDING` (UI hiển thị: "Đang xử lý / In Progress"): Hệ thống tự chuyển khi có hành động xử lý đầu tiên, không có nút chuyển thủ công (IN4).
+   - Chuyển `REPORTED` / `PENDING` $\rightarrow$ `RESOLVED`: LM đóng theo UC-71; Driver/Escort tự đóng ở ALT-03 chỉ khi còn `REPORTED` và đủ điều kiện BR-067.
    - Chuyển `REPORTED` $\rightarrow$ `CANCELLED`: `LOGISTICS_MANAGER` có thể hủy khi sự cố ở trạng thái `REPORTED` hoặc `PENDING`. Escort hoặc Tài xế có quyền tự hủy báo cáo của mình khi sự cố đang ở trạng thái `REPORTED` và chưa có yêu cầu chi phí nào liên kết (bắt buộc nhập lý do hủy).
 2. Hệ thống lưu vết cập nhật trạng thái và thời điểm `updated_at`.
 
@@ -214,14 +214,14 @@ Escort nhấn nút khẩn cấp **"Báo cáo Sự cố Sức khỏe Ngựa"** (R
 - **Given**: Báo cáo sự cố y tế đã được gửi thành công lên hệ thống.
 - **When**:
   - Người dùng cố tình sửa đè chỉ số thân nhiệt/nhịp tim gốc ban đầu $\rightarrow$ Hệ thống từ chối sửa đổi dữ liệu gốc.
-  - Người dùng cập nhật trạng thái sự cố `status` sang `PENDING` (UI hiển thị: Đang xử lý / In Progress) hoặc `RESOLVED`, kèm ghi chú diễn biến mới (`outcome_note`, `medication_given`) $\rightarrow$ Hệ thống chấp nhận và lưu vết đầy đủ.
+  - Người dùng bổ sung diễn biến (`outcome_note`, `medication_given`) $\rightarrow$ Hệ thống lưu vết đầy đủ; hành động xử lý đầu tiên tự chuyển sự cố từ `REPORTED` sang `PENDING`. LM đóng sự cố qua UC-71, hoặc Driver/Escort tự đóng khi đủ điều kiện BR-067.
 
-### AC-004: Escort tự đánh dấu Đã xử lý (RESOLVED) khi sơ cứu tức thời không phát sinh chi phí
-- **Given**: Sự cố ngựa say nắng nhẹ đã được báo cáo với `status = REPORTED`, không có yêu cầu chi phí khẩn cấp (`emergency_settlement_required = false`). Cấp trên chưa kịp duyệt.
-- **When**: Escort chườm mát hạ sốt cho ngựa thành công và nhấn nút "Đã Tự Xử Lý Xong" kèm tóm tắt biện pháp sơ cứu.
+### AC-004: Driver hoặc Escort tự đóng sự cố ngựa (RESOLVED) khi sơ cứu tức thời không phát sinh chi phí
+- **Given**: Sự cố ngựa say nắng nhẹ còn `REPORTED`, chuyến `IN_TRANSIT`, `emergency_settlement_required = false` và không có yêu cầu chi phí `PENDING`/`APPROVED`. Cấp trên chưa kịp duyệt.
+- **When**: Driver hoặc Escort được phân công sơ cứu ngựa và nhấn "Đã Tự Xử Lý Xong" với tóm tắt ít nhất 20 ký tự.
 - **Then**:
   - `IncidentReport.status` chuyển sang `RESOLVED`, lưu `resolved_at = now()`.
-  - Trạng thái sức khỏe cá thể ngựa chuyển về `STABLE`.
+  - `HorseHealthLog` không tự động thay đổi khi đóng sự cố.
   - Hệ thống gửi thông báo cập nhật `NORMAL` cho LM và RC, không cần cấp trên thao tác phê duyệt đóng sự cố.
 
 ### AC-005: Xác thực phân quyền Escort / Driver

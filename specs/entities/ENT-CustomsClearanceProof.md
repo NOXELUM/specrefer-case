@@ -1,4 +1,14 @@
+---
+id: ENT-CustomsClearanceProof
+links:
+  required_by:
+    - ref: UC-36
+      why: "Minh chứng và kết quả thông quan hải quan"
+    - ref: UC-37
+      why: "Minh chứng và kết quả thông quan hải quan"
+---
 # ENT-CustomsClearanceProof: CustomsClearanceProof
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1085-1113
 # 47. `CustomsClearanceProof`
 
 **Ý nghĩa bảng:** CustomsClearanceProof: Bằng chứng và kết quả thông quan hải quan do Driver nộp và Transport Specialist xác minh. Đây là entity riêng cho UC-36/UC-37; kết quả thông quan, tạm giữ hoặc từ chối đều lưu tại đây và không ghi vào trạng thái CDos.

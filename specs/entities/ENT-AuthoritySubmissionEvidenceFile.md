@@ -1,4 +1,14 @@
+---
+id: ENT-AuthoritySubmissionEvidenceFile
+links:
+  required_by:
+    - ref: UC-32
+      why: "Tệp chứng minh việc nộp hồ sơ"
+    - ref: UC-33
+      why: "Tệp chứng minh việc nộp hồ sơ"
+---
 # ENT-AuthoritySubmissionEvidenceFile: AuthoritySubmissionEvidenceFile
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1038-1054
 # 45. `AuthoritySubmissionEvidenceFile`
 
 **Ý nghĩa bảng:** AuthoritySubmissionEvidenceFile: File vật lý là bằng chứng phản hồi của cơ quan chức năng cho một lần `AuthoritySubmission`, ví dụ văn bản chấp nhận, từ chối hoặc yêu cầu bổ sung.

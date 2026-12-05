@@ -1,4 +1,12 @@
+---
+id: API-F2-DANH-MUC-COMPLIANCEREQUIREMENT
+links:
+  required_by:
+    - ref: UC-22
+      why: "C1–C6 quản lý danh mục giấy tờ"
+---
 # API-F2-DANH-MUC-COMPLIANCEREQUIREMENT: 3. Danh mục ComplianceRequirement (UC-22)
+Nguồn: archive/split-sources/api/flow2.md:108-316
 Mã endpoint: C1, C2, C3, C4, C5, C6
 ## 3. Danh mục ComplianceRequirement (UC-22)
 

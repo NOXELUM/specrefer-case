@@ -1,4 +1,5 @@
 # ENT-FinancialReport: FinancialReport
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:742-760
 # 31. `FinancialReport`
 
 **Ý nghĩa bảng:** FinancialReport: Báo cáo tài chính tổng hợp theo một Transport, được hệ thống sinh từ dữ liệu Invoice, InvoiceItem, Receipt và chi phí liên quan; không có trạng thái lưu nháp.

@@ -1,4 +1,5 @@
 # ENT-RoutePlanRouteVehicle: RoutePlanRouteVehicle
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:375-385
 # 16. `RoutePlanRouteVehicle`
 
 **Ý nghĩa bảng:** RoutePlanRouteVehicle: Bảng trung gian N-N gán Vehicle vào một chặng RoutePlanRoute cụ thể. Nhờ vậy một Transport có thể đi xe -> máy bay -> xe, và cùng một Vehicle có thể được tái sử dụng ở nhiều chuyến/chặng khác nhau.

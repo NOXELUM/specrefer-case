@@ -1,4 +1,5 @@
 # ENT-TransportPlanProvider: TransportPlanProvider
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:412-423
 # 18. `TransportPlanProvider`
 
 **Ý nghĩa bảng:** Bảng N-N gán TransportProvider vào TransportPlan.

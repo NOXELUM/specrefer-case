@@ -1,3 +1,32 @@
+---
+id: UC-27
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-004
+      why: "Thao tác trên giao diện Web responsive"
+    - ref: BR-032
+      why: "Kiểm tra hiệu lực và thẩm định chứng từ"
+    - ref: BR-039
+      why: "Nhiều tệp chung một phiên bản chứng từ"
+    - ref: BR-079
+      why: "Endpoint phân cấp theo hồ sơ và giấy tờ"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-DossierRequirement
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: ENT-ComplianceDocument
+      why: "Metadata và trạng thái chứng từ đã nộp"
+    - ref: ENT-DocumentVersion
+      why: "Tệp và số phiên bản chứng từ"
+    - ref: ENT-DocumentAttachment
+      why: "Nhiều tệp thuộc một phiên bản chứng từ"
+    - ref: ENT-DocumentRequest
+      why: "Yêu cầu sửa hoặc nộp lại chứng từ"
+    - ref: API-F2-NOP-CAP-NHAT-COMPLIANCEDOCUMENT
+      why: "U1/U2/U2b nộp chứng từ và xem trước"
+---
 # UC-27: Nộp chứng từ giấy tờ cho hồ sơ (Upload Documents for Legal Requirement)
 
 ## Metadata

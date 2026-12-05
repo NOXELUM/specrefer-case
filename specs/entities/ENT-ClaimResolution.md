@@ -1,4 +1,5 @@
 # ENT-ClaimResolution: ClaimResolution
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:787-804
 # 33. `ClaimResolution`
 
 **Ý nghĩa bảng:** ClaimResolution: Kết quả xử lý/thỏa thuận cuối cùng của một Claim, ví dụ mức bồi thường thực tế sau khi hai bên trao đổi trực tiếp.

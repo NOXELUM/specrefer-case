@@ -1,3 +1,26 @@
+---
+id: UC-06
+links:
+  depends_on:
+    - ref: BR-002
+      why: "Tài khoản Employee do Logistics Manager cấp"
+    - ref: BR-003
+      why: "Quyền thao tác theo vai trò người dùng"
+    - ref: BR-012
+      why: "Trường định danh hồ sơ chỉ được đọc"
+    - ref: BR-016
+      why: "Sinh mã Employee EMP-XXXX-XXX"
+    - ref: BR-080
+      why: "Xóa mềm tài khoản và hồ sơ ngựa"
+    - ref: ENT-Account
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: ENT-Employee
+      why: "Vai trò và hồ sơ nhân viên"
+    - ref: ENT-RefreshToken
+      why: "Lưu và thu hồi phiên đăng nhập"
+    - ref: API-F1-TAI-KHOAN
+      why: "A12 đến A16 quản lý tài khoản Employee"
+---
 # UC-06: Quản lý tài khoản nhân sự nội bộ (Manage Employee Accounts)
 
 ## Metadata

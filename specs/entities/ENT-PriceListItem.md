@@ -1,4 +1,18 @@
+---
+id: ENT-PriceListItem
+links:
+  required_by:
+    - ref: UC-18
+      why: "Dựng dòng phí báo giá từ bảng giá"
+    - ref: UC-40
+      why: "Mã, đơn vị tính và giá từng dòng"
+    - ref: UC-41
+      why: "Mã, đơn vị tính và giá từng dòng"
+    - ref: API-F2-PRICE-LIST
+      why: "Mã, đơn vị và giá của từng dòng"
+---
 # ENT-PriceListItem: PriceListItem
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1265-1282
 # 57. `PriceListItem`
 
 **Ý nghĩa bảng:** Một dòng giá định mức trong `PriceList`. Khi sinh hóa đơn, mỗi dòng giá thành một `InvoiceItem` (trừ dòng có `vehicle_tier` khác tier của booking). `item_name`, `unit_price` và số lượng được snapshot vào `InvoiceItem`; `InvoiceItem.price_list_item_id` trỏ ngược về dòng này nhưng không có FK nên xóa dòng giá không ảnh hưởng hóa đơn đã lập.

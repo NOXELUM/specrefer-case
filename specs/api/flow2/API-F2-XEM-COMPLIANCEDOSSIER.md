@@ -1,4 +1,12 @@
+---
+id: API-F2-XEM-COMPLIANCEDOSSIER
+links:
+  required_by:
+    - ref: UC-26
+      why: "D7/D8 xem hồ sơ và danh mục yêu cầu"
+---
 # API-F2-XEM-COMPLIANCEDOSSIER: 7. Xem ComplianceDossier (UC-26)
+Nguồn: archive/split-sources/api/flow2.md:756-907
 Mã endpoint: D7, D8
 ## 7. Xem ComplianceDossier (UC-26)
 

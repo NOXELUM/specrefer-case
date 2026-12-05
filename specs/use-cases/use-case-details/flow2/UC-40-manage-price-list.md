@@ -1,3 +1,23 @@
+---
+id: UC-40
+links:
+  required_by:
+    - ref: UC-41
+      why: "Dòng giá thuộc bảng giá đã tạo"
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-073
+      why: "Kích hoạt, khóa và định giá bảng giá"
+    - ref: ENT-PriceList
+      why: "Trạng thái kích hoạt và thuế suất bảng giá"
+    - ref: ENT-PriceListItem
+      why: "Mã, đơn vị tính và giá từng dòng"
+    - ref: ENT-Invoice
+      why: "Thuế suất và bảng giá chụp tại lúc lập"
+    - ref: API-F2-PRICE-LIST
+      why: "API tạo, sửa, kích hoạt và nhân bản bảng giá"
+---
 # UC-40: Quản lý bảng giá định mức (Manage PriceList)
 
 ## Metadata

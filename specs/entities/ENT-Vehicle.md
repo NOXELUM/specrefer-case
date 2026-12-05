@@ -1,4 +1,5 @@
 # ENT-Vehicle: Vehicle
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:343-374
 # 15. `Vehicle`
 
 **Cập nhật BE:** enum `vehicle_status` bổ sung `SUSPENDED` và `OUT_OF_SERVICE`.

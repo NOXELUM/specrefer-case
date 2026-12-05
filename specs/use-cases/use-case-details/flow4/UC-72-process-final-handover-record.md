@@ -2,35 +2,35 @@
 id: UC-72
 links:
   depends_on:
-    - ref: API-F4-BIEN-BAN-BAN-GIAO-CHANG
-      why: "API HO1–HO7, EP1: biên bản bàn giao"
-    - ref: BR-045
-      why: "Tác động thời gian thực khi bàn giao hoàn tất"
-    - ref: BR-047
-      why: "Bàn giao với đối tác vận chuyển PROVIDER"
-    - ref: BR-016
-      why: "Định dạng mã handover_code"
-    - ref: BR-038
-      why: "Xung đột cập nhật đồng thời nhiều thiết bị"
-    - ref: BR-042
-      why: "Quan hệ 1-1 Booking và Transport"
-    - ref: BR-082
-      why: "Bật vị trí trước khi nhận bàn giao PICKUP"
-    - ref: BR-025
-      why: "Biên bản đã ký là bất biến"
-    - ref: BR-043
-      why: "Chặng hàng không, đường thủy qua đối tác"
-    - ref: BR-033
-      why: "Đổi tài xế tạo mốc bàn giao TRANSFER"
-    - ref: BR-035
-      why: "Nhật ký hiện trường gắn thời gian"
-    - ref: BR-005
-      why: "Giới hạn địa lý và ngôn ngữ"
-    - ref: BR-004
-      why: "Web đáp ứng cho từng vai trò"
+  - ref: BR-082
+    why: Chặn PICKUP khi xe còn ở chuyến khác
+  - ref: API-F4-BIEN-BAN-BAN-GIAO-CHANG
+    why: HO3 và HO5 trả mã lỗi xe bận
+  - ref: BR-045
+    why: Tác động thời gian thực khi bàn giao hoàn tất
+  - ref: BR-047
+    why: Bàn giao với đối tác vận chuyển PROVIDER
+  - ref: BR-016
+    why: Định dạng mã handover_code
+  - ref: BR-038
+    why: Xung đột cập nhật đồng thời nhiều thiết bị
+  - ref: BR-042
+    why: Quan hệ 1-1 Booking và Transport
+  - ref: BR-025
+    why: Biên bản đã ký là bất biến
+  - ref: BR-043
+    why: Chặng hàng không, đường thủy qua đối tác
+  - ref: BR-033
+    why: Đổi tài xế tạo mốc bàn giao TRANSFER
+  - ref: BR-035
+    why: Nhật ký hiện trường gắn thời gian
+  - ref: BR-005
+    why: Giới hạn địa lý và ngôn ngữ
+  - ref: BR-004
+    why: Web đáp ứng cho từng vai trò
   related:
-    - ref: UC-63
-      why: "Tạo biên bản bàn giao từ màn tiến độ"
+  - ref: UC-63
+    why: Tạo biên bản bàn giao từ màn tiến độ
 ---
 # UC-72: Xử lý biên bản bàn giao chặng hành trình (Process Route Leg Handover Record)
 
@@ -222,10 +222,10 @@ links:
 2. Hệ thống chặn lưu và thông báo lỗi:
    - *"Lỗi phân công chặng: Thứ tự chặng hoặc tài xế phụ trách không khớp với kế hoạch lộ trình đã phê duyệt. Vui lòng kiểm tra lại phân công nhân sự."*
 
-#### EXC-03: Xe của chuyến còn đang thực hiện chuyến khác chưa về kịp (422 VEHICLE_STILL_ON_ANOTHER_TRIP - Task U-06)
+#### EXC-03: Xe của chuyến còn đang thực hiện chuyến khác chưa về kịp (409 VEHICLE_STILL_ON_ANOTHER_TRIP - Task U-06)
 1. Tại mốc bàn giao đón đầu chuyến (`PICKUP`), khi Driver bấm tạo biên bản hoặc hoàn tất bàn giao:
 2. Hệ thống kiểm tra và phát hiện phương tiện chuyên dụng được phân công cho chuyến này vẫn còn chặng chưa hoàn thành ở một chuyến vận chuyển khác (chưa kết thúc hành trình trước).
-3. Hệ thống chặn thao tác và trả về mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP`.
+3. Hệ thống chặn thao tác và trả về mã lỗi `409 VEHICLE_STILL_ON_ANOTHER_TRIP`.
 4. Hệ thống hiển thị cảnh báo: *"Phương tiện được phân công cho chuyến đi này vẫn đang thực hiện chuyến khác và chưa hoàn tất. Vui lòng liên hệ Điều phối viên (Route Coordinator) để đổi xe khả dụng khác trước khi hoàn tất bàn giao PICKUP."*
 5. Hướng xử lý: Route Coordinator sử dụng chức năng Đổi xe trước khi khởi hành (RP8 - `PATCH /api/v1/route-plans/{id}/vehicles`) để chuyển sang xe khác đang ở trạng thái `AVAILABLE`. Sau khi đổi xe thành công, Driver thực hiện tải lại dữ liệu và hoàn tất biên bản bàn giao.
 
@@ -284,7 +284,7 @@ links:
 ### AC-007: Chặn hoàn tất PICKUP khi xe đang bận chuyến khác và hướng dẫn đổi xe
 - **Given**: Tài xế thực hiện bàn giao `PICKUP` đầu chuyến, nhưng xe được gán vẫn đang chạy trên một chuyến vận chuyển khác chưa hoàn tất.
 - **When**: Nhấn [Hoàn tất bàn giao].
-- **Then**: Hệ thống từ chối cập nhật với mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP`, giữ nguyên trạng thái biên bản và hướng dẫn liên hệ Điều phối viên đổi xe qua RP8.
+- **Then**: Hệ thống từ chối cập nhật với mã lỗi `409 VEHICLE_STILL_ON_ANOTHER_TRIP`, giữ nguyên trạng thái biên bản và hướng dẫn liên hệ Điều phối viên đổi xe qua RP8.
 
 ## References
 
