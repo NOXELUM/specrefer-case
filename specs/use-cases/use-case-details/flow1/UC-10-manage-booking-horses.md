@@ -99,9 +99,6 @@ links:
 
 ## References
 
-### TDDs
-- TDD-002: Quản lý Yêu cầu Vận chuyển & Quy trình Phê duyệt (Transport Booking Management Architecture)
-
 ### Rules
 - BR-020: Quy định Chỉnh sửa Thông tin Đơn hàng & Danh sách Ngựa
 

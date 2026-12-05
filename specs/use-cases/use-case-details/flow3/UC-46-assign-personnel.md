@@ -76,7 +76,7 @@ links:
 
 ### Exception Flow
 
-#### EXC-01: Kế hoạch vận chuyển hoặc lộ trình đã bị hủy (CANCELLED Lock - Task U-12)
+#### EXC-01: Kế hoạch vận chuyển hoặc lộ trình đã bị hủy (CANCELLED Lock)
 
 1. `TransportPlan` hoặc `RoutePlan` đã bị chuyển sang trạng thái `CANCELLED` (do Logistics Manager hủy Booking đã duyệt qua quy trình B12 Cascade Cancellation).
 2. Quản lý Logistics mở giao diện phân công nhân sự.
@@ -126,10 +126,6 @@ links:
 - **Then**: Hệ thống khóa toàn bộ các nút thao tác phân công và đổi người, chỉ cho phép xem lịch sử phân công ở chế độ chỉ đọc.
 
 ## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
 
 ### Rules
 

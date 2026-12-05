@@ -189,9 +189,6 @@ Hệ thống phát sinh một bản ghi `Notification` mới với `notification
 
 ## References
 
-### TDDs
-- TDD-005: Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp (Notification Subsystem)
-
 ### Rules
 - **BR-051**: Quy định phát cảnh báo khẩn cấp tức thời cho ban quản lý khi ngựa hoặc phương tiện gặp sự cố nghiêm trọng.
 - Quy chuẩn phương thức thông báo: Chỉ sử dụng Web Notification thời gian thực và Email (loại trừ hoàn toàn tin nhắn SMS theo `overall.md`).

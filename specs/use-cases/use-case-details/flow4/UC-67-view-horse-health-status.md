@@ -162,10 +162,6 @@ links:
 
 ## References
 
-### TDDs
-- TDD-004: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế
-- TDD-005: Ứng dụng di động tối ưu thao tác cho Driver & Escort
-
 ### Rules
 - **BR-019**: Quy chuẩn mã Passport và Microchip đối chiếu cá thể ngựa.
 - **BR-034**: Quy định kiểm tra thú y tại trạm dừng nghỉ 24h và cửa khẩu BCP.

@@ -118,10 +118,6 @@ links:
 
 ## References
 
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
 ### Rules
 
 - BR-025: Quy định nhật ký lịch sử phiên bản

@@ -115,10 +115,6 @@ links:
 
 ## References
 
-### TDDs
-- TDD-004: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế
-- TDD-005: Ứng dụng di động tối ưu thao tác cho Driver & Escort
-
 ### Rules
 - **BR-013**: Quy chuẩn định dạng và dung lượng tệp ảnh tải lên ($\le 10\text{MB}$, JPG/PNG).
 - **BR-035**: Bắt buộc chụp ảnh hiện trường có gắn thẻ thời gian và tọa độ GPS định kỳ sau mỗi 4 - 6 giờ.

@@ -85,10 +85,6 @@ links:
 
 ## References
 
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện (Fleet & Route Management Architecture)
-
 ### Rules
 
 - BR-003: Phân quyền Truy cập theo Vai trò (RBAC - Coordinator & Manager)
