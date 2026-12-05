@@ -88,10 +88,6 @@
 
 ## References
 
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
 ### APIs
 
 - X2: `GET /api/v1/compliance-dossiers/{dossierId}/customs-clearance-proofs?status=...` (Danh sách proof thông quan)

@@ -217,9 +217,6 @@ Tài xế nhấn nút khẩn cấp **"Báo cáo Sự cố"** (Report Incident) t
 
 ## References
 
-### TDDs
-- TDD-005: Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp (Flow 4 Architecture)
-
 ### Rules
 - **BR-036**: Điều chỉnh lộ trình và phê duyệt khi gặp sự cố giao thông.
 - **BR-043**: Quy định đội xe chuyên dụng nội bộ (Horse Truck đường bộ).

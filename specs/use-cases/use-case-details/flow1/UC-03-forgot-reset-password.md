@@ -97,10 +97,6 @@
 
 ## References
 
-### TDDs
-
-- TDD-001: Quản trị Tài khoản & Kiến trúc Xác thực Người dùng (User Management & Authentication Architecture)
-
 ### Rules
 
 - BR-004: Quy định Nền tảng Truy cập (Responsive Web App Only)

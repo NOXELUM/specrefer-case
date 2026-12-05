@@ -76,10 +76,6 @@
 
 ## References
 
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
 ### Rules
 
 - Quy tắc Nghiệp vụ UC-56: Các trạng thái `ASSIGNED` và `IN_TRANSIT` do hệ thống tự động cập nhật theo tiến trình chuyến đi, không thao tác thủ công tại UC-56.

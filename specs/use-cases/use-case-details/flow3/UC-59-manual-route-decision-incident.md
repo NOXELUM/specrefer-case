@@ -131,14 +131,14 @@
 
 ---
 
-#### ALT-03: Điều hướng Đổi xe khẩn cấp từ Màn hình Sự cố (Nút "Đổi xe" cho RC - Task D-04)
+#### ALT-03: Điều hướng Đổi xe khẩn cấp từ Màn hình Sự cố (Nút "Đổi xe" cho RC)
 
 1. Khi sự cố thuộc loại phương tiện (`category = VEHICLE` hoặc `BOTH`), xe không thể tiếp tục chạy và chi phí thuê xe thay thế `REPLACEMENT_VEHICLE` đã được Quản lý Logistics phê duyệt (`APPROVED`) tại UC-61 (và chuyển sang thực thi đổi xe tại UC-62).
 2. Tại màn hình chi tiết sự cố, hệ thống hiển thị nút **"Đổi xe"** (Change Vehicle) dành riêng cho Route Coordinator.
 3. Khi RC nhấn nút "Đổi xe":
    - Hệ thống tự động tra cứu ID của Route Plan đang `ACTIVE` của chuyến vận chuyển (`TransportPlanId`).
    - Hệ thống điều hướng RC trực tiếp sang màn hình chi tiết Route Plan `ACTIVE` kèm query parameter `?changeVehicle={incidentReportId}`.
-4. Màn hình Route Plan tự động kích hoạt Dialog Đổi xe giữa chuyến (Task D-02, K-03) để RC chọn xe thay thế và gọi API RP8 hoàn tất việc đổi xe.
+4. Màn hình Route Plan tự động kích hoạt Dialog Đổi xe giữa chuyến để RC chọn xe thay thế và gọi API RP8 hoàn tất việc đổi xe.
 
 ### Exception Flows
 

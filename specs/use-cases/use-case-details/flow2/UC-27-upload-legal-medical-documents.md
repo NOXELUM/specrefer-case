@@ -115,10 +115,6 @@
 
 ## References
 
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
 ### Rules
 
 - BR-004: Quy định ứng dụng Web responsive

@@ -185,9 +185,6 @@ Manager thực hiện một trong các hành động sau để mở màn hình l
 
 ## References
 
-### TDDs
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
 ### Rules
 - **BR-001 (RBAC)**: Chỉ duy nhất `LOGISTICS_MANAGER` có quyền lập, chỉnh sửa và quản lý hóa đơn. Các vai trò khác không được can thiệp.
 - **BR-002 (Recipient)**: Người nhận hóa đơn duy nhất là `Customer`.
