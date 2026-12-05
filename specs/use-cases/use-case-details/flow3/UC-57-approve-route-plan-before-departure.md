@@ -1,3 +1,17 @@
+---
+id: UC-57
+links:
+  depends_on:
+    - ref: API-F3-XAC-NHAN-PHAP-LY-CUA-TS
+      why: "API RP7: thẩm định pháp lý thay cho phê duyệt"
+    - ref: BR-041
+      why: "Trạng thái RoutePlan sau khi TS duyệt"
+    - ref: BR-074
+      why: "Cổng nộp hồ sơ trước khi thẩm định"
+  related:
+    - ref: UC-58
+      why: "Phê duyệt chỉ còn khi đang di chuyển"
+---
 # UC-57: ~Phê duyệt lộ trình cho một yêu cầu vận chuyển trước khi khởi hành~ (DEPRECATED)
 
 > [!WARNING]

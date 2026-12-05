@@ -1,3 +1,16 @@
+---
+id: UC-52
+links:
+  depends_on:
+    - ref: API-F3-TRANSPORT-PROVIDER-THUE-NGOAI
+      why: "API OS1: gán hoặc gỡ thuê ngoài cho chặng"
+    - ref: UC-51
+      why: "Chọn nhà cung cấp từ danh mục đối tác"
+    - ref: BR-003
+      why: "Phân quyền theo vai trò cho thao tác"
+    - ref: BR-043
+      why: "Chặng AIR và SEA phải thuê ngoài"
+---
 # UC-52: Lựa chọn dịch vụ vận chuyển thuê ngoài (Select Outsource Transport Services)
 
 ## Metadata

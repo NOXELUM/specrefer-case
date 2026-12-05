@@ -2,8 +2,13 @@
 id: API-F4-BIEN-BAN-BAN-GIAO-CHANG
 links:
   required_by:
-    - ref: UC-72
-      why: "HO3 và HO5 trả mã lỗi xe bận"
+  - ref: UC-72
+    why: HO3 và HO5 trả mã lỗi xe bận
+  depends_on:
+  - ref: BR-038
+    why: Xử lý đồng thời khi hoàn tất bàn giao
+  - ref: BR-046
+    why: Cập nhật trạng thái chặng
 ---
 # API-F4-BIEN-BAN-BAN-GIAO-CHANG: 8. Biên bản bàn giao chặng (UC-72)
 Nguồn: archive/split-sources/api/flow4.md:1241-1592

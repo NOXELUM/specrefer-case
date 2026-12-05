@@ -1,3 +1,18 @@
+---
+id: UC-65
+links:
+  depends_on:
+    - ref: API-F4-GHI-NHAT-KY-SUC-KHOE-ANH
+      why: "API HL3: bổ sung ảnh vào bản ghi"
+    - ref: UC-64
+      why: "Ảnh gắn vào bản ghi nhật ký sức khỏe"
+    - ref: BR-013
+      why: "Định dạng và dung lượng ảnh"
+    - ref: BR-035
+      why: "Ảnh gắn thẻ thời gian và GPS"
+    - ref: BR-049
+      why: "Hỗ trợ nhiều ảnh tình trạng ngựa"
+---
 # UC-65: Thêm ghi chú và hình ảnh tình trạng ngựa (Add Horse Condition Notes and Photos)
 
 ## Metadata

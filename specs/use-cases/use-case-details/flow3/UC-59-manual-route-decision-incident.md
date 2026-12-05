@@ -1,3 +1,31 @@
+---
+id: UC-59
+links:
+  depends_on:
+    - ref: API-F3-CHUYEN-LO-TRINH-CHI-PHI-KHAN-CAP-KHI-CO-SU-CO
+      why: "API RT1–RT3: ngữ cảnh và quyết định chuyển lộ trình"
+    - ref: API-F3-THAY-DOI-LO-TRINH-KHAN-CAP
+      why: "API EC1–EC3: kích hoạt BACKUP và RETURN"
+    - ref: UC-47
+      why: "Nguồn các lộ trình BACKUP đã lập sẵn"
+    - ref: BR-033
+      why: "Kiểm tra giờ lái khi chuyển tuyến"
+    - ref: BR-034
+      why: "Trạm nghỉ 24h khi BACKUP quá dài"
+    - ref: BR-048
+      why: "Sinh hồ sơ EXTRA khi RETURN"
+    - ref: BR-052
+      why: "Phân công nhân sự và kiểm tra xung đột tài xế"
+    - ref: BR-066
+      why: "Luồng RETURN, Hold & Wait và LM tự kích hoạt"
+  related:
+    - ref: UC-58
+      why: "Đề xuất chuyển lộ trình dẫn tới phê duyệt"
+    - ref: UC-60
+      why: "Chi phí phát sinh do đổi lộ trình"
+    - ref: UC-68
+      why: "Sự cố dẫn tới quyết định đổi lộ trình"
+---
 # UC-59: Đề xuất chuyển lộ trình khẩn cấp khi xảy ra sự cố (Emergency Rerouting Proposal & Decision)
 
 ## Metadata

@@ -1,3 +1,10 @@
+---
+id: API-F4-XEM-SUC-KHOE-NGUA
+links:
+  required_by:
+    - ref: UC-67
+      why: "API HH1–HH3: xem sức khỏe ngựa"
+---
 # API-F4-XEM-SUC-KHOE-NGUA: 5. Xem sức khỏe ngựa (UC-67)
 Nguồn: archive/split-sources/api/flow4.md:814-969
 Mã endpoint: HH1, HH2, HH3

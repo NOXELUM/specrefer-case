@@ -1,3 +1,17 @@
+---
+id: API-F3-THAY-DOI-LO-TRINH-KHAN-CAP
+links:
+  depends_on:
+    - ref: BR-036
+      why: "Quy tắc phê duyệt đổi lộ trình"
+    - ref: BR-048
+      why: "Hồ sơ EXTRA khi RETURN"
+  required_by:
+    - ref: UC-58
+      why: "API EC1–EC4: bật BACKUP và RETURN"
+    - ref: UC-59
+      why: "API EC1–EC3: kích hoạt BACKUP và RETURN"
+---
 # API-F3-THAY-DOI-LO-TRINH-KHAN-CAP: 12. Thay đổi lộ trình khẩn cấp (UC-58)
 Nguồn: archive/split-sources/api/flow3.md:2800-3038
 Mã endpoint: EC1, EC2, EC3, EC4

@@ -1,3 +1,20 @@
+---
+id: UC-47
+links:
+  depends_on:
+    - ref: API-F3-ROUTE-PLAN
+      why: "API RP1: tạo lộ trình BACKUP"
+    - ref: BR-048
+      why: "BACKUP dùng chung hồ sơ MAIN"
+    - ref: BR-036
+      why: "Điều chỉnh lộ trình và phê duyệt"
+  required_by:
+    - ref: UC-59
+      why: "Nguồn các lộ trình BACKUP đã lập sẵn"
+  related:
+    - ref: UC-43
+      why: "Lộ trình dự phòng lập sau lộ trình chính"
+---
 # UC-47: Quản lý lộ trình dự phòng (Manage Contingency Route Plans)
 
 ## Metadata

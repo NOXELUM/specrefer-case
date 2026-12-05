@@ -2,10 +2,21 @@
 id: API-F4-BAO-CAO-XU-LY-SU-CO
 links:
   required_by:
-    - ref: UC-68
-      why: "IN11 xử lý quyền và điều kiện tự đóng"
-    - ref: UC-69
-      why: "IN11 xử lý quyền và điều kiện tự đóng"
+  - ref: UC-68
+    why: IN11 xử lý quyền và điều kiện tự đóng
+  - ref: UC-69
+    why: IN11 xử lý quyền và điều kiện tự đóng
+  - ref: UC-70
+    why: API tiếp nhận và xem sự cố, mục 9.2
+  - ref: UC-71
+    why: 'API IN9: đóng sự cố sau quyết toán'
+  depends_on:
+  - ref: BR-048
+    why: Hồ sơ pháp lý khi xử lý sự cố
+  - ref: BR-050
+    why: Kiểm tra ngưỡng sinh hiệu
+  - ref: BR-051
+    why: Phát cảnh báo khẩn cấp
 ---
 # API-F4-BAO-CAO-XU-LY-SU-CO: 9. Báo cáo & xử lý sự cố (UC-68, UC-69, UC-70, UC-71)
 Nguồn: archive/split-sources/api/flow4.md:1593-2656

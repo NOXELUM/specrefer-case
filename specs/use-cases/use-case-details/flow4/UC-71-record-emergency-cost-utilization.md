@@ -1,3 +1,16 @@
+---
+id: UC-71
+links:
+  depends_on:
+    - ref: API-F4-BAO-CAO-XU-LY-SU-CO
+      why: "API IN9: đóng sự cố sau quyết toán"
+    - ref: UC-61
+      why: "Số tiền được duyệt là chuẩn để đóng sự cố"
+    - ref: BR-058
+      why: "Tiền tệ VND số nguyên"
+    - ref: BR-064
+      why: "Điều kiện chuyển sự cố sang RESOLVED"
+---
 # UC-71: Xác nhận hoàn tất chi phí và đóng sự cố khẩn cấp (Confirm Emergency Cost Settlement & Incident Resolution)
 
 ## Metadata

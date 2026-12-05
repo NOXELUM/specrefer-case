@@ -1,3 +1,15 @@
+---
+id: API-F3-TRANSPORT-PLAN
+links:
+  depends_on:
+    - ref: BR-016
+      why: "Sinh mã Transport Plan"
+  required_by:
+    - ref: UC-44
+      why: "API TP1: tạo Transport Plan"
+    - ref: UC-45
+      why: "API TP4: sửa Transport Plan"
+---
 # API-F3-TRANSPORT-PLAN: 6. Transport Plan (UC-44, UC-45)
 Nguồn: archive/split-sources/api/flow3.md:835-1027
 Mã endpoint: TP1, TP2, TP3, TP4

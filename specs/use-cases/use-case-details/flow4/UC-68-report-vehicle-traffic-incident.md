@@ -2,12 +2,31 @@
 id: UC-68
 links:
   depends_on:
-    - ref: BR-064
-      why: "Vòng đời và quyền tự đóng sự cố xe"
-    - ref: BR-067
-      why: "Điều kiện tổ lái tự đóng sự cố xe"
-    - ref: API-F4-BAO-CAO-XU-LY-SU-CO
-      why: "IN11 xử lý quyền và điều kiện tự đóng"
+  - ref: BR-064
+    why: Vòng đời và quyền tự đóng sự cố xe
+  - ref: BR-067
+    why: Điều kiện tổ lái tự đóng sự cố xe
+  - ref: API-F4-BAO-CAO-XU-LY-SU-CO
+    why: IN11 xử lý quyền và điều kiện tự đóng
+  - ref: BR-049
+    why: Đính kèm nhiều ảnh hiện trường
+  - ref: BR-051
+    why: Phát cảnh báo khẩn cấp tức thời
+  - ref: BR-065
+    why: Phân cấp cảnh báo theo mức độ
+  - ref: BR-076
+    why: Xe chưa bị khóa khi báo, hủy báo nhầm
+  - ref: BR-036
+    why: Điều chỉnh lộ trình khi sự cố giao thông
+  - ref: BR-043
+    why: Đội xe nội bộ chỉ đường bộ
+  related:
+  - ref: UC-70
+    why: Báo cáo sự cố sinh cảnh báo khẩn cấp
+  - ref: UC-59
+    why: Sự cố dẫn tới quyết định đổi lộ trình
+  - ref: MAN-01
+    why: Hướng dẫn phân loại mức độ sự cố
 ---
 # UC-68: Báo cáo sự cố phương tiện và giao thông (Report Vehicle and Traffic Incident)
 

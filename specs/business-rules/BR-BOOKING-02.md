@@ -2,17 +2,25 @@
 id: BR-BOOKING-02
 links:
   required_by:
-    - ref: UC-08
-      why: "Giới hạn một đến chín ngựa mỗi Booking"
-    - ref: UC-10
-      why: "Giới hạn một đến chín ngựa mỗi Booking"
-    - ref: UC-15
-      why: "Giới hạn một đến chín ngựa mỗi Booking"
-    - ref: UC-18
-      why: "Báo giá giới hạn một đến chín ngựa"
+  - ref: UC-08
+    why: Giới hạn một đến chín ngựa mỗi Booking
+  - ref: UC-10
+    why: Giới hạn một đến chín ngựa mỗi Booking
+  - ref: UC-15
+    why: Giới hạn một đến chín ngựa mỗi Booking
+  - ref: UC-18
+    why: Báo giá giới hạn một đến chín ngựa
+  - ref: UC-53
+    why: Giới hạn sức chứa xe 2 đến 9 ngựa
+  - ref: UC-54
+    why: Giới hạn sức chứa xe 2 đến 9 ngựa
+  - ref: UC-55
+    why: Giới hạn sức chứa xe 2 đến 9 ngựa
+  - ref: API-F3-VEHICLE
+    why: Giới hạn sức chứa xe 2 đến 9 ngựa
   related:
-    - ref: BR-022
-      why: "Giới hạn 1 đến 9 ngựa mỗi booking"
+  - ref: BR-022
+    why: Giới hạn 1 đến 9 ngựa mỗi booking
 ---
 # BR-BOOKING-02: Giới hạn Số lượng Ngựa mỗi Booking & Sức chứa Phương tiện (Capacity Constraint)
 Nguồn: archive/split-sources/business-rules/business-rules.md:205-208

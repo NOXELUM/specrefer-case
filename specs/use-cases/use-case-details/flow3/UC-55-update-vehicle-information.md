@@ -1,3 +1,17 @@
+---
+id: UC-55
+links:
+  depends_on:
+    - ref: API-F3-VEHICLE
+      why: "API VH4: sửa thông tin phương tiện"
+    - ref: BR-003
+      why: "Phân quyền theo vai trò cho thao tác"
+    - ref: BR-BOOKING-02
+      why: "Giới hạn sức chứa xe 2 đến 9 ngựa"
+  related:
+    - ref: UC-53
+      why: "Sửa xe, cảnh báo hết hạn giấy tờ"
+---
 # UC-55: Cập nhật thông tin phương tiện (Update Vehicle Information)
 
 ## Metadata

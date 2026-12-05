@@ -1,3 +1,22 @@
+---
+id: API-F3-ROUTE-PLAN
+links:
+  required_by:
+    - ref: UC-43
+      why: "API RP1: tạo Route Plan"
+    - ref: UC-47
+      why: "API RP1: tạo lộ trình BACKUP"
+    - ref: UC-48
+      why: "API RP2, RP3: danh sách và chi tiết Route Plan"
+    - ref: UC-49
+      why: "API RP4, RP8: sửa lộ trình, đổi xe"
+    - ref: UC-50
+      why: "API RP5: hủy Route Plan"
+    - ref: UC-58
+      why: "API RP8: đổi xe giữa chuyến"
+    - ref: UC-62
+      why: "API RP8: đổi xe giữa chặng"
+---
 # API-F3-ROUTE-PLAN: 9. Route Plan (UC-43, UC-47 → UC-50)
 Nguồn: archive/split-sources/api/flow3.md:1651-2314
 Mã endpoint: RP1, RP2, RP3, RP4, RP5, RP6, RP8

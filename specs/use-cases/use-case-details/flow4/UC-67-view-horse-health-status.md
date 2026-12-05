@@ -1,3 +1,21 @@
+---
+id: UC-67
+links:
+  depends_on:
+    - ref: API-F4-XEM-SUC-KHOE-NGUA
+      why: "API HH1–HH3: xem sức khỏe ngựa"
+    - ref: UC-64
+      why: "Dữ liệu hiển thị sinh từ nhật ký sức khỏe"
+    - ref: BR-019
+      why: "Đối chiếu mã Passport và Microchip"
+    - ref: BR-034
+      why: "Kiểm tra thú y tại trạm nghỉ 24h"
+    - ref: BR-035
+      why: "Nhật ký gắn thời gian và định vị"
+  related:
+    - ref: UC-63
+      why: "Tab 3 hiển thị sức khỏe ngựa"
+---
 # UC-67: Xem trạng thái ngựa (View Horse Health Status & History)
 
 ## Metadata

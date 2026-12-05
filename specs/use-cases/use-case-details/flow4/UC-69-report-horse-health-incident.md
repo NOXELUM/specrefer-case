@@ -2,12 +2,25 @@
 id: UC-69
 links:
   depends_on:
-    - ref: BR-064
-      why: "Vòng đời và quyền tự đóng sự cố ngựa"
-    - ref: BR-067
-      why: "Điều kiện tổ lái tự đóng sự cố ngựa"
-    - ref: API-F4-BAO-CAO-XU-LY-SU-CO
-      why: "IN11 xử lý quyền và điều kiện tự đóng"
+  - ref: BR-064
+    why: Vòng đời và quyền tự đóng sự cố ngựa
+  - ref: BR-067
+    why: Điều kiện tổ lái tự đóng sự cố ngựa
+  - ref: API-F4-BAO-CAO-XU-LY-SU-CO
+    why: IN11 xử lý quyền và điều kiện tự đóng
+  - ref: BR-049
+    why: Nhiều ảnh thể trạng và sự cố ngựa
+  - ref: BR-050
+    why: Ngưỡng sinh hiệu hợp lệ
+  - ref: BR-051
+    why: Cảnh báo khi CRITICAL, hồ sơ y tế bất biến
+  - ref: BR-065
+    why: Phân cấp cảnh báo theo mức độ
+  related:
+  - ref: UC-70
+    why: Sự cố ngựa sinh cảnh báo khẩn cấp
+  - ref: MAN-01
+    why: Hướng dẫn phân loại mức độ sự cố
 ---
 # UC-69: Báo cáo sự cố sức khỏe ngựa khẩn cấp (Report Horse Health Emergency Incident)
 

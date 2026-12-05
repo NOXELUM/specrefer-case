@@ -1,3 +1,23 @@
+---
+id: API-F3-CHUYEN-LO-TRINH-CHI-PHI-KHAN-CAP-KHI-CO-SU-CO
+links:
+  depends_on:
+    - ref: BR-033
+      why: "Giờ lái khi đánh giá phương án chuyển tuyến"
+    - ref: BR-034
+      why: "Nghỉ 24h khi đánh giá phương án"
+    - ref: BR-048
+      why: "Hồ sơ pháp lý khi chuyển lộ trình"
+    - ref: BR-058
+      why: "Số tiền chi phí VND số nguyên"
+  required_by:
+    - ref: UC-59
+      why: "API RT1–RT3: ngữ cảnh và quyết định chuyển lộ trình"
+    - ref: UC-60
+      why: "API CO1–CO4: đề xuất và hủy chi phí khẩn cấp"
+    - ref: UC-61
+      why: "API CO5: duyệt hoặc từ chối chi phí"
+---
 # API-F3-CHUYEN-LO-TRINH-CHI-PHI-KHAN-CAP-KHI-CO-SU-CO: 13. Chuyển lộ trình & Chi phí khẩn cấp khi có sự cố (UC-59, UC-60, UC-61)
 Nguồn: archive/split-sources/api/flow3.md:3039-3638
 Mã endpoint: RT1, RT2, RT3, CO1, CO2, CO3, CO4, CO5

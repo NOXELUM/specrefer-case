@@ -1,3 +1,19 @@
+---
+id: UC-64
+links:
+  depends_on:
+    - ref: API-F4-GHI-NHAT-KY-SUC-KHOE-ANH
+      why: "API HL1, HL2: ghi nhật ký sức khỏe"
+    - ref: BR-019
+      why: "Đối chiếu mã Passport và Microchip ngựa"
+    - ref: BR-035
+      why: "Chu kỳ cập nhật nhật ký sức khỏe"
+  required_by:
+    - ref: UC-65
+      why: "Ảnh gắn vào bản ghi nhật ký sức khỏe"
+    - ref: UC-67
+      why: "Dữ liệu hiển thị sinh từ nhật ký sức khỏe"
+---
 # UC-64: Ghi nhật ký sức khỏe ngựa (Record Horse Health Log)
 
 ## Metadata

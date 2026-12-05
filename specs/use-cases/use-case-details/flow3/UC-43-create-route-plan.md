@@ -1,3 +1,25 @@
+---
+id: UC-43
+links:
+  depends_on:
+    - ref: API-F3-ROUTE-PLAN
+      why: "API RP1: tạo Route Plan"
+    - ref: API-F3-LOCATION-ROUTE-MASTER-MAP
+      why: "Danh mục Location và Route khi dựng chặng"
+    - ref: BR-033
+      why: "Giờ lái và trạm nghỉ khi kiểm tra lộ trình"
+    - ref: BR-034
+      why: "Tổng hành trình quá 24h phải nghỉ tại Control Post"
+    - ref: BR-044
+      why: "Điều kiện Transport và TransportPlan trước khi lập lộ trình"
+    - ref: BR-052
+      why: "Mở phân công đợt 2 sau khi CONFIRMED"
+  related:
+    - ref: UC-49
+      why: "Cập nhật lộ trình đã tạo"
+    - ref: UC-47
+      why: "Lộ trình dự phòng lập sau lộ trình chính"
+---
 # UC-43: Tạo lộ trình (Create Route Plan)
 
 ## Metadata

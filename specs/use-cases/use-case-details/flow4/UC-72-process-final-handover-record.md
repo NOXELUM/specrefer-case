@@ -2,10 +2,35 @@
 id: UC-72
 links:
   depends_on:
-    - ref: BR-082
-      why: "Chặn PICKUP khi xe còn ở chuyến khác"
-    - ref: API-F4-BIEN-BAN-BAN-GIAO-CHANG
-      why: "HO3 và HO5 trả mã lỗi xe bận"
+  - ref: BR-082
+    why: Chặn PICKUP khi xe còn ở chuyến khác
+  - ref: API-F4-BIEN-BAN-BAN-GIAO-CHANG
+    why: HO3 và HO5 trả mã lỗi xe bận
+  - ref: BR-045
+    why: Tác động thời gian thực khi bàn giao hoàn tất
+  - ref: BR-047
+    why: Bàn giao với đối tác vận chuyển PROVIDER
+  - ref: BR-016
+    why: Định dạng mã handover_code
+  - ref: BR-038
+    why: Xung đột cập nhật đồng thời nhiều thiết bị
+  - ref: BR-042
+    why: Quan hệ 1-1 Booking và Transport
+  - ref: BR-025
+    why: Biên bản đã ký là bất biến
+  - ref: BR-043
+    why: Chặng hàng không, đường thủy qua đối tác
+  - ref: BR-033
+    why: Đổi tài xế tạo mốc bàn giao TRANSFER
+  - ref: BR-035
+    why: Nhật ký hiện trường gắn thời gian
+  - ref: BR-005
+    why: Giới hạn địa lý và ngôn ngữ
+  - ref: BR-004
+    why: Web đáp ứng cho từng vai trò
+  related:
+  - ref: UC-63
+    why: Tạo biên bản bàn giao từ màn tiến độ
 ---
 # UC-72: Xử lý biên bản bàn giao chặng hành trình (Process Route Leg Handover Record)
 

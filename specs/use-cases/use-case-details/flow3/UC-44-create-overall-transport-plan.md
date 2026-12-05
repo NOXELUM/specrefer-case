@@ -1,3 +1,19 @@
+---
+id: UC-44
+links:
+  depends_on:
+    - ref: API-F3-TRANSPORT-PLAN
+      why: "API TP1: tạo Transport Plan"
+    - ref: BR-016
+      why: "Sinh mã plan_code TP"
+    - ref: BR-075
+      why: "Ràng buộc thời gian khởi hành dự kiến"
+    - ref: BR-044
+      why: "LM lập TransportPlan sau khi booking được duyệt"
+  required_by:
+    - ref: UC-46
+      why: "TransportPlan APPROVED là điều kiện phân công đợt 1"
+---
 # UC-44: Tạo kế hoạch tổng quát (Create Overall Transport Plan)
 
 ## Metadata

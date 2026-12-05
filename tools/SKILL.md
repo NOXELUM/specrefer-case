@@ -112,6 +112,6 @@ python3 tools/build_inventory.py
 
 - Phần ngoài node (Quy ước chung, Object dùng chung, Mapping UC → API của API; mở đầu/Phụ lục BR; Quy ước data dictionary)
   chỉ còn ở `archive/split-sources/`.
-- Link UC/API/ENT chưa đánh.
+- Link UC/API flow 3–4 đã đề xuất, chờ duyệt (xem docs/LINK_CHANGELOG.md); ENT và flow 1–2 chưa đánh.
 - `RP8` nằm ở 2 nhóm (`API-F3-ROUTE-PLAN`, `API-F3-XAC-NHAN-PHAP-LY-CUA-TS`).
 - `BR-PL-01`…`BR-PL-05` (UC-40, UC-41, flow 2) được nhắc nhưng không có định nghĩa — để nguyên.

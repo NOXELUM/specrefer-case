@@ -1,3 +1,15 @@
+---
+id: UC-48
+links:
+  depends_on:
+    - ref: API-F3-ROUTE-PLAN
+      why: "API RP2, RP3: danh sách và chi tiết Route Plan"
+    - ref: BR-003
+      why: "Phân quyền theo vai trò cho thao tác"
+  related:
+    - ref: UC-66
+      why: "Vị trí thời gian thực trên lộ trình"
+---
 # UC-48: Xem lộ trình (View Route Plan)
 
 ## Metadata

@@ -1,3 +1,19 @@
+---
+id: UC-62
+links:
+  depends_on:
+    - ref: API-F3-ROUTE-PLAN
+      why: "API RP8: đổi xe giữa chặng"
+    - ref: UC-61
+      why: "Chi phí thay xe phải APPROVED trước khi đổi"
+    - ref: BR-076
+      why: "Đổi xe giữa chuyến và khóa xe theo duyệt chi phí"
+    - ref: BR-036
+      why: "Điều chỉnh phương tiện khẩn cấp"
+  related:
+    - ref: UC-49
+      why: "Chế độ đổi xe trước khởi hành"
+---
 # UC-62: Đổi xe giữa chặng khi xe gặp sự cố (Mid-trip Vehicle Change During Incident)
 
 ## Metadata

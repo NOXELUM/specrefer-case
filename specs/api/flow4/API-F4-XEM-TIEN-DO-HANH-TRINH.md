@@ -1,3 +1,17 @@
+---
+id: API-F4-XEM-TIEN-DO-HANH-TRINH
+links:
+  depends_on:
+    - ref: BR-045
+      why: "Mốc thời gian thực tế"
+    - ref: BR-046
+      why: "Trạng thái chặng"
+    - ref: BR-048
+      why: "Thông tin hồ sơ khi có RETURN"
+  required_by:
+    - ref: UC-63
+      why: "API OT1–OT4: danh sách chuyến và các tab"
+---
 # API-F4-XEM-TIEN-DO-HANH-TRINH: 4. Xem tiến độ hành trình (UC-63)
 Nguồn: archive/split-sources/api/flow4.md:504-813
 Mã endpoint: OT1, OT2, OT3, OT4
