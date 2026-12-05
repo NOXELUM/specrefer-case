@@ -39,6 +39,9 @@ Mỗi file `.md` trong `specs/` là một **node**; ID nằm ở đầu dòng H1
 
 ## Quy tắc link (chuẩn spec-linker)
 
+Bản đầy đủ của skill ở [.agent/spec-linker/](../.agent/spec-linker/SKILL.md). Kiểm chéo bằng script của skill:
+`python3 .agent/spec-linker/scripts/validate_links.py --index specs/SPEC_INDEX.md --root .`
+
 Link khai trong front matter YAML **trước** dòng H1:
 
 ```yaml
