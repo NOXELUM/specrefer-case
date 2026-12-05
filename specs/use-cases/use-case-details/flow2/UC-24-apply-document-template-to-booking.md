@@ -128,10 +128,6 @@ links:
 
 ## References
 
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
 ### Rules
 
 - BR-016: Quy định mã định danh tự động

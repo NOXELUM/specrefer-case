@@ -96,10 +96,6 @@ links:
 
 ## References
 
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
 ### Rules
 
 - BR-017: Quy định thời gian chuẩn bị tối thiểu trước khởi hành

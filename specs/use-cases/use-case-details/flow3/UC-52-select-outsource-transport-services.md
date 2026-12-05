@@ -87,10 +87,6 @@ links:
 
 ## References
 
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
 ### Rules
 
 - Quy tắc 3rd Party Provider: `escort_id` + `driver_id` $\rightarrow$ `transport_provider_id`, không quản lý chi tiết đơn hàng với bên thứ 3.

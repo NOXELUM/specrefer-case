@@ -159,10 +159,6 @@ links:
 
 ## References
 
-### TDDs
-- TDD-004: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế
-- TDD-005: Ứng dụng di động tối ưu thao tác cho Driver & Escort
-
 ### Rules
 - **BR-004**: Quy định Web Responsive không phát triển Native App.
 - **BR-033**: Giám sát giới hạn thời gian chạy xe liên tục tối đa 24 giờ và trạm dừng nghỉ 45 phút.

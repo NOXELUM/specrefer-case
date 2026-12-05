@@ -107,10 +107,6 @@ links:
 
 ## References
 
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch
-
 ### Rules
 
 - BR-019: Quy định định danh và mã microchip ngựa

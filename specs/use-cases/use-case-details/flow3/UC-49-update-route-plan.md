@@ -78,7 +78,7 @@ links:
 1. Tuyến đường `RoutePlan` đã ở trạng thái `CONFIRMED` (và là tuyến chính `PRIMARY`), nhưng trước giờ khởi hành xảy ra tình huống:
    - Phương tiện đã phân công bị trễ từ chuyến trước chưa về kịp (gặp mã lỗi `409 VEHICLE_STILL_ON_ANOTHER_TRIP` tại biên bản giao nhận `PICKUP` - UC-72).
    - Hoặc phương tiện gặp lỗi kỹ thuật đột xuất trong bãi xe cần đổi xe khác.
-2. Route Coordinator mở trang chi tiết Route Plan `CONFIRMED` và nhấn nút **"Đổi xe"** (Change Vehicles - Task D-01, K-01).
+2. Route Coordinator mở trang chi tiết Route Plan `CONFIRMED` và nhấn nút **"Đổi xe"** (Change Vehicles).
 3. Hệ thống mở hộp thoại "Đổi phương tiện trước khởi hành":
    - Hiển thị danh sách các chặng của lộ trình theo số thứ tự (`sequenceNo`).
    - RC chọn một hoặc nhiều chặng cần đổi xe.
@@ -122,10 +122,6 @@ links:
 - **Then**: Hệ thống gán xe Y vào chặng 1, tự động thay thế xe X thành xe Y ở chặng 2 (`auto-replacement`), giải phóng xe X về `AVAILABLE`, và cập nhật thành công mà không làm gián đoạn kế hoạch lộ trình.
 
 ## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
 
 ### Rules
 

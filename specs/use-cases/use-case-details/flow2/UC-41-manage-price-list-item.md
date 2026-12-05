@@ -182,10 +182,6 @@ links:
 
 ## References
 
-### TDDs
-
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
 ### Rules
 
 - **BR-013 (ItemCode Uniqueness)**: `item_code` phải unique trong phạm vi một `PriceList`. Được phép trùng `item_code` trên các `PriceList` khác nhau.

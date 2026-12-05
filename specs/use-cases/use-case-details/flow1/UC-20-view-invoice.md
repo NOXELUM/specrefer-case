@@ -188,9 +188,6 @@ Người dùng truy cập vào màn hình Hóa đơn theo đúng phân quyền:
 
 ## References
 
-### TDDs
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
 ### Rules
 - **BR-001 (RBAC & Entry Points)**: 
   - Khách hàng (`CUSTOMER`) **chỉ có duy nhất một điểm truy cập** là từ màn hình Chi tiết Booking (`Booking Details`) của chính mình. Customer không có menu Invoices trên sidebar và không xem được hóa đơn DRAFT.
