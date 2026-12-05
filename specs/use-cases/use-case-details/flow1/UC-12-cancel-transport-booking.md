@@ -125,10 +125,6 @@
 
 ## References
 
-### TDDs
-
-- TDD-002: Quản lý Yêu cầu Vận chuyển & Quy trình Phê duyệt (Transport Booking Management Architecture)
-
 ### Rules
 
 - BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
@@ -141,7 +137,6 @@
 ### Dependencies
 
 - Hệ thống Lịch sử Trạng thái Yêu cầu (Booking Status Log Entity)
-- Tài liệu đặc tả Cascade Cancellation (`BOOKING_CANCELLATION_CASCADE.md`)
 
 ## Non-Functional
 
@@ -151,4 +146,4 @@
 ## Out of Scope
 
 - Hủy các chuyến xe đang di chuyển trên đường (`IN_TRANSIT`) — bắt buộc phải sử dụng quy trình Lộ trình Quay đầu khẩn cấp (`RETURN`) tại UC-58/UC-59.
-- Hoàn tiền dịch vụ (quy định không hoàn tiền đặt cọc và các hóa đơn đã thanh toán `PAID`/`PARTIALLY_PAID` khi hủy theo BR-078 & `BOOKING_CANCELLATION_CASCADE.md`).
+- Hoàn tiền dịch vụ (quy định không hoàn tiền đặt cọc và các hóa đơn đã thanh toán `PAID`/`PARTIALLY_PAID` khi hủy theo BR-078).

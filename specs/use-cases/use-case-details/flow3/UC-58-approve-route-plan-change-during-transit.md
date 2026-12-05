@@ -132,14 +132,9 @@ ightarrow$ `422 REPLACEMENT_COST_NOT_APPROVED`).
 
 ## References
 
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
 ### Rules
 
 - BR-036: Điều chỉnh lộ trình và phê duyệt (lệch <50km & trễ <1h tự chọn; thêm trạm nghỉ 24h hoặc đổi BCP bắt buộc Manager duyệt)
-- Quy trình Sub-incident I1-I8 (xử lý sự cố dọc đường)
 
 ### Dependencies
 

@@ -89,10 +89,6 @@
 
 ## References
 
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
 ### Rules
 
 - BR-BOOKING-02: Giới hạn sức chứa phương tiện (tối đa từ 2 đến 9 cá thể ngựa)

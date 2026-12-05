@@ -209,9 +209,6 @@ Escort nhấn nút khẩn cấp **"Báo cáo Sự cố Sức khỏe Ngựa"** (R
 
 ## References
 
-### TDDs
-- TDD-005: Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp (Emergency Protocols)
-
 ### Rules
 - **BR-049**: Quy định lưu trữ nhiều ảnh thể trạng và sự cố ngựa (Multi-Photo URLs).
 - **BR-050**: Quy định ngưỡng sinh hiệu hợp lệ ngựa đua (Thân nhiệt, nhịp tim, nhịp thở).

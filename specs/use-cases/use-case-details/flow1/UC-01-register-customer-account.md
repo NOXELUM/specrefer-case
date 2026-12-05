@@ -112,10 +112,6 @@
 
 ## References
 
-### TDDs
-
-- TDD-001: Quản trị Tài khoản & Kiến trúc Xác thực Người dùng (User Management & Authentication Architecture)
-
 ### Rules
 
 - BR-001: Đăng ký & Đăng nhập Khách hàng qua Google Account & Email/Mật khẩu

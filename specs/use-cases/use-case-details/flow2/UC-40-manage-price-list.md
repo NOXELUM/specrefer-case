@@ -155,10 +155,6 @@ Kích hoạt lại bảng đã active không làm gì. Hệ thống **không** c
 
 ## References
 
-### TDDs
-
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
 ### Rules
 
 - **BR-010 (Single Active PriceList)**: Tại mỗi thời điểm chỉ tồn tại đúng một `PriceList` có `is_active = true`. Khi kích hoạt bảng giá mới, hệ thống phải vô hiệu hoá toàn bộ bảng giá cũ trong cùng một Atomic Transaction.
@@ -168,7 +164,7 @@ Kích hoạt lại bảng đã active không làm gì. Hệ thống **không** c
 - **BR-PL-01 (Tax Rate Applies to Invoices)**: `tax_rate` của `PriceList` đang active là thuế suất cho mọi hóa đơn tạo hoặc lưu lại sau đó (trừ `CREDIT_NOTE` luôn 0%). Thuế suất được ghi vào `Invoice.tax_rate`, nên hóa đơn đã lập không đổi khi đổi bảng giá.
 - **BR-PL-02 (Active PriceList Lock)**: Bảng giá active bị khóa hoàn toàn 100% (cả header và toàn bộ dòng giá, xem BR-015 của UC-41). Muốn thay đổi bất kỳ thông tin nào thì nhân bản, sửa bản sao rồi kích hoạt.
 - **BR-PL-03 (Activation Currency)**: Chỉ bảng giá `currency = VND` được kích hoạt.
-- **BR-PL-04 (No Active List)**: Nếu DB đã có bảng giá nhưng không bảng nào active thì tạo hóa đơn sinh tự động trả `422 NO_ACTIVE_PRICE_LIST`. Nếu DB chưa có bảng giá nào, hệ thống dùng bảng giá mặc định trong code (giá của `business/quotation.md`).
+- **BR-PL-04 (No Active List)**: Nếu DB đã có bảng giá nhưng không bảng nào active thì tạo hóa đơn sinh tự động trả `422 NO_ACTIVE_PRICE_LIST`. Nếu DB chưa có bảng giá nào, hệ thống dùng bảng giá mặc định trong code.
 
 ### Dependencies
 

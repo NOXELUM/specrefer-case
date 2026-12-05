@@ -37,7 +37,8 @@
     - Xe mới gán vào chặng đang chạy $\rightarrow$ chuyển sang `IN_USE`.
     - Xe mới chỉ gán vào chặng chưa khởi hành $\rightarrow$ chuyển sang `ASSIGNED` (nếu đang `AVAILABLE`).
     - Xe hỏng bị gỡ, đang `IN_USE` $\rightarrow$ chuyển sang `MAINTENANCE` (nếu sự cố ghi cần sửa, kéo xe, hoặc xe không chạy được).
-    - Xe hỏng đã là `OUT_OF_SERVICE` (từ UC-61) $ightarrow$ giữ nguyên `OUT_OF_SERVICE`.
+    - Xe hỏng đã là `OUT_OF_SERVICE` (từ UC-61) $
+ightarrow$ giữ nguyên `OUT_OF_SERVICE`.
     - Xe mới đang `IN_USE` ở **chuyến khác** không được gán vào bất kỳ chặng nào khi đổi giữa chuyến (`422 VEHICLE_UNAVAILABLE`), vì sự cố cần xe ngay, xe đang chạy chuyến khác chưa chắc về kịp.
   - **Audit Trail & Thông báo**:
     - Ghi nhận `CatalogAuditLog` loại `ROUTE_PLAN_VEHICLES_CHANGED`.
@@ -67,8 +68,8 @@
 
 ### Trigger
 
-- Route Coordinator xem chi tiết sự cố tại màn hình Xử lý sự cố (UC-59), thấy chi phí `REPLACEMENT_VEHICLE` đã được duyệt và bấm nút **"Đổi xe"** (Task D-04), hệ thống tự động điều hướng sang trang Route Plan `ACTIVE` kèm tham số `?changeVehicle={incidentReportId}`.
-- Hoặc Route Coordinator trực tiếp truy cập trang chi tiết Route Plan `ACTIVE` của chuyến và bấm nút **"Đổi xe"** trên thanh công cụ (Task D-02).
+- Route Coordinator xem chi tiết sự cố tại màn hình Xử lý sự cố (UC-59), thấy chi phí `REPLACEMENT_VEHICLE` đã được duyệt và bấm nút **"Đổi xe"**, hệ thống tự động điều hướng sang trang Route Plan `ACTIVE` kèm tham số `?changeVehicle={incidentReportId}`.
+- Hoặc Route Coordinator trực tiếp truy cập trang chi tiết Route Plan `ACTIVE` của chuyến và bấm nút **"Đổi xe"** trên thanh công cụ.
 
 ---
 
@@ -78,7 +79,7 @@
 
 1. **Truy cập giao diện Đổi xe giữa chuyến**:
    - Route Coordinator nhấn nút "Đổi xe" từ màn hình sự cố hoặc trang chi tiết Route Plan `ACTIVE`.
-   - Hệ thống mở hộp thoại **"Đổi Phương Tiện Lộ Trình (Giữa chuyến)"** (Change Vehicles Dialog - Task K-03):
+   - Hệ thống mở hộp thoại **"Đổi Phương Tiện Lộ Trình (Giữa chuyến)"** (Change Vehicles Dialog):
      - Hiển thị thông tin sự cố liên kết: Mã sự cố (`incident_code`), biển số xe bị sự cố, trạng thái chi phí thay xe (`APPROVED`).
      - Hiển thị mốc thời gian cập nhật gần nhất của Route Plan (`lastUpdatedAt`).
 2. **Hiển thị danh sách các chặng khả dụng**:
@@ -111,7 +112,10 @@
        ]
      }
      ```
-   - Backend thực hiện kiểm tra toàn diện trong giao dịch Serializable (khóa Transport $ightarrow$ TransportPlan $ightarrow$ RoutePlans $ightarrow$ Vehicles):
+   - Backend thực hiện kiểm tra toàn diện trong giao dịch Serializable (khóa Transport $
+ightarrow$ TransportPlan $
+ightarrow$ RoutePlans $
+ightarrow$ Vehicles):
      - Kiểm tra vai trò người gọi là RC (`403 FORBIDDEN` nếu sai).
      - Kiểm tra Route Plan đang `ACTIVE` và Transport đang `IN_TRANSIT`.
      - Kiểm tra sự cố tồn tại, thuộc Transport này và đang mở (`REPORTED`/`PENDING`).
@@ -238,12 +242,11 @@
 - `Notification`: `notification_type = ROUTE`, `priority = URGENT`.
 
 ### Dependencies
-- **API**: `PATCH /api/v1/route-plans/{routePlanId}/vehicles` (`api-contract/route-plan-change-vehicles.md`, `flow3.md` RP8).
-- **Backend Architecture**: `Backend.Everything/VEHICLE_REPLACEMENT_MID_TRIP_FLOW.md`.
+- **API**: `PATCH /api/v1/route-plans/{routePlanId}/vehicles` (RP8).
 - **UC-68**: Báo cáo sự cố phương tiện và giao thông ban đầu.
 - **UC-60**: Đề xuất chi phí thuê xe thay thế khẩn cấp (`category = REPLACEMENT_VEHICLE`).
 - **UC-61**: Phê duyệt chi phí thuê xe thay thế khẩn cấp (Logistics Manager).
-- **UC-59**: Điều hướng đổi xe cho Route Coordinator từ màn hình sự cố (Nút "Đổi xe" - Task D-04).
+- **UC-59**: Điều hướng đổi xe cho Route Coordinator từ màn hình sự cố (Nút "Đổi xe").
 - **UC-58**: Phê duyệt thay đổi lộ trình trong lúc vận chuyển.
 - **UC-72**: Xử lý biên bản bàn giao chặng hành trình (liên quan mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP`).
 

@@ -98,9 +98,6 @@
 
 ## References
 
-### TDDs
-- TDD-003: Quản lý Hồ sơ Ngựa đua & Động vật (Animal Entity Management)
-
 ### Rules
 - BR-019: Quy định Định danh & Thông tin Ngựa đua (Passport ID, Microchip Number)
 

@@ -113,9 +113,6 @@
 
 ## References
 
-### TDDs
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
 ### Rules
 - **BR-001 (RBAC)**: Chỉ duy nhất `LOGISTICS_MANAGER` có quyền phát hành hóa đơn.
 - **BR-002 (Recipient)**: Người nhận duy nhất là `Customer`.

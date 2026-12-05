@@ -152,10 +152,6 @@
 
 ## References
 
-### TDDs
-- TDD-004: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế
-- TDD-005: Ứng dụng di động tối ưu thao tác cho Driver & Escort
-
 ### Rules
 - **BR-019**: Quy chuẩn định danh và đối chiếu mã Passport/Microchip ngựa.
 - **BR-035**: Giám sát sức khỏe và cập nhật nhật ký định kỳ sau mỗi 4 - 6 giờ tại trạm dừng.

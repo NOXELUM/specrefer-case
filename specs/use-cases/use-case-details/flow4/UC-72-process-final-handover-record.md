@@ -92,7 +92,7 @@
        - Bên nhận: `to_type = EMPLOYEE`, `to_employee_id` là Driver nhận chặng tiếp theo; `to_customer_id = null`.
        - Hệ thống kiểm tra: `from_route_plan_route_id` và `to_route_plan_route_id` phải cùng thuộc một `RoutePlan`, và `to.sequence_no = from.sequence_no + 1`.
      - **Trường hợp `BORDER_HANDOVER` (Kiểm soát tại cửa khẩu biên giới)**:
-       - Cả hai bên đều là Nhân sự nội bộ (`from_type = EMPLOYEE`, `to_type = EMPLOYEE`) — Driver chặng trước bàn giao cho Driver phụ trách chặng sau qua biên giới (O-F4-22).
+       - Cả hai bên đều là Nhân sự nội bộ (`from_type = EMPLOYEE`, `to_type = EMPLOYEE`) — Driver chặng trước bàn giao cho Driver phụ trách chặng sau qua biên giới.
      - **Trường hợp `CARRIER_HANDOVER` (Chuyển giao đối tác vận chuyển bên ngoài)**:
        - Bàn giao giữa Nhân sự công ty và Đối tác (`EMPLOYEE ↔ PROVIDER` theo BR-047): bên giao là Employee (`from_type = EMPLOYEE`, `from_employee_id`) và bên nhận là Provider (`to_type = PROVIDER`, `to_transport_provider_id`), hoặc ngược lại khi nhận lại ngựa từ Provider (`from_type = PROVIDER`, `from_transport_provider_id`).
        - Hoặc đối tác nhận/giao trực tiếp với khách hàng (`PROVIDER ↔ CUSTOMER`): `from_type = PROVIDER`, `from_transport_provider_id` và `to_type = CUSTOMER`, `to_customer_id` (hoặc ngược lại).
@@ -188,7 +188,7 @@
 2. Hệ thống chặn lưu và thông báo lỗi:
    - *"Lỗi phân công chặng: Thứ tự chặng hoặc tài xế phụ trách không khớp với kế hoạch lộ trình đã phê duyệt. Vui lòng kiểm tra lại phân công nhân sự."*
 
-#### EXC-03: Xe của chuyến còn đang thực hiện chuyến khác chưa về kịp (422 VEHICLE_STILL_ON_ANOTHER_TRIP - Task U-06)
+#### EXC-03: Xe của chuyến còn đang thực hiện chuyến khác chưa về kịp (422 VEHICLE_STILL_ON_ANOTHER_TRIP)
 1. Tại mốc bàn giao đón đầu chuyến (`PICKUP`), khi Driver bấm tạo biên bản hoặc hoàn tất bàn giao:
 2. Hệ thống kiểm tra và phát hiện phương tiện chuyên dụng được phân công cho chuyến này vẫn còn chặng chưa hoàn thành ở một chuyến vận chuyển khác (chưa kết thúc hành trình trước).
 3. Hệ thống chặn thao tác và trả về mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP`.
@@ -253,11 +253,6 @@
 - **Then**: Hệ thống từ chối cập nhật với mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP`, giữ nguyên trạng thái biên bản và hướng dẫn liên hệ Điều phối viên đổi xe qua RP8.
 
 ## References
-
-### TDDs
-
-- **TDD-004**: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế (Xử lý các mốc giao cắt giữa các chặng `RoutePlanRoute`).
-- **TDD-005**: Ứng dụng Web di động tối ưu thao tác cho Driver & Escort (Chữ ký e-POD cảm ứng và ghi chép nhanh ngoài hiện trường).
 
 ### Rules
 

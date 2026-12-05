@@ -78,10 +78,6 @@
 
 ## References
 
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
 ### Rules
 
 - BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)

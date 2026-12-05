@@ -142,10 +142,6 @@
 
 ## References
 
-### TDDs
-- TDD-004: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế
-- TDD-005: Ứng dụng di động tối ưu thao tác cho Driver & Escort
-
 ### Rules
 - **BR-004**: Quy định nền tảng Web đáp ứng (Responsive Web App).
 - **BR-033**: Giới hạn thời gian lái xe tối đa 24 giờ và dừng nghỉ 45 phút sau mỗi 4.5 giờ.
