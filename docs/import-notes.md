@@ -48,7 +48,7 @@ Hiện tại (nhánh `fill-ids`): 85 file trước khi tách node; sau khi tách
   Áp lại sau khi kéo commit nhóm `2ca9799`, `6c88e0d` (các commit này có sửa `BOOKING_CANCELLATION_CASCADE.md`,
   `Role_Permission_Matrix_And_RACI.md`, `quotation.md`; bản sửa còn trong lịch sử git).
   Hệ quả: hết định nghĩa BR trùng trong `price-list.md`.
-  Các file còn lại vẫn nhắc tên file đã bỏ (chữ thường, không phải link):
+  Các file còn lại vẫn nhắc tên file đã bỏ:
   `BOOKING_CANCELLATION_CASCADE.md` (api/flow1.md, UC-10), `quotation.md` (api/flow6.md, UC-78, data dictionary v10),
   `price-list.md` (api/flow6.md), `Role_Permission_Matrix_And_RACI.md` (api/flow5.md, api/flow6.md),
   `VEHICLE_REPLACEMENT_MID_TRIP_FLOW.md` (UC-61-b, api/incident-severity-cancel-vehicle-lock.md,
@@ -67,8 +67,8 @@ Hiện tại (nhánh `fill-ids`): 85 file trước khi tách node; sau khi tách
 ### Nhánh `fill-ids` (tạo từ `b006f12`)
 
 - `NOT_USE_UC-50-update-leg-status.md` chuyển ra `archive/` (ngoài `specs/`), vì UC-50 nay là `UC-50-cancel-draft-route-plan`.
-- Thêm ID vào H1 của 5 file chưa có ID (giữ tên file vì đang được nhắc/link: `overall.md` trong 5 UC và `memo.md`,
-  link `(incident_manual.md)` ở `business-rules.md`):
+- Thêm ID vào H1 của 5 file chưa có ID (giữ tên file vì đang được nhắc: `overall.md` trong 5 UC và `memo.md`,
+  nhắc `(incident_manual.md)` ở `business-rules.md`):
 
   | File | ID |
   |---|---|
@@ -90,14 +90,7 @@ Hiện tại (nhánh `fill-ids`): 85 file trước khi tách node; sau khi tách
     nhóm `##` của business-rules, Phụ lục mã định danh; các nhóm API không có endpoint (Mục lục, Quy ước chung, Quy tắc nghiệp vụ,
     Object dùng chung, Field BE tính, Thông báo BE ghi, Mapping UC → API, Lưu OTP); phần Quy ước đầu data dictionary. Chờ nhóm bàn.
   - `RP8` có trong 2 nhóm: heading ở `API-F3-ROUTE-PLAN`, dòng bảng ở `API-F3-XAC-NHAN-PHAP-LY-CUA-TS`.
-- `tools/check_links.py`: mỗi file `.md` trong `specs/` là một node, ID ở đầu H1; tên file bắt đầu bằng ID
-  (trừ `00-overview/*` và `incident_manual.md`, giữ tên cũ). Không quét 2 file catalog UC và file `.dbml`.
-  - Link (front matter `links:`, tùy chọn) chỉ trỏ tới ID node; mã endpoint không làm đích link (báo lỗi, gợi ý nhóm chứa mã),
-    ghi mã vào `why`.
-  - `depended_by` phải khớp tuyệt đối với `depends_on` cả hai chiều (viết tay, không tự sinh) — chờ nhóm chốt.
-  - Endpoint nhắc trong văn bản nhưng không có mã (uploads, notifications, `compliance-dossier/preview`) link tới nhóm API chứa nó.
-  - Kết quả trên `fill-ids`: 241 tài liệu (UC 72, OV 4, MAN 1, BR 73, API 33, ENT 58), 175 mã endpoint, 0 lỗi.
-    Danh sách đầy đủ: [docs/inventory.md](inventory.md).
+- Corpus sau khi tách: 241 tài liệu (UC 72, OV 4, MAN 1, BR 73, API 33, ENT 58), 175 mã endpoint.
 - `spec-fix:` BR-033 = 24 giờ (quyết định của chủ tài liệu) áp thêm cho các file chuyển vào flow 3–4 sau đợt spec-fix đầu: `UC-72` dòng 268, `UC-59` dòng 68 và 207, `API-F3-CHUYEN-LO-TRINH-CHI-PHI-KHAN-CAP-KHI-CO-SU-CO` dòng 144 (ví dụ JSON) và 169. Hai dòng API này nay khác bản gốc trong `archive/split-sources/api/flow3.md` (archive là bản chụp lúc tách).
 - Còn nhắc nhưng không có định nghĩa: `BR-PL-01`…`BR-PL-04` (UC-40), `BR-PL-05` (UC-41); định nghĩa cũ nằm trong `price-list.md` đã bỏ.
 

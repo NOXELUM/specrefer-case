@@ -1,6 +1,6 @@
 ---
 name: specrefer-index
-description: Build and maintain SPEC_INDEX.md, the flat metadata index of a specification repository (specbase) used in spec-driven development. Use when asked to create, refresh, sync, verify, or review a spec index, or when spec files change and the index must follow. Covers paths, existing IDs, and roles only; typed traceability links are out of scope.
+description: Build and maintain SPEC_INDEX.md, the flat metadata index of a specification repository (specbase) used in spec-driven development. Use when asked to create, refresh, sync, verify, or review a spec index, or when spec files change and the index must follow. Covers paths, existing IDs, and roles only.
 ---
 
 # SpecRefer index: build and maintain
@@ -12,7 +12,7 @@ The index is one flat file at the specbase root, `SPEC_INDEX.md`. It lets a codi
 1. One row per specification file. No grouping, nesting, or per-section rows.
 2. Never invent IDs. Copy them exactly as written in the file (`UC-27`, `BR60a`, `H08`). If a file has no ID, use `-`. Never create or rename IDs.
 3. Write a role, not a content summary. State the kind of artifact and when to open it, in one present-tense sentence of about 25 words or fewer.
-4. Do not add links, dependencies, or related-file information. Those belong in spec files.
+4. Keep each role limited to the document type, purpose, and when to open it.
 5. Never edit spec files while working on the index. Only `SPEC_INDEX.md` changes in the specbase.
 6. If a role is uncertain, write a best-effort role and append `[review]` to that row.
 7. Exclude the index itself and non-specification files such as build output, images, tool config, and repository `README`s.
@@ -78,6 +78,6 @@ Run `python <skill-directory>/scripts/check_index.py <specbase-root>` and summar
 
 - Every spec file has exactly one row; no row points to a missing file.
 - Every listed ID appears verbatim in its file; no ID is claimed by two files.
-- Roles are distinct, about 25 words or fewer, and contain no link or dependency information.
+- Roles are distinct and about 25 words or fewer.
 - Uncertain roles are tagged `[review]`.
 - Header commit and row count are current for the indexing run.

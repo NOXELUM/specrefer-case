@@ -1,4 +1,3 @@
-# LẬP TRƯỚC khi tạo link. Người lập KHÔNG phải người sinh/review link.
 required_artifacts:        # cho RQ1/RQ2: tài liệu thực sự cần cho từng task
   T01: []
 affected_artifacts:        # cho RQ3: tài liệu cần review/sửa sau từng thay đổi

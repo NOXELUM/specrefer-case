@@ -1,4 +1,4 @@
-"""Check that the index-only spec corpus has no cross-document link cues."""
+"""Check that the index-only spec corpus has no cross-document reference cues."""
 
 import argparse
 import re
@@ -32,11 +32,11 @@ def main():
             if refs:
                 matches.append((path.relative_to(ROOT), line_number, refs, line))
             if re.search(r"\]\([^)]*\.md\)|^## References\s*$|^links:\s*$", line):
-                matches.append((path.relative_to(ROOT), line_number, ["link cue"], line))
+                matches.append((path.relative_to(ROOT), line_number, ["reference cue"], line))
 
     for path, line_number, refs, line in matches[: args.limit]:
         print(f"{path}:{line_number}: {', '.join(refs)}: {line[:200]}")
-    print(f"{len(matches)} link cues in {len({m[0] for m in matches})} spec files")
+    print(f"{len(matches)} reference cues in {len(documents)} spec files")
     raise SystemExit(1 if matches else 0)
 
 
