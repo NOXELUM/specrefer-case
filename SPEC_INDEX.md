@@ -1,5 +1,5 @@
 # Spec Index
-<!-- specrefer-index v1 | indexed_commit: ce449b8fa1ab2c19bdb15252c0d7fa5a3aded245 | files: 242 -->
+<!-- specrefer-index v1 | indexed_commit: d4c8d3d431e43efa7a9a67cd2dacccd3e5cdb185 | files: 242 -->
 
 | Path | IDs | Role |
 |---|---|---|
@@ -20,6 +20,7 @@
 | specs/api/flow2/API-F2-NHAC-NOP-BO-SUNG.md | V5 | API contract: missing-document reminder endpoint; open when implementing Flow 2 customer follow-up notifications. |
 | specs/api/flow2/API-F2-NOP-CAP-NHAT-COMPLIANCEDOCUMENT.md | U1, U2, U2b, U3, U4 | API contract: uploading and replacing compliance documents; open when implementing Flow 2 customer document submission. |
 | specs/api/flow2/API-F2-NOP-CAP-NHAT-KET-QUA-CO-QUAN-CHUC-NANG.md | S1, S2, S3 | API contract: recording authority submissions and review outcomes; open when implementing Flow 2 external submission APIs. |
+| specs/api/flow2/API-F2-PRICE-LIST.md | API-F2-PRICE-LIST | API contract: price list and item management, activation, and cloning; open when implementing Flow 2 pricing APIs. |
 | specs/api/flow2/API-F2-QUAN-LY-DOSSIERREQUIREMENT-TRONG-CDOS.md | D3, D4, D5, D6 | API contract: managing requirements inside a compliance dossier; open when implementing Flow 2 trip requirement APIs. |
 | specs/api/flow2/API-F2-THAM-DINH-GIAY-TO.md | V1, V2, V4 | API contract: document review and revision request endpoints; open when implementing Flow 2 specialist verification. |
 | specs/api/flow2/API-F2-THONG-QUAN-HAI-QUAN.md | X1, X2, X3, X4 | API contract: customs clearance proof submission and review endpoints; open when implementing Flow 2 customs APIs. |
@@ -172,7 +173,6 @@
 | specs/entities/ENT-TransportProvider.md | ENT-TransportProvider | Entity spec: TransportProvider master external carrier directory; open when managing third-party providers. |
 | specs/entities/ENT-Vehicle.md | ENT-Vehicle | Entity spec: Vehicle master specialized fleet across road, air, and sea; open when managing vehicles or assignments. |
 | specs/entities/ENT-VehicleIncidentDetail.md | ENT-VehicleIncidentDetail | Entity spec: VehicleIncidentDetail vehicle-specific details on incident reports; open when logging road or mechanical incidents. |
-| specs/entities/racehorse_transport_physical_erd_final_v10.dbml | - | Physical ERD: defines V10 database tables and relationships; open when implementing persistence or schema changes. |
 | specs/use-cases/use-case-details/flow1/UC-01-register-customer-account.md | UC-01 | Use case: customer registration by email OTP or Google; open when implementing or testing sign-up. |
 | specs/use-cases/use-case-details/flow1/UC-02-login-and-authorization.md | UC-02 | Use case: login and role authorization; open when implementing or testing access to the system. |
 | specs/use-cases/use-case-details/flow1/UC-03-forgot-reset-password.md | UC-03 | Use case: password recovery by email OTP; open when implementing or testing reset flow. |
