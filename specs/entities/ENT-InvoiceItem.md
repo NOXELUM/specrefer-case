@@ -1,3 +1,16 @@
+---
+id: ENT-InvoiceItem
+links:
+  required_by:
+    - ref: UC-18
+      why: "Dòng phí và khoản khấu trừ hóa đơn"
+    - ref: UC-19
+      why: "Dòng phí và khoản khấu trừ hóa đơn"
+    - ref: UC-20
+      why: "Dòng phí và khoản khấu trừ hóa đơn"
+    - ref: UC-41
+      why: "Đơn giá được chụp khi tạo báo giá"
+---
 # ENT-InvoiceItem: InvoiceItem
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:684-703
 # 28. `InvoiceItem`

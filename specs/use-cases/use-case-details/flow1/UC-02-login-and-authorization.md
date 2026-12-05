@@ -1,3 +1,30 @@
+---
+id: UC-02
+links:
+  depends_on:
+    - ref: BR-001
+      why: "Đăng ký, đăng nhập Customer và xác thực OTP"
+    - ref: BR-002
+      why: "Tài khoản Employee do Logistics Manager cấp"
+    - ref: BR-003
+      why: "Quyền thao tác theo vai trò người dùng"
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-006
+      why: "Khóa tài khoản sau nhiều lần đăng nhập sai"
+    - ref: BR-007
+      why: "Thông báo lỗi xác thực không lộ thông tin"
+    - ref: BR-008
+      why: "Kiểm tra trạng thái tài khoản trước đăng nhập"
+    - ref: ENT-Account
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: ENT-RefreshToken
+      why: "Lưu và thu hồi phiên đăng nhập"
+    - ref: API-F1-TAI-KHOAN
+      why: "A4/A5 đăng nhập và làm mới token"
+---
 # UC-02: Đăng nhập và phân quyền (Login & Role-Based Authorization)
 
 ## Metadata

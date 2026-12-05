@@ -1,3 +1,18 @@
+---
+id: ENT-Horse
+links:
+  required_by:
+    - ref: UC-08
+      why: "Định danh và quyền sở hữu ngựa"
+    - ref: UC-09
+      why: "Định danh và quyền sở hữu ngựa"
+    - ref: UC-10
+      why: "Định danh và quyền sở hữu ngựa"
+    - ref: UC-14
+      why: "Định danh và quyền sở hữu ngựa"
+    - ref: UC-35
+      why: "Mã microchip để đối chiếu kiểm dịch"
+---
 # ENT-Horse: Horse
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:114-143
 # 5. `Horse`

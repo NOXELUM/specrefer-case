@@ -1,3 +1,20 @@
+---
+id: UC-31
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-079
+      why: "Endpoint phân cấp theo hồ sơ và giấy tờ"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-DossierRequirement
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: ENT-MissingDocumentReminder
+      why: "Lịch sử nhắc nộp giấy tờ còn thiếu"
+    - ref: API-F2-NHAC-NOP-BO-SUNG
+      why: "V5 nhắc nộp giấy tờ còn thiếu"
+---
 # UC-31: Nhắc nộp bổ sung giấy tờ còn thiếu (Request Missing Documents)
 
 ## Metadata

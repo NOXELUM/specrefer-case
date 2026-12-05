@@ -1,3 +1,38 @@
+---
+id: UC-21
+links:
+  depends_on:
+    - ref: BR-044
+      why: "Cọc đã trả tác động kế hoạch vận chuyển"
+    - ref: BR-052
+      why: "Cọc đã trả mở phân công nhân sự đợt một"
+    - ref: BR-053
+      why: "Quyền quản lý hóa đơn và người nhận"
+    - ref: BR-054
+      why: "Loại hóa đơn và điều kiện tạo từng loại"
+    - ref: BR-058
+      why: "Tính tiền phía server và định dạng VND"
+    - ref: BR-059
+      why: "Chuyển trạng thái và khóa nội dung hóa đơn"
+    - ref: BR-061
+      why: "Chỉ nhận thanh toán toàn phần"
+    - ref: BR-062
+      why: "Xác nhận SePay webhook và chống xử lý trùng"
+    - ref: BR-063
+      why: "Hiệu ứng nghiệp vụ khi hóa đơn đã trả"
+    - ref: ENT-Invoice
+      why: "Loại, trạng thái và tổng tiền hóa đơn"
+    - ref: ENT-InvoiceStatusHistory
+      why: "Lưu chuyển trạng thái hóa đơn"
+    - ref: ENT-Receipt
+      why: "Trạng thái và số tiền biên nhận"
+    - ref: ENT-TransportPlan
+      why: "Trạng thái kế hoạch khi hủy hoặc trả cọc"
+    - ref: API-F1-HOA-DON-THANH-TOAN
+      why: "IV8/IV11/IV12 thanh toán và xử lý webhook"
+    - ref: UC-19
+      why: "Chỉ thanh toán hóa đơn đã phát hành"
+---
 # UC-21: Thanh toán và Ghi nhận thanh toán (Payment and Record Payment)
 
 ## Metadata

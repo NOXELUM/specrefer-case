@@ -1,3 +1,16 @@
+---
+id: ENT-BookingHorse
+links:
+  required_by:
+    - ref: UC-08
+      why: "Liên kết ngựa với yêu cầu vận chuyển"
+    - ref: UC-10
+      why: "Liên kết ngựa với yêu cầu vận chuyển"
+    - ref: UC-14
+      why: "Liên kết ngựa với yêu cầu vận chuyển"
+    - ref: UC-24
+      why: "Danh sách ngựa của Booking để nhân bản"
+---
 # ENT-BookingHorse: BookingHorse
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:176-186
 # 7. `BookingHorse`

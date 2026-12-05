@@ -1,3 +1,20 @@
+---
+id: UC-33
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-048
+      why: "Vòng đời MAIN và EXTRA của hồ sơ pháp lý"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-AuthoritySubmission
+      why: "Lần nộp và kết quả cơ quan chức năng"
+    - ref: ENT-AuthoritySubmissionEvidenceFile
+      why: "Tệp chứng minh việc nộp hồ sơ"
+    - ref: API-F2-NOP-CAP-NHAT-KET-QUA-CO-QUAN-CHUC-NANG
+      why: "S3 cập nhật kết quả cơ quan"
+---
 # UC-33: Cập nhật kết quả xét duyệt của cơ quan chức năng (Update Authority Review Result)
 
 ## Metadata

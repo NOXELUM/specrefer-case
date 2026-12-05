@@ -1,3 +1,12 @@
+---
+id: UC-72
+links:
+  depends_on:
+    - ref: BR-082
+      why: "Chặn PICKUP khi xe còn ở chuyến khác"
+    - ref: API-F4-BIEN-BAN-BAN-GIAO-CHANG
+      why: "HO3 và HO5 trả mã lỗi xe bận"
+---
 # UC-72: Xử lý biên bản bàn giao chặng hành trình (Process Route Leg Handover Record)
 
 ## Metadata
@@ -188,10 +197,10 @@
 2. Hệ thống chặn lưu và thông báo lỗi:
    - *"Lỗi phân công chặng: Thứ tự chặng hoặc tài xế phụ trách không khớp với kế hoạch lộ trình đã phê duyệt. Vui lòng kiểm tra lại phân công nhân sự."*
 
-#### EXC-03: Xe của chuyến còn đang thực hiện chuyến khác chưa về kịp (422 VEHICLE_STILL_ON_ANOTHER_TRIP - Task U-06)
+#### EXC-03: Xe của chuyến còn đang thực hiện chuyến khác chưa về kịp (409 VEHICLE_STILL_ON_ANOTHER_TRIP - Task U-06)
 1. Tại mốc bàn giao đón đầu chuyến (`PICKUP`), khi Driver bấm tạo biên bản hoặc hoàn tất bàn giao:
 2. Hệ thống kiểm tra và phát hiện phương tiện chuyên dụng được phân công cho chuyến này vẫn còn chặng chưa hoàn thành ở một chuyến vận chuyển khác (chưa kết thúc hành trình trước).
-3. Hệ thống chặn thao tác và trả về mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP`.
+3. Hệ thống chặn thao tác và trả về mã lỗi `409 VEHICLE_STILL_ON_ANOTHER_TRIP`.
 4. Hệ thống hiển thị cảnh báo: *"Phương tiện được phân công cho chuyến đi này vẫn đang thực hiện chuyến khác và chưa hoàn tất. Vui lòng liên hệ Điều phối viên (Route Coordinator) để đổi xe khả dụng khác trước khi hoàn tất bàn giao PICKUP."*
 5. Hướng xử lý: Route Coordinator sử dụng chức năng Đổi xe trước khi khởi hành (RP8 - `PATCH /api/v1/route-plans/{id}/vehicles`) để chuyển sang xe khác đang ở trạng thái `AVAILABLE`. Sau khi đổi xe thành công, Driver thực hiện tải lại dữ liệu và hoàn tất biên bản bàn giao.
 
@@ -250,7 +259,7 @@
 ### AC-007: Chặn hoàn tất PICKUP khi xe đang bận chuyến khác và hướng dẫn đổi xe
 - **Given**: Tài xế thực hiện bàn giao `PICKUP` đầu chuyến, nhưng xe được gán vẫn đang chạy trên một chuyến vận chuyển khác chưa hoàn tất.
 - **When**: Nhấn [Hoàn tất bàn giao].
-- **Then**: Hệ thống từ chối cập nhật với mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP`, giữ nguyên trạng thái biên bản và hướng dẫn liên hệ Điều phối viên đổi xe qua RP8.
+- **Then**: Hệ thống từ chối cập nhật với mã lỗi `409 VEHICLE_STILL_ON_ANOTHER_TRIP`, giữ nguyên trạng thái biên bản và hướng dẫn liên hệ Điều phối viên đổi xe qua RP8.
 
 ## References
 

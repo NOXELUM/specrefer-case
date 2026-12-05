@@ -1,3 +1,14 @@
+---
+id: ENT-PriceListItem
+links:
+  required_by:
+    - ref: UC-18
+      why: "Dựng dòng phí báo giá từ bảng giá"
+    - ref: UC-40
+      why: "Mã, đơn vị tính và giá từng dòng"
+    - ref: UC-41
+      why: "Mã, đơn vị tính và giá từng dòng"
+---
 # ENT-PriceListItem: PriceListItem
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1265-1282
 # 57. `PriceListItem`

@@ -1,6 +1,15 @@
 ---
 id: BR-BOOKING-02
 links:
+  required_by:
+    - ref: UC-08
+      why: "Giới hạn một đến chín ngựa mỗi Booking"
+    - ref: UC-10
+      why: "Giới hạn một đến chín ngựa mỗi Booking"
+    - ref: UC-15
+      why: "Giới hạn một đến chín ngựa mỗi Booking"
+    - ref: UC-18
+      why: "Báo giá giới hạn một đến chín ngựa"
   related:
     - ref: BR-022
       why: "Giới hạn 1 đến 9 ngựa mỗi booking"

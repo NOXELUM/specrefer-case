@@ -1,3 +1,12 @@
+---
+id: API-F4-BAO-CAO-XU-LY-SU-CO
+links:
+  required_by:
+    - ref: UC-68
+      why: "IN11 xử lý quyền và điều kiện tự đóng"
+    - ref: UC-69
+      why: "IN11 xử lý quyền và điều kiện tự đóng"
+---
 # API-F4-BAO-CAO-XU-LY-SU-CO: 9. Báo cáo & xử lý sự cố (UC-68, UC-69, UC-70, UC-71)
 Nguồn: archive/split-sources/api/flow4.md:1593-2656
 Mã endpoint: IN1, IN2, IN3, IN4, IN5, IN6, IN12, IN7, IN8, IN9, IN10, IN11

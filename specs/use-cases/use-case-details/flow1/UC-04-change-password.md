@@ -1,3 +1,18 @@
+---
+id: UC-04
+links:
+  depends_on:
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-011
+      why: "Chuẩn mật khẩu và xác thực mật khẩu cũ"
+    - ref: ENT-Account
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: API-F1-TAI-KHOAN
+      why: "A11 đổi mật khẩu đã đăng nhập"
+---
 # UC-04: Thay đổi mật khẩu (Change Password)
 
 ## Metadata

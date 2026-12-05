@@ -1,3 +1,20 @@
+---
+id: UC-38
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-032
+      why: "Kiểm tra hiệu lực và thẩm định chứng từ"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-DossierRequirement
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: ENT-Transport
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: API-F2-DASHBOARD-THEO-DOI-TIEN-DO
+      why: "K1/K2 tổng hợp tiến độ hồ sơ"
+---
 # UC-38: Theo dõi tiến độ hoàn thiện ComplianceDossier (Track ComplianceDossier Progress Dashboard)
 
 ## Metadata

@@ -1,3 +1,32 @@
+---
+id: UC-12
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Quyền thao tác theo vai trò người dùng"
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-021
+      why: "Điều kiện Customer được hủy Booking"
+    - ref: BR-025
+      why: "Ghi lịch sử trạng thái Booking bất biến"
+    - ref: BR-078
+      why: "Lan truyền hủy Booking sang thực thể liên quan"
+    - ref: ENT-Booking
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: ENT-BookingStatusHistory
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+    - ref: ENT-Transport
+      why: "Trạng thái chuyến sau duyệt Booking"
+    - ref: ENT-TransportPlan
+      why: "Trạng thái kế hoạch khi hủy hoặc trả cọc"
+    - ref: ENT-Invoice
+      why: "Loại, trạng thái và tổng tiền hóa đơn"
+    - ref: API-F1-YEU-CAU-VAN-CHUYEN
+      why: "B6/B12 hủy Booking"
+---
 # UC-12: Hủy yêu cầu vận chuyển (Cancel Transport Booking)
 
 ## Metadata

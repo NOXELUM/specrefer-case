@@ -245,7 +245,7 @@
 - **UC-61**: Phê duyệt chi phí thuê xe thay thế khẩn cấp (Logistics Manager).
 - **UC-59**: Điều hướng đổi xe cho Route Coordinator từ màn hình sự cố (Nút "Đổi xe" - Task D-04).
 - **UC-58**: Phê duyệt thay đổi lộ trình trong lúc vận chuyển.
-- **UC-72**: Xử lý biên bản bàn giao chặng hành trình (liên quan mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP`).
+- **UC-72**: Xử lý biên bản bàn giao chặng hành trình (liên quan mã lỗi `409 VEHICLE_STILL_ON_ANOTHER_TRIP`).
 
 ---
 

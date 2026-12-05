@@ -1,3 +1,14 @@
+---
+id: ENT-ComplianceRequirement
+links:
+  required_by:
+    - ref: UC-22
+      why: "Mã và phạm vi loại giấy tờ pháp lý"
+    - ref: UC-23
+      why: "Mã và phạm vi loại giấy tờ pháp lý"
+    - ref: UC-25
+      why: "Mã và phạm vi loại giấy tờ pháp lý"
+---
 # ENT-ComplianceRequirement: ComplianceRequirement
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:805-830
 # 34. `ComplianceRequirement`

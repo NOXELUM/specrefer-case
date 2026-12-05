@@ -1,3 +1,10 @@
+---
+id: ENT-Notification
+links:
+  required_by:
+    - ref: UC-19
+      why: "Thông báo hóa đơn tới Customer"
+---
 # ENT-Notification: Notification
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1168-1185
 # 51. `Notification`

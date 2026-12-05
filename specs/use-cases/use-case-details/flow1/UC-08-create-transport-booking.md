@@ -1,3 +1,34 @@
+---
+id: UC-08
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Quyền thao tác theo vai trò người dùng"
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-016
+      why: "Mã định danh và trạng thái Booking ban đầu"
+    - ref: BR-017
+      why: "Thời gian đặt trước ngày khởi hành"
+    - ref: BR-018
+      why: "Kiểm tra địa chỉ và tọa độ bản đồ"
+    - ref: BR-030
+      why: "Ngưỡng 21 hoặc 60 ngày đặt trước"
+    - ref: BR-BOOKING-02
+      why: "Giới hạn một đến chín ngựa mỗi Booking"
+    - ref: ENT-Booking
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: ENT-BookingHorse
+      why: "Liên kết ngựa với yêu cầu vận chuyển"
+    - ref: ENT-BookingStatusHistory
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+    - ref: ENT-Horse
+      why: "Định danh và quyền sở hữu ngựa"
+    - ref: API-F1-YEU-CAU-VAN-CHUYEN
+      why: "B1 tạo Booking"
+---
 # UC-08: Tạo yêu cầu vận chuyển mới (Create New Transport Booking)
 
 ## Metadata

@@ -1,3 +1,20 @@
+---
+id: UC-07
+links:
+  depends_on:
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-014
+      why: "Thu hồi phiên và xóa thông tin phía client"
+    - ref: BR-015
+      why: "Chặn truy cập lại trang sau đăng xuất"
+    - ref: ENT-RefreshToken
+      why: "Lưu và thu hồi phiên đăng nhập"
+    - ref: API-F1-TAI-KHOAN
+      why: "A8 đăng xuất và thu hồi phiên"
+---
 # UC-07: Đăng xuất hệ thống (Logout)
 
 ## Metadata

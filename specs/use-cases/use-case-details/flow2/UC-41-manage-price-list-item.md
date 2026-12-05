@@ -1,3 +1,20 @@
+---
+id: UC-41
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-073
+      why: "Kích hoạt, khóa và định giá bảng giá"
+    - ref: ENT-PriceList
+      why: "Trạng thái kích hoạt và thuế suất bảng giá"
+    - ref: ENT-PriceListItem
+      why: "Mã, đơn vị tính và giá từng dòng"
+    - ref: ENT-InvoiceItem
+      why: "Đơn giá được chụp khi tạo báo giá"
+    - ref: UC-40
+      why: "Dòng giá thuộc bảng giá đã tạo"
+---
 # UC-41: Quản lý dòng giá định mức (Manage PriceListItem)
 
 ## Metadata

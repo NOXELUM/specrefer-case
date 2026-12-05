@@ -1,3 +1,14 @@
+---
+id: ENT-DossierTemplateItem
+links:
+  required_by:
+    - ref: UC-22
+      why: "Các mục giấy tờ gắn vào bộ mẫu"
+    - ref: UC-23
+      why: "Các mục giấy tờ gắn vào bộ mẫu"
+    - ref: UC-24
+      why: "Các mục giấy tờ gắn vào bộ mẫu"
+---
 # ENT-DossierTemplateItem: DossierTemplateItem
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:853-868
 # 36. `DossierTemplateItem`

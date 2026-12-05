@@ -1,3 +1,10 @@
+---
+id: API-F2-LICH-SU-KIEM-TOAN
+links:
+  required_by:
+    - ref: UC-39
+      why: "K3 xem dòng thời gian kiểm toán"
+---
 # API-F2-LICH-SU-KIEM-TOAN: 15. Lịch sử kiểm toán (UC-39)
 Nguồn: archive/split-sources/api/flow2.md:1739-1800
 Mã endpoint: K3

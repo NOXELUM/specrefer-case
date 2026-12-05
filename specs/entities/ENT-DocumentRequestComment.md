@@ -1,3 +1,10 @@
+---
+id: ENT-DocumentRequestComment
+links:
+  required_by:
+    - ref: UC-30
+      why: "Phản hồi về yêu cầu sửa chứng từ"
+---
 # ENT-DocumentRequestComment: DocumentRequestComment
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1199-1210
 # 53. `DocumentRequestComment`

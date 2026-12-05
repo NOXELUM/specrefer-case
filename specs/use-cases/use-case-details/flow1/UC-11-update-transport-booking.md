@@ -1,3 +1,28 @@
+---
+id: UC-11
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Quyền thao tác theo vai trò người dùng"
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-017
+      why: "Thời gian đặt trước ngày khởi hành"
+    - ref: BR-018
+      why: "Kiểm tra địa chỉ và tọa độ bản đồ"
+    - ref: BR-020
+      why: "Chỉ sửa Booking và danh sách ngựa khi hợp lệ"
+    - ref: BR-030
+      why: "Ngưỡng 21 hoặc 60 ngày đặt trước"
+    - ref: ENT-Booking
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: ENT-BookingStatusHistory
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+    - ref: API-F1-YEU-CAU-VAN-CHUYEN
+      why: "B5 cập nhật Booking"
+---
 # UC-11: Cập nhật thông tin yêu cầu (Update Transport Booking Information)
 
 ## Metadata

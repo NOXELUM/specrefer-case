@@ -1,3 +1,26 @@
+---
+id: UC-30
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-032
+      why: "Kiểm tra hiệu lực và thẩm định chứng từ"
+    - ref: BR-079
+      why: "Endpoint phân cấp theo hồ sơ và giấy tờ"
+    - ref: ENT-DossierRequirement
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: ENT-ComplianceDocument
+      why: "Metadata và trạng thái chứng từ đã nộp"
+    - ref: ENT-DocumentReview
+      why: "Kết quả thẩm định phiên bản chứng từ"
+    - ref: ENT-DocumentRequest
+      why: "Yêu cầu sửa hoặc nộp lại chứng từ"
+    - ref: ENT-DocumentRequestComment
+      why: "Phản hồi về yêu cầu sửa chứng từ"
+    - ref: API-F2-THAM-DINH-GIAY-TO
+      why: "V2 từ chối và yêu cầu sửa chứng từ"
+---
 # UC-30: Yêu cầu nộp lại chứng từ (Request Document Revision)
 
 ## Metadata

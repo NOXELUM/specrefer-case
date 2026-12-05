@@ -1,3 +1,26 @@
+---
+id: API-F1-YEU-CAU-VAN-CHUYEN
+links:
+  required_by:
+    - ref: UC-08
+      why: "B1 tạo Booking"
+    - ref: UC-10
+      why: "B2/B3/B4 quản lý ngựa trong Booking"
+    - ref: UC-11
+      why: "B5 cập nhật Booking"
+    - ref: UC-12
+      why: "B6/B12 hủy Booking"
+    - ref: UC-13
+      why: "B7 lọc và phân trang Booking"
+    - ref: UC-14
+      why: "B8 xem chi tiết Booking"
+    - ref: UC-15
+      why: "B9 phê duyệt Booking"
+    - ref: UC-16
+      why: "B10 từ chối Booking"
+    - ref: UC-17
+      why: "B11 xem lịch sử Booking"
+---
 # API-F1-YEU-CAU-VAN-CHUYEN: 4. Yêu cầu vận chuyển (Booking)
 Nguồn: archive/split-sources/api/flow1.md:1011-1516
 Mã endpoint: B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12

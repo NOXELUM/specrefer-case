@@ -1,3 +1,10 @@
+---
+id: API-F4-BIEN-BAN-BAN-GIAO-CHANG
+links:
+  required_by:
+    - ref: UC-72
+      why: "HO3 và HO5 trả mã lỗi xe bận"
+---
 # API-F4-BIEN-BAN-BAN-GIAO-CHANG: 8. Biên bản bàn giao chặng (UC-72)
 Nguồn: archive/split-sources/api/flow4.md:1241-1592
 Mã endpoint: HO1, HO2, HO3, HO4, HO5, HO6, HO7, EP1
@@ -27,6 +34,7 @@ Mã endpoint: HO1, HO2, HO3, HO4, HO5, HO6, HO7, EP1
 | 403  | `FORBIDDEN`                     | You are not allowed to perform this action on this handover record                                                                                  | HO3–HO6            |
 | 409  | `INVALID_TRANSPORT_STATUS`      | Handover records can only be created when the transport is READY (PICKUP) or IN_TRANSIT                                                             | HO1 (R2), HO3      |
 | 409  | `INVALID_HANDOVER_STATUS`       | This action cannot be performed while the handover record is in {status} status                                                                     | HO4–HO6            |
+| 409  | `VEHICLE_STILL_ON_ANOTHER_TRIP` | The assigned vehicle is still on another trip; change the vehicle before PICKUP | HO3, HO5 (PICKUP) |
 | 409  | `HANDOVER_ALREADY_EXISTS`       | A handover record already exists for this segment pair. `value.handoverRecordId` trả bản ghi hiện có                                                | HO3                |
 | 409  | `HANDOVER_MODIFIED`             | The handover record was just modified. Please reload the page                                                                                       | HO5, HO6           |
 | 422  | `INVALID_SEGMENT_PAIR`          | Segment assignment error: the segment order or the responsible driver does not match the approved route plan. Please check the personnel assignment. | HO3                |
@@ -172,7 +180,7 @@ UC-72 bước 1–2. Chạy một transaction: kiểm R7, suy ra bên giao/nhậ
 
 **`201 Created`** — `value` là `HandoverRecord` (đầy đủ như HO2), `status = IN_PROGRESS`, `from`/`to`/`location` đã điền sẵn để FE hiển thị form (screen §12); `availableActions = ["COMPLETE", "CANCEL"]` (hoặc `["START", "CANCEL"]` khi `PLANNED`: phải bắt đầu rồi mới hoàn tất được).
 
-Lỗi riêng: `422 VEHICLE_STILL_ON_ANOTHER_TRIP` (khi loại biên bản là `PICKUP`, một xe của chuyến còn chặng chưa xong đã khởi hành ở chuyến khác), `422 INVALID_SEGMENT_PAIR`, `422 OUTSOURCED_SEGMENT`, `422 HANDOVER_TYPE_NOT_SUPPORTED`, **`422 HANDOVER_NOT_REQUIRED`** (ranh giới giữa mà hai chặng cùng Driver, M2), `409 HANDOVER_ALREADY_EXISTS` (FE mở bản ghi hiện có từ `value.handoverRecordId`), `409 INVALID_TRANSPORT_STATUS`, `403 FORBIDDEN`.
+Lỗi riêng: `409 VEHICLE_STILL_ON_ANOTHER_TRIP` (HO3 khi tạo `PICKUP`, xe được phân công còn chặng chưa xong ở chuyến khác), `422 INVALID_SEGMENT_PAIR`, `422 OUTSOURCED_SEGMENT`, `422 HANDOVER_TYPE_NOT_SUPPORTED`, **`422 HANDOVER_NOT_REQUIRED`** (ranh giới giữa mà hai chặng cùng Driver, M2), `409 HANDOVER_ALREADY_EXISTS` (FE mở bản ghi hiện có từ `value.handoverRecordId`), `409 INVALID_TRANSPORT_STATUS`, `403 FORBIDDEN`.
 
 ### HO4. Bắt đầu xử lý biên bản `PLANNED`
 
@@ -257,7 +265,7 @@ UC-72 bước 3–9. Chỉ khi biên bản `IN_PROGRESS` và thiết bị còn t
 }
 ```
 
-Lỗi riêng: `400 SIGNATURE_REQUIRED` (thiếu `senderSignature` hoặc `receiverSignature` — FE điều hướng tới vùng ký còn thiếu), `400 VALIDATION_ERROR` (thiếu ghi chú bắt buộc), `400 INVALID_IMAGE` (`publicId` không hợp lệ hoặc ảnh chữ ký không đúng chuẩn PNG ≤ 200 KB), `409 HANDOVER_MODIFIED`, `409 INVALID_HANDOVER_STATUS` (kể cả `PLANNED`: phải HO4 trước), **`422 NOT_IN_HANDOVER_RADIUS`** (thiết bị ngoài 500 m quanh điểm bàn giao), `422 INVALID_SEGMENT_PAIR` (kiểm lại R7–R8 vào lúc hoàn tất).
+Lỗi riêng: `400 SIGNATURE_REQUIRED` (thiếu `senderSignature` hoặc `receiverSignature` — FE điều hướng tới vùng ký còn thiếu), `400 VALIDATION_ERROR` (thiếu ghi chú bắt buộc), `400 INVALID_IMAGE` (`publicId` không hợp lệ hoặc ảnh chữ ký không đúng chuẩn PNG ≤ 200 KB), `409 HANDOVER_MODIFIED`, `409 INVALID_HANDOVER_STATUS` (kể cả `PLANNED`: phải HO4 trước), **`422 NOT_IN_HANDOVER_RADIUS`** (thiết bị ngoài 500 m quanh điểm bàn giao), `422 INVALID_SEGMENT_PAIR` (kiểm lại R7–R8 vào lúc hoàn tất), `409 VEHICLE_STILL_ON_ANOTHER_TRIP` (HO5 khi hoàn tất `PICKUP`, kiểm tra lại xe còn bận ở chuyến khác).
 
 Với `DELIVERY`:
 - `effects.hasDiscrepancy` (`boolean`): `true` nếu `discrepancyNote` có nội dung sau khi trim.

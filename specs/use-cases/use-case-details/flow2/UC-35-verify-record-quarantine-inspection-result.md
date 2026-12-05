@@ -1,3 +1,22 @@
+---
+id: UC-35
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-019
+      why: "Đối chiếu mã microchip từng con ngựa"
+    - ref: ENT-QuarantineProof
+      why: "Minh chứng và kết quả kiểm dịch BCP"
+    - ref: ENT-Horse
+      why: "Mã microchip để đối chiếu kiểm dịch"
+    - ref: ENT-Transport
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: API-F2-KIEM-DICH-BCP
+      why: "Q2/Q3 thẩm định kết quả kiểm dịch"
+    - ref: UC-34
+      why: "Thẩm định minh chứng đã nộp ở trạm BCP"
+---
 # UC-35: Phê duyệt và chốt bản ghi kiểm dịch tại trạm (Verify & Finalize Quarantine Inspection Result)
 
 ## Metadata

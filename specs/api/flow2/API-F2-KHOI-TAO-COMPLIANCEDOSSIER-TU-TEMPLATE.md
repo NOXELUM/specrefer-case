@@ -1,3 +1,10 @@
+---
+id: API-F2-KHOI-TAO-COMPLIANCEDOSSIER-TU-TEMPLATE
+links:
+  required_by:
+    - ref: UC-24
+      why: "D1/D2 khởi tạo hồ sơ từ mẫu"
+---
 # API-F2-KHOI-TAO-COMPLIANCEDOSSIER-TU-TEMPLATE: 5. Khởi tạo ComplianceDossier từ Template (UC-24)
 Nguồn: archive/split-sources/api/flow2.md:523-655
 Mã endpoint: D1, D2

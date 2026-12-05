@@ -1,3 +1,20 @@
+---
+id: UC-13
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Quyền thao tác theo vai trò người dùng"
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-024
+      why: "Cách ly dữ liệu Booking theo Customer"
+    - ref: ENT-Booking
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: API-F1-YEU-CAU-VAN-CHUYEN
+      why: "B7 lọc và phân trang Booking"
+---
 # UC-13: Xem danh sách yêu cầu vận chuyển (View Transport Bookings List)
 
 ## Metadata

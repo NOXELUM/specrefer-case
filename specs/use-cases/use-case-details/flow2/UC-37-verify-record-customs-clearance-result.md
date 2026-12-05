@@ -1,3 +1,18 @@
+---
+id: UC-37
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: ENT-CustomsClearanceProof
+      why: "Minh chứng và kết quả thông quan hải quan"
+    - ref: ENT-Transport
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: API-F2-THONG-QUAN-HAI-QUAN
+      why: "X2/X3/X4 thẩm định kết quả thông quan"
+    - ref: UC-36
+      why: "Thẩm định minh chứng hải quan do Driver nộp"
+---
 # UC-37: Phê duyệt & Chốt bản ghi thông quan hải quan (Verify & Finalize Customs Clearance Result)
 
 ## Metadata

@@ -1,10 +1,54 @@
+---
+id: UC-18
+links:
+  required_by:
+    - ref: UC-19
+      why: "Hóa đơn DRAFT được lập trước khi phát hành"
+  depends_on:
+    - ref: BR-BOOKING-02
+      why: "Báo giá giới hạn một đến chín ngựa"
+    - ref: BR-044
+      why: "Báo giá do Manager lập sau duyệt Booking"
+    - ref: BR-053
+      why: "Quyền quản lý hóa đơn và người nhận"
+    - ref: BR-054
+      why: "Loại hóa đơn và điều kiện tạo từng loại"
+    - ref: BR-055
+      why: "Mỗi Booking chỉ có một FINAL hiệu lực"
+    - ref: BR-056
+      why: "Khấu trừ cọc đã trả vào FINAL"
+    - ref: BR-058
+      why: "Tính tiền phía server và định dạng VND"
+    - ref: BR-059
+      why: "Chuyển trạng thái và khóa nội dung hóa đơn"
+    - ref: BR-073
+      why: "Báo giá lấy bảng giá đang hoạt động"
+    - ref: BR-077
+      why: "Hạn thanh toán UTC và thứ tự các đợt"
+    - ref: ENT-Booking
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: ENT-Transport
+      why: "Trạng thái chuyến sau duyệt Booking"
+    - ref: ENT-Invoice
+      why: "Loại, trạng thái và tổng tiền hóa đơn"
+    - ref: ENT-InvoiceItem
+      why: "Dòng phí và khoản khấu trừ hóa đơn"
+    - ref: ENT-InvoiceStatusHistory
+      why: "Lưu chuyển trạng thái hóa đơn"
+    - ref: ENT-PriceList
+      why: "Chọn bảng giá đang hoạt động"
+    - ref: ENT-PriceListItem
+      why: "Dựng dòng phí báo giá từ bảng giá"
+    - ref: API-F1-HOA-DON-THANH-TOAN
+      why: "IV1/IV2/IV3 lập và sửa hóa đơn"
+---
 # UC-18: Lập hóa đơn thanh toán (Create Invoice)
 
 ## Metadata
 
 - **Story**: Là Quản lý Điều hành Logistics (Logistics Manager - LM), tôi muốn lập các hóa đơn theo từng giai đoạn (đặt cọc, quyết toán cuối cùng, phụ thu cho các khoản phát sinh ngoài báo giá, hóa đơn ghi có) gửi đến Khách hàng, để quản lý chính xác các khoản thu chi, tự động cấn trừ đặt cọc và minh bạch nghĩa vụ tài chính với Khách hàng.
 - **Context**: UC-18 thuộc Flow 1. Logistics Manager là người trực tiếp kê khai các khoản tiền và lập hóa đơn thủ công trong hệ thống cho các loại hóa đơn phát sinh nghiệp vụ. Hệ thống hỗ trợ 5 loại hóa đơn (`invoice_type`):
-  - `QUOTATION` (Hóa đơn báo giá): Khi Booking đã được duyệt (`APPROVED`) và LM lập/lưu hóa đơn Báo giá (API IV2/IV3 cho booking 1–9 ngựa), hệ thống **tự động tính toán và điền sẵn các dòng phí (`InvoiceItem`)** dựa trên bảng giá `PriceList` và `PriceListItem` đang hoạt động (từ 10 ngựa LM nhập tay); **các dòng phí hệ thống dựng là cố định (read-only)**, không yêu cầu thanh toán. *(Việc duyệt Booking ở UC-15 chỉ tạo `Transport CREATED`, LM chủ động lập `QUOTATION` và `DEPOSIT` ở Flow 1 theo BR-044).*
+  - `QUOTATION` (Hóa đơn báo giá): Khi Booking đã được duyệt (`APPROVED`) và LM lập/lưu hóa đơn Báo giá (API IV2/IV3 cho booking 1–9 ngựa), hệ thống **tự động tính toán và điền sẵn các dòng phí (`InvoiceItem`)** dựa trên bảng giá `PriceList` và `PriceListItem` đang hoạt động (chỉ hỗ trợ 1–9 ngựa); **các dòng phí hệ thống dựng là cố định (read-only)**, không yêu cầu thanh toán. *(Việc duyệt Booking ở UC-15 chỉ tạo `Transport CREATED`, LM chủ động lập `QUOTATION` và `DEPOSIT` ở Flow 1 theo BR-044).*
   - `DEPOSIT` (Hóa đơn đặt cọc): Thu tiền cọc từ khách hàng trước khi thực hiện vận chuyển (thường là 40% giá trị hợp đồng từ báo giá định mức).
   - `FINAL` (Hóa đơn quyết toán cuối cùng): Quyết toán toàn bộ chi phí sau khi hoàn thành chuyến đi. **Mỗi Booking chỉ có duy nhất một hóa đơn FINAL có hiệu lực. Hệ thống tuyệt đối không chấp nhận tạo hóa đơn FINAL thứ hai cho cùng một booking, trừ khi hóa đơn FINAL trước đó đã bị hủy (`CANCELLED`)**. Nếu Booking đã có hóa đơn `DEPOSIT` đã thanh toán (`PAID`), hệ thống **tự động thêm một dòng chi phí (InvoiceItem) khấu trừ tiền đặt cọc** (tiền cọc không hoàn lại bằng tiền mặt mà trừ trực tiếp sang hóa đơn final).
   - `SUPPLEMENTARY` (Hóa đơn phụ thu): **Thu các khoản thu khác và chi phí bổ sung phát sinh ngoài báo giá định mức gốc** (ví dụ: phát sinh dịch vụ chăm sóc đặc biệt, lưu kho bãi/chuồng trạm nghỉ thêm ngày, chi phí thay đổi lộ trình theo yêu cầu khách hàng). Do báo giá gốc `QUOTATION` là cố định không edit, mọi khoản thu điều chỉnh hoặc thu thêm đều bắt buộc phải kê khai qua hóa đơn `SUPPLEMENTARY`.
@@ -24,7 +68,7 @@
 
 - Người dùng đăng nhập với vai trò `LOGISTICS_MANAGER`. Các role khác (`TRANSPORT_SPECIALIST`, `FLEET_ROUTE_COORDINATOR`, `DRIVER`, `ESCORT`) hoàn toàn **không được phép can thiệp**.
 - Booking hợp lệ và trạng thái phù hợp với từng loại hóa đơn mà Manager lập thủ công:
-  - Hóa đơn `QUOTATION`: Được Logistics Manager khởi tạo khi Booking đang `APPROVED` (1–9 ngựa: server tự động dựng `InvoiceItem` từ `PriceList` đang hoạt động, khóa chỉnh sửa dòng; $\ge 10$ ngựa: LM nhập tay); **không tự động sinh trong UC-15**.
+  - Hóa đơn `QUOTATION`: Được Logistics Manager khởi tạo khi Booking đang `APPROVED` (1–9 ngựa: server tự động dựng `InvoiceItem` từ `PriceList` đang hoạt động, khóa chỉnh sửa dòng); **không tự động sinh trong UC-15**.
   - Với `DEPOSIT`: Booking đang `APPROVED` (thường được lập sau khi hệ thống đã sinh `QUOTATION`).
   - Với `FINAL`: Transport ở trạng thái `COMPLETED` (đã hoàn tất chuyến và bàn giao) và **chưa có bất kỳ hóa đơn `FINAL` nào khác ngoài những hóa đơn đã bị hủy (`CANCELLED`)**.
   - Với `SUPPLEMENTARY`: Dùng để kê khai các khoản thu khác, phụ phí hoặc chi phí phát sinh ngoài Báo giá gốc; Booking đã phát hành hóa đơn hoặc đang trong quá trình thực hiện vận chuyển.
@@ -69,7 +113,7 @@ Manager thực hiện một trong các hành động sau để mở màn hình l
      - Tự động kiểm tra xem Booking có hóa đơn `DEPOSIT` với trạng thái `PAID` hay không để chuẩn bị cấn trừ.
    - **Trường hợp chọn `SUPPLEMENTARY`**: Dùng để lập hóa đơn thu các khoản phụ thu, chi phí bổ sung phát sinh ngoài báo giá định mức `QUOTATION` đã gửi khách hàng (xem ALT-01).
 4. Hệ thống tải và hiển thị danh sách dòng phí (`InvoiceItem`):
-   - Hệ thống dựng dòng phí cho `QUOTATION` (1–9 ngựa), `DEPOSIT` và `FINAL` theo bảng giá; Logistics Manager nhập tay dòng phí cho `SUPPLEMENTARY` và `QUOTATION` từ 10 ngựa. Các yêu cầu chi phí khẩn cấp đã duyệt được thêm vào `FINAL` theo API IV2.
+   - Hệ thống dựng dòng phí cho `QUOTATION` (1–9 ngựa), `DEPOSIT` và `FINAL` theo bảng giá; Logistics Manager chỉ nhập tay dòng phí cho `SUPPLEMENTARY` và `CREDIT_NOTE`. Các yêu cầu chi phí khẩn cấp đã duyệt được thêm vào `FINAL` theo API IV2.
    - **Tự động khấu trừ Deposit (khi type = FINAL)**: Nếu tìm thấy hóa đơn `DEPOSIT` đã `PAID` của cùng booking, hệ thống **tự động thêm một dòng `InvoiceItem` khấu trừ đặt cọc**:
      - `item_type`: `OTHER`
      - `description`: "Khấu trừ tiền đặt cọc đã thanh toán (Deposit Deduction - INV-YYYYMMDD-XXXX)"
@@ -148,7 +192,7 @@ Manager thực hiện một trong các hành động sau để mở màn hình l
 ## Acceptance Criteria
 
 ### AC-001: Lưu hóa đơn nháp thành công theo đúng loại
-- **Given**: Manager chọn Booking hợp lệ và nhập các dòng phí với loại hóa đơn `DEPOSIT` hoặc `QUOTATION`.
+- **Given**: Manager chọn Booking `APPROVED` có 1–9 ngựa và loại hóa đơn `DEPOSIT` hoặc `QUOTATION`; server dựng các dòng phí.
 - **When**: Nhấn "Lưu Nháp".
 - **Then**: Hệ thống sinh `invoice_code` duy nhất, lưu `Invoice` với `type` tương ứng, `status = DRAFT`, các `InvoiceItem` được lưu đầy đủ, và ghi `InvoiceStatusHistory` với `type = CREATE`.
 

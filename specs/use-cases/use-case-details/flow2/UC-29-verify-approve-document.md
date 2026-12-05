@@ -1,3 +1,26 @@
+---
+id: UC-29
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-032
+      why: "Kiểm tra hiệu lực và thẩm định chứng từ"
+    - ref: BR-079
+      why: "Endpoint phân cấp theo hồ sơ và giấy tờ"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-DossierRequirement
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: ENT-ComplianceDocument
+      why: "Metadata và trạng thái chứng từ đã nộp"
+    - ref: ENT-DocumentVersion
+      why: "Tệp và số phiên bản chứng từ"
+    - ref: ENT-DocumentReview
+      why: "Kết quả thẩm định phiên bản chứng từ"
+    - ref: API-F2-THAM-DINH-GIAY-TO
+      why: "V1/V4 thẩm định và chốt hồ sơ"
+---
 # UC-29: Thẩm định và phê duyệt chứng từ (Verify & Approve Document)
 
 ## Metadata

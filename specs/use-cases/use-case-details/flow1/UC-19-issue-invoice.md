@@ -1,3 +1,31 @@
+---
+id: UC-19
+links:
+  required_by:
+    - ref: UC-21
+      why: "Chỉ thanh toán hóa đơn đã phát hành"
+  depends_on:
+    - ref: BR-053
+      why: "Quyền quản lý hóa đơn và người nhận"
+    - ref: BR-054
+      why: "Loại hóa đơn và điều kiện tạo từng loại"
+    - ref: BR-059
+      why: "Chuyển trạng thái và khóa nội dung hóa đơn"
+    - ref: BR-077
+      why: "Hạn thanh toán UTC và thứ tự các đợt"
+    - ref: ENT-Invoice
+      why: "Loại, trạng thái và tổng tiền hóa đơn"
+    - ref: ENT-InvoiceItem
+      why: "Dòng phí và khoản khấu trừ hóa đơn"
+    - ref: ENT-InvoiceStatusHistory
+      why: "Lưu chuyển trạng thái hóa đơn"
+    - ref: ENT-Notification
+      why: "Thông báo hóa đơn tới Customer"
+    - ref: API-F1-HOA-DON-THANH-TOAN
+      why: "IV7 phát hành hóa đơn"
+    - ref: UC-18
+      why: "Hóa đơn DRAFT được lập trước khi phát hành"
+---
 # UC-19: Phát hành hóa đơn cho khách hàng (Issue Invoice)
 
 ## Metadata

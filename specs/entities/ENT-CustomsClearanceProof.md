@@ -1,3 +1,12 @@
+---
+id: ENT-CustomsClearanceProof
+links:
+  required_by:
+    - ref: UC-36
+      why: "Minh chứng và kết quả thông quan hải quan"
+    - ref: UC-37
+      why: "Minh chứng và kết quả thông quan hải quan"
+---
 # ENT-CustomsClearanceProof: CustomsClearanceProof
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1085-1113
 # 47. `CustomsClearanceProof`

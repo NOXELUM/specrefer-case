@@ -1,3 +1,20 @@
+---
+id: UC-22
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-080
+      why: "Xóa mềm danh mục hoặc bộ mẫu đã dùng"
+    - ref: ENT-ComplianceRequirement
+      why: "Mã và phạm vi loại giấy tờ pháp lý"
+    - ref: ENT-DossierTemplateItem
+      why: "Các mục giấy tờ gắn vào bộ mẫu"
+    - ref: ENT-DossierRequirement
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: API-F2-DANH-MUC-COMPLIANCEREQUIREMENT
+      why: "C1–C6 quản lý danh mục giấy tờ"
+---
 # UC-22: Quản lý danh mục loại giấy tờ pháp lý (Manage Regulatory Requirements Catalog)
 
 ## Metadata

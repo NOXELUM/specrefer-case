@@ -1,3 +1,14 @@
+---
+id: ENT-InvoiceStatusHistory
+links:
+  required_by:
+    - ref: UC-18
+      why: "Lưu chuyển trạng thái hóa đơn"
+    - ref: UC-19
+      why: "Lưu chuyển trạng thái hóa đơn"
+    - ref: UC-21
+      why: "Lưu chuyển trạng thái hóa đơn"
+---
 # ENT-InvoiceStatusHistory: InvoiceStatusHistory
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:724-741
 # 30. `InvoiceStatusHistory`

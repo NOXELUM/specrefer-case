@@ -1,3 +1,20 @@
+---
+id: UC-32
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-032
+      why: "Kiểm tra hiệu lực và thẩm định chứng từ"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-AuthoritySubmission
+      why: "Lần nộp và kết quả cơ quan chức năng"
+    - ref: ENT-AuthoritySubmissionEvidenceFile
+      why: "Tệp chứng minh việc nộp hồ sơ"
+    - ref: API-F2-NOP-CAP-NHAT-KET-QUA-CO-QUAN-CHUC-NANG
+      why: "S1/S2 ghi nhận nộp cho cơ quan"
+---
 # UC-32: Ghi nhận nộp hồ sơ tới cơ quan chức năng (Record Dossier Submission to Authorities)
 
 ## Metadata

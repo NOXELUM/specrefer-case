@@ -1,3 +1,12 @@
+---
+id: API-F2-KIEM-DICH-BCP
+links:
+  required_by:
+    - ref: UC-34
+      why: "Q1 nộp minh chứng kiểm dịch"
+    - ref: UC-35
+      why: "Q2/Q3 thẩm định kết quả kiểm dịch"
+---
 # API-F2-KIEM-DICH-BCP: 12. Kiểm dịch BCP (UC-34, UC-35)
 Nguồn: archive/split-sources/api/flow2.md:1339-1500
 Mã endpoint: Q1, Q1b, Q2, Q3

@@ -1,3 +1,26 @@
+---
+id: UC-20
+links:
+  depends_on:
+    - ref: BR-053
+      why: "Quyền quản lý hóa đơn và người nhận"
+    - ref: BR-054
+      why: "Loại hóa đơn và điều kiện tạo từng loại"
+    - ref: BR-056
+      why: "Khấu trừ cọc đã trả vào FINAL"
+    - ref: BR-058
+      why: "Tính tiền phía server và định dạng VND"
+    - ref: BR-059
+      why: "Chuyển trạng thái và khóa nội dung hóa đơn"
+    - ref: ENT-Invoice
+      why: "Loại, trạng thái và tổng tiền hóa đơn"
+    - ref: ENT-InvoiceItem
+      why: "Dòng phí và khoản khấu trừ hóa đơn"
+    - ref: ENT-Receipt
+      why: "Trạng thái và số tiền biên nhận"
+    - ref: API-F1-HOA-DON-THANH-TOAN
+      why: "IV4/IV5/IV6 xem danh sách và chi tiết hóa đơn"
+---
 # UC-20: Xem danh sách / chi tiết hóa đơn (View Invoice List and Detail)
 
 ## Metadata

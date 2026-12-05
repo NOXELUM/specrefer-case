@@ -1,3 +1,14 @@
+---
+id: ENT-QuarantineProof
+links:
+  required_by:
+    - ref: UC-34
+      why: "Minh chứng và kết quả kiểm dịch BCP"
+    - ref: UC-35
+      why: "Minh chứng và kết quả kiểm dịch BCP"
+    - ref: UC-36
+      why: "Minh chứng và kết quả kiểm dịch BCP"
+---
 # ENT-QuarantineProof: QuarantineProof
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1055-1084
 # 46. `QuarantineProof`

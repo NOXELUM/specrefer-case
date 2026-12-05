@@ -1,3 +1,22 @@
+---
+id: API-F1-TAI-KHOAN
+links:
+  required_by:
+    - ref: UC-01
+      why: "A1/A1b/A2/A3 đăng ký và xác thực email"
+    - ref: UC-02
+      why: "A4/A5 đăng nhập và làm mới token"
+    - ref: UC-03
+      why: "A6/A7/A3 khôi phục mật khẩu qua OTP"
+    - ref: UC-04
+      why: "A11 đổi mật khẩu đã đăng nhập"
+    - ref: UC-05
+      why: "A9/A10a/A10b cập nhật hồ sơ"
+    - ref: UC-06
+      why: "A12 đến A16 quản lý tài khoản Employee"
+    - ref: UC-07
+      why: "A8 đăng xuất và thu hồi phiên"
+---
 # API-F1-TAI-KHOAN: 2. Tài khoản
 Nguồn: archive/split-sources/api/flow1.md:107-798
 Mã endpoint: A1, A1b, A2, A3, A4, A5, A6, A7, A8, A9, A10a, A10b, A11, A12, A13, A14, A15, A16

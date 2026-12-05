@@ -1,3 +1,28 @@
+---
+id: ENT-DossierRequirement
+links:
+  required_by:
+    - ref: UC-22
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: UC-24
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: UC-25
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: UC-26
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: UC-27
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: UC-28
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: UC-29
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: UC-30
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: UC-31
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: UC-38
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+---
 # ENT-DossierRequirement: DossierRequirement
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:895-918
 # 38. `DossierRequirement`

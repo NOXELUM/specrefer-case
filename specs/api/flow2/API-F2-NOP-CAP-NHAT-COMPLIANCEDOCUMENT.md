@@ -1,3 +1,12 @@
+---
+id: API-F2-NOP-CAP-NHAT-COMPLIANCEDOCUMENT
+links:
+  required_by:
+    - ref: UC-27
+      why: "U1/U2/U2b nộp chứng từ và xem trước"
+    - ref: UC-28
+      why: "U3/U4 thay thế tệp và sửa metadata"
+---
 # API-F2-NOP-CAP-NHAT-COMPLIANCEDOCUMENT: 8. Nộp & Cập nhật ComplianceDocument (UC-27, UC-28)
 Nguồn: archive/split-sources/api/flow2.md:908-1074
 Mã endpoint: U1, U2, U2b, U3, U4

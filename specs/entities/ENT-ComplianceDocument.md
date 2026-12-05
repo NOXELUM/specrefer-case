@@ -1,3 +1,20 @@
+---
+id: ENT-ComplianceDocument
+links:
+  required_by:
+    - ref: UC-25
+      why: "Metadata và trạng thái chứng từ đã nộp"
+    - ref: UC-26
+      why: "Metadata và trạng thái chứng từ đã nộp"
+    - ref: UC-27
+      why: "Metadata và trạng thái chứng từ đã nộp"
+    - ref: UC-28
+      why: "Metadata và trạng thái chứng từ đã nộp"
+    - ref: UC-29
+      why: "Metadata và trạng thái chứng từ đã nộp"
+    - ref: UC-30
+      why: "Metadata và trạng thái chứng từ đã nộp"
+---
 # ENT-ComplianceDocument: ComplianceDocument
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:919-941
 # 39. `ComplianceDocument`

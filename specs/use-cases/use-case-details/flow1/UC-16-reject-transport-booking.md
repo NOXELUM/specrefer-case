@@ -1,3 +1,24 @@
+---
+id: UC-16
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Quyền thao tác theo vai trò người dùng"
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-023
+      why: "Điều kiện và lý do từ chối Booking"
+    - ref: BR-025
+      why: "Ghi lịch sử trạng thái Booking bất biến"
+    - ref: ENT-Booking
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: ENT-BookingStatusHistory
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+    - ref: API-F1-YEU-CAU-VAN-CHUYEN
+      why: "B10 từ chối Booking"
+---
 # UC-16: Từ chối yêu cầu vận chuyển (Reject Transport Booking)
 
 ## Metadata

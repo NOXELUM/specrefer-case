@@ -1,3 +1,26 @@
+---
+id: ENT-Transport
+links:
+  required_by:
+    - ref: UC-12
+      why: "Trạng thái chuyến sau duyệt Booking"
+    - ref: UC-15
+      why: "Trạng thái chuyến sau duyệt Booking"
+    - ref: UC-18
+      why: "Trạng thái chuyến sau duyệt Booking"
+    - ref: UC-24
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: UC-34
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: UC-35
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: UC-36
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: UC-37
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: UC-38
+      why: "Trạng thái và phân công chuyến vận chuyển"
+---
 # ENT-Transport: Transport
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:204-221
 # 9. `Transport`

@@ -1,3 +1,12 @@
+---
+id: ENT-DocumentAttachment
+links:
+  required_by:
+    - ref: UC-27
+      why: "Nhiều tệp thuộc một phiên bản chứng từ"
+    - ref: UC-28
+      why: "Nhiều tệp thuộc một phiên bản chứng từ"
+---
 # ENT-DocumentAttachment: DocumentAttachment
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:960-974
 # 41. `DocumentAttachment`

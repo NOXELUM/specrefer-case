@@ -1,3 +1,12 @@
+---
+id: ENT-Receipt
+links:
+  required_by:
+    - ref: UC-20
+      why: "Trạng thái và số tiền biên nhận"
+    - ref: UC-21
+      why: "Trạng thái và số tiền biên nhận"
+---
 # ENT-Receipt: Receipt
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:704-723
 # 29. `Receipt`
