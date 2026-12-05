@@ -25,7 +25,7 @@ links:
 ## Metadata
 
 - **Story**: Là Điều phối viên Đội xe & Lộ trình (Route Coordinator), tôi muốn xây dựng kế hoạch lộ trình di chuyển hoàn chỉnh (`RoutePlan`) cho một chuyến vận chuyển (`Transport`) từ màn hình Chi tiết Kế hoạch Vận chuyển (`Transport Plan Detail`), xác định các chặng di chuyển, trạm dừng nghỉ, trạm kiểm dịch BCP và điểm tiếp nhiên liệu để chuẩn bị cho công tác kiểm tra hồ sơ pháp lý và điều phối phương tiện.
-- **Context**: UC-43 thuộc Flow 3. Khi Booking chuyển sang `APPROVED`, hệ thống tự động sinh bản ghi `Transport` (`CREATED`), sau đó Logistics Manager chủ động tạo `TransportPlan` (`DRAFT` -> chuyển `APPROVED` khi Khách thanh toán `DEPOSIT PAID`) và phân công Đợt 1 cho TS + RC (BR-044, BR-052). Dựa trên phân công của LM, TS khởi tạo bộ hồ sơ pháp lý ở trạng thái `DRAFT` (`UC-24`) và Route Coordinator lập lộ trình hoàn chỉnh (`RoutePlan` ở `DRAFT`) từ màn hình Chi tiết Transport Plan (`SCR-F3-005`). Nghiệp vụ Báo giá độc lập không can thiệp hay cản trở việc tạo Route Plan. Khi RC nộp duyệt pháp lý (`submittedForReviewAt`), Chuyên viên Pháp lý (TS) rà soát khả thi theo tuyến đường qua API `RP7`. Nếu phát hiện khu vực/cửa khẩu nào không xin được phép, TS từ chối để RC điều chỉnh. Khi tất cả giấy tờ của tuyến đường được xác nhận "xin được", `RoutePlan` chuyển `CONFIRMED` và `ComplianceDossier` chuyển `IN_PREPARATION` để mở cho Khách hàng nộp hồ sơ và mở phân công Đợt 2 (riêng việc chuyển `Transport` sang `READY` và khởi hành `PICKUP` ở UC-72 vẫn yêu cầu `MAIN` `ComplianceDossier` đạt `APPROVED`).
+- **Context**: UC-43 thuộc Flow 3. Khi Booking chuyển sang `APPROVED`, hệ thống tự động sinh bản ghi `Transport` (`CREATED`), sau đó Logistics Manager chủ động tạo `TransportPlan` (`DRAFT` -> chuyển `APPROVED` khi Khách thanh toán `DEPOSIT PAID`) và phân công Đợt 1 cho TS + RC (BR-044, BR-052). Dựa trên phân công của LM, TS khởi tạo bộ hồ sơ pháp lý ở trạng thái `DRAFT` (`UC-24`) và Route Coordinator lập lộ trình hoàn chỉnh (`RoutePlan` ở `DRAFT`) từ màn hình Chi tiết Transport Plan. Nghiệp vụ Báo giá độc lập không can thiệp hay cản trở việc tạo Route Plan. Khi RC nộp duyệt pháp lý (`submittedForReviewAt`), Chuyên viên Pháp lý (TS) rà soát khả thi theo tuyến đường qua API `RP7`. Nếu phát hiện khu vực/cửa khẩu nào không xin được phép, TS từ chối để RC điều chỉnh. Khi tất cả giấy tờ của tuyến đường được xác nhận "xin được", `RoutePlan` chuyển `CONFIRMED` và `ComplianceDossier` chuyển `IN_PREPARATION` để mở cho Khách hàng nộp hồ sơ và mở phân công Đợt 2 (riêng việc chuyển `Transport` sang `READY` và khởi hành `PICKUP` ở UC-72 vẫn yêu cầu `MAIN` `ComplianceDossier` đạt `APPROVED`).
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -44,7 +44,7 @@ links:
 
 ### Trigger
 
-- Route Coordinator (hoặc LM) nhấn nút "Tạo Lộ trình" (Create Route Plan) hoặc "Chỉnh sửa Lộ trình" từ màn hình Chi tiết Kế hoạch Vận chuyển (`Transport Plan Detail` - `SCR-F3-005`).
+- Route Coordinator (hoặc LM) nhấn nút "Tạo Lộ trình" (Create Route Plan) hoặc "Chỉnh sửa Lộ trình" từ màn hình Chi tiết Kế hoạch Vận chuyển (`Transport Plan Detail`).
 
 ## Flow
 
@@ -104,10 +104,6 @@ links:
 - **Then**: Hệ thống lưu `provider_id` vào `RoutePlanRoute`, ẩn yêu cầu nhập `driver_id` và `escort_id` nội bộ cho chặng đó.
 
 ## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
 
 ### Rules
 

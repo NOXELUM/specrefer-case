@@ -105,7 +105,7 @@ Người dùng nhấn nút **"Đề Xuất Chi Phí Khẩn Cấp"** (Request Eme
      - `requested_at`: `now()`
      - `created_at`, `updated_at`: `now()`
    - Nếu sự cố đang `REPORTED` thì tự chuyển sang `PENDING` (theo API contract Flow 3, IN4).
-   - Ghi nhận **người đề xuất** (nhân viên tạo yêu cầu) để xác định ai được hủy yêu cầu và ai nhận kết quả phê duyệt (cột lưu người đề xuất đang chờ DB owner, B-F5-03).
+   - Ghi nhận **người đề xuất** (nhân viên tạo yêu cầu) để xác định ai được hủy yêu cầu và ai nhận kết quả phê duyệt (cột lưu người đề xuất đang chờ DB owner).
    - Tạo bản ghi `Notification` ưu tiên cao gửi tới `LOGISTICS_MANAGER`:
      - `notification_type`: `EMERGENCY_COST`
      - `priority`: `HIGH`

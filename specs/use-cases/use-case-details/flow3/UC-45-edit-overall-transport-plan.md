@@ -80,10 +80,6 @@ links:
 
 ## References
 
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
 ### Rules
 
 - BR-003: Phân quyền RBAC (Chỉ Manager có quyền sửa Transport Plan)

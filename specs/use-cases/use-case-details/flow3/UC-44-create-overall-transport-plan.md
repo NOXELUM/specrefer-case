@@ -42,7 +42,7 @@ links:
 
 ### Trigger
 
-- Logistics Manager nhấn nút **[Tạo Transport Plan]** (`Create Transport Plan`) từ màn hình Chi tiết Booking đã duyệt (`SCR-F3-005` / `AB2`).
+- Logistics Manager nhấn nút **[Tạo Transport Plan]** (`Create Transport Plan`) từ màn hình Chi tiết Booking đã duyệt (`AB2`).
 
 ## Flow
 
@@ -64,7 +64,7 @@ links:
    - Tạo bản ghi `TransportPlan` ở trạng thái mặc định `DRAFT`.
    - Sinh mã `plan_code` duy nhất theo BR-016: `TP-YYYYMMDD-XXXX`.
    - Chuyển `Transport.status` từ `CREATED` sang `PLANNING`.
-7. Hệ thống chuyển hướng Manager sang trang Chi tiết Transport Plan (`SCR-F3-005`), hiển thị thông tin kế hoạch vừa lập.
+7. Hệ thống chuyển hướng Manager sang trang Chi tiết Transport Plan, hiển thị thông tin kế hoạch vừa lập.
 8. Sau khi hóa đơn đặt cọc (`DEPOSIT`) được thanh toán (`PAID`), hệ thống cập nhật `TransportPlan.status` từ `DRAFT` sang `APPROVED`, kích hoạt điều kiện mở phân công Đợt 1 (UC-46).
 
 ### Alternative Flow
@@ -88,10 +88,6 @@ links:
 
 
 ## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
 
 ### Rules
 

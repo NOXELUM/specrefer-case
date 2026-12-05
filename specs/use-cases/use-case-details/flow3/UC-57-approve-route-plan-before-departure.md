@@ -16,7 +16,7 @@ links:
 
 > [!WARNING]
 > **USE CASE ĐÃ ĐƯỢC BÃI BỎ / GỘP (DEPRECATED):**
-> Theo API Contract Flow 3 (`api-contract/flow3.md`) và thống nhất kỹ thuật toàn đội:
+> Theo API Contract Flow 3 và thống nhất kỹ thuật toàn đội:
 > - Thủ tục duyệt lộ trình trước khởi hành riêng lẻ của Logistics Manager đã bị **bãi bỏ**.
 > - Tính khả thi và hiệu lực của tuyến đường được quản lý tập trung thông qua **Thẩm định pháp lý của Chuyên viên Pháp lý (TS)** trên hồ sơ tuân thủ `ComplianceDossier` (RP7: `POST /api/v1/route-plans/{routePlanId}/legal-review`
 > - **Cổng Nộp Thẩm định Pháp lý (Submission Gate - BR-074):** Transport Specialist (TS) chỉ có thể thẩm định khi Điều phối viên (RC) đã chính thức bấm nộp duyệt (`submittedForReviewAt IS NOT NULL`). Nếu chưa nộp, hệ thống trả về lỗi `409 Conflict` (`ROUTE_PLAN_NOT_SUBMITTED`). Khi kế hoạch bị từ chối (`isFeasible = false`), trường `note` bắt buộc phải có nội dung giải trình. Kế hoạch `RETURN` không bắt buộc bước submit này do được LM trực tiếp kích hoạt.
@@ -95,10 +95,6 @@ links:
 - **Then**: Route Plan chuyển trạng thái về `DRAFT`, gửi thông báo cho Coordinator và chặn phân công tài xế.
 
 ## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
 
 ### Rules
 

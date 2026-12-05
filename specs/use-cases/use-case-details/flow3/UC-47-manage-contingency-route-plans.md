@@ -26,7 +26,7 @@ links:
 ## Metadata
 
 - **Story**: Là Điều phối viên Đội xe & Lộ trình (Phạm Hoàng Nam), tôi muốn tạo, xem, cập nhật và quản lý các lộ trình dự phòng (`Contingency Route Plan`) cho tuyến đường chính để chủ động ứng phó khi gặp sự cố giao thông, dịch bệnh hoặc thời tiết xấu trên đường vận chuyển.
-- **Context**: UC-47 thuộc Flow 3 (kết nối Flow 3). Lộ trình dự phòng là tùy chọn, được lập cho toàn tuyến hoặc cho các chặng có rủi ro cao (như khu vực đèo núi, đèo biển, hoặc cửa khẩu BCP thường xuyên ùn tắc). Trong quá trình vận chuyển thực tế, nếu tuyến đường chính gặp sự cố (Sub-incident I1-I2 trong quy trình nghiệp vụ), Logistics Manager có thể lập tức kích hoạt Lộ trình dự phòng này mà không cần tốn thời gian thiết lập lại từ đầu.
+- **Context**: UC-47 thuộc Flow 3 (kết nối Flow 3). Lộ trình dự phòng là tùy chọn, được lập cho toàn tuyến hoặc cho các chặng có rủi ro cao (như khu vực đèo núi, đèo biển, hoặc cửa khẩu BCP thường xuyên ùn tắc). Trong quá trình vận chuyển thực tế, nếu tuyến đường chính gặp sự cố, Logistics Manager có thể lập tức kích hoạt Lộ trình dự phòng này mà không cần tốn thời gian thiết lập lại từ đầu.
 - **Sprint**: 3
 - **Priority**: Should
 - **Status**: Todo
@@ -92,13 +92,8 @@ links:
 
 ## References
 
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
 ### Rules
 
-- Quy trình nghiệp vụ: S6a (lập RoutePlan chính + dự phòng), S7 (lập Dossier phần chung + riêng chính + riêng dự phòng)
 - BR-036: Điều chỉnh lộ trình và phê duyệt
 
 ### Dependencies

@@ -108,10 +108,6 @@ links:
 
 ## References
 
-### TDDs
-
-- TDD-002: Quản lý Yêu cầu Vận chuyển & Quy trình Phê duyệt (Transport Booking Management Architecture)
-
 ### Rules
 
 - BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)

@@ -83,8 +83,8 @@ links:
 
 ### Trigger
 
-- Route Coordinator xem chi tiết sự cố tại màn hình Xử lý sự cố (UC-59), thấy chi phí `REPLACEMENT_VEHICLE` đã được duyệt và bấm nút **"Đổi xe"** (Task D-04), hệ thống tự động điều hướng sang trang Route Plan `ACTIVE` kèm tham số `?changeVehicle={incidentReportId}`.
-- Hoặc Route Coordinator trực tiếp truy cập trang chi tiết Route Plan `ACTIVE` của chuyến và bấm nút **"Đổi xe"** trên thanh công cụ (Task D-02).
+- Route Coordinator xem chi tiết sự cố tại màn hình Xử lý sự cố (UC-59), thấy chi phí `REPLACEMENT_VEHICLE` đã được duyệt và bấm nút **"Đổi xe"**, hệ thống tự động điều hướng sang trang Route Plan `ACTIVE` kèm tham số `?changeVehicle={incidentReportId}`.
+- Hoặc Route Coordinator trực tiếp truy cập trang chi tiết Route Plan `ACTIVE` của chuyến và bấm nút **"Đổi xe"** trên thanh công cụ.
 
 ---
 
@@ -94,7 +94,7 @@ links:
 
 1. **Truy cập giao diện Đổi xe giữa chuyến**:
    - Route Coordinator nhấn nút "Đổi xe" từ màn hình sự cố hoặc trang chi tiết Route Plan `ACTIVE`.
-   - Hệ thống mở hộp thoại **"Đổi Phương Tiện Lộ Trình (Giữa chuyến)"** (Change Vehicles Dialog - Task K-03):
+   - Hệ thống mở hộp thoại **"Đổi Phương Tiện Lộ Trình (Giữa chuyến)"** (Change Vehicles Dialog):
      - Hiển thị thông tin sự cố liên kết: Mã sự cố (`incident_code`), biển số xe bị sự cố, trạng thái chi phí thay xe (`APPROVED`).
      - Hiển thị mốc thời gian cập nhật gần nhất của Route Plan (`lastUpdatedAt`).
 2. **Hiển thị danh sách các chặng khả dụng**:
@@ -254,12 +254,11 @@ links:
 - `Notification`: `notification_type = ROUTE`, `priority = URGENT`.
 
 ### Dependencies
-- **API**: `PATCH /api/v1/route-plans/{routePlanId}/vehicles` (`api-contract/route-plan-change-vehicles.md`, `flow3.md` RP8).
-- **Backend Architecture**: `Backend.Everything/VEHICLE_REPLACEMENT_MID_TRIP_FLOW.md`.
+- **API**: `PATCH /api/v1/route-plans/{routePlanId}/vehicles` (RP8).
 - **UC-68**: Báo cáo sự cố phương tiện và giao thông ban đầu.
 - **UC-60**: Đề xuất chi phí thuê xe thay thế khẩn cấp (`category = REPLACEMENT_VEHICLE`).
 - **UC-61**: Phê duyệt chi phí thuê xe thay thế khẩn cấp (Logistics Manager).
-- **UC-59**: Điều hướng đổi xe cho Route Coordinator từ màn hình sự cố (Nút "Đổi xe" - Task D-04).
+- **UC-59**: Điều hướng đổi xe cho Route Coordinator từ màn hình sự cố (Nút "Đổi xe").
 - **UC-58**: Phê duyệt thay đổi lộ trình trong lúc vận chuyển.
 - **UC-72**: Xử lý biên bản bàn giao chặng hành trình (liên quan mã lỗi `409 VEHICLE_STILL_ON_ANOTHER_TRIP`).
 

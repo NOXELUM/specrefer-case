@@ -213,9 +213,6 @@ links:
 
 ## References
 
-### TDDs
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
 ### Rules
 - **BR-001 (RBAC)**: Customer có quyền thanh toán trực tuyến hóa đơn của chính mình; Logistics Manager có quyền ghi nhận thanh toán thủ công.
 - **BR-002 (Recipient)**: Biên nhận thanh toán (`Receipt`) gửi đích danh tới `Customer`.
