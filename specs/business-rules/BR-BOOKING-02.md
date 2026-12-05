@@ -1,3 +1,10 @@
+---
+id: BR-BOOKING-02
+links:
+  related:
+    - ref: BR-022
+      why: "Giới hạn 1 đến 9 ngựa mỗi booking"
+---
 # BR-BOOKING-02: Giới hạn Số lượng Ngựa mỗi Booking & Sức chứa Phương tiện (Capacity Constraint)
 Nguồn: archive/split-sources/business-rules/business-rules.md:205-208
 ### BR-BOOKING-02: Giới hạn Số lượng Ngựa mỗi Booking & Sức chứa Phương tiện (Capacity Constraint)

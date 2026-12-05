@@ -1,3 +1,10 @@
+---
+id: MAN-01
+links:
+  related:
+    - ref: BR-065
+      why: "Hướng dẫn phân loại mức độ sự cố"
+---
 # MAN-01: INCIDENT REPORTING MANUAL
 
 Racehorse Cross-Border Transport & Quarantine Logistics Management System · EU + UK
