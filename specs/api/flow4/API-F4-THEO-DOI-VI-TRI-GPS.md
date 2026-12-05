@@ -1,3 +1,15 @@
+---
+id: API-F4-THEO-DOI-VI-TRI-GPS
+links:
+  depends_on:
+    - ref: BR-045
+      why: "Geofence tự ghi nhận đến đích"
+    - ref: BR-046
+      why: "Không lưu dữ liệu GPS"
+  required_by:
+    - ref: UC-66
+      why: "API GP1–GP3: bản đồ và gửi vị trí"
+---
 # API-F4-THEO-DOI-VI-TRI-GPS: 7. Theo dõi vị trí GPS (UC-66)
 Nguồn: archive/split-sources/api/flow4.md:1123-1240
 Mã endpoint: GP1, GP2, GP3

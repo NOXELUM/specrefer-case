@@ -1,3 +1,10 @@
+---
+id: API-F3-LOCATION-ROUTE-MASTER-MAP
+links:
+  required_by:
+    - ref: UC-43
+      why: "Danh mục Location và Route khi dựng chặng"
+---
 # API-F3-LOCATION-ROUTE-MASTER-MAP: 4. Location & Route master, Map
 Nguồn: archive/split-sources/api/flow3.md:431-662
 Mã endpoint: LOC1, LOC2, LOC3, LOC4, LOC5, ROT1, ROT2, ROT3, ROT4, ROT5

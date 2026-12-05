@@ -1,3 +1,27 @@
+---
+id: UC-63
+links:
+  depends_on:
+    - ref: API-F4-XEM-TIEN-DO-HANH-TRINH
+      why: "API OT1–OT4: danh sách chuyến và các tab"
+    - ref: BR-045
+      why: "Mốc thời gian thực tế và geofence"
+    - ref: BR-046
+      why: "Trạng thái chặng và GPS tạm thời"
+    - ref: BR-033
+      why: "Giới hạn giờ lái hiển thị trên tiến độ"
+    - ref: BR-035
+      why: "Nhật ký hành trình gắn thời gian"
+    - ref: BR-004
+      why: "Giao diện web đáp ứng"
+  related:
+    - ref: UC-66
+      why: "Tab 4 hiển thị vị trí thời gian thực"
+    - ref: UC-67
+      why: "Tab 3 hiển thị sức khỏe ngựa"
+    - ref: UC-72
+      why: "Tạo biên bản bàn giao từ màn tiến độ"
+---
 # UC-63: Xem tiến độ hành trình (View Transport Journey Progress)
 
 ## Metadata

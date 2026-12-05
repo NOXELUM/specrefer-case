@@ -1,3 +1,23 @@
+---
+id: UC-53
+links:
+  depends_on:
+    - ref: API-F3-VEHICLE
+      why: "API VH1, VH2: danh sách và chi tiết xe"
+    - ref: BR-003
+      why: "Phân quyền theo vai trò cho thao tác"
+    - ref: BR-BOOKING-02
+      why: "Giới hạn sức chứa xe 2 đến 9 ngựa"
+    - ref: BR-043
+      why: "Công ty chỉ sở hữu xe đường bộ"
+  related:
+    - ref: UC-54
+      why: "Thêm xe từ màn hình danh sách"
+    - ref: UC-55
+      why: "Sửa xe, cảnh báo hết hạn giấy tờ"
+    - ref: UC-56
+      why: "Đổi trạng thái xe từ danh sách"
+---
 # UC-53: Xem phương tiện chuyên dụng (View Specialized Vehicles)
 
 ## Metadata

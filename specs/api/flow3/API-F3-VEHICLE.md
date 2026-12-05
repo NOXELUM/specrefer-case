@@ -1,3 +1,19 @@
+---
+id: API-F3-VEHICLE
+links:
+  depends_on:
+    - ref: BR-BOOKING-02
+      why: "Giới hạn sức chứa xe 2 đến 9 ngựa"
+  required_by:
+    - ref: UC-53
+      why: "API VH1, VH2: danh sách và chi tiết xe"
+    - ref: UC-54
+      why: "API VH3: thêm phương tiện"
+    - ref: UC-55
+      why: "API VH4: sửa thông tin phương tiện"
+    - ref: UC-56
+      why: "API VH5: đổi trạng thái thủ công"
+---
 # API-F3-VEHICLE: 8. Vehicle (UC-53 → UC-56)
 Nguồn: archive/split-sources/api/flow3.md:1320-1650
 Mã endpoint: VH1, VH2, VH3, VH4, VH5

@@ -1,3 +1,19 @@
+---
+id: UC-54
+links:
+  depends_on:
+    - ref: API-F3-VEHICLE
+      why: "API VH3: thêm phương tiện"
+    - ref: BR-003
+      why: "Phân quyền theo vai trò cho thao tác"
+    - ref: BR-BOOKING-02
+      why: "Giới hạn sức chứa xe 2 đến 9 ngựa"
+    - ref: BR-043
+      why: "Chỉ thêm xe tải đường bộ"
+  related:
+    - ref: UC-53
+      why: "Thêm xe từ màn hình danh sách"
+---
 # UC-54: Thêm phương tiện chuyên dụng (Add Specialized Vehicle)
 
 ## Metadata

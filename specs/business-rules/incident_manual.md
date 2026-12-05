@@ -1,6 +1,11 @@
 ---
 id: MAN-01
 links:
+  required_by:
+    - ref: UC-68
+      why: "Hướng dẫn phân loại mức độ sự cố"
+    - ref: UC-69
+      why: "Hướng dẫn phân loại mức độ sự cố"
   related:
     - ref: BR-065
       why: "Hướng dẫn phân loại mức độ sự cố"

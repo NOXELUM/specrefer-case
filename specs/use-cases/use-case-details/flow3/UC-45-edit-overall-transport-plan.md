@@ -1,3 +1,14 @@
+---
+id: UC-45
+links:
+  depends_on:
+    - ref: API-F3-TRANSPORT-PLAN
+      why: "API TP4: sửa Transport Plan"
+    - ref: BR-003
+      why: "Chỉ Manager được sửa Transport Plan"
+    - ref: BR-025
+      why: "Nhật ký lịch sử bất biến"
+---
 # UC-45: Chỉnh sửa kế hoạch tổng quát (Edit Overall Transport Plan)
 
 ## Metadata

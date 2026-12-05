@@ -1,3 +1,21 @@
+---
+id: UC-70
+links:
+  depends_on:
+    - ref: API-F4-BAO-CAO-XU-LY-SU-CO
+      why: "API tiếp nhận và xem sự cố, mục 9.2"
+    - ref: BR-051
+      why: "Cảnh báo khẩn cấp tức thời"
+    - ref: BR-065
+      why: "Mức ưu tiên và thông báo cho khách hàng"
+    - ref: BR-066
+      why: "Chỉ đạo Hold & Wait và RETURN"
+  related:
+    - ref: UC-68
+      why: "Báo cáo sự cố sinh cảnh báo khẩn cấp"
+    - ref: UC-69
+      why: "Sự cố ngựa sinh cảnh báo khẩn cấp"
+---
 # UC-70: Tiếp nhận cảnh báo khẩn cấp (Receive Emergency Alert Notifications)
 
 ## Metadata

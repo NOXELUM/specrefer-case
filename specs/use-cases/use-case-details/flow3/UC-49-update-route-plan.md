@@ -1,3 +1,25 @@
+---
+id: UC-49
+links:
+  depends_on:
+    - ref: API-F3-ROUTE-PLAN
+      why: "API RP4, RP8: sửa lộ trình, đổi xe"
+    - ref: API-F3-XAC-NHAN-PHAP-LY-CUA-TS
+      why: "API RP7: thẩm định pháp lý tuyến mới"
+    - ref: BR-033
+      why: "Giới hạn giờ lái khi sửa lộ trình"
+    - ref: BR-034
+      why: "Nghỉ ngơi khi tổng hành trình quá 24h"
+    - ref: BR-036
+      why: "Điều chỉnh lộ trình và phê duyệt"
+    - ref: BR-074
+      why: "Cổng nộp hồ sơ trước khi TS thẩm định"
+  related:
+    - ref: UC-43
+      why: "Cập nhật lộ trình đã tạo"
+    - ref: UC-62
+      why: "Chế độ đổi xe trước khởi hành"
+---
 # UC-49: Cập nhật lộ trình (Update Route Plan)
 
 ## Metadata

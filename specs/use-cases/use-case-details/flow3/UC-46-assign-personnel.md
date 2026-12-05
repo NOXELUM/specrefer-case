@@ -1,3 +1,18 @@
+---
+id: UC-46
+links:
+  depends_on:
+    - ref: API-F3-PHAN-CONG-NHAN-SU
+      why: "API PS1–PS6: phân công hai đợt"
+    - ref: UC-44
+      why: "TransportPlan APPROVED là điều kiện phân công đợt 1"
+    - ref: BR-052
+      why: "Quy trình phân công hai đợt"
+    - ref: BR-002
+      why: "Mã nhân viên EMP"
+    - ref: BR-041
+      why: "RoutePlan CONFIRMED mở phân công đợt 2"
+---
 # UC-46: Phân công nhân sự (Assign Personnel)
 
 ## Metadata

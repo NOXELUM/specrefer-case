@@ -1,3 +1,23 @@
+---
+id: UC-61
+links:
+  depends_on:
+    - ref: API-F3-CHUYEN-LO-TRINH-CHI-PHI-KHAN-CAP-KHI-CO-SU-CO
+      why: "API CO5: duyệt hoặc từ chối chi phí"
+    - ref: UC-60
+      why: "Đề xuất chi phí là đầu vào phê duyệt"
+    - ref: BR-058
+      why: "Tiền tệ VND, không phần lẻ"
+    - ref: BR-054
+      why: "Loại hóa đơn khi khách chịu phụ thu"
+    - ref: BR-076
+      why: "Duyệt chi phí thay xe thì khóa xe hỏng"
+  required_by:
+    - ref: UC-62
+      why: "Chi phí thay xe phải APPROVED trước khi đổi"
+    - ref: UC-71
+      why: "Số tiền được duyệt là chuẩn để đóng sự cố"
+---
 # UC-61: Phê duyệt chi phí phát sinh khẩn cấp (Approve or Reject Emergency Cost Request)
 
 ## Metadata

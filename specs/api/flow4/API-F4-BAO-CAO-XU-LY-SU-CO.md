@@ -1,3 +1,23 @@
+---
+id: API-F4-BAO-CAO-XU-LY-SU-CO
+links:
+  depends_on:
+    - ref: BR-048
+      why: "Hồ sơ pháp lý khi xử lý sự cố"
+    - ref: BR-050
+      why: "Kiểm tra ngưỡng sinh hiệu"
+    - ref: BR-051
+      why: "Phát cảnh báo khẩn cấp"
+  required_by:
+    - ref: UC-68
+      why: "API IN1–IN12: báo cáo và xử lý sự cố"
+    - ref: UC-69
+      why: "API IN1–IN12: báo cáo và xử lý sự cố"
+    - ref: UC-70
+      why: "API tiếp nhận và xem sự cố, mục 9.2"
+    - ref: UC-71
+      why: "API IN9: đóng sự cố sau quyết toán"
+---
 # API-F4-BAO-CAO-XU-LY-SU-CO: 9. Báo cáo & xử lý sự cố (UC-68, UC-69, UC-70, UC-71)
 Nguồn: archive/split-sources/api/flow4.md:1593-2656
 Mã endpoint: IN1, IN2, IN3, IN4, IN5, IN6, IN12, IN7, IN8, IN9, IN10, IN11

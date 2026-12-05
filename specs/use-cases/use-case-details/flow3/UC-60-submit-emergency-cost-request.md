@@ -1,3 +1,18 @@
+---
+id: UC-60
+links:
+  depends_on:
+    - ref: API-F3-CHUYEN-LO-TRINH-CHI-PHI-KHAN-CAP-KHI-CO-SU-CO
+      why: "API CO1–CO4: đề xuất và hủy chi phí khẩn cấp"
+    - ref: BR-058
+      why: "Tiền tệ VND số nguyên"
+  required_by:
+    - ref: UC-61
+      why: "Đề xuất chi phí là đầu vào phê duyệt"
+  related:
+    - ref: UC-59
+      why: "Chi phí phát sinh do đổi lộ trình"
+---
 # UC-60: Đề xuất chi phí phát sinh khẩn cấp (Submit Emergency Cost Request)
 
 ## Metadata

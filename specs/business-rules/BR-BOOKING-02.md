@@ -1,6 +1,15 @@
 ---
 id: BR-BOOKING-02
 links:
+  required_by:
+    - ref: UC-53
+      why: "Giới hạn sức chứa xe 2 đến 9 ngựa"
+    - ref: UC-54
+      why: "Giới hạn sức chứa xe 2 đến 9 ngựa"
+    - ref: UC-55
+      why: "Giới hạn sức chứa xe 2 đến 9 ngựa"
+    - ref: API-F3-VEHICLE
+      why: "Giới hạn sức chứa xe 2 đến 9 ngựa"
   related:
     - ref: BR-022
       why: "Giới hạn 1 đến 9 ngựa mỗi booking"

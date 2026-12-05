@@ -1,3 +1,15 @@
+---
+id: API-F4-GHI-NHAT-KY-SUC-KHOE-ANH
+links:
+  depends_on:
+    - ref: BR-049
+      why: "Danh sách nhiều ảnh ngựa"
+  required_by:
+    - ref: UC-64
+      why: "API HL1, HL2: ghi nhật ký sức khỏe"
+    - ref: UC-65
+      why: "API HL3: bổ sung ảnh vào bản ghi"
+---
 # API-F4-GHI-NHAT-KY-SUC-KHOE-ANH: 6. Ghi nhật ký sức khỏe & ảnh (UC-64, UC-65)
 Nguồn: archive/split-sources/api/flow4.md:970-1122
 Mã endpoint: HL1, HL2, HL3

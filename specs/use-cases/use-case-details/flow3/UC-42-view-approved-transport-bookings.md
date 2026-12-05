@@ -1,3 +1,16 @@
+---
+id: UC-42
+links:
+  depends_on:
+    - ref: API-F3-BOOKING-DA-DUYET
+      why: "API AB1, AB2: danh sách và chi tiết booking đã duyệt"
+    - ref: BR-003
+      why: "Phân quyền theo vai trò cho thao tác"
+    - ref: BR-005
+      why: "Giới hạn địa lý và ngôn ngữ hiển thị"
+    - ref: BR-016
+      why: "Định dạng mã booking REQ"
+---
 # UC-42: Xem danh sách yêu cầu vận chuyển đã được phê duyệt (View Approved Transport Bookings List)
 
 ## Metadata

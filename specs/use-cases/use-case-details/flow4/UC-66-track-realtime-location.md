@@ -1,3 +1,27 @@
+---
+id: UC-66
+links:
+  depends_on:
+    - ref: API-F4-THEO-DOI-VI-TRI-GPS
+      why: "API GP1–GP3: bản đồ và gửi vị trí"
+    - ref: BR-045
+      why: "Geofence 500m tự ghi nhận đến đích"
+    - ref: BR-046
+      why: "Không lưu dữ liệu GPS, trạng thái chặng"
+    - ref: BR-081
+      why: "Địa điểm tọa độ null không tham gia geofence"
+    - ref: BR-033
+      why: "Giám sát giờ lái liên tục"
+    - ref: BR-035
+      why: "Nhật ký hành trình gắn tọa độ thời gian"
+    - ref: BR-004
+      why: "Web đáp ứng, không có app native"
+  related:
+    - ref: UC-48
+      why: "Vị trí thời gian thực trên lộ trình"
+    - ref: UC-63
+      why: "Tab 4 hiển thị vị trí thời gian thực"
+---
 # UC-66: Theo dõi vị trí thực tế (Real-Time Location Tracking)
 
 ## Metadata

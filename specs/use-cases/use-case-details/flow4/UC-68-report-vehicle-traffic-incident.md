@@ -1,3 +1,33 @@
+---
+id: UC-68
+links:
+  depends_on:
+    - ref: API-F4-BAO-CAO-XU-LY-SU-CO
+      why: "API IN1–IN12: báo cáo và xử lý sự cố"
+    - ref: BR-049
+      why: "Đính kèm nhiều ảnh hiện trường"
+    - ref: BR-051
+      why: "Phát cảnh báo khẩn cấp tức thời"
+    - ref: BR-065
+      why: "Phân cấp cảnh báo theo mức độ"
+    - ref: BR-064
+      why: "Vòng đời trạng thái báo cáo sự cố"
+    - ref: BR-067
+      why: "Tổ lái tự đánh dấu đã xử lý"
+    - ref: BR-076
+      why: "Xe chưa bị khóa khi báo, hủy báo nhầm"
+    - ref: BR-036
+      why: "Điều chỉnh lộ trình khi sự cố giao thông"
+    - ref: BR-043
+      why: "Đội xe nội bộ chỉ đường bộ"
+    - ref: MAN-01
+      why: "Hướng dẫn phân loại mức độ sự cố"
+  related:
+    - ref: UC-70
+      why: "Báo cáo sự cố sinh cảnh báo khẩn cấp"
+    - ref: UC-59
+      why: "Sự cố dẫn tới quyết định đổi lộ trình"
+---
 # UC-68: Báo cáo sự cố phương tiện và giao thông (Report Vehicle and Traffic Incident)
 
 ## Metadata

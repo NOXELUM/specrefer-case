@@ -1,3 +1,12 @@
+---
+id: UC-50
+links:
+  depends_on:
+    - ref: API-F3-ROUTE-PLAN
+      why: "API RP5: hủy Route Plan"
+    - ref: BR-025
+      why: "Nhật ký lịch sử bất biến"
+---
 # UC-50: Hủy lộ trình đang soạn thảo (Cancel Draft Route Plan)
 
 ## Metadata

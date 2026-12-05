@@ -1,3 +1,27 @@
+---
+id: UC-69
+links:
+  depends_on:
+    - ref: API-F4-BAO-CAO-XU-LY-SU-CO
+      why: "API IN1–IN12: báo cáo và xử lý sự cố"
+    - ref: BR-049
+      why: "Nhiều ảnh thể trạng và sự cố ngựa"
+    - ref: BR-050
+      why: "Ngưỡng sinh hiệu hợp lệ"
+    - ref: BR-051
+      why: "Cảnh báo khi CRITICAL, hồ sơ y tế bất biến"
+    - ref: BR-065
+      why: "Phân cấp cảnh báo theo mức độ"
+    - ref: BR-064
+      why: "Vòng đời trạng thái báo cáo sự cố"
+    - ref: BR-067
+      why: "Escort tự đánh dấu đã xử lý"
+    - ref: MAN-01
+      why: "Hướng dẫn phân loại mức độ sự cố"
+  related:
+    - ref: UC-70
+      why: "Sự cố ngựa sinh cảnh báo khẩn cấp"
+---
 # UC-69: Báo cáo sự cố sức khỏe ngựa khẩn cấp (Report Horse Health Emergency Incident)
 
 ## Metadata

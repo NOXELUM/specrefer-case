@@ -1,3 +1,15 @@
+---
+id: UC-51
+links:
+  depends_on:
+    - ref: API-F3-TRANSPORT-PROVIDER-THUE-NGOAI
+      why: "API PV1–PV6: quản lý đối tác vận chuyển"
+    - ref: BR-003
+      why: "Chỉ Logistics Manager quản lý danh mục đối tác"
+  required_by:
+    - ref: UC-52
+      why: "Chọn nhà cung cấp từ danh mục đối tác"
+---
 # UC-51: Quản lý đối tác vận chuyển (Manage Transport Providers)
 
 ## Metadata

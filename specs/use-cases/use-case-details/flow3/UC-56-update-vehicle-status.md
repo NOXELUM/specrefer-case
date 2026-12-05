@@ -1,3 +1,17 @@
+---
+id: UC-56
+links:
+  depends_on:
+    - ref: API-F3-VEHICLE
+      why: "API VH5: đổi trạng thái thủ công"
+    - ref: BR-003
+      why: "Phân quyền theo vai trò cho thao tác"
+    - ref: BR-076
+      why: "Xe chỉ OUT_OF_SERVICE khi duyệt chi phí thay xe"
+  related:
+    - ref: UC-53
+      why: "Đổi trạng thái xe từ danh sách"
+---
 # UC-56: Cập nhật trạng thái phương tiện (Update Vehicle Status)
 
 ## Metadata

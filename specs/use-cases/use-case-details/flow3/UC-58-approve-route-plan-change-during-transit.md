@@ -1,3 +1,25 @@
+---
+id: UC-58
+links:
+  depends_on:
+    - ref: API-F3-THAY-DOI-LO-TRINH-KHAN-CAP
+      why: "API EC1–EC4: bật BACKUP và RETURN"
+    - ref: API-F3-ROUTE-PLAN
+      why: "API RP8: đổi xe giữa chuyến"
+    - ref: BR-036
+      why: "Trường hợp đổi lộ trình bắt buộc LM duyệt"
+    - ref: BR-048
+      why: "Hồ sơ EXTRA khi quay đầu RETURN"
+    - ref: BR-058
+      why: "Chi phí phát sinh tính bằng VND số nguyên"
+    - ref: BR-066
+      why: "Luồng RETURN, Hold & Wait và LM tự kích hoạt"
+  related:
+    - ref: UC-57
+      why: "Phê duyệt chỉ còn khi đang di chuyển"
+    - ref: UC-59
+      why: "Đề xuất chuyển lộ trình dẫn tới phê duyệt"
+---
 # UC-58: Phê duyệt thay đổi lộ trình cho một yêu cầu vận chuyển trong lúc vận chuyển (Approve Route Plan Change During Transit)
 
 ## Metadata
