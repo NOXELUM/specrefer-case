@@ -16,7 +16,7 @@ không phải hướng dẫn cho agent trong thí nghiệm (điều kiện `cond
 | `source-full` | Bản lưu nguồn đầy đủ, **chưa ẩn danh** | Chỉ lưu trữ, không merge, repo giữ private |
 | `import-pool` | Đặc tả đã ẩn danh, flow 1–4 | Nhóm cùng push; luôn `git fetch` trước khi làm |
 | `fill-ids` | ID, tách node, **chưa có link** | Giữ không link để so sánh |
-| `links-br` | Từ `fill-ids`: link BR theo spec-linker, `specs/SPEC_INDEX.md` | Nhánh làm link |
+| `create-link` | Từ `links-br`: giữ link BR và skill spec-linker | Nhánh làm link |
 
 ## Cấu trúc specs/ và ID
 
@@ -33,14 +33,14 @@ Mỗi file `.md` trong `specs/` là một **node**; ID nằm ở đầu dòng H1
 
 - Tên file phải bắt đầu bằng ID (trừ `00-overview/*` và `incident_manual.md`).
 - File BR/API/ENT đã tách có dòng `Nguồn: archive/split-sources/<file gốc>:<dòng>`; file API có dòng `Mã endpoint: RP1, …`.
-- Không phải node: `SPEC_INDEX.md`, file `.dbml`. 2 file use case catalog đã xóa ở nhánh `links-br`.
+- Không phải node: file `.dbml`. 2 file use case catalog đã xóa ở nhánh `links-br`.
 - `archive/split-sources/` giữ file gốc trước khi tách (bản chụp, **không sửa**). `archive/NOT_USE_UC-50-…` là UC đã bãi bỏ.
 - Ánh xạ: `docs/split-map.md` (ID → file mới → file gốc → dòng), bảng UC cũ → mới trong `docs/import-notes.md`.
 
 ## Quy tắc link (chuẩn spec-linker)
 
-Bản đầy đủ của skill ở [.agent/spec-linker/](../.agent/spec-linker/SKILL.md). Kiểm chéo bằng script của skill:
-`python3 .agent/spec-linker/scripts/validate_links.py --index specs/SPEC_INDEX.md --root .`
+Bản đầy đủ của skill ở [.agents/skills/spec-linker/](../.agents/skills/spec-linker/SKILL.md). Kiểm chéo bằng script của skill:
+`python3 .agents/skills/spec-linker/scripts/validate_links.py --root specs`
 
 Link khai trong front matter YAML **trước** dòng H1:
 
@@ -92,9 +92,8 @@ diff -rq /tmp/split-test/out specs | grep -v "Only in specs"
 # 3. Liệt kê ID có thể tách (để lập docs/scope-ids.txt)
 python3 tools/split_nodes.py archive/split-sources --list
 
-# 4. Sinh lại docs/inventory.md và specs/SPEC_INDEX.md sau mỗi lần đổi ID, thêm/xoá node hoặc đổi tiêu đề
+# 4. Sinh lại docs/inventory.md sau mỗi lần đổi ID, thêm/xoá node hoặc đổi tiêu đề
 python3 tools/build_inventory.py
-python3 tools/build_index.py      # Role đã sửa tay được giữ nguyên
 ```
 
 `tools/anonymize.py` (regex, mặc định dry-run, `--apply` để ghi) chỉ dùng khi nhập thêm tài liệu từ nguồn.

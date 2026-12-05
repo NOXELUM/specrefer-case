@@ -1,12 +1,12 @@
 # Traversal rules for agents using SpecRefer
 
-Two roles use the same index and links in different directions. Traversal is **bounded** on purpose: every extra file read costs context and can add noise.
+Two roles use the same links in different directions. Traversal is **bounded** on purpose: every extra file read costs context and can add noise.
 
 ## Consumer agent (implementing or answering a task)
 
 Goal: gather the specs needed to do the task correctly, including ones the task does not name.
 
-1. **Discover.** Read `SPEC_INDEX.md`. Pick the entry specs: files named in the task plus any whose Role clearly matches it.
+1. **Discover.** Search filenames, IDs, and headings under the spec root. Pick the entry specs named in the task or clearly relevant to it.
 2. **Open** each entry spec fully.
 3. **Follow `depends_on` links** from every opened spec, using `why` to confirm relevance. Open those targets. Repeat from the newly opened specs, up to **2 hops** from an entry spec.
 4. **`related` links**: read the `why`; open only if it bears on the current task. Do not expand `related` from files you reached via `related`.
@@ -29,9 +29,9 @@ Goal: list documents that **should be considered for review or update**. This is
 
 ```markdown
 ## Specifications
-- Index of all specs: SPEC_INDEX.md. Links live in each spec's front matter (`links:`).
+- Links live in each spec's front matter (`links:`). Find entry specs by filename, ID, or heading.
 - Implementing/answering: open the relevant specs, then follow `depends_on` up to 2 hops
   and `related` only when the `why` matches the task. Do not follow `required_by`.
-- After editing a spec: use the spec-linker skill to update its links and the index,
+- After editing a spec: use the spec-linker skill to update its links,
   then list `required_by`/`related` neighbours that need review.
 ```

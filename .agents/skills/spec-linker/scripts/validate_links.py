@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Validate SpecRefer typed links and the flat metadata index.
+"""Validate SpecRefer typed links between Markdown specification files.
 
 Usage:
-  python validate_links.py --index SPEC_INDEX.md [--root .] [--max-related 3]
+  python validate_links.py [--root specs] [--max-related 3]
 
 Exit code 1 if any error is found (warnings do not fail).
 """
@@ -20,21 +20,23 @@ TYPES = ("depends_on", "required_by", "related")
 FRONT = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|\Z)", re.S)
 
 
-def parse_index(index_path):
+def discover_specs(root):
     rows = []
-    for line in index_path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line.startswith("|"):
+    for file_path in sorted(root.rglob("*.md")):
+        if file_path.name.upper() in ("README.MD", "LINK_CHANGELOG.MD", "AGENTS.MD"):
             continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) < 4:
+        if any(part.startswith(".") or part == "node_modules" for part in file_path.relative_to(root).parts):
             continue
-        if cells[0].lower() == "path" or set(cells[0]) <= set("-: "):
-            continue
-        path = cells[0].strip("`").replace("\\", "/")
-        sid = cells[1].strip("`")
-        rows.append({"path": path, "id": None if sid in ("", "-") else sid,
-                     "type": cells[2], "role": cells[3]})
+        content = file_path.read_text(encoding="utf-8-sig")
+        front = FRONT.match(content)
+        try:
+            metadata = yaml.safe_load(front.group(1)) if front else None
+        except yaml.YAMLError:
+            metadata = None  # read_links reports the malformed front matter
+        metadata = metadata if isinstance(metadata, dict) else {}
+        heading = re.search(r"^#\s+([A-Za-z]+-[A-Za-z0-9-]+)(?=[:\s.])", content, re.M)
+        sid = metadata.get("id") or (heading.group(1) if heading else None)
+        rows.append({"path": file_path.relative_to(root).as_posix(), "id": str(sid) if sid else None})
     return rows
 
 
@@ -66,22 +68,20 @@ def read_links(file_path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--index", required=True)
-    ap.add_argument("--root", default=".")
+    ap.add_argument("--root", default="specs")
     ap.add_argument("--max-related", type=int, default=3)
     a = ap.parse_args()
 
     root = Path(a.root)
-    index_path = Path(a.index)
     errors, warnings = [], []
 
-    rows = parse_index(index_path)
+    rows = discover_specs(root)
     by_path = {r["path"]: r for r in rows}
     by_id = {}
     for r in rows:
         if r["id"]:
             if r["id"] in by_id:
-                errors.append(f"duplicate ID in index: {r['id']}")
+                errors.append(f"duplicate ID: {r['id']}")
             by_id[r["id"]] = r["path"]
 
     def resolve(ref):
@@ -90,25 +90,6 @@ def main():
         if ref in by_path:
             return ref
         return None
-
-    # index <-> disk
-    for r in rows:
-        if not (root / r["path"]).is_file():
-            errors.append(f"index lists missing file: {r['path']}")
-        if not r["role"]:
-            warnings.append(f"empty Role in index: {r['path']}")
-        elif len(r["role"].split()) > 25:
-            warnings.append(f"Role longer than ~20 words: {r['path']}")
-    skip = {index_path.resolve()}
-    for p in root.rglob("*.md"):
-        rel = p.relative_to(root).as_posix()
-        if p.resolve() in skip or rel in by_path:
-            continue
-        if p.name.upper() in ("README.MD", "LINK_CHANGELOG.MD", "AGENTS.MD"):
-            continue
-        if any(part.startswith(".") or part == "node_modules" for part in p.parts):
-            continue
-        warnings.append(f"markdown file not in index (spec?): {rel}")
 
     # load links
     graph = {}  # path -> {type: [(target_path, why)]}
@@ -183,7 +164,7 @@ def main():
             dfs(n, [n])
 
     n_links = {t: sum(len(g[t]) for g in graph.values()) for t in TYPES}
-    print(f"Files indexed: {len(rows)} | links: " + ", ".join(f"{t}={n_links[t]}" for t in TYPES))
+    print(f"Spec files checked: {len(rows)} | links: " + ", ".join(f"{t}={n_links[t]}" for t in TYPES))
     for label, t in (("fan-out (depends_on)", "depends_on"), ("fan-in (required_by)", "required_by")):
         top = sorted(((len(g[t]), p) for p, g in graph.items()), reverse=True)[:5]
         top = [f"{p} ({n})" for n, p in top if n]

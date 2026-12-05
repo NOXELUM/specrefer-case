@@ -16,7 +16,7 @@ import check_links as CL  # noqa: E402
 SPECS = ROOT / "specs"
 docs, codes, errs = CL.load(SPECS)
 assert not errs, errs
-files = sorted(p for p in SPECS.rglob("*") if p.is_file() and p.name not in (".gitkeep", "SPEC_INDEX.md"))
+files = sorted(p for p in SPECS.rglob("*") if p.is_file() and p.name != ".gitkeep")
 # bỏ front matter: "nhắc tới" tính theo thân bài, không tính link
 text = {p: CL.FM.sub("", p.read_text(encoding="utf-8").lstrip("\ufeff"), count=1) for p in files}
 

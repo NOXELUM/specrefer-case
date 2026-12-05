@@ -23,7 +23,6 @@ Lỗi (mã thoát 1):
   3. `ref` tồn tại và là ID file; không tự trỏ; một đích không xuất hiện hai lần trong một file.
   4. depends_on và required_by khớp nhau cả hai chiều; related đối xứng.
   5. Mọi link có `why`.
-  6. Nếu có specs/SPEC_INDEX.md: mọi node có dòng đúng Path/ID và ngược lại.
 Cảnh báo (không làm hỏng): related quá MAX_RELATED mục, `why` quá MAX_WHY_WORDS từ, vòng depends_on.
 """
 import re
@@ -46,7 +45,6 @@ API_CODE = re.compile(r"^Mã endpoint:\s*(.+)$", re.M)
 
 # Đường dẫn (tương đối với specs/) không quét.
 SKIP_GLOBS = [
-    "SPEC_INDEX.md",
     "README.md",
 ]
 # File giữ tên cũ (đang được nhắc/link trong tài liệu khác): không bắt tên file bắt đầu bằng ID.
@@ -148,30 +146,10 @@ def check(docs, codes, errors):
     return graph, warnings
 
 
-def check_index(specs, docs, errors):
-    idx = specs / "SPEC_INDEX.md"
-    if not idx.exists():
-        return
-    listed = {}
-    for path, did in re.findall(rf"^\|\s*(\S+)\s*\|\s*({ID_RE})\s*\|", idx.read_text(encoding="utf-8"), re.M):
-        if did in listed:
-            errors.append(f"SPEC_INDEX.md: {did} có hai dòng")
-        listed[did] = path
-    for did, d in docs.items():
-        want = f"{specs.resolve().name}/{d['path'].relative_to(specs).as_posix()}"
-        if did not in listed:
-            errors.append(f"SPEC_INDEX.md: thiếu {did}")
-        elif listed[did] != want:
-            errors.append(f"SPEC_INDEX.md: {did} ghi đường dẫn {listed[did]}, đúng là {want}")
-    for lid in sorted(set(listed) - set(docs)):
-        errors.append(f"SPEC_INDEX.md: {lid} không có file tương ứng")
-
-
 def main():
     specs = Path(sys.argv[1] if len(sys.argv) > 1 else "specs")
     docs, codes, errors = load(specs)
     graph, warnings = check(docs, codes, errors)
-    check_index(specs, docs, errors)
     for w in warnings:
         print("CẢNH BÁO:", w)
     for e in errors:
