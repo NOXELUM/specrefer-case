@@ -305,4 +305,9 @@ Thêm: depends_on 168 (kèm required_by tương ứng), related 16 cặp.
 - Link tới ENT; link API→API.
 - `related` chỉ chọn một phần (giới hạn mềm 3); nhiều cặp UC nhắc nhau chưa link.
 
-- Human revisions: (điền sau khi duyệt)
+- Human revisions:
+  - 2026-12-05, đợt 1: giữ cả 10 (người duyệt chấp nhận theo đề xuất của AI): UC-68→BR-064, BR-065, BR-067; UC-69→BR-064, BR-065, BR-067; UC-59→BR-066; UC-61→BR-076; UC-72→BR-082; UC-66→BR-081.
+  - 2026-12-05, đợt 2 (người duyệt chấp nhận theo đề xuất của AI):
+    - giữ: UC-56, UC-62→BR-076; UC-52, UC-53, UC-54→BR-043; UC-46→BR-041, BR-052; UC-44→BR-044; UC-49→BR-074; UC-58→BR-066; UC-65→BR-049; UC-70→BR-065, BR-066; UC-71→BR-064; các UC→BR-003 trừ UC-57.
+    - sửa: UC-68, UC-69→MAN-01 depends_on → related.
+    - bỏ: UC-57 depends_on BR-003 (UC đã DEPRECATED); giữ các link còn lại của UC-57.

@@ -16,11 +16,11 @@ links:
       why: "Vòng đời trạng thái báo cáo sự cố"
     - ref: BR-067
       why: "Escort tự đánh dấu đã xử lý"
-    - ref: MAN-01
-      why: "Hướng dẫn phân loại mức độ sự cố"
   related:
     - ref: UC-70
       why: "Sự cố ngựa sinh cảnh báo khẩn cấp"
+    - ref: MAN-01
+      why: "Hướng dẫn phân loại mức độ sự cố"
 ---
 # UC-69: Báo cáo sự cố sức khỏe ngựa khẩn cấp (Report Horse Health Emergency Incident)
 

@@ -20,13 +20,13 @@ links:
       why: "Điều chỉnh lộ trình khi sự cố giao thông"
     - ref: BR-043
       why: "Đội xe nội bộ chỉ đường bộ"
-    - ref: MAN-01
-      why: "Hướng dẫn phân loại mức độ sự cố"
   related:
     - ref: UC-70
       why: "Báo cáo sự cố sinh cảnh báo khẩn cấp"
     - ref: UC-59
       why: "Sự cố dẫn tới quyết định đổi lộ trình"
+    - ref: MAN-01
+      why: "Hướng dẫn phân loại mức độ sự cố"
 ---
 # UC-68: Báo cáo sự cố phương tiện và giao thông (Report Vehicle and Traffic Incident)
 

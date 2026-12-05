@@ -4,8 +4,6 @@ links:
   depends_on:
     - ref: API-F3-XAC-NHAN-PHAP-LY-CUA-TS
       why: "API RP7: thẩm định pháp lý thay cho phê duyệt"
-    - ref: BR-003
-      why: "Quyền duyệt Route Plan"
     - ref: BR-041
       why: "Trạng thái RoutePlan sau khi TS duyệt"
     - ref: BR-074
