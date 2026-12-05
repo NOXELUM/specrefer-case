@@ -16,8 +16,9 @@ import check_links as CL  # noqa: E402
 SPECS = ROOT / "specs"
 docs, codes, errs = CL.load(SPECS)
 assert not errs, errs
-files = sorted(p for p in SPECS.rglob("*") if p.is_file() and p.name != ".gitkeep")
-text = {p: p.read_text(encoding="utf-8").lstrip("\ufeff") for p in files}
+files = sorted(p for p in SPECS.rglob("*") if p.is_file() and p.name not in (".gitkeep", "SPEC_INDEX.md"))
+# bỏ front matter: "nhắc tới" tính theo thân bài, không tính link
+text = {p: CL.FM.sub("", p.read_text(encoding="utf-8").lstrip("\ufeff"), count=1) for p in files}
 
 
 def rel(p):
@@ -51,7 +52,7 @@ def mentions(t):
 info = {}
 for did, d in docs.items():
     t = text[d["path"]]
-    body = CL.FM.sub("", t, count=1)
+    body = t
     h1 = next(l for l in body.split("\n") if l.startswith("# "))
     title = clean(re.sub(rf"^#\s+{re.escape(did)}\s*[:.]?\s*", "", h1))
     src = re.search(r"^Nguồn:\s*(.+?)\s*$", body, re.M)
@@ -76,7 +77,7 @@ for p in files:
 order = {"UC": 0, "OV": 1, "MAN": 2, "BR": 3, "API": 4, "ENT": 5}
 cnt = Counter(kind(i) for i in docs)
 out = [
-    "# Inventory — fill-ids",
+    "# Inventory",
     "",
     "Sinh tự động từ `specs/` bằng regex, chỉ trích xuất văn bản có sẵn (không suy diễn).",
     "Mỗi file trong `specs/` là một node, ID ở đầu H1; bộ ID trùng với `tools/check_links.py`.",
