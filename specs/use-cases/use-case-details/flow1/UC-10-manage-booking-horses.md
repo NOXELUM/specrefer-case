@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Khách hàng (Chủ sở hữu hoặc đại diện CLB Đua ngựa), tôi muốn chọn ngựa từ danh sách ngựa đã lưu của mình để thêm vào một chuyến vận chuyển và thiết lập các yêu cầu chăm sóc/vận tải đặc biệt cho từng cá thể hoặc toàn chuyến để đơn vị logistics chuẩn bị phù hợp.
-- **Context**: UC-10 thuộc quá trình xử lý yêu cầu vận chuyển (`Booking`). Thay vì nhập lại toàn bộ hồ sơ, khách hàng chọn trực tiếp các con ngựa từ kho cá nhân (`UC-09`) để gắn vào chuyến đi (**tối đa 9 con ngựa mỗi Booking**, không được trùng lặp cùng 1 con ngựa). Đối với từng con ngựa trong chuyến, khách hàng nhập ghi chú chăm sóc cá thể (`BookingHorse.special_handling_notes`); ở cấp toàn chuyến, khách hàng nhập yêu cầu đặc biệt chung (`Booking.special_requirements` — không tách trường `Dedicated Escort Required` vì Flow 3 luôn phân công cả Tài xế và Escort cho mọi chặng xe nội bộ). Toàn bộ chỉnh sửa ở trạng thái `PENDING` cập nhật trực tiếp bảng `Booking`/`BookingHorse`, bảo toàn trạng thái `PENDING` và **không** tạo bản ghi trong `BookingStatusHistory`.
+- **Context**: UC-10 thuộc quá trình xử lý yêu cầu vận chuyển (`Booking`). Thay vì nhập lại toàn bộ hồ sơ, khách hàng chọn trực tiếp các con ngựa từ kho cá nhân để gắn vào chuyến đi (**tối đa 9 con ngựa mỗi Booking**, không được trùng lặp cùng 1 con ngựa). Đối với từng con ngựa trong chuyến, khách hàng nhập ghi chú chăm sóc cá thể (`BookingHorse.special_handling_notes`); ở cấp toàn chuyến, khách hàng nhập yêu cầu đặc biệt chung (`Booking.special_requirements` — không tách trường `Dedicated Escort Required` vì Flow 3 luôn phân công cả Tài xế và Escort cho mọi chặng xe nội bộ). Toàn bộ chỉnh sửa ở trạng thái `PENDING` cập nhật trực tiếp bảng `Booking`/`BookingHorse`, bảo toàn trạng thái `PENDING` và **không** tạo bản ghi trong `BookingStatusHistory`.
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Todo
@@ -31,13 +31,13 @@
 1. Khách hàng truy cập trang chi tiết/chỉnh sửa của yêu cầu vận chuyển `REQ-YYYYMMDD-XXXX`.
 2. Hệ thống hiển thị danh sách ngựa đã được chọn cho chuyến vận chuyển này (nếu có) cùng tổng số lượng `total_racehorses`.
 3. Khách hàng nhấp nút "Select Racehorses".
-4. Hệ thống hiển thị popup/danh sách các con ngựa mà khách hàng đang sở hữu (lấy từ dữ liệu UC-09). Các con ngựa đã được chọn trước đó trong chuyến đi này sẽ được làm mờ (disabled) hoặc đánh dấu đã chọn.
+4. Hệ thống hiển thị popup/danh sách các con ngựa mà khách hàng đang sở hữu (lấy từ dữ liệu ). Các con ngựa đã được chọn trước đó trong chuyến đi này sẽ được làm mờ (disabled) hoặc đánh dấu đã chọn.
 5. Khách hàng chọn một hoặc nhiều con ngựa (tổng `total_racehorses` sau khi thêm phải $\le 9$ con) và nhấn **"Add to Booking"** (`POST /api/v1/bookings/{bookingId}/horses` với `horseId`, `specialHandlingNotes`).
 6. Hệ thống kiểm tra ngựa thuộc sở hữu khách hàng (`404 HORSE_NOT_FOUND`), chưa có trong Booking (`409 HORSE_ALREADY_IN_BOOKING`) và tổng số ngựa trong Booking $\le 9$, rồi thêm bản ghi `BookingHorse` và cập nhật lại `total_racehorses` (giữ nguyên `Booking.status = PENDING`, cập nhật `Booking.updated_at`).
 7. Đối với từng con ngựa đã thêm, khách hàng có thể chỉnh sửa ghi chú chăm sóc riêng cá thể trong chuyến (`BookingHorse.special_handling_notes` - trường `text` tự do gồm chế độ ăn, thuốc men, lưu ý lên xe/cách ly...) qua `PATCH /api/v1/bookings/{bookingId}/horses/{horseId}`.
 8. Ở cấp toàn chuyến đi, khách hàng có thể cập nhật **Yêu cầu đặc biệt chung của chuyến** (`Booking.special_requirements` - trường `text` tự do về loại khoang xe, điều hòa, bác sĩ thú y...) qua `PATCH /api/v1/bookings/{bookingId}` kèm `lastUpdatedAt`. *(Ghi chú: Hệ thống không dùng trường bật/tắt `Dedicated Escort Required` vì mọi chặng đường bộ nội bộ đều bắt buộc phân công cả Driver và Escort theo quy định Flow 3).*
 9. Khách hàng nhấn lưu thay đổi.
-10. Hệ thống lưu danh sách `BookingHorse`, `special_handling_notes`, `Booking.special_requirements`, cập nhật `Booking.updated_at` (không ghi thêm dòng `BookingStatusHistory` vì không đổi trạng thái - BR-020), và hiển thị thông báo thành công.
+10. Hệ thống lưu danh sách `BookingHorse`, `special_handling_notes`, `Booking.special_requirements`, cập nhật `Booking.updated_at` (không ghi thêm dòng `BookingStatusHistory` vì không đổi trạng thái - ), và hiển thị thông báo thành công.
 
 ### Alternative Flow
 
@@ -46,7 +46,7 @@
 1. Tại bước 2 của Luồng chính, khách hàng nhấp biểu tượng **"Remove"** bên cạnh tên con ngựa trong danh sách của chuyến đi.
 2. Hệ thống hiển thị hộp thoại xác nhận: *"Are you sure you want to remove [Horse Name] from this booking?"*
 3. Khách hàng nhấn **"Confirm"** (`DELETE /api/v1/bookings/{bookingId}/horses/{horseId}`).
-4. Hệ thống xóa dòng `BookingHorse` (chỉ gỡ liên kết khỏi booking, giữ nguyên hồ sơ ngựa ở UC-09), cập nhật `total_racehorses = total_racehorses - 1` và `Booking.updated_at` (không sinh bản ghi `BookingStatusHistory`).
+4. Hệ thống xóa dòng `BookingHorse` (chỉ gỡ liên kết khỏi booking, giữ nguyên hồ sơ ngựa ), cập nhật `total_racehorses = total_racehorses - 1` và `Booking.updated_at` (không sinh bản ghi `BookingStatusHistory`).
 
 ### Exception Flow
 
@@ -79,14 +79,6 @@
 - **Given**: Booking `REQ-0001` ở trạng thái `APPROVED`.
 - **When**: Khách hàng xem danh sách ngựa hoặc gọi API thêm/sửa/gỡ ngựa của Booking này.
 - **Then**: Giao diện chỉ đọc (Read-only) và API trả `409 INVALID_BOOKING_STATUS`.
-
-## References
-
-### TDDs
-- TDD-002: Quản lý Yêu cầu Vận chuyển & Quy trình Phê duyệt (Transport Booking Management Architecture)
-
-### Rules
-- BR-020: Quy định Chỉnh sửa Thông tin Đơn hàng & Danh sách Ngựa
 
 ## Non-Functional
 - **Usability**: Khách hàng phải có trải nghiệm mượt mà khi chọn nhiều ngựa cùng lúc (Bulk select).

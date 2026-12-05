@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn lựa chọn đối tác vận chuyển bên thứ 3 (`TransportProvider`) và loại dịch vụ phù hợp cho chặng đường không sử dụng phương tiện nội bộ, gắn trực tiếp `transport_provider_id` với chặng lộ trình để đảm bảo chuyến đi được thực hiện thông suốt.
-- **Context**: UC-52 thuộc Flow 3. Khi một chặng vận chuyển trong `RoutePlan` (ví dụ: chặng bay qua đại dương, đường thủy hoặc chặng trung chuyển nội địa tại quốc gia đặc thù) không dùng đội xe/tài xế công ty, Manager lựa chọn nhà cung cấp từ danh mục (UC-51). Hệ thống **gắn `transport_provider_id` vào chặng lộ trình (`RoutePlanRoute`)**, lưu `service_type` và `note` vào chặng đó, đồng thời ẩn yêu cầu nhập `driver_id` và `escort_id` nội bộ theo đúng quy tắc nghiệp vụ thuê ngoài.
+- **Context**: UC-52 thuộc Flow 3. Khi một chặng vận chuyển trong `RoutePlan` (ví dụ: chặng bay qua đại dương, đường thủy hoặc chặng trung chuyển nội địa tại quốc gia đặc thù) không dùng đội xe/tài xế công ty, Manager lựa chọn nhà cung cấp từ danh mục. Hệ thống **gắn `transport_provider_id` vào chặng lộ trình (`RoutePlanRoute`)**, lưu `service_type` và `note` vào chặng đó, đồng thời ẩn yêu cầu nhập `driver_id` và `escort_id` nội bộ theo đúng quy tắc nghiệp vụ thuê ngoài.
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Todo
@@ -49,7 +49,7 @@
 #### ALT-01: Hủy chọn thuê ngoài và chuyển về phương tiện nội bộ
 
 1. Tại bước 3, Manager đổi hình thức chặng từ "Thuê ngoài" sang "Đội xe Nội bộ".
-2. Hệ thống hủy liên kết `transport_provider_id` khỏi chặng `RoutePlanRoute` và bật lại yêu cầu phân công Tài xế (`driver_id`) và Escort (`escort_id`) nội bộ ở UC-46.
+2. Hệ thống hủy liên kết `transport_provider_id` khỏi chặng `RoutePlanRoute` và bật lại yêu cầu phân công Tài xế (`driver_id`) và Escort (`escort_id`) nội bộ.
 
 ### Exception Flow
 
@@ -69,23 +69,8 @@
 ### AC-002: Tuyệt đối không yêu cầu driver_id và escort_id nội bộ khi thuê ngoài
 
 - **Given**: Chặng được đánh dấu là Thuê ngoài 3rd Party và đã gán `provider_id`.
-- **When**: Hệ thống kiểm tra điều kiện hoàn thành phân công (UC-46).
+- **When**: Hệ thống kiểm tra điều kiện hoàn thành phân công.
 - **Then**: Chặng thuê ngoài được tính là hoàn thành phân công ngay khi đã gắn `transport_provider_id` hợp lệ.
-
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- Quy tắc 3rd Party Provider: `escort_id` + `driver_id` $\rightarrow$ `transport_provider_id`, không quản lý chi tiết đơn hàng với bên thứ 3.
-- BR-003: Phân quyền RBAC
-
-### Dependencies
-
-- Services: Transport Provider Service, Route Management Service
 
 ## Non-Functional
 

@@ -7,7 +7,7 @@
   - Là **Horse Escort** hoặc **Driver** (`DRIVER`), tôi muốn xem nhanh trạng thái sức khỏe của đàn ngựa trên điện thoại di động (Mobile-first) qua Tab 3 khi bấm "Xem chặng" để nắm bắt lịch sử theo dõi và bàn giao ca chăm sóc giữa các chặng một cách liền mạch.
 - **Context**: 
   - Ngựa đua trong quá trình vận chuyển xuyên quốc gia có nguy cơ cao gặp phải các biến chứng như sốt vận chuyển (*Shipping Fever*), đau bụng co thắt (*Colic*), kiệt sức hoặc mất nước.
-  - UC-67 là giao diện theo dõi sức khỏe chuyên sâu của Flow 4, tích hợp vào **Tab 3: Track sức khỏe** của màn hình **View Ongoing Transport** (UC-63).
+  - UC-67 là giao diện theo dõi sức khỏe chuyên sâu của Flow 4, tích hợp vào **Tab 3: Track sức khỏe** của màn hình **View Ongoing Transport**.
   - **Cơ chế Accordion Đổi Màu Sắc Thông Minh theo Trạng Thái Sức Khỏe (`horse_health_status`)**:
     - `NORMAL`: Tiêu đề Accordion màu **Xanh lá cây (Green)** — Thể hiện trạng thái ổn định, khỏe mạnh.
     - `OBSERVATION_REQUIRED`: Tiêu đề Accordion màu **Vàng hổ phách (Yellow/Amber)** — Cần chú ý theo dõi thêm (ăn ít, hơi bồn chồn).
@@ -37,7 +37,7 @@
 
 ### Trigger
 
-- Người dùng truy cập màn hình **View Ongoing Transport** (UC-63) và bấm chọn **Tab 3: Track sức khỏe** (trên máy tính hoặc trên điện thoại di động).
+- Người dùng truy cập màn hình **View Ongoing Transport** và bấm chọn **Tab 3: Track sức khỏe** (trên máy tính hoặc trên điện thoại di động).
 
 ---
 
@@ -45,7 +45,7 @@
 
 ### Main Flow: Xem trạng thái sức khỏe đàn ngựa qua Accordion và truy xuất lịch sử
 
-1. Người dùng đang ở màn hình **View Ongoing Transport** (UC-63) và bấm chọn **Tab 3: Track sức khỏe**.
+1. Người dùng đang ở màn hình **View Ongoing Transport** và bấm chọn **Tab 3: Track sức khỏe**.
 2. Hệ thống tải danh sách các cá thể ngựa trong chuyến vận chuyển và hiển thị dưới dạng **Accordion**:
    - Mỗi thanh Accordion đại diện cho một con ngựa với thông tin tóm tắt trên thanh tiêu đề:
      - Tên ngựa (ví dụ: *Pegasus Thunder*)
@@ -88,7 +88,7 @@
      - **Xử lý y tế tại chỗ**: Biện pháp sơ cứu/điều trị đã áp dụng (`treatment_provided`), thuốc đã cấp (`medication_given`), có yêu cầu bác sĩ thú y không (`veterinarian_required`).
      - **Tọa độ địa lý**: Vị trí GPS lúc kiểm tra và mô tả trạm dừng.
      - **Hình ảnh chụp thực tế tại thời điểm đó**:
-       - Hiển thị các bức ảnh chụp hiện trường do Escort đã nạp tại UC-65.
+       - Hiển thị các bức ảnh chụp hiện trường do Escort đã nạp.
        - Cho phép người dùng click vào ảnh để phóng to toàn màn hình (Full-screen Lightbox) xem chi tiết từng góc cạnh, niêm mạc hoặc vết trầy xước.
 6. Người dùng đóng modal để quay lại danh sách History List hoặc quay lại Accordion đàn ngựa.
 
@@ -139,24 +139,6 @@
 - **Given**: Người dùng click vào một row bất kỳ trong History List.
 - **When**: Modal/Drawer chi tiết mở ra.
 - **Then**: Hiển thị đầy đủ thân nhiệt, nhịp tim, nhịp thở, độ mất nước, ghi chú hành vi/ăn uống, thuốc đã cho, tọa độ GPS và ảnh chụp thực tế có khả năng phóng to xem rõ nét.
-
----
-
-## References
-
-### TDDs
-- TDD-004: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế
-- TDD-005: Ứng dụng di động tối ưu thao tác cho Driver & Escort
-
-### Rules
-- **BR-019**: Quy chuẩn mã Passport và Microchip đối chiếu cá thể ngựa.
-- **BR-034**: Quy định kiểm tra thú y tại trạm dừng nghỉ 24h và cửa khẩu BCP.
-- **BR-035**: Cập nhật nhật ký sức khỏe định kỳ có gắn thẻ thời gian và định vị GPS.
-
-### Dependencies
-- **UC-63**: Xem tiến độ hành trình (màn hình cha tích hợp Tab 3).
-- **UC-64**: Ghi nhật ký sức khỏe ngựa (nguồn sinh ra các bản ghi này).
-- **UC-65**: Thêm ghi chú và hình ảnh tình trạng ngựa (cung cấp ảnh hiển thị trong row detail).
 
 ---
 

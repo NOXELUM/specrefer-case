@@ -6,14 +6,14 @@
 - **Context**: UC-69 thuộc Flow 4 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp).
   - Ngựa đua chuyên nghiệp là tài sản sinh học có giá trị đặc biệt lớn (hàng triệu USD mỗi cá thể) và rất nhạy cảm với stress vận chuyển đường dài. Hội chứng đau bụng (*Colic*) hoặc sốc nhiệt (*Heat stroke*) có thể gây tử vong trong vòng vài giờ nếu không can thiệp kịp thời.
   - Sự cố sức khỏe ngựa được ghi nhận trong bảng `IncidentReport` (phân loại `category = HORSE_HEALTH` hoặc `BOTH`) và bản ghi chi tiết tại `HorseHealthIncidentDetail`.
-  - **Quy chuẩn ngưỡng sinh hiệu hợp lệ (BR-050)**:
+  - **Quy chuẩn ngưỡng sinh hiệu hợp lệ **:
     - Thân nhiệt (`body_temperature_celsius`): 37.5°C – 38.5°C (bình thường). Cảnh báo nếu sốt cao (> 39.0°C) hoặc hạ thân nhiệt (< 36.5°C).
     - Nhịp tim (`heart_rate_bpm`): 28 – 44 bpm (bình thường). Cảnh báo khi > 60 bpm.
     - Nhịp thở (`respiratory_rate_bpm`): 8 – 16 bpm (bình thường). Cảnh báo khi thở dốc > 30 bpm.
-  - **Tính chất Bất biến của hồ sơ y tế & Cơ chế cập nhật trạng thái (BR-051)**:
+  - **Tính chất Bất biến của hồ sơ y tế & Cơ chế cập nhật trạng thái **:
     - Các chỉ số sinh hiệu gốc ban đầu (`body_temperature_celsius`, `heart_rate_bpm`, `respiratory_rate_bpm`) và chẩn đoán tại thời điểm ghi nhận sự cố có tính chất bất biến (`Immutable Audit Trail`), tuyệt đối không được xóa hay sửa đè để làm căn cứ pháp lý và thẩm định bảo hiểm quốc tế.
     - **Tuy nhiên, hệ thống cho phép cập nhật thay đổi trạng thái xử lý sự cố (`IncidentReport.status`)** theo vòng đời (DB v9: `REPORTED` $\rightarrow$ `PENDING` $\rightarrow$ `RESOLVED` / `CANCELLED`; UI hiển thị: "Đang xử lý / In Progress") và bổ sung diễn biến điều trị (`outcome_note`, `medication_given`, `horse_transportable`).
-  - **Quy tắc phân cấp thông báo cảnh báo (BR-051, UC-70)**:
+  - **Quy tắc phân cấp thông báo cảnh báo **:
     - **Mọi mức độ** (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`): hệ thống đều gửi cảnh báo tới `Logistics Manager`, và `Fleet & Route Coordinator`, `Transport Specialist` được phân công (quyết định 20/10, theo API contract Flow 4). Mức `LOW` không còn là "lưu âm thầm".
     - Riêng **Khách hàng** chỉ nhận thông báo khi sự cố từ `HIGH` trở lên (xem dòng bên dưới).
     - **Khách hàng (`CUSTOMER`)** không nhận thông báo kỹ thuật nội bộ; riêng sự cố có `severity` từ `HIGH` trở lên (`HIGH`, `CRITICAL`) thì chủ Booking của Transport nhận **thông báo đã làm sạch** và bấm vào xem được **chi tiết sự cố** (IN8 bản Customer: ẩn chi phí, nút hành động, số điện thoại) (khi tạo, mỗi lần tăng mức kể cả `HIGH` lên `CRITICAL`, khi đóng hoặc hủy; `type = INCIDENT`, không email, không nêu loại sự cố, ngựa, xe, chi phí, vị trí) theo IN8 và R21 của API contract Flow 4.
@@ -71,10 +71,10 @@ Escort nhấn nút khẩn cấp **"Báo cáo Sự cố Sức khỏe Ngựa"** (R
    - Hướng dẫn từ xa của bác sĩ thú y nếu đã liên hệ qua điện thoại (`veterinarian_contacted_at`, `veterinarian_instruction`).
    - Thuốc cấp cứu đã tiêm/cho uống nếu có (`medication_given`).
    - Đánh giá khả năng tiếp tục hành trình của ngựa (`horse_transportable`): Có thể đi tiếp (`true`), không thể đi tiếp bắt buộc dừng khẩn cấp (`false`), hoặc cần theo dõi thêm (`null`).
-   - Chụp và tải nhiều ảnh thực tế hiện trường vết thương/tình trạng ngựa (Multi-photo URLs theo BR-049).
+   - Chụp và tải nhiều ảnh thực tế hiện trường vết thương/tình trạng ngựa (Multi-photo URLs ).
 4. Escort kiểm tra lại các thông số và nhấn **"Gửi Báo Cáo Y Tế Khẩn Cấp"** (Submit Horse Health Emergency).
 5. Hệ thống kiểm tra hợp lệ dữ liệu:
-   - Cảnh báo nếu các chỉ số sinh hiệu vượt ngưỡng sinh học hợp lý theo BR-050.
+   - Cảnh báo nếu các chỉ số sinh hiệu vượt ngưỡng sinh học hợp lý.
    - Bắt buộc phải có mô tả triệu chứng; hình ảnh hiện trường không bắt buộc (tối đa 5 ảnh, tải lên bằng presigned URL).
 6. Hệ thống thực hiện lưu trữ trong một giao dịch cơ sở dữ liệu nguyên tử:
    - Sinh mã định danh sự cố: `INC-YYYYMMDD-XXXX`.
@@ -204,31 +204,6 @@ Escort nhấn nút khẩn cấp **"Báo cáo Sự cố Sức khỏe Ngựa"** (R
 - **Given**: Người dùng không phải `ESCORT` hoặc `DRIVER` được phân công vào chuyến (ví dụ: `CUSTOMER`, `FLEET_ROUTE_COORDINATOR`).
 - **When**: Gửi yêu cầu tới endpoint báo cáo sự cố y tế ngựa.
 - **Then**: Hệ thống trả về lỗi `403 FORBIDDEN`.
-
----
-
-## References
-
-### TDDs
-- TDD-005: Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp (Emergency Protocols)
-
-### Rules
-- **BR-049**: Quy định lưu trữ nhiều ảnh thể trạng và sự cố ngựa (Multi-Photo URLs).
-- **BR-050**: Quy định ngưỡng sinh hiệu hợp lệ ngựa đua (Thân nhiệt, nhịp tim, nhịp thở).
-- **BR-051**: Quy định phát cảnh báo khẩn cấp khi ngựa ở trạng thái CRITICAL và tính bất biến của hồ sơ y tế.
-
-### Database Mapping
-- `IncidentReport`: `incident_report_id`, `incident_code`, `transport_id`, `employee_id`, `location_id`, `category = HORSE_HEALTH`, `severity`, `status`, `title`, `description`, `immediate_action`, `occurred_at`, `reported_at`.
-- `HorseHealthIncidentDetail`: `horse_health_incident_detail_id`, `incident_report_id`, `horse_id`, `incident_type`, `condition_description`, `symptoms`, `body_temperature_celsius`, `heart_rate_bpm`, `respiratory_rate_bpm`, `first_aid_provided`, `veterinarian_required`, `veterinarian_contacted_at`, `veterinarian_instruction`, `medication_given`, `horse_transportable`, `outcome_note`.
-- `Notification`: `notification_type = HORSE_HEALTH`, `priority = URGENT`.
-- `AccountNotification`: `account_id`, `notification_id`.
-
-### Dependencies
-- **Services**: Horse Incident Service, Horse Health Monitoring Service, Notification Engine, Cloud Media Storage.
-- **UC-64**: Ghi nhật ký sức khỏe ngựa định kỳ (liên kết dữ liệu).
-- **UC-67**: Xem trạng thái sức khỏe ngựa (hiển thị trạng thái báo động đỏ).
-- **UC-70**: Nhận thông báo cảnh báo khẩn cấp (kết nối trực tiếp).
-- **UC-59**: Quyết định lộ trình khẩn cấp khi ngựa không thể di chuyển tiếp.
 
 ---
 

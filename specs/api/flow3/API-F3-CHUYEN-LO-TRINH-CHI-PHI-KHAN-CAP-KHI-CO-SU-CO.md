@@ -1,24 +1,24 @@
-# API-F3-CHUYEN-LO-TRINH-CHI-PHI-KHAN-CAP-KHI-CO-SU-CO: 13. Chuyển lộ trình & Chi phí khẩn cấp khi có sự cố (UC-59, UC-60, UC-61)
+# API-F3-CHUYEN-LO-TRINH-CHI-PHI-KHAN-CAP-KHI-CO-SU-CO: 13. Chuyển lộ trình & Chi phí khẩn cấp khi có sự cố
 Nguồn: archive/split-sources/api/flow3.md:3039-3638
 Mã endpoint: RT1, RT2, RT3, CO1, CO2, CO3, CO4, CO5
-## 13. Chuyển lộ trình & Chi phí khẩn cấp khi có sự cố (UC-59, UC-60, UC-61)
+## 13. Chuyển lộ trình & Chi phí khẩn cấp khi có sự cố
 
-UC-59 dùng lại bộ API chuyển lộ trình của Flow 3 (mục 12). Bảng dưới liệt kê **bước nào dùng API nào**; Flow 3 thêm 3 API (RT1–RT3).
+dùng lại bộ API chuyển lộ trình của Flow 3 (mục 12). Bảng dưới liệt kê **bước nào dùng API nào**; Flow 3 thêm 3 API (RT1–RT3).
 
 > **Chặng "đã đi" / "chưa đi" (RETURN, `superseded_at`):** theo `actual_departure_at`, xem mục C8 ở đầu file. Chặng đã tới điểm cuối nhưng biên bản chưa ký thì chưa có giờ đến nên vẫn tính là đã đi.
 >
-> **Phụ thuộc Flow 3 (mục A, B1–B5 ở đầu file):** EC2/EC3 chỉ kích hoạt được BACKUP/RETURN khi Flow 3 đã sửa kiểm tra xung đột lịch (B1–B5) và EC1/EC2 nhận `incidentReportId` (D1, D2). Chưa sửa thì UC-59 gặp `409 SCHEDULE_CONFLICT` giả. "Chặng hiện tại" trong RT1 theo quy tắc M9 của Flow 4 (mục C).
+> **Phụ thuộc Flow 3 (mục A, B1–B5 ở đầu file):** EC2/EC3 chỉ kích hoạt được BACKUP/RETURN khi Flow 3 đã sửa kiểm tra xung đột lịch (B1–B5) và EC1/EC2 nhận `incidentReportId` (D1, D2). Chưa sửa thì gặp `409 SCHEDULE_CONFLICT` giả. "Chặng hiện tại" trong RT1 theo quy tắc M9 của Flow 4 (mục C).
 
-| Bước UC-59                                                      | API                                                                                           | Ghi chú                                                                             |
+| Bước                                                       | API                                                                                           | Ghi chú                                                                             |
 | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | 1. RC xem sự cố + vị trí xe + chặng còn lại                     | IN8, **RT1**, Flow 4 GP1 (vị trí xe), OT4 (chặng)                                             |                                                                                     |
-| 2–3. Chọn BACKUP, kiểm giờ lái (BR-033), trạm nghỉ 24h (BR-034) | **RT1** (`checks[]`)                                                                          | Kết quả kiểm từ Flow 3 (R5–R8 khi tạo BACKUP), RT1 chỉ trả lại, không tính theo GPS |
+| 2–3. Chọn BACKUP, kiểm giờ lái, trạm nghỉ 24h  | **RT1** (`checks[]`)                                                                          | Kết quả kiểm từ Flow 3 (R5–R8 khi tạo BACKUP), RT1 chỉ trả lại, không tính theo GPS |
 | 4. RC trình LM                                                  | Flow 3 **EC1**                                                  | Không đổi trạng thái RoutePlan                                            |
 | 5–6. LM duyệt, kích hoạt                                        | Flow 3 **EC2** (BACKUP), cuối cùng `ACTIVE`; chặng primary chưa đi gán `superseded_at`        | LM tự duyệt không qua EC1: ALT-03                                                   |
 | ALT-01.2 RC báo PRIMARY + BACKUP không khả thi                  | **RT2**                                                                                       |                                                                                     |
 | ALT-01.5 LM quyết định tạm dừng chờ                             | **RT3**                                                                                       |                                                                                     |
 | ALT-01.6 → ALT-02 LM quyết định quay đầu                        | Flow 3 **RP1** (RETURN) → **EC2** → **RP7** → **EC3** → **EC4**                               | `EXTRA` phải `APPROVED` trước khi kích hoạt                                |
-| EXC-01 không có xe thay                                         | Flow 3 **OS1** (thuê ngoài, UC-52) hoặc CO1 danh mục `EMERGENCY_STABLE`/`REPLACEMENT_VEHICLE` |                                                                                     |
+| EXC-01 không có xe thay                                         | Flow 3 **OS1** (thuê ngoài) hoặc CO1 danh mục `EMERGENCY_STABLE`/`REPLACEMENT_VEHICLE` |                                                                                     |
 | Phí đổi tuyến / thuê xe thay                                    | **CO1**                                                                                       |                                                                                     |
 
 | #   | API                                        | Method & Endpoint                                       | Role   |
@@ -38,7 +38,7 @@ UC-59 dùng lại bộ API chuyển lộ trình của Flow 3 (mục 12). Bảng 
 
 ### RT1. Ngữ cảnh chuyển lộ trình của sự cố
 
-UC-59 bước 1–3. Gộp một lần gọi cho màn **Xử lý Lộ trình Khẩn cấp**: sự cố, chặng hiện tại (có `actual_departure_at`, chưa có `actual_arrival_at`; mục C8) và chặng còn lại (chưa có `actual_departure_at`), các phương án BACKUP/RETURN của TransportPlan kèm kết quả kiểm tra, hồ sơ pháp lý, hold. Không ghi DB. Vị trí xe tức thời lấy từ Flow 4 GP1 (`truck`) để vẽ bản đồ.
+Gộp một lần gọi cho màn **Xử lý Lộ trình Khẩn cấp**: sự cố, chặng hiện tại (có `actual_departure_at`, chưa có `actual_arrival_at`; mục C8) và chặng còn lại (chưa có `actual_departure_at`), các phương án BACKUP/RETURN của TransportPlan kèm kết quả kiểm tra, hồ sơ pháp lý, hold. Không ghi DB. Vị trí xe tức thời lấy từ Flow 4 GP1 (`truck`) để vẽ bản đồ.
 
 `GET /api/v1/incidents/{incidentReportId}/reroute-context`
 
@@ -166,14 +166,14 @@ UC-59 bước 1–3. Gộp một lần gọi cho màn **Xử lý Lộ trình Kh�
 }
 ```
 
-- `backupPlans`: mọi RoutePlan `BACKUP` chưa hủy của TransportPlan. `isAvailable = true` khi `status = CONFIRMED` (hoặc `ACTIVE` đang áp dụng), `false` kèm `unavailableReason` (`NOT_CONFIRMED`, `ALREADY_ACTIVE`, `SEGMENT_LOCKED`…). `etaDelayMinutes` = `plannedArrivalAt` mới − `plannedArrivalAt` của PRIMARY (có thể âm). `checks[]` là kết quả kiểm tra tĩnh của chính plan (BR-033 giờ lái liên tục ≤ 24h, nghỉ ≥ 45 phút; BR-034 trạm 24h khi hành trình > 24h), **không** tính theo vị trí GPS.
+- `backupPlans`: mọi RoutePlan `BACKUP` chưa hủy của TransportPlan. `isAvailable = true` khi `status = CONFIRMED` (hoặc `ACTIVE` đang áp dụng), `false` kèm `unavailableReason` (`NOT_CONFIRMED`, `ALREADY_ACTIVE`, `SEGMENT_LOCKED`…). `etaDelayMinutes` = `plannedArrivalAt` mới − `plannedArrivalAt` của PRIMARY (có thể âm). `checks[]` là kết quả kiểm tra tĩnh của chính plan (giờ lái liên tục ≤ 24h, nghỉ ≥ 45 phút; trạm 24h khi hành trình > 24h), **không** tính theo vị trí GPS.
 - `returnPlan`: RoutePlan `RETURN` chưa hủy của TransportPlan (cùng shape `backupPlans[]` trừ `branch*`), `null` nếu chưa có. Dùng để FE biết đã tạo RETURN qua RP1 chưa và trạng thái EC2/RP7/EC3.
-- `complianceDossiers`: để LM thấy `MAIN` giữ `APPROVED`, `EXTRA` (nếu có) ở trạng thái nào (BR-048, EXC-02). Thiếu hồ sơ `EXTRA` mà chọn RETURN thì FE hiển thị cảnh báo tái nhập qua biên giới (UC-59 EXC-02).
+- `complianceDossiers`: để LM thấy `MAIN` giữ `APPROVED`, `EXTRA` (nếu có) ở trạng thái nào. Thiếu hồ sơ `EXTRA` mà chọn RETURN thì FE hiển thị cảnh báo tái nhập qua biên giới.
 - `availableActions`: `REQUEST_BACKUP` (EC1; RC, có ≥ 1 backup khả dụng), `APPROVE_BACKUP` (EC2; LM), `ESCALATE_REROUTE` (RT2; RC), `HOLD_ROUTE` (RT3; LM), `CREATE_RETURN` (RP1; RC hoặc LM, chưa có RETURN), `ACTIVATE_RETURN` (EC3; LM, `EXTRA` `APPROVED`). Mỗi lần có một trong các việc trên thì tên xuất hiện đúng role.
 
 ### RT2. RC báo PRIMARY và BACKUP đều không khả thi
 
-UC-59 ALT-01 bước 2–3. Chỉ gửi thông báo cho LM và chuyển quyền quyết định sang LM; **không** đổi RoutePlan. Cùng transaction: `REPORTED → PENDING`, `Notification` `ROUTE` `URGENT` cho mọi LM `is_active`.
+bước 2–3. Chỉ gửi thông báo cho LM và chuyển quyền quyết định sang LM; **không** đổi RoutePlan. Cùng transaction: `REPORTED → PENDING`, `Notification` `ROUTE` `URGENT` cho mọi LM `is_active`.
 
 `POST /api/v1/incidents/{incidentReportId}/reroute-escalation` · `Content-Type: application/json`
 
@@ -218,7 +218,7 @@ UC-59 ALT-01 bước 2–3. Chỉ gửi thông báo cho LM và chuyển quyền 
 
 ### RT3. LM quyết định tạm dừng chờ (Hold & Wait)
 
-UC-59 ALT-01 bước 5. LM chỉ đạo xe vào bãi an toàn gần nhất, đặt thời gian chờ tối đa. Cùng transaction: `REPORTED → PENDING` (nếu cần), ghi hold, thông báo Driver + Escort của chặng hiện tại (kèm `monitorIntervalMinutes` để Escort đo sinh hiệu theo Flow 4 HL1) và RC. **Không** đổi Transport (R16). Khi hết giờ, job `HOLD_EXPIRED` gửi LM + RC `URGENT`.
+bước 5. LM chỉ đạo xe vào bãi an toàn gần nhất, đặt thời gian chờ tối đa. Cùng transaction: `REPORTED → PENDING` (nếu cần), ghi hold, thông báo Driver + Escort của chặng hiện tại (kèm `monitorIntervalMinutes` để Escort đo sinh hiệu theo Flow 4 HL1) và RC. **Không** đổi Transport (R16). Khi hết giờ, job `HOLD_EXPIRED` gửi LM + RC `URGENT`.
 
 `POST /api/v1/incidents/{incidentReportId}/route-hold` · `Content-Type: application/json`
 
@@ -287,7 +287,7 @@ Lỗi riêng: `409 HOLD_ALREADY_ACTIVE` ("The transport is already on hold until
 
 ---
 
-### 13.1. Chi phí khẩn cấp (UC-60, UC-61)
+### 13.1. Chi phí khẩn cấp
 
 | #   | API                       | Method & Endpoint                                                 | Role                         |
 | --- | ------------------------- | ----------------------------------------------------------------- | ---------------------------- |
@@ -309,14 +309,14 @@ Lỗi riêng: `409 HOLD_ALREADY_ACTIVE` ("The transport is already on hold until
 
 ### CO1. Đề xuất chi phí khẩn cấp
 
-UC-60 Main Flow bước 2–6, ALT-01. FE mở form từ Chi tiết sự cố (IN8) hoặc màn Xử lý lộ trình (RT1). Một transaction: sinh `requestCode`, tạo `EmergencyCostRequest` (`status = PENDING`, `currency = 'VND'`, `requested_at = now()`), `REPORTED → PENDING` nếu người tạo là RC, ghi `Notification` cho mọi LM (bảng Thông báo).
+, ALT-01. FE mở form từ Chi tiết sự cố (IN8) hoặc màn Xử lý lộ trình (RT1). Một transaction: sinh `requestCode`, tạo `EmergencyCostRequest` (`status = PENDING`, `currency = 'VND'`, `requested_at = now`), `REPORTED → PENDING` nếu người tạo là RC, ghi `Notification` cho mọi LM (bảng Thông báo).
 
 `POST /api/v1/incidents/{incidentReportId}/emergency-cost-requests` · `Content-Type: application/json`
 
 | Field             | Type     | Bắt buộc | Mô tả                                                                                                                           |
 | ----------------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `category`        | string   | Yes      | `emergency_cost_category`                                                                                                       |
-| `requestedAmount` | integer  | Yes      | VND `> 0` (BR-058). Số thập phân/chữ → `400 VALIDATION_ERROR` ("Amount must be a whole number of VND")                          |
+| `requestedAmount` | integer  | Yes      | VND `> 0`. Số thập phân/chữ → `400 VALIDATION_ERROR` ("Amount must be a whole number of VND")                          |
 | `description`     | string   | Yes      | ≥ 10 ký tự: đơn vị cung cấp, nội dung việc                                                                                      |
 | `justification`   | string   | Yes      | ≥ 10 ký tự: lý do bắt buộc chi ngay                                                                                             |
 | `invoiceRequired` | boolean  | No       | Screen §7: cần hóa đơn VAT. Mặc định `false`. ⏳ ghép dòng "Cần hóa đơn VAT: Có/Không" vào cuối `description`          |
@@ -371,7 +371,7 @@ Một sự cố có thể có nhiều yêu cầu (ALT-01: lần 1 `TOWING` của
 
 ### CO2. Danh sách yêu cầu chi phí
 
-UC-61 Trigger: mục **Emergency Cost Approvals** ở sidebar/dashboard của LM; cũng là danh sách của người đề xuất.
+Trigger: mục **Emergency Cost Approvals** ở sidebar/dashboard của LM; cũng là danh sách của người đề xuất.
 
 `GET /api/v1/emergency-cost-requests`
 
@@ -429,7 +429,7 @@ Phạm vi theo role: `LM` thấy tất cả; `RC` request của Transport mình 
 
 ### CO3. Chi tiết yêu cầu chi phí
 
-UC-61 bước 1–2. Trả đủ hồ sơ để LM thẩm định: yêu cầu, sự cố, các yêu cầu khác của cùng sự cố, vị trí xe, sức khỏe đàn ngựa, lộ trình đang áp dụng.
+Trả đủ hồ sơ để LM thẩm định: yêu cầu, sự cố, các yêu cầu khác của cùng sự cố, vị trí xe, sức khỏe đàn ngựa, lộ trình đang áp dụng.
 
 `GET /api/v1/emergency-cost-requests/{emergencyCostRequestId}`
 
@@ -512,7 +512,7 @@ UC-61 bước 1–2. Trả đủ hồ sơ để LM thẩm định: yêu cầu, s
 
 ### CO4. Hủy đề xuất
 
-UC-60 ALT-02. Người đề xuất tự khắc phục được sự cố hoặc có bảo hiểm trả trực tiếp. Chỉ khi `PENDING` (R12).
+Người đề xuất tự khắc phục được sự cố hoặc có bảo hiểm trả trực tiếp. Chỉ khi `PENDING` (R12).
 
 `POST /api/v1/emergency-cost-requests/{emergencyCostRequestId}/cancel` · `Content-Type: application/json`
 
@@ -534,7 +534,7 @@ Lỗi riêng: `409 INVALID_EMERGENCY_COST_STATUS` ("Only a pending request can b
 
 ### CO5. LM duyệt hoặc từ chối
 
-UC-61 Main Flow bước 4–7, ALT-01, ALT-02. Một transaction (R8): tạo `CostApprovalDecision` (`employee_id` = LM, `decided_at = now()`), cập nhật `EmergencyCostRequest` (`status`, `approved_amount`, `updated_at`), `REPORTED → PENDING`, ghi `Notification` cho người đề xuất. Số `approvedAmount` được dùng khi đóng sự cố ở Flow 4 (UC-71) và khi lập hóa đơn ở Flow 1 (UC-18); Flow 3 không có số thực chi.
+, ALT-01, ALT-02. Một transaction (R8): tạo `CostApprovalDecision` (`employee_id` = LM, `decided_at = now`), cập nhật `EmergencyCostRequest` (`status`, `approved_amount`, `updated_at`), `REPORTED → PENDING`, ghi `Notification` cho người đề xuất. Số `approvedAmount` được dùng khi đóng sự cố ở Flow 4 và khi lập hóa đơn ở Flow 1; Flow 3 không có số thực chi.
 
 `POST /api/v1/emergency-cost-requests/{emergencyCostRequestId}/decision` · `Content-Type: application/json`
 
@@ -592,12 +592,11 @@ Lỗi riêng:
 
 | HTTP | errorCode                        | Message                                                                                                                                                 |
 | ---- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 409  | `EMERGENCY_COST_ALREADY_DECIDED` | This request was already processed by {name} at {time}. Please reload the page (UC-61 EXC-01; kèm `value.decidedBy`, `value.decidedAt`, `value.status`) |
+| 409  | `EMERGENCY_COST_ALREADY_DECIDED` | This request was already processed by {name} at {time}. Please reload the page (EXC-01; kèm `value.decidedBy`, `value.decidedAt`, `value.status`) |
 | 409  | `EMERGENCY_COST_MODIFIED`        | The request was just modified. Please reload the page                                                                                                   |
-| 422  | `AMOUNT_EXCEEDS_REQUESTED`       | The approved amount must not exceed the requested amount and must be greater than 0 (UC-61 EXC-03)                                                      |
+| 422  | `AMOUNT_EXCEEDS_REQUESTED`       | The approved amount must not exceed the requested amount and must be greater than 0                                                       |
 | 400  | `VALIDATION_ERROR`               | `decisionReason` thiếu/ngắn khi `REJECT` hoặc duyệt giảm                                                                                                |
 
 ---
 
 ---
-

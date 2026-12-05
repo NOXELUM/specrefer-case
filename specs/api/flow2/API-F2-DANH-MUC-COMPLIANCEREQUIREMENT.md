@@ -1,7 +1,7 @@
-# API-F2-DANH-MUC-COMPLIANCEREQUIREMENT: 3. Danh mục ComplianceRequirement (UC-22)
+# API-F2-DANH-MUC-COMPLIANCEREQUIREMENT: 3. Danh mục ComplianceRequirement
 Nguồn: archive/split-sources/api/flow2.md:108-316
 Mã endpoint: C1, C2, C3, C4, C5, C6
-## 3. Danh mục ComplianceRequirement (UC-22)
+## 3. Danh mục ComplianceRequirement
 
 | #      | API                                                     | Method & Endpoint                                | Auth | Role |
 | ------- | -------------------------------------------------------- | -------------------------------------------------- | ---- | ---- |
@@ -178,7 +178,7 @@ Mã endpoint: C1, C2, C3, C4, C5, C6
 
 ### C5. Đổi trạng thái CR
 
-Deactivate: hiển thị cảnh báo "sẽ ẩn khỏi DossierTemplate setup mới, không ảnh hưởng DT/CDos đã tồn tại" (UC-22 ALT-01) — hiển thị phía FE, không cần field riêng.
+Deactivate: hiển thị cảnh báo "sẽ ẩn khỏi DossierTemplate setup mới, không ảnh hưởng DT/CDos đã tồn tại" — hiển thị phía FE, không cần field riêng.
 
 `PATCH /api/v1/compliance-requirements/{crId}/status`
 
@@ -194,7 +194,7 @@ Deactivate: hiển thị cảnh báo "sẽ ẩn khỏi DossierTemplate setup m�
 
 ### C6. Xoá CR
 
-Soft delete (R2). Chặn nếu đã tham chiếu (R3, UC-22 EXC-03); quyền sửa có cảnh báo không làm thay đổi quy tắc chặn xóa này.
+Soft delete (R2). Chặn nếu đã tham chiếu (R3, EXC-03); quyền sửa có cảnh báo không làm thay đổi quy tắc chặn xóa này.
 
 `DELETE /api/v1/compliance-requirements/{crId}`
 
@@ -209,4 +209,3 @@ Soft delete (R2). Chặn nếu đã tham chiếu (R3, UC-22 EXC-03); quyền s�
 | 409  | `REQUIREMENT_IN_USE` | Cannot delete: N DossierTemplateItem(s) and M DossierRequirement(s) still referencing it. Please deactivate instead |
 
 ---
-

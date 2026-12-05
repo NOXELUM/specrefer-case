@@ -1,7 +1,7 @@
-# API-F2-DOSSIERTEMPLATE: 4. DossierTemplate (UC-23)
+# API-F2-DOSSIERTEMPLATE: 4. DossierTemplate
 Nguồn: archive/split-sources/api/flow2.md:317-522
 Mã endpoint: T1, T2, T3, T4, T5, T6
-## 4. DossierTemplate (UC-23)
+## 4. DossierTemplate
 
 | #      | API                                                | Method & Endpoint                       | Auth | Role |
 | ------- | ----------------------------------------------------- | ------------------------------------------ | ---- | ---- |
@@ -20,7 +20,7 @@ Danh sách quản trị thông thường:
 
 `GET /api/v1/dossier-templates?pageIndex=1&pageSize=20&status=ACTIVE&country=GB&search=UK-EU`
 
-Danh sách gợi ý cho `SCR-F2-007`/UC-24:
+Danh sách gợi ý cho `SCR-F2-007`:
 
 `GET /api/v1/dossier-templates?pageIndex=1&pageSize=20&bookingId=e1ce73bd-d58a-432f-95c4-20e1a23cf245&sortBy=recommendation:desc`
 
@@ -28,7 +28,7 @@ Danh sách gợi ý cho `SCR-F2-007`/UC-24:
 - BE join `DossierTemplateItem → ComplianceRequirement`, chỉ xét template `ACTIVE`, chưa hết hiệu lực và chưa soft-delete.
 - Xếp hạng: khớp CR country với **cả hai** đầu tuyến → khớp **một** đầu tuyến → template chỉ gồm CR dùng chung → các template active còn lại.
 - `ComplianceRequirement.country = null` nghĩa là dùng chung, vẫn hiển thị trong preview nhưng không được tính là một country match.
-- `country` vẫn là filter một quốc gia cho màn hình quản trị UC-23; `bookingId` mới là chế độ recommendation của UC-24. Không thêm country trùng lặp vào `DossierTemplate`.
+- `country` vẫn là filter một quốc gia cho màn hình quản trị; `bookingId` mới là chế độ recommendation. Không thêm country trùng lặp vào `DossierTemplate`.
 
 **Quy tắc chế độ gợi ý:**
 
@@ -181,7 +181,7 @@ Chặn sửa nếu `isReferenced = true` (R3):
 { "status": "ACTIVE" }
 ```
 
-Chuyển sang `ACTIVE` yêu cầu: đã có ≥ 1 DTI, `effectiveFrom`/`effectiveTo` hợp lệ (UC-23 ALT-01 bước 3).
+Chuyển sang `ACTIVE` yêu cầu: đã có ≥ 1 DTI, `effectiveFrom`/`effectiveTo` hợp lệ.
 
 **`200 OK`**
 
@@ -195,7 +195,7 @@ Chuyển sang `ACTIVE` yêu cầu: đã có ≥ 1 DTI, `effectiveFrom`/`effectiv
 
 ### T6. Xoá DT
 
-Soft delete (R2), chặn nếu `isReferenced = true` (UC-23 EXC-04): `409 TEMPLATE_IN_USE` kèm số lượng `ComplianceDossier` tham chiếu (`value.referenceCount.complianceDossierCount`).
+Soft delete (R2), chặn nếu `isReferenced = true`: `409 TEMPLATE_IN_USE` kèm số lượng `ComplianceDossier` tham chiếu (`value.referenceCount.complianceDossierCount`).
 
 `DELETE /api/v1/dossier-templates/{templateId}`
 
@@ -206,4 +206,3 @@ Soft delete (R2), chặn nếu `isReferenced = true` (UC-23 EXC-04): `409 TEMPLA
 ```
 
 ---
-

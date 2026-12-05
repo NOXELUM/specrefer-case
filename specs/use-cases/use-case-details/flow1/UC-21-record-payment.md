@@ -50,12 +50,12 @@
 
 1. **Khởi tạo thanh toán trực tuyến / Quét mã VietQR**:
    - Customer mở trang Chi tiết Hóa đơn (loại `DEPOSIT`, `FINAL`, hoặc `SUPPLEMENTARY`) đang ở trạng thái `ISSUED` hoặc `OVERDUE`.
-   - Hệ thống hiển thị mã VietQR động tích hợp SePay với nội dung chuyển khoản được cấu hình chuẩn (`INV-YYYYMMDD-XXXX` hoặc mã thanh toán định danh) và số tiền chính xác (số nguyên VND theo BR-058).
+   - Hệ thống hiển thị mã VietQR động tích hợp SePay với nội dung chuyển khoản được cấu hình chuẩn (`INV-YYYYMMDD-XXXX` hoặc mã thanh toán định danh) và số tiền chính xác (số nguyên VND ).
    - Customer thực hiện chuyển khoản ngân hàng qua ứng dụng Mobile Banking bằng cách quét mã QR hoặc chuyển khoản đúng nội dung.
 2. Hệ thống tạo bản ghi `Receipt` ban đầu trong trạng thái chờ xử lý:
    - `receipt_code`: Sinh tự động `RCP-YYYYMMDD-XXXX`.
    - `invoice_id`: ID hóa đơn tương ứng.
-   - `amount`: Đúng bằng `total_amount` (số nguyên VND, thanh toán toàn phần 100% theo BR-061).
+   - `amount`: Đúng bằng `total_amount` (số nguyên VND, thanh toán toàn phần 100% ).
    - `payment_method`: `BANK_TRANSFER`.
    - `status`: **`PENDING`** (chờ xác nhận từ SePay webhook).
    - `created_at`: `now()`.
@@ -78,7 +78,7 @@
      - `type = RECORD_PAYMENT`, `previous_status`, `new_status = PAID`, `changed_by_account_id = null` (xác nhận tự động qua SePay Webhook).
    - **Kích hoạt hiệu ứng nghiệp vụ dựa theo loại hóa đơn**:
      - **Nếu là hóa đơn `FINAL` đạt `PAID`**: Ghi nhận đã hoàn tất thanh toán quyết toán của Booking.
-     - **Nếu là hóa đơn `DEPOSIT` đạt `PAID`**: Ghi nhận khoản cọc sẵn sàng để tự động khấu trừ vào hóa đơn `FINAL` khi hoàn tất chuyến, đồng thời chuyển trạng thái `TransportPlan.status` từ `DRAFT` sang `APPROVED` để mở quyền phân công Đợt 1 (BR-044, BR-052).
+     - **Nếu là hóa đơn `DEPOSIT` đạt `PAID`**: Ghi nhận khoản cọc sẵn sàng để tự động khấu trừ vào hóa đơn `FINAL` khi hoàn tất chuyến, đồng thời chuyển trạng thái `TransportPlan.status` từ `DRAFT` sang `APPROVED` để mở quyền phân công Đợt 1.
    - Gửi thông báo tự động (Web Notification & Email) cho Customer:
      - "Thanh toán trực tuyến cho hóa đơn [invoice_code] đã được xác nhận thành công qua SePay. Mã biên nhận: [receipt_code]. Số tiền: [amount] VND. Trạng thái hóa đơn: PAID."
 5. Giao diện Customer tự động làm mới thời gian thực (qua WebSocket/Polling) hiển thị nhãn trạng thái `PAID` và thông tin Biên nhận đã xác nhận.
@@ -173,27 +173,6 @@
 - **Given**: Hóa đơn `DEPOSIT` có `total_amount = 20,000,000 [currency]`.
 - **When**: Thanh toán được xác nhận `CONFIRMED` và hóa đơn chuyển sang `PAID`.
 - **Then**: Số tiền cọc được lưu giữ để tự động cấn trừ khi lập hóa đơn `FINAL`.
-
----
-
-## References
-
-### TDDs
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
-### Rules
-- **BR-001 (RBAC)**: Customer có quyền thanh toán trực tuyến hóa đơn của chính mình; Logistics Manager có quyền ghi nhận thanh toán thủ công.
-- **BR-002 (Recipient)**: Biên nhận thanh toán (`Receipt`) gửi đích danh tới `Customer`.
-- **BR-003 (Deposit Flow)**: Thanh toán cọc `DEPOSIT` được bảo lưu để khấu trừ tự động vào `FINAL`.
-- **BR-005 (Quotation Rule)**: Không áp dụng thanh toán cho `QUOTATION`.
-- **BR-006 (Full Payment Only)**: Hệ thống chỉ hỗ trợ thanh toán toàn phần 100% giá trị hóa đơn; không hỗ trợ thanh toán một phần (`PARTIALLY_PAID` đã bị loại bỏ).
-- **BR-007 (Receipt Confirmation via Webhook)**: Khi thanh toán qua cổng trực tuyến, bản ghi `Receipt` khởi tạo ở trạng thái `PENDING`; chỉ khi Webhook từ Cổng thanh toán trả về kết quả thành công và hợp lệ, `Receipt` mới chuyển sang `CONFIRMED` và hóa đơn chuyển sang `PAID`.
-- Định dạng mã biên nhận: `RCP-YYYYMMDD-XXXX`, unique, retry tối đa 20 lần.
-
-### Dependencies
-- **Services**: Invoice Service, Receipt Service, Payment Gateway Integration Service, Notification Engine
-- **UC-19**: Phát hành hóa đơn (tiền điều kiện)
-- **UC-18**: Lập hóa đơn và cấn trừ khoản cọc đã thanh toán.
 
 ---
 

@@ -2,11 +2,11 @@
 
 ## Metadata
 
-- **Story**: Là Quản lý Điều hành Logistics (Logistics Manager - LM), tôi muốn thẩm định và ra quyết định phê duyệt (`APPROVED`) hoặc từ chối (`REJECTED`) các đề xuất chi phí phát sinh khẩn cấp (cứu hộ kéo xe, sửa chữa phụ tùng, viện phí thú y tại chỗ, thuốc men cấp cứu, thuê chuồng khẩn cấp, phụ phí đổi tuyến, hoặc thuê xe thay thế `REPLACEMENT_VEHICLE`) do Nhân viên hiện trường (Driver / Escort) hoặc Điều phối viên (RC) gửi lên, để kịp thời giải ngân xử lý sự cố bảo đảm an toàn cho ngựa, đồng thời xác lập con số chi phí được duyệt (`approved_amount`) làm căn cứ tài chính chuẩn duy nhất cho báo cáo tài chính và hóa đơn phụ thu; đặc biệt khi duyệt chi phí thay xe (`REPLACEMENT_VEHICLE`), hệ thống tự động khóa xe cũ sang `OUT_OF_SERVICE` và kích hoạt điều kiện để RC tiến hành đổi xe giữa chặng tại UC-62.
-- **Context**: UC-61 thuộc Flow 3 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp), kết nối mật thiết với Flow 1 (Tài chính & Thanh toán) và chuẩn bị điều kiện đổi phương tiện cho UC-62.
+- **Story**: Là Quản lý Điều hành Logistics (Logistics Manager - LM), tôi muốn thẩm định và ra quyết định phê duyệt (`APPROVED`) hoặc từ chối (`REJECTED`) các đề xuất chi phí phát sinh khẩn cấp (cứu hộ kéo xe, sửa chữa phụ tùng, viện phí thú y tại chỗ, thuốc men cấp cứu, thuê chuồng khẩn cấp, phụ phí đổi tuyến, hoặc thuê xe thay thế `REPLACEMENT_VEHICLE`) do Nhân viên hiện trường (Driver / Escort) hoặc Điều phối viên (RC) gửi lên, để kịp thời giải ngân xử lý sự cố bảo đảm an toàn cho ngựa, đồng thời xác lập con số chi phí được duyệt (`approved_amount`) làm căn cứ tài chính chuẩn duy nhất cho báo cáo tài chính và hóa đơn phụ thu; đặc biệt khi duyệt chi phí thay xe (`REPLACEMENT_VEHICLE`), hệ thống tự động khóa xe cũ sang `OUT_OF_SERVICE` và kích hoạt điều kiện để RC tiến hành đổi xe giữa chặng.
+- **Context**: UC-61 thuộc Flow 3 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp), kết nối mật thiết với Flow 1 (Tài chính & Thanh toán) và chuẩn bị điều kiện đổi phương tiện.
   - **Thẩm quyền phê duyệt tập trung của Logistics Manager (LM)**:
     - Trong quy trình xử lý sự cố khẩn cấp, **LM là người duy nhất có thẩm quyền phê duyệt chi phí khẩn cấp**:
-      1. Phê duyệt chuyển lộ trình khẩn cấp (UC-58 / UC-59): Phê duyệt kích hoạt tuyến `BACKUP` hoặc tuyến `RETURN`.
+      1. Phê duyệt chuyển lộ trình khẩn cấp: Phê duyệt kích hoạt tuyến `BACKUP` hoặc tuyến `RETURN`.
       2. Phê duyệt các đề xuất chi phí khẩn cấp (UC-61) thông qua bảng `CostApprovalDecision`.
     - **Xử lý các lần đề xuất chi phí trong cùng một sự cố**:
       - **Lần 1 (Tại hiện trường)**: Driver hoặc Escort đề xuất chi phí cấp bách tại chỗ (kéo xe `TOWING`, khám thú y `VETERINARY`, thuốc men `MEDICATION`, sửa xe `VEHICLE_REPAIR`, thuê xe thay thế `REPLACEMENT_VEHICLE`).
@@ -15,9 +15,9 @@
   - **Phân định rõ ràng giữa Phê duyệt Chi phí và Đổi phương tiện**:
     - LM duyệt chi phí thay xe tại UC-61. Việc duyệt số tiền này chính là sự chấp thuận về mặt quản lý và ngân sách của LM đối với phương án thuê xe thay thế.
     - Hệ thống **không tự động đổi xe** khi LM duyệt chi phí.
-    - Việc duyệt chi phí `REPLACEMENT_VEHICLE` là **điều kiện tiên quyết bắt buộc** để Route Coordinator (RC) có quyền thực hiện đổi xe giữa chặng trên Route Plan `ACTIVE` tại **UC-62** (theo cơ chế kiểm soát của Backend: `422 REPLACEMENT_COST_NOT_APPROVED`). LM không phải duyệt lần thứ hai ở bước đổi xe.
+    - Việc duyệt chi phí `REPLACEMENT_VEHICLE` là **điều kiện tiên quyết bắt buộc** để Route Coordinator (RC) có quyền thực hiện đổi xe giữa chặng trên Route Plan `ACTIVE` tại **** (theo cơ chế kiểm soát của Backend: `422 REPLACEMENT_COST_NOT_APPROVED`). LM không phải duyệt lần thứ hai ở bước đổi xe.
   - **Quy tắc khóa xe an toàn (Vehicle Lock on Cost Approval)**:
-    - Khi tài xế báo cáo sự cố xe (UC-68), xe **chưa** bị khóa lúc gửi báo cáo (kể cả khi `vehicle_operable = false` và `replacement_vehicle_required = true`) nhằm tránh làm tê liệt vận hành khi báo nhầm.
+    - Khi tài xế báo cáo sự cố xe, xe **chưa** bị khóa lúc gửi báo cáo (kể cả khi `vehicle_operable = false` và `replacement_vehicle_required = true`) nhằm tránh làm tê liệt vận hành khi báo nhầm.
     - Xe chỉ chính thức chuyển sang trạng thái `Vehicle.status = OUT_OF_SERVICE` **ngay tại thời điểm LM phê duyệt chi phí `category = REPLACEMENT_VEHICLE`** trong UC-61, nếu sự cố phương tiện ghi nhận `vehicle_operable = false` và `replacement_vehicle_required = true`.
   - **Cấu trúc cơ sở dữ liệu DB v9 (Khớp nối 100% SSOT)**:
     - Bảng **`EmergencyCostRequest`**: Lưu trữ yêu cầu chi phí ban đầu (`requested_amount`, `category`, `justification`, `status = PENDING`).
@@ -26,13 +26,13 @@
     - **Phê duyệt toàn phần (`APPROVED`)**: Chấp thuận 100% số tiền đề xuất (`approved_amount = requested_amount`).
     - **Phê duyệt điều chỉnh giảm (`APPROVED`)**: Chấp thuận một phần hạn mức dựa trên định mức chi trả của công ty (`approved_amount < requested_amount`), kèm lý do điều chỉnh.
     - **Từ chối (`REJECTED`)**: Bác bỏ yêu cầu nếu khoản chi không hợp lý hoặc thuộc phạm vi bảo hiểm chi trả trực tiếp; bắt buộc nhập lý do từ chối (`decision_reason`).
-  - **Quy chuẩn số tiền & Tiền tệ theo DB v9 (BR-058)**:
+  - **Quy chuẩn số tiền & Tiền tệ theo DB v9 **:
     - `currency`: Luôn là `'VND'`.
     - `approved_amount`: Kiểu dữ liệu `decimal(18,2)`, tính toán và lưu trữ theo số nguyên VND (không có phần lẻ hào/xu).
   - **Căn cứ tài chính duy nhất chuyển tiếp sang Flow 1**:
     - Con số `approved_amount` do LM phê duyệt là **con số tài chính chốt cuối cùng trên hệ thống phần mềm**:
       - Không có quy trình nhập số tiền thực chi `actual_spent_amount` trên CSDL; mọi chênh lệch hoặc hóa đơn tài chính giấy thực tế là thủ tục hành chính kế toán nội bộ offline giữa lái xe và phòng tài chính.
-      - Liên kết với `InvoiceItem.emergency_cost_request_id` trong hóa đơn `FINAL` (UC-18) khi quyết toán chuyến.
+      - Liên kết với `InvoiceItem.emergency_cost_request_id` trong hóa đơn `FINAL` khi quyết toán chuyến.
 - **Sprint**: 4
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -54,7 +54,7 @@
 
 ### Trigger
 
-Logistics Manager nhấp vào thông báo cảnh báo khẩn cấp (UC-70) hoặc mở mục **"Emergency Cost Approvals"** từ menu Sidebar/Dashboard.
+Logistics Manager nhấp vào thông báo cảnh báo khẩn cấp hoặc mở mục **"Emergency Cost Approvals"** từ menu Sidebar/Dashboard.
 
 ---
 
@@ -92,7 +92,7 @@ Logistics Manager nhấp vào thông báo cảnh báo khẩn cấp (UC-70) hoặ
    - **Tự động khóa xe hư hỏng khi duyệt chi phí thay xe (`REPLACEMENT_VEHICLE`)**:
      - Nếu chi phí được duyệt có `category = REPLACEMENT_VEHICLE` và sự cố phương tiện liên kết ghi nhận `vehicle_operable = false` cùng `replacement_vehicle_required = true`:
      - Hệ thống tự động cập nhật trạng thái của phương tiện bị hư hỏng: `Vehicle.status = OUT_OF_SERVICE`.
-     - Hệ thống kích hoạt trạng thái sẵn sàng đổi xe cho sự cố và gửi thông báo khẩn cấp tới `Fleet & Route Coordinator` để tiến hành đổi xe thay thế trên Route Plan (kích hoạt luồng thực thi tại **UC-62**).
+     - Hệ thống kích hoạt trạng thái sẵn sàng đổi xe cho sự cố và gửi thông báo khẩn cấp tới `Fleet & Route Coordinator` để tiến hành đổi xe thay thế trên Route Plan (kích hoạt luồng thực thi tại ****).
    - Tạo bản ghi `Notification` gửi tới người đề xuất (Tài xế / RC):
      - `notification_type`: `EMERGENCY_COST`
      - `priority`: `HIGH`
@@ -162,7 +162,7 @@ Logistics Manager nhấp vào thông báo cảnh báo khẩn cấp (UC-70) hoặ
 - **Then**:
   - Hệ thống lưu quyết định phê duyệt `APPROVED`.
   - Tự động cập nhật phương tiện gặp sự cố sang trạng thái `Vehicle.status = OUT_OF_SERVICE`.
-  - Phát thông báo cho Route Coordinator và kích hoạt điều kiện để RC tiến hành đổi xe giữa chặng tại **UC-62**.
+  - Phát thông báo cho Route Coordinator và kích hoạt điều kiện để RC tiến hành đổi xe giữa chặng tại ****.
 
 ### AC-004: Tính duy nhất 1-1 của quyết định phê duyệt (DB v9 SSOT)
 - **Given**: Bản ghi `EmergencyCostRequest` đã có một quyết định trong `CostApprovalDecision`.
@@ -170,24 +170,3 @@ Logistics Manager nhấp vào thông báo cảnh báo khẩn cấp (UC-70) hoặ
 - **Then**: Ràng buộc duy nhất `emergency_cost_request_id [unique]` trong DB v9 kích hoạt từ chối thao tác, ngăn chặn hoàn toàn việc duplicate quyết định.
 
 ---
-
-## References
-
-### Rules
-- **BR-054, BR-058**: Quy định tiền tệ VND, không cents, và quy tắc lập hóa đơn phụ thu SUPPLEMENTARY.
-- Phân quyền độc quyền của Logistics Manager trong các quyết định chi phí vận hành.
-
-### Database Mapping
-- `CostApprovalDecision`: `cost_approval_decision_id`, `emergency_cost_request_id` (unique), `employee_id`, `decision` (`approval_decision.APPROVED / REJECTED`), `approved_amount`, `decision_reason`, `decided_at`, `created_at`.
-- `EmergencyCostRequest`: `emergency_cost_request_id`, `status` (`emergency_cost_status: PENDING, APPROVED, REJECTED, CANCELLED`), `approved_amount`, `updated_at`.
-- `Vehicle`: `vehicle_id`, `status = OUT_OF_SERVICE` (tự động khi duyệt `REPLACEMENT_VEHICLE`).
-- Hóa đơn `FINAL` tại UC-18 có thể gồm các khoản `EmergencyCostRequest.status = APPROVED` do Khách hàng chịu theo hợp đồng.
-- `Notification`: `notification_type = EMERGENCY_COST`, `priority = HIGH`.
-
-### Dependencies
-- **Services**: Cost Approval Service, Emergency Cost Service, Notification Engine.
-- **UC-68**: Tiếp nhận báo cáo sự cố phương tiện ban đầu (xe chưa bị khóa).
-- **UC-60**: Tiếp nhận đề xuất chi phí phát sinh khẩn cấp (Lần 1 từ Driver hoặc Lần 2 từ RC).
-- **UC-62**: Chuyển giao tiếp theo để Route Coordinator thực hiện Đổi xe giữa chặng sau khi chi phí được duyệt.
-- **UC-71**: Xác nhận hoàn tất chi phí và đóng sự cố khẩn cấp.
-- **UC-18**: Lập hóa đơn (xem xét phụ thu SUPPLEMENTARY nếu khách hàng chịu trách nhiệm).

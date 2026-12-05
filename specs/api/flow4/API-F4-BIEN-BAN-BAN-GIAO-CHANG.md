@@ -1,7 +1,7 @@
-# API-F4-BIEN-BAN-BAN-GIAO-CHANG: 8. Biên bản bàn giao chặng (UC-72)
+# API-F4-BIEN-BAN-BAN-GIAO-CHANG: 8. Biên bản bàn giao chặng
 Nguồn: archive/split-sources/api/flow4.md:1241-1592
 Mã endpoint: HO1, HO2, HO3, HO4, HO5, HO6, HO7, EP1
-## 8. Biên bản bàn giao chặng (UC-72)
+## 8. Biên bản bàn giao chặng
 
 | #   | API                                   | Method & Endpoint                                  | Role                            |
 | --- | ------------------------------------- | -------------------------------------------------- | ------------------------------- |
@@ -146,7 +146,7 @@ Lỗi riêng: `404 HANDOVER_RECORD_NOT_FOUND` (kể cả `CUS` mở biên bản 
 
 ### HO3. Tạo biên bản (Create Handover Record)
 
-UC-72 bước 1–2. Chạy một transaction: kiểm R7, suy ra bên giao/nhận (R8), điền sẵn địa điểm theo ranh giới, sinh `handoverCode` và `sequenceNo` (R12), lưu với `status = IN_PROGRESS` (`startNow = true`) hoặc `PLANNED` (`startNow = false`). Chưa có hiệu ứng lên chuyến (chỉ HO5 mới có).
+Chạy một transaction: kiểm R7, suy ra bên giao/nhận (R8), điền sẵn địa điểm theo ranh giới, sinh `handoverCode` và `sequenceNo` (R12), lưu với `status = IN_PROGRESS` (`startNow = true`) hoặc `PLANNED` (`startNow = false`). Chưa có hiệu ứng lên chuyến (chỉ HO5 mới có).
 
 `POST /api/v1/transports/{transportId}/handover-records`
 
@@ -176,7 +176,7 @@ Lỗi riêng: `422 VEHICLE_STILL_ON_ANOTHER_TRIP` (khi loại biên bản là `P
 
 ### HO4. Bắt đầu xử lý biên bản `PLANNED`
 
-Screen §12 "Từ Handover Record List → nhấn vào bản ghi `PLANNED` để bắt đầu xử lý" (UC-72 bước 1: `PLANNED → IN_PROGRESS`). Không có body.
+Screen §12 "Từ Handover Record List → nhấn vào bản ghi `PLANNED` để bắt đầu xử lý" (bước 1: `PLANNED → IN_PROGRESS`). Không có body.
 
 `POST /api/v1/handover-records/{handoverRecordId}/start`
 
@@ -184,21 +184,21 @@ Screen §12 "Từ Handover Record List → nhấn vào bản ghi `PLANNED` để
 
 ### HO5. Hoàn tất bàn giao (Complete Handover)
 
-UC-72 bước 3–9. Chỉ khi biên bản `IN_PROGRESS` và thiết bị còn trong 500 m quanh điểm bàn giao (R9). Lưu nội dung kiểm đếm, hai chữ ký đã upload trước (presigned Cloudinary), đặt `status = COMPLETED`, `actual_handover_at = completed_at = now()` (**giờ ký, mốc chuyển trách nhiệm**, M6) và áp **hiệu ứng theo `handoverType`** (Mục 8.5), ghi đè giờ đi/giờ đến mà GPS hoặc Driver đã ghi, tất cả trong một transaction (R10, R13).
+Chỉ khi biên bản `IN_PROGRESS` và thiết bị còn trong 500 m quanh điểm bàn giao (R9). Lưu nội dung kiểm đếm, hai chữ ký đã upload trước (presigned Cloudinary), đặt `status = COMPLETED`, `actual_handover_at = completed_at = now` (**giờ ký, mốc chuyển trách nhiệm**, M6) và áp **hiệu ứng theo `handoverType`** (Mục 8.5), ghi đè giờ đi/giờ đến mà GPS hoặc Driver đã ghi, tất cả trong một transaction (R10, R13).
 
 `POST /api/v1/handover-records/{handoverRecordId}/complete` · `Content-Type: application/json` *(gửi `multipart/form-data` trả `415 Unsupported Media Type`)*
 
 | Field                                   | Type    | Bắt buộc | Mô tả                                                                                                   |
 | --------------------------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------- |
 | `lastUpdatedAt`                         | string  | Yes      | `updatedAt` của biên bản                                                                                 |
-| `latitude`                              | number  | Yes      | Vị trí thiết bị lúc bấm hoàn tất, −90…90. BE kiểm còn trong 500 m quanh điểm bàn giao (BR-046: không lưu GPS)  |
+| `latitude`                              | number  | Yes      | Vị trí thiết bị lúc bấm hoàn tất, −90…90. BE kiểm còn trong 500 m quanh điểm bàn giao (: không lưu GPS)  |
 | `longitude`                             | number  | Yes      | −180…180                                                                                                |
 | `horseConditionNote`                    | string  | Yes      | Tình trạng thực tế của ngựa. ≥ 1 ký tự sau trim                                                         |
 | `documentHandoverNote`                  | string  | Yes      | Danh mục chứng từ bàn giao                                                                              |
 | `equipmentHandoverNote`                 | string  | Yes      | Danh mục trang thiết bị bàn giao                                                                        |
 | `discrepancyNote`                       | string  | No       | Sai lệch / bất thường; bỏ trống nếu không có (R9)                                                        |
 | `locationName`, `address`, `country`    | string  | No       | Ghi đè địa điểm tại hiện trường                                                                         |
-| `fromPartyName`, `fromContactName`, `fromContactPhone`, `toPartyName`, `toContactName`, `toContactPhone` | string | No | Hiệu chỉnh snapshot người đại diện thực tế (UC-72 bước 2)                          |
+| `fromPartyName`, `fromContactName`, `fromContactPhone`, `toPartyName`, `toContactName`, `toContactPhone` | string | No | Hiệu chỉnh snapshot người đại diện thực tế                           |
 | `senderSignature`                       | object  | Yes      | `{ "publicId": "..." }` — ảnh chữ ký bên giao (PNG thật ≤ 200 KB) đã upload qua `POST /uploads/signature` → Cloudinary → `POST /uploads/confirm` |
 | `receiverSignature`                     | object  | Yes      | `{ "publicId": "..." }` — ảnh chữ ký bên nhận (PNG thật ≤ 200 KB) đã upload trước tương tự `senderSignature` |
 
@@ -265,7 +265,7 @@ Với `DELIVERY`:
 
 ### HO6. Hủy mốc bàn giao (Cancel Handover)
 
-UC-72 ALT-03. Chỉ LM/RC; `PLANNED`/`IN_PROGRESS` (R11).
+Chỉ LM/RC; `PLANNED`/`IN_PROGRESS` (R11).
 
 `POST /api/v1/handover-records/{handoverRecordId}/cancel`
 
@@ -288,7 +288,7 @@ Quy tắc M4. Đây là nút của popup hiện ra khi GP2 báo `arrival` với 
 
 | Field       | Type   | Bắt buộc | Mô tả                                                                                          |
 | ----------- | ------ | -------- | ---------------------------------------------------------------------------------------------- |
-| `latitude`  | number | Yes      | Vị trí hiện tại của xe, −90…90 (WGS84). BE chỉ dùng để kiểm xe còn trong 500 m rồi bỏ, **không lưu** (BR-046: BE không lưu GPS nên không có cờ "đã rời bán kính"). Giờ ghi xuống là giờ server, không phải giờ client gửi |
+| `latitude`  | number | Yes      | Vị trí hiện tại của xe, −90…90 (WGS84). BE chỉ dùng để kiểm xe còn trong 500 m rồi bỏ, **không lưu** (: BE không lưu GPS nên không có cờ "đã rời bán kính"). Giờ ghi xuống là giờ server, không phải giờ client gửi |
 | `longitude` | number | Yes      | −180…180                                                                                       |
 
 ```json
@@ -321,7 +321,7 @@ Lỗi riêng: `404 SEGMENT_NOT_FOUND`, `409 SEGMENT_NOT_STARTED`, `409 ARRIVAL_L
 
 ### EP1. Tải biên bản e-POD (PDF)
 
-UC-72 / tải chứng từ e-POD điện tử sau khi hoàn tất bàn giao. Quy ước file nhị phân tương tự xuất PDF ở Flow 3. Chỉ áp dụng cho biên bản `COMPLETED` (đã đủ hai chữ ký). Nội dung PDF gồm: mã biên bản/chuyến/đơn, hai bên giao nhận, địa điểm, thời điểm ký (`completed_at`, đóng dấu thời gian), danh sách ngựa của Booking, `horseConditionNote`, `documentHandoverNote`, `equipmentHandoverNote`, `discrepancyNote`, hai ảnh chữ ký. **Customer** chỉ nhận PDF với các field được phép xem như HO2 (R15) và chỉ tải được `PICKUP`/`DELIVERY` của Booking mình (mở loại khác hoặc của Booking khác → `404 HANDOVER_RECORD_NOT_FOUND`).
+/ tải chứng từ e-POD điện tử sau khi hoàn tất bàn giao. Quy ước file nhị phân tương tự xuất PDF ở Flow 3. Chỉ áp dụng cho biên bản `COMPLETED` (đã đủ hai chữ ký). Nội dung PDF gồm: mã biên bản/chuyến/đơn, hai bên giao nhận, địa điểm, thời điểm ký (`completed_at`, đóng dấu thời gian), danh sách ngựa của Booking, `horseConditionNote`, `documentHandoverNote`, `equipmentHandoverNote`, `discrepancyNote`, hai ảnh chữ ký. **Customer** chỉ nhận PDF với các field được phép xem như HO2 (R15) và chỉ tải được `PICKUP`/`DELIVERY` của Booking mình (mở loại khác hoặc của Booking khác → `404 HANDOVER_RECORD_NOT_FOUND`).
 
 `GET /api/v1/handover-records/{handoverRecordId}/epod?format=pdf`
 
@@ -349,7 +349,6 @@ Mốc thời gian dùng chung: `T = HandoverRecord.completed_at` (= `actual_hand
 | Ranh giới cuối: `DELIVERY` (`CARRIER_HANDOVER` ⏳ B-03 khi chặng cuối thuê ngoài)      | `IN_TRANSIT → COMPLETED`; `completed_at = T`; `actual_arrival_at = T`             | Chặng cuối: `actual_arrival_at = T`, `status = COMPLETED`                                                                            | RoutePlan đang `ACTIVE` → `COMPLETED` | `IN_PROGRESS → COMPLETED`          | `IN_USE → MAINTENANCE` (nếu có sự cố `repair_required = true` chưa hủy trên Transport) hoặc `AVAILABLE` khi không còn chặng chưa xong | Email cho Customer qua `OutboxMessage` (kèm link tải e-POD `EP1`); thông báo LM, RC, TS; mở lập hóa đơn `FINAL` |
 | `OTHER`                                                                              | —                                                                                 | —                                                                                                                                    | —                                     | —                                  | —                                                                    | Chỉ lưu biên bản                                                                                             |
 
-Thứ tự thời gian luôn đúng vì `T` là giờ hiện tại của server, không bao giờ sớm hơn giờ GPS hay giờ Driver bấm đã ghi trước đó. Mọi thay đổi trong bảng thực hiện trong cùng transaction với việc đặt `COMPLETED`; lỗi thì không biên bản nào được hoàn tất (BR-038).
+Thứ tự thời gian luôn đúng vì `T` là giờ hiện tại của server, không bao giờ sớm hơn giờ GPS hay giờ Driver bấm đã ghi trước đó. Mọi thay đổi trong bảng thực hiện trong cùng transaction với việc đặt `COMPLETED`; lỗi thì không biên bản nào được hoàn tất.
 
 ---
-

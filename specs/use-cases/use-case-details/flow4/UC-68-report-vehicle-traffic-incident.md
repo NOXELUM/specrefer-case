@@ -5,8 +5,8 @@
 - **Story**: Là Tài xế điều khiển phương tiện chuyên dụng (`Driver`) hoặc Nhân viên đi kèm (Horse Escort) được phân công vào chuyến, tôi muốn báo cáo sự cố liên quan đến xe hoặc tình trạng giao thông bất khả kháng (hỏng xe, tai nạn, nổ lốp, hỏng động cơ, hỏng hệ thống thông gió/nhiệt độ khoang ngựa, kẹt xe kéo dài) trực tiếp trên giao diện Web Responsive di động kèm hình ảnh và định vị hiện trường, để trung tâm điều hành và Quản lý Logistics kịp thời nắm bắt, kích hoạt phương án cứu hộ, điều chỉnh lộ trình hoặc điều phối xe thay thế nhằm đảm bảo an toàn tối đa cho đàn ngựa.
 - **Context**: UC-68 thuộc Flow 4 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp).
   - Vận chuyển ngựa đua giá trị cao yêu cầu phương tiện chuyên dụng (`Vehicle` - loại `Horse Truck`) phải luôn đảm bảo tiêu chuẩn nhiệt độ, thông gió và độ êm ái.
-  - **Quy tắc hình ảnh hiện trường (BR-049)**: Hỗ trợ đính kèm danh sách nhiều đường dẫn ảnh chụp hiện trường (Multi-photo URLs: ảnh tổng thể xe, cận cảnh bộ phận hư hỏng, tình trạng giao thông).
-  - **Quy tắc phân cấp thông báo cảnh báo (BR-051, UC-70)**:
+  - **Quy tắc hình ảnh hiện trường **: Hỗ trợ đính kèm danh sách nhiều đường dẫn ảnh chụp hiện trường (Multi-photo URLs: ảnh tổng thể xe, cận cảnh bộ phận hư hỏng, tình trạng giao thông).
+  - **Quy tắc phân cấp thông báo cảnh báo **:
     - **Mọi mức độ** (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`): hệ thống đều gửi cảnh báo tới `Logistics Manager`, và `Fleet & Route Coordinator`, `Transport Specialist` được phân công vào kế hoạch vận chuyển của chuyến (quyết định 20/10, theo API contract Flow 4). Mức `LOW` không còn là "lưu âm thầm".
     - Riêng **Khách hàng** chỉ nhận thông báo khi sự cố từ `HIGH` trở lên (xem dòng bên dưới).
     - **Khách hàng (`CUSTOMER`)** không nhận thông báo kỹ thuật nội bộ; riêng sự cố có `severity` từ `HIGH` trở lên (`HIGH`, `CRITICAL`) thì chủ Booking của Transport nhận **thông báo đã làm sạch** và bấm vào xem được **chi tiết sự cố** (IN8 bản Customer: ẩn chi phí, nút hành động, số điện thoại) (khi tạo, mỗi lần tăng mức kể cả `HIGH` lên `CRITICAL`, khi đóng hoặc hủy; `type = INCIDENT`, không email, không nêu loại sự cố, ngựa, xe, chi phí, vị trí) theo IN8 và R21 của API contract Flow 4.
@@ -26,9 +26,9 @@
 
 ## Conditions
 
-  - **Quy tắc Khóa Xe theo Phê Duyệt Chi Phí (Cost-Approval Vehicle Lock - BR-076)**:
+  - **Quy tắc Khóa Xe theo Phê Duyệt Chi Phí (Cost-Approval Vehicle Lock - )**:
     - Khi tài xế báo cáo sự cố xe hỏng, xe **chưa bị khóa ngay lập tức** sang trạng thái `OUT_OF_SERVICE` để tránh gián đoạn oan uổng nếu là báo nhầm.
-    - Xe chỉ chính thức chuyển trạng thái `OUT_OF_SERVICE` khi và chỉ khi Logistics Manager (LM) phê duyệt yêu cầu chi phí thuê xe thay thế tại UC-61 (`CO5`).
+    - Xe chỉ chính thức chuyển trạng thái `OUT_OF_SERVICE` khi và chỉ khi Logistics Manager (LM) phê duyệt yêu cầu chi phí thuê xe thay thế tại (`CO5`).
   - **Cơ chế Hủy Sự Cố Báo Nhầm (Mistake Cancellation - IN10)**:
     - Nếu tài xế, giám mã hoặc LM phát hiện báo nhầm sự cố, nhân sự có quyền hủy báo cáo sự cố qua endpoint `POST /api/v1/incidents/{incidentId}/cancel` kèm lý do tối thiểu 10 ký tự. Hệ thống chuyển sự cố sang `CANCELLED` và khôi phục trạng thái bình thường nếu chi phí chưa được phê duyệt.
   - **Phân quyền Hạ Mức Độ Nghiêm Trọng**:
@@ -73,7 +73,7 @@ Tài xế nhấn nút khẩn cấp **"Báo cáo Sự cố"** (Report Incident) t
    - Hành động xử lý ngay (`immediate_action`): Các biện pháp an toàn đã thực hiện (bật đèn khẩn cấp, đặt tam giác phản quang, hạ cửa thông gió thủ công...).
    - Dự toán chi phí sửa chữa khẩn cấp nếu biết sơ bộ (`estimated_repair_cost`).
    - Yêu cầu chi phí khẩn cấp (`emergency_settlement_required`): Đánh dấu nếu cần giải ngân tiền mặt ngay.
-   - Đính kèm hình ảnh hiện trường (không bắt buộc, tối đa 5 ảnh, tải lên bằng presigned URL - Multi-photo URLs theo BR-049).
+   - Đính kèm hình ảnh hiện trường (không bắt buộc, tối đa 5 ảnh, tải lên bằng presigned URL - Multi-photo URLs ).
 3. Tài xế chụp ảnh hiện trường thực tế từ camera điện thoại, hệ thống tải ảnh lên lưu trữ đám mây và nhận về các URL ảnh.
 4. Tài xế nhấn **"Gửi Báo Cáo Khẩn Cấp"** (Submit Emergency Report).
 5. Hệ thống thực hiện kiểm tra tính hợp lệ của dữ liệu đầu vào.
@@ -97,7 +97,7 @@ Tài xế nhấn nút khẩn cấp **"Báo cáo Sự cố"** (Report Incident) t
      - `incident_type`: Loại sự cố phương tiện
      - `vehicle_operable`, `repair_required`, `towing_required`, `replacement_vehicle_required`
      - `estimated_repair_cost`, `damage_description`
-   - **Quy tắc khóa xe an toàn**: Khi báo cáo sự cố, xe **chưa** bị khóa lúc gửi báo cáo (kể cả khi `vehicle_operable = false` và `replacement_vehicle_required = true`) để tránh làm tê liệt vận hành khi báo nhầm. Xe chỉ chính thức chuyển sang `Vehicle.status = OUT_OF_SERVICE` khi Logistics Manager phê duyệt chi phí thay xe (`REPLACEMENT_VEHICLE`) ở UC-61.
+   - **Quy tắc khóa xe an toàn**: Khi báo cáo sự cố, xe **chưa** bị khóa lúc gửi báo cáo (kể cả khi `vehicle_operable = false` và `replacement_vehicle_required = true`) để tránh làm tê liệt vận hành khi báo nhầm. Xe chỉ chính thức chuyển sang `Vehicle.status = OUT_OF_SERVICE` khi Logistics Manager phê duyệt chi phí thay xe (`REPLACEMENT_VEHICLE`).
    - **Cơ chế phát thông báo (Notification Logic)**:
      - **Mọi mức `severity`** (kể cả `LOW`, `MEDIUM`) đều tạo cảnh báo nội bộ:
      - Tạo bản ghi `Notification` gửi đích danh tới `Logistics Manager`, `Fleet & Route Coordinator` và `Transport Specialist` được phân công vào kế hoạch vận chuyển qua `AccountNotification` (thông báo kỹ thuật nội bộ không gửi tới `CUSTOMER`):
@@ -120,7 +120,7 @@ Tài xế nhấn nút khẩn cấp **"Báo cáo Sự cố"** (Report Incident) t
 #### ALT-01: Sự cố xe ảnh hưởng trực tiếp đến sức khỏe đàn ngựa (Phân loại BOTH)
 1. Tại Bước 2, tài xế nhận thấy xe bị hỏng điều hòa nhiệt độ hoặc va chạm giao thông làm ngựa bị chấn động/hoảng loạn.
 2. Tài xế chọn phân loại sự cố là **Cả hai (`incident_category.BOTH`)**.
-3. Hệ thống mở thêm phần khai báo sơ bộ về sức khỏe đàn ngựa và thông báo tài xế phối hợp với Escort để tạo thêm chi tiết sự cố sức khỏe ngựa (`HorseHealthIncidentDetail` theo UC-69).
+3. Hệ thống mở thêm phần khai báo sơ bộ về sức khỏe đàn ngựa và thông báo tài xế phối hợp với Escort để tạo thêm chi tiết sự cố sức khỏe ngựa (`HorseHealthIncidentDetail` ).
 4. Hệ thống đặt mức độ ưu tiên mặc định là `CRITICAL` và kích hoạt chuông cảnh báo đỏ trên hệ thống trung tâm.
 
 #### ALT-02: Tài xế cập nhật thêm hình ảnh hoặc diễn biến sau khi báo cáo ban đầu đã gửi
@@ -144,7 +144,7 @@ Tài xế nhấn nút khẩn cấp **"Báo cáo Sự cố"** (Report Incident) t
 #### ALT-04: Cập nhật thay đổi trạng thái (status) của báo cáo sự cố
 1. Trạng thái sự cố (`status`) thay đổi theo các quy tắc sau (Điều phối viên và Tài xế không đổi trạng thái thủ công, trừ tự xử lý ở ALT-03):
    - Chuyển `REPORTED` $\rightarrow$ `PENDING` (UI hiển thị: "Đang xử lý / In Progress"): **Hệ thống tự chuyển** khi có hành động xử lý đầu tiên (ví dụ: đề xuất đổi lộ trình, đề xuất chi phí); không có nút chuyển thủ công (IN4).
-   - Chuyển `REPORTED` / `PENDING` $\rightarrow$ `RESOLVED`: do `LOGISTICS_MANAGER` đóng sự cố sau khi các yêu cầu chi phí đã có quyết định (UC-71), hoặc do tổ lái tự xử lý ở ALT-03.
+   - Chuyển `REPORTED` / `PENDING` $\rightarrow$ `RESOLVED`: do `LOGISTICS_MANAGER` đóng sự cố sau khi các yêu cầu chi phí đã có quyết định, hoặc do tổ lái tự xử lý ở ALT-03.
    - Chuyển `REPORTED` / `PENDING` $\rightarrow$ `CANCELLED`: `LOGISTICS_MANAGER` có quyền hủy khi sự cố ở trạng thái `REPORTED` hoặc `PENDING`. Ngoài ra, Tài xế hoặc Hộ tống được phân công có quyền **tự hủy sự cố của chính mình** nếu sự cố đang ở trạng thái `REPORTED` và chưa phát sinh bất kỳ yêu cầu chi phí nào. Bắt buộc nhập lý do hủy (tối thiểu 10 ký tự). Sự cố đã `RESOLVED` / `CANCELLED` không mở lại.
 2. Hệ thống ghi nhận lịch sử thay đổi trạng thái và mốc thời gian cập nhật `updated_at`.
 
@@ -190,7 +190,7 @@ Tài xế nhấn nút khẩn cấp **"Báo cáo Sự cố"** (Report Incident) t
   - Bản ghi `IncidentReport` được lưu vào CSDL với `severity = LOW`, `status = REPORTED`.
   - Hệ thống vẫn tạo `Notification` (`priority = HIGH`) gửi tới `LOGISTICS_MANAGER`, và `FLEET_ROUTE_COORDINATOR`, `TRANSPORT_SPECIALIST` được phân công; `CUSTOMER` không nhận vì chưa tới mức `HIGH`.
 
-### AC-003: Hỗ trợ đính kèm nhiều hình ảnh hiện trường (Multi-photo URLs theo BR-049)
+### AC-003: Hỗ trợ đính kèm nhiều hình ảnh hiện trường (Multi-photo URLs )
 - **Given**: Tài xế chụp 4 ảnh hiện trường (ảnh va chạm đầu xe, ảnh thùng xe, ảnh lốp xe, ảnh tổng thể đường đi).
 - **When**: Tài xế tải lên cả 4 ảnh và gửi báo cáo.
 - **Then**: Hệ thống lưu trữ thành công danh sách URL của cả 4 ảnh trong chi tiết sự cố, không giới hạn duy nhất 1 ảnh.
@@ -212,32 +212,6 @@ Tài xế nhấn nút khẩn cấp **"Báo cáo Sự cố"** (Report Incident) t
 - **Given**: Người dùng đăng nhập với vai trò `CUSTOMER`, `TRANSPORT_SPECIALIST` hoặc `FLEET_ROUTE_COORDINATOR`.
 - **When**: Cố tình truy cập endpoint tạo sự cố phương tiện `POST /api/v1/incidents/vehicle`.
 - **Then**: Hệ thống từ chối với mã lỗi `403 FORBIDDEN`. Chỉ `DRIVER` và `ESCORT` được phân công vào chuyến mới có quyền khởi tạo báo cáo (cả sự cố xe lẫn sự cố ngựa); `FLEET_ROUTE_COORDINATOR` không được tạo.
-
----
-
-## References
-
-### TDDs
-- TDD-005: Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp (Flow 4 Architecture)
-
-### Rules
-- **BR-036**: Điều chỉnh lộ trình và phê duyệt khi gặp sự cố giao thông.
-- **BR-043**: Quy định đội xe chuyên dụng nội bộ (Horse Truck đường bộ).
-- **BR-049**: Quy định hỗ trợ nhiều ảnh tình trạng xe và ngựa (Multi-Photo URLs Policy).
-- **BR-051**: Quy định phát cảnh báo khẩn cấp tức thời cho quản lý và điều phối viên.
-- Định dạng mã sự cố: `INC-YYYYMMDD-XXXX`, unique, retry 20 lần qua `RandomNumberGenerator`.
-
-### Database Mapping
-- `IncidentReport`: `incident_report_id`, `incident_code`, `transport_id`, `employee_id`, `location_id`, `category`, `severity`, `status`, `title`, `description`, `occurred_at`, `reported_at`, `immediate_action`, `emergency_settlement_required`.
-- `VehicleIncidentDetail`: `vehicle_incident_detail_id`, `incident_report_id`, `vehicle_id`, `incident_type`, `vehicle_condition`, `damage_description`, `vehicle_operable`, `repair_required`, `towing_required`, `replacement_vehicle_required`, `estimated_repair_cost`, `repair_note`.
-- `Notification`: `notification_id`, `transport_id`, `notification_type`, `priority`, `title`, `message`, `reference_type`, `reference_id`, `action_url`.
-- `AccountNotification`: `account_id`, `notification_id`, `status`.
-
-### Dependencies
-- **Services**: Incident Management Service, Vehicle Service, Geolocation Service, Notification Engine, Cloud Storage Service.
-- **UC-63**: Xem tiến độ hành trình (hiển thị banner sự cố đỏ khi có sự cố).
-- **UC-70**: Nhận thông báo cảnh báo khẩn cấp (kết nối trực tiếp).
-- **UC-59**: Quyết định lộ trình khẩn cấp khi xe gặp sự cố.
 
 ---
 

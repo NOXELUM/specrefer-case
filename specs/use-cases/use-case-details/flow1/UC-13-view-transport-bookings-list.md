@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Khách hàng (David Michael) hoặc Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn xem danh sách các yêu cầu vận chuyển kèm các thông tin tóm tắt và bộ lọc tìm kiếm trên ứng dụng Web responsive để dễ dàng theo dõi, phân loại và quản lý tiến độ xử lý các đơn vận chuyển.
-- **Context**: UC-13 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Chức năng áp dụng cơ chế Phân quyền truy cập theo vai trò (BR-003): Khách hàng (`CUSTOMER`) chỉ được xem các yêu cầu do chính mình khởi tạo (`created_by = current_customer_id`); trong khi Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) xem được toàn bộ yêu cầu của tất cả khách hàng trên hệ thống (`GET /api/v1/bookings`). *(Ghi chú: Điều phối viên `FLEET_ROUTE_COORDINATOR` và Chuyên viên thủ tục `TRANSPORT_SPECIALIST` theo dõi danh sách đơn đã duyệt được phân công ở Flow 3 tại UC-42 / API `AB1`)*. Danh sách hỗ trợ phân trang (Pagination), lọc theo trạng thái (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`), tìm kiếm theo mã đơn hàng hoặc tên khách hàng (LM). Hệ thống chạy trên Web responsive (BR-004) với giao diện Tiếng Anh và phạm vi 27 nước EU + UK (`GB`) (BR-005).
+- **Context**: UC-13 thuộc Flow 1 (Quản lý Tài khoản và Yêu cầu Vận chuyển). Chức năng áp dụng cơ chế Phân quyền truy cập theo vai trò: Khách hàng (`CUSTOMER`) chỉ được xem các yêu cầu do chính mình khởi tạo (`created_by = current_customer_id`); trong khi Quản lý Điều hành Logistics (`LOGISTICS_MANAGER`) xem được toàn bộ yêu cầu của tất cả khách hàng trên hệ thống (`GET /api/v1/bookings`). *(Ghi chú: Điều phối viên `FLEET_ROUTE_COORDINATOR` và Chuyên viên thủ tục `TRANSPORT_SPECIALIST` theo dõi danh sách đơn đã duyệt được phân công ở Flow 3 tại / API `AB1`)*. Danh sách hỗ trợ phân trang (Pagination), lọc theo trạng thái (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`), tìm kiếm theo mã đơn hàng hoặc tên khách hàng (LM). Hệ thống chạy trên Web responsive với giao diện Tiếng Anh và phạm vi 27 nước EU + UK (`GB`).
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Todo
@@ -42,7 +42,7 @@
    - Actions (Nút thao tác: View Details, Edit, Cancel, Approve/Reject tùy theo vai trò và trạng thái)
 4. Hệ thống phân trang (mặc định 10 đơn hàng/trang).
 5. Người dùng có thể thực hiện tìm kiếm hoặc lọc dữ liệu (xem Alternative Flows).
-6. Nhấp chọn một dòng hoặc nút "View Details" để chuyển sang giao diện Chi tiết yêu cầu (UC-14).
+6. Nhấp chọn một dòng hoặc nút "View Details" để chuyển sang giao diện Chi tiết yêu cầu.
 
 ### Alternative Flow
 
@@ -84,22 +84,6 @@
 - **Given**: Người dùng nhập mã `REQ-20260915-0005` vào ô tìm kiếm.
 - **When**: Nhấn Enter.
 - **Then**: Hệ thống trả về đúng đơn hàng `REQ-20260915-0005` trong bảng dữ liệu $\le 1$ giây.
-
-## References
-
-### TDDs
-
-- TDD-002: Quản lý Yêu cầu Vận chuyển & Quy trình Phê duyệt (Transport Booking Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-004: Quy định Nền tảng Truy cập (Responsive Web App Only)
-- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (European Scope & English Only)
-
-### Dependencies
-
-- API Phân trang & Tìm kiếm Danh sách (Paginated List Query Endpoint)
 
 ## Non-Functional
 

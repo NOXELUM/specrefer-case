@@ -20,7 +20,7 @@
 
 ### Trigger
 
-- Coordinator nhấp chọn nút "Thêm Phương tiện Mới" (Add Vehicle) trên màn hình Danh sách Phương tiện (UC-53).
+- Coordinator nhấp chọn nút "Thêm Phương tiện Mới" (Add Vehicle) trên màn hình Danh sách Phương tiện.
 
 ## Flow
 
@@ -34,7 +34,7 @@
    - Loại phương tiện (`vehicle_type` - ví dụ: Xe tải chở ngựa Horse Truck 6 chuồng)
    - Hãng sản xuất (`manufacturer` - ví dụ: Volvo, Scania, Böckmann)
    - Dòng xe / Model (`model` - ví dụ: FH16 750, Actros 2545)
-   - Sức chứa ngựa (`capacity_horses` - Bắt buộc, nhập số nguyên từ 2 đến 9 theo BR-BOOKING-02)
+   - Sức chứa ngựa (`capacity_horses` - Bắt buộc, nhập số nguyên từ 2 đến 9 )
    - Số đăng kiểm (`registration_number`) & Ngày hết hạn đăng kiểm (`registration_expiry_date`)
    - Số hợp đồng bảo hiểm (`insurance_number`) & Ngày hết hạn bảo hiểm (`insurance_expiry_date`)
    - Trang thiết bị chuyên dụng (`special_equipment` - Mô tả hệ thống thông gió cưỡng bức, Camera CCTV chuồng, Đệm lót cao su chống trượt, Vách ngăn đệm mút)
@@ -48,7 +48,7 @@
    - Kiểm tra giá trị sức chứa `capacity_horses` thuộc khoảng hợp lệ [2, 9].
    - Kiểm tra `registration_expiry_date` và `insurance_expiry_date` (nếu có) phải lớn hơn ngày hiện tại.
 5. Hệ thống lưu bản ghi `Vehicle` mới vào CSDL với `transport_mode = ROAD` (tự động ghi nhận `created_at` và `updated_at`) và hiển thị thông báo: "Phương tiện [Mã/Biển số] đã được thêm mới thành công."
-6. Phương tiện vừa tạo xuất hiện trong danh sách phương tiện (UC-53).
+6. Phương tiện vừa tạo xuất hiện trong danh sách phương tiện.
 
 ### Alternative Flow
 
@@ -64,10 +64,10 @@
 1. Coordinator nhập `vehicle_code` hoặc `license_plate` đã tồn tại trong CSDL.
 2. Hệ thống chặn lưu và thông báo lỗi: "Vehicle Code or License Plate already exists in the system."
 
-#### EXC-02: Sức chứa xe không hợp lệ (Vi phạm BR-BOOKING-02)
+#### EXC-02: Sức chứa xe không hợp lệ (Vi phạm )
 
 1. Coordinator nhập `capacity_horses` nhỏ hơn 2 hoặc lớn hơn 9.
-2. Hệ thống báo lỗi: "Vehicle capacity must be between 2 and 9 racehorses (BR-BOOKING-02)."
+2. Hệ thống báo lỗi: "Vehicle capacity must be between 2 and 9 racehorses."
 
 #### EXC-03: Ngày hết hạn đăng kiểm / bảo hiểm không hợp lệ
 
@@ -88,21 +88,6 @@
 - **When**: Coordinator nhấn lưu.
 - **Then**: Hệ thống từ chối lưu và hiển thị thông báo lỗi cụ thể cho từng trường vi phạm.
 
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- BR-BOOKING-02: Giới hạn sức chứa phương tiện (tối đa từ 2 đến 9 cá thể ngựa)
-- BR-003: Phân quyền RBAC
-
-### Dependencies
-
-- Services: Vehicle Master Service
-
 ## Non-Functional
 
 - Data Validation: Kiểm tra định dạng `vehicle_code` và `license_plate`.
@@ -111,4 +96,3 @@
 ## Out of Scope
 
 - Quản lý chi tiết giao dịch tài chính mua/thuê phương tiện.
-

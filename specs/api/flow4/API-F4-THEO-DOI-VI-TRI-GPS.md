@@ -1,9 +1,9 @@
-# API-F4-THEO-DOI-VI-TRI-GPS: 7. Theo dõi vị trí GPS (UC-66)
+# API-F4-THEO-DOI-VI-TRI-GPS: 7. Theo dõi vị trí GPS
 Nguồn: archive/split-sources/api/flow4.md:1123-1240
 Mã endpoint: GP1, GP2, GP3
-## 7. Theo dõi vị trí GPS (UC-66)
+## 7. Theo dõi vị trí GPS
 
-> **Không bị chặn bởi DB.** Theo BR-046, Driver gửi tọa độ mỗi **15 giây** và hệ thống **không lưu GPS vào CSDL**. BE nhận `latitude`/`longitude` ở GP2 để chạy các thủ tục nghiệp vụ (geofence bán kính 500 m, ghi `actual_arrival_at`), giữ **điểm mới nhất trong bộ nhớ** và **phát lại cho người đang xem qua WebSocket** (Mục 7.3). Vì vậy **không có `breadcrumb` trong API**: FE tự vẽ vệt từ các điểm nhận được từ lúc mở Tab 4 (Mục 7.4).
+> **Không bị chặn bởi DB.** Theo, Driver gửi tọa độ mỗi **15 giây** và hệ thống **không lưu GPS vào CSDL**. BE nhận `latitude`/`longitude` ở GP2 để chạy các thủ tục nghiệp vụ (geofence bán kính 500 m, ghi `actual_arrival_at`), giữ **điểm mới nhất trong bộ nhớ** và **phát lại cho người đang xem qua WebSocket** (Mục 7.3). Vì vậy **không có `breadcrumb` trong API**: FE tự vẽ vệt từ các điểm nhận được từ lúc mở Tab 4 (Mục 7.4).
 
 | #   | API                                       | Method & Endpoint                                            | Role                      | Trạng thái           |
 | --- | ----------------------------------------- | ------------------------------------------------------------ | ------------------------- | -------------------- |
@@ -12,7 +12,7 @@ Mã endpoint: GP1, GP2, GP3
 | GP3 | Driver từ chối quyền vị trí               | `POST /transports/{transportId}/locations/permission-denied` | DRV                       | ✅                   |
 | —   | Luồng vị trí realtime (WebSocket)         | Theo chuyến, Mục 7.3                                         | LM, RC, TS, CUS (của mình), DRV/ESC được gán | ✅                   |
 
-Quy tắc: không dùng cảm biến IoT; vị trí do trình duyệt Driver gửi qua `navigator.geolocation.watchPosition` (UC-66 AC-001); Tab 4 **chỉ Desktop** (R16). `DRV`/`ESC` **được gán vào chuyến** (có chặng nội bộ của chuyến đó) được gọi GP1 và nối luồng WebSocket; `DRV`/`ESC` không được gán vẫn nhận `403 FORBIDDEN`.
+Quy tắc: không dùng cảm biến IoT; vị trí do trình duyệt Driver gửi qua `navigator.geolocation.watchPosition`; Tab 4 **chỉ Desktop** (R16). `DRV`/`ESC` **được gán vào chuyến** (có chặng nội bộ của chuyến đó) được gọi GP1 và nối luồng WebSocket; `DRV`/`ESC` không được gán vẫn nhận `403 FORBIDDEN`.
 
 ### GP1. Tab 4: dữ liệu bản đồ (snapshot)
 
@@ -62,7 +62,7 @@ Không có `breadcrumb`, `gpsSignal`, `distanceRemainingKm` (xem 7.4). `CUS`: GP
 
 ### GP2. Driver gửi vị trí
 
-UC-66 Main Flow bước 1. Gọi **mỗi 15 giây** khi chia sẻ vị trí đang bật (BR-046). **Không có gửi bù khi mất mạng**: điểm lỡ bị bỏ, khi có mạng lại FE gửi điểm hiện tại (UC-66 ALT-01: vẽ tiếp từ điểm có tín hiệu, không nội suy). BE **không lưu** điểm; tác dụng gồm: (1) phát tới người xem qua WebSocket, (2) giữ điểm mới nhất trong bộ nhớ, (3) chạy geofence bán kính 500 m, BE tự tính và tự điền, có thể ghi `RoutePlanRoute.actual_arrival_at` / `Transport.actual_arrival_at` (BR-045).
+Gọi **mỗi 15 giây** khi chia sẻ vị trí đang bật. **Không có gửi bù khi mất mạng**: điểm lỡ bị bỏ, khi có mạng lại FE gửi điểm hiện tại (ALT-01: vẽ tiếp từ điểm có tín hiệu, không nội suy). BE **không lưu** điểm; tác dụng gồm: (1) phát tới người xem qua WebSocket, (2) giữ điểm mới nhất trong bộ nhớ, (3) chạy geofence bán kính 500 m, BE tự tính và tự điền, có thể ghi `RoutePlanRoute.actual_arrival_at` / `Transport.actual_arrival_at`.
 
 `POST /api/v1/transports/{transportId}/locations`
 
@@ -87,7 +87,7 @@ Nếu người gọi là Driver được phân công vào Transport nhưng **kh�
 
 ### GP3. Driver từ chối quyền vị trí
 
-UC-66 EXC-01. BE ghi `Notification` cho RC (bảng Thông báo), không lưu bảng nào; mỗi (Transport, Driver) chỉ gửi một lần trong 10 phút.
+BE ghi `Notification` cho RC (bảng Thông báo), không lưu bảng nào; mỗi (Transport, Driver) chỉ gửi một lần trong 10 phút.
 
 `POST /api/v1/transports/{transportId}/locations/permission-denied` — không có body. **`200 OK`** — `{ notified: true }`.
 
@@ -113,9 +113,8 @@ Customer chỉ nhận chuyến của mình; DRV/ESC không nối được. Paylo
 ### 7.4. Quy ước phía FE (không phải API)
 
 - **Tín hiệu GPS:** FE tính từ `recordedAt` của điểm mới nhất và giờ hiện tại: `LIVE` (< 15 giây, xanh), `DELAYED` (15–30 giây, vàng), `LOST` (> 30 giây hoặc chưa có điểm nào, xám). Chưa có điểm nào: `LOST` + "Chưa có tín hiệu". Đây là giá trị hiển thị, không phải enum API/DB.
-- **Vệt đường (nét đứt xanh nhạt):** FE nối các điểm nhận được từ lúc mở Tab 4; **không lưu, không có API lịch sử** (BR-046). Khi mất tín hiệu rồi có lại, bắt đầu nét mới từ điểm đầu tiên nhận lại, không nối thẳng qua đoạn mất sóng (UC-66 ALT-01).
+- **Vệt đường (nét đứt xanh nhạt):** FE nối các điểm nhận được từ lúc mở Tab 4; **không lưu, không có API lịch sử**. Khi mất tín hiệu rồi có lại, bắt đầu nét mới từ điểm đầu tiên nhận lại, không nối thẳng qua đoạn mất sóng.
 - **Khoảng cách còn lại và ETA (HUD):** FE tính từ vị trí xe hiện tại tới `nextStop` và đích bằng Geoapify routing; BE chỉ trả `etaAt` kế hoạch.
 - **Customer (ALT-02):** cùng dữ liệu, không có ghi chú nội bộ.
 
 ---
-

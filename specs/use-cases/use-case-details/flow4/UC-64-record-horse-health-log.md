@@ -7,15 +7,15 @@
   - UC-64 là nghiệp vụ theo dõi y tế trọng yếu xuyên suốt hành trình vận chuyển ngựa đua quốc tế theo tiêu chuẩn FEI (Fédération Equestre Internationale).
   - **Màn hình chính của Escort (Escort Mobile Home Menu)**: Thiết kế **Mobile-first**, tối ưu hoàn toàn cho thao tác nhanh bằng một tay tại chuồng xe hoặc bãi dừng nghỉ với **các nút bấm kích thước lớn (Big Touch Buttons)**, **không sử dụng animation chuyển động** gây mất thời gian hay giật lag:
     - Nút 1: **[Ghi nhận trạng thái ngựa]** (Mở form ghi nhật ký sức khỏe - UC-64).
-    - Nút 2: **[Ghi nhận giấy tờ kiểm dịch]** (Nộp nhanh bằng chứng kiểm dịch BCP - UC-34).
-    - Nút 3: **[Báo cáo sự cố khẩn cấp]** (Báo cáo sự cố sức khỏe ngựa khẩn cấp - UC-69).
+    - Nút 2: **[Ghi nhận giấy tờ kiểm dịch]** (Nộp nhanh bằng chứng kiểm dịch BCP - ).
+    - Nút 3: **[Báo cáo sự cố khẩn cấp]** (Báo cáo sự cố sức khỏe ngựa khẩn cấp - ).
     - Nút 4: **[Thông báo]** (Xem tin nhắn chỉ đạo từ Transport Specialist / Quản lý).
-    - Nút 5: **[Xem chặng]** (Xem tiến độ và theo dõi trạng thái sức khỏe đàn ngựa - UC-63 / UC-67).
+    - Nút 5: **[Xem chặng]** (Xem tiến độ và theo dõi trạng thái sức khỏe đàn ngựa - / ).
   - Dữ liệu nhật ký được lưu vào bảng `HorseHealthLog` với đầy đủ các Enums chuẩn hóa:
     - `horse_health_log_type`: `PRE_TRIP_CHECK`, `ROUTINE_CHECK`, `BORDER_CHECK`, `REST_STOP_CHECK`, `INCIDENT_FOLLOWUP`, `POST_TRIP_CHECK`, `OTHER`.
     - `horse_health_status`: `NORMAL`, `OBSERVATION_REQUIRED`, `AT_RISK`, `CRITICAL`.
     - `hydration_status`: `NORMAL`, `MILD_DEHYDRATION`, `MODERATE_DEHYDRATION`, `SEVERE_DEHYDRATION`.
-  - Tích hợp chụp ảnh hiện trường (UC-65) và tự động cập nhật màu sắc cảnh báo trên thanh Accordion ở UC-67.
+  - Tích hợp chụp ảnh hiện trường và tự động cập nhật màu sắc cảnh báo trên thanh Accordion.
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -83,13 +83,13 @@
      - Công tắc (Toggle Switch): Bật "Cần bác sĩ thú y can thiệp" nếu tình trạng xấu.
      - Ghi chú chỉ đạo thú y (`veterinarian_note`): Nhập hướng xử lý nếu có.
    - **Chụp ảnh thực tế (Ảnh minh chứng)**:
-     - Chạm nút **[Chụp ảnh ngựa]** để chụp tình trạng thực tế của ngựa (kết nối UC-65).
+     - Chạm nút **[Chụp ảnh ngựa]** để chụp tình trạng thực tế của ngựa (kết nối ).
 6. Escort rà soát nhanh thông tin và chạm vào nút lớn **[Lưu nhật ký sức khỏe]**.
 7. Hệ thống tự động lấy tọa độ GPS hiện tại từ thiết bị, nén ảnh ($\le 10\text{MB}$), đóng gói payload và gửi lên API:
    - Lưu bản ghi mới vào bảng `HorseHealthLog`.
    - Cập nhật trạng thái sức khỏe hiện tại của cá thể ngựa trong bộ nhớ đệm chuyến đi.
    - Nếu trạng thái là `CRITICAL` hoặc `veterinarian_required = true`, hệ thống tự động phát cảnh báo âm thanh và pop-up khẩn cấp về màn hình của Logistics Manager và Route Coordinator (liên kết Flow 4).
-   - Cập nhật màu sắc tiêu đề Accordion của con ngựa này trong màn hình theo dõi (UC-67).
+   - Cập nhật màu sắc tiêu đề Accordion của con ngựa này trong màn hình theo dõi.
 8. Màn hình di động hiển thị thông báo: *"Đã lưu nhật ký sức khỏe cho [Tên ngựa]!"* kèm tùy chọn:
    - [Kiểm tra tiếp ngựa khác trong chuyến]
    - [Quay lại màn hình chính]
@@ -107,7 +107,7 @@
 #### ALT-02: Ngựa có triệu chứng nguy cấp cần chuyển sang luồng Báo cáo sự cố khẩn cấp
 1. Escort phát hiện ngựa bị đau bụng quằn quại (`COLIC`) hoặc chấn thương gãy chân.
 2. Escort chọn `horse_health_status = CRITICAL`.
-3. Hệ thống tự động hiển thị nút màu đỏ nổi bật: **[Chuyển sang Báo cáo Sự Cố Y Tế Khẩn Cấp (UC-69)]**.
+3. Hệ thống tự động hiển thị nút màu đỏ nổi bật: **[Chuyển sang Báo cáo Sự Cố Y Tế Khẩn Cấp ]**.
 4. Escort bấm nút để kích hoạt luồng báo cáo sự cố sức khỏe ngựa
 
 ---
@@ -147,23 +147,6 @@
 - **Given**: Escort chọn trạng thái sức khỏe là `CRITICAL` hoặc bật `veterinarian_required = true`.
 - **When**: Escort lưu nhật ký.
 - **Then**: Hệ thống ngay lập tức phát thông báo ưu tiên cao (`notification_priority = URGENT`) về màn hình quản lý của Logistics Manager để kích hoạt quy trình ứng phó khẩn cấp.
-
----
-
-## References
-
-### TDDs
-- TDD-004: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế
-- TDD-005: Ứng dụng di động tối ưu thao tác cho Driver & Escort
-
-### Rules
-- **BR-019**: Quy chuẩn định danh và đối chiếu mã Passport/Microchip ngựa.
-- **BR-035**: Giám sát sức khỏe và cập nhật nhật ký định kỳ sau mỗi 4 - 6 giờ tại trạm dừng.
-
-### Dependencies
-- **UC-65**: Thêm ghi chú và hình ảnh tình trạng ngựa (thành phần ảnh đính kèm).
-- **UC-67**: Xem trạng thái ngựa (hiển thị dữ liệu từ các bản ghi này).
-- **UC-69**: Báo cáo sự cố sức khỏe ngựa khẩn cấp (kết nối khi phát hiện ca bệnh nặng).
 
 ---
 

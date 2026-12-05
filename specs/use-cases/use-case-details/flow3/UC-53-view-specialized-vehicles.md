@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Điều phối viên Đội xe & Lộ trình (Phạm Hoàng Nam), tôi muốn xem danh sách các xe tải chở ngựa chuyên dụng đường bộ (Horse Truck) thuộc sở hữu của công ty cùng đầy đủ thông tin sức chứa, biển số xe, giấy phép đăng kiểm, bảo hiểm, trang thiết bị kỹ thuật và trạng thái sẵn sàng để lựa chọn xe phù hợp cho các chặng vận chuyển nội bộ.
-- **Context**: UC-53 thuộc Flow 3. Công ty chỉ sở hữu và trực tiếp vận hành đội xe tải chuyên dụng đường bộ (`transport_mode = ROAD`). Các phương tiện hàng không (`AIR`) và đường thủy (`SEA`) không thuộc sở hữu công ty và được thực hiện qua dịch vụ thuê ngoài (UC-52). Loại hình đường sắt (`RAIL`) không sử dụng. Coordinator truy cập UC-53 để tra cứu nguồn lực xe sẵn có trước khi gán xe vào chặng lộ trình.
+- **Context**: UC-53 thuộc Flow 3. Công ty chỉ sở hữu và trực tiếp vận hành đội xe tải chuyên dụng đường bộ (`transport_mode = ROAD`). Các phương tiện hàng không (`AIR`) và đường thủy (`SEA`) không thuộc sở hữu công ty và được thực hiện qua dịch vụ thuê ngoài. Loại hình đường sắt (`RAIL`) không sử dụng. Coordinator truy cập UC-53 để tra cứu nguồn lực xe sẵn có trước khi gán xe vào chặng lộ trình.
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Todo
@@ -36,7 +36,7 @@
    - Biển số xe (`license_plate` - ví dụ: `29C-88899`)
    - Loại phương tiện (`vehicle_type` - Xe tải chở ngựa Horse Truck)
    - Hãng sản xuất (`manufacturer` - Volvo, Scania, Böckmann) & Dòng xe (`model` - FH16, Actros 2545)
-   - Sức chứa ngựa (`capacity_horses` - từ 2 đến 9 cá thể theo BR-BOOKING-02)
+   - Sức chứa ngựa (`capacity_horses` - từ 2 đến 9 cá thể )
    - Trạng thái vận hành (`status` - `AVAILABLE`: Sẵn sàng, `ASSIGNED`: Đã phân công, `IN_USE`: Đang sử dụng, `MAINTENANCE`: Bảo trì, `INACTIVE`: Ngừng hoạt động/Tạm ngưng)
    - Thông tin Đăng kiểm: Số đăng kiểm (`registration_number`), Ngày hết hạn đăng kiểm (`registration_expiry_date`)
    - Thông tin Bảo hiểm: Số hợp đồng bảo hiểm (`insurance_number`), Ngày hết hạn bảo hiểm (`insurance_expiry_date`)
@@ -79,22 +79,7 @@
 
 - **Given**: Phương tiện `VEH-ROAD-003` có `registration_expiry_date` hoặc `insurance_expiry_date` đã quá hạn.
 - **When**: Coordinator xem danh sách hoặc chi tiết phương tiện `VEH-ROAD-003`.
-- **Then**: Hệ thống hiển thị cảnh báo đỏ "Expired" và gợi ý Coordinator thực hiện cập nhật thông tin (UC-55) hoặc chuyển trạng thái sang `MAINTENANCE` / `SUSPENDED` (UC-56).
-
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- BR-BOOKING-02: Giới hạn sức chứa phương tiện (mỗi xe tải chở tối đa 2 đến 9 cá thể ngựa)
-- BR-003: Phân quyền RBAC
-
-### Dependencies
-
-- Services: Vehicle Master Service, Fleet Scheduling Service
+- **Then**: Hệ thống hiển thị cảnh báo đỏ "Expired" và gợi ý Coordinator thực hiện cập nhật thông tin hoặc chuyển trạng thái sang `MAINTENANCE` / `SUSPENDED`.
 
 ## Non-Functional
 
@@ -103,5 +88,4 @@
 
 ## Out of Scope
 
-- Thao tác sửa thông tin phương tiện (xử lý ở UC-55) hoặc thêm phương tiện mới (xử lý ở UC-54).
-
+- Thao tác sửa thông tin phương tiện (xử lý ) hoặc thêm phương tiện mới (xử lý ).

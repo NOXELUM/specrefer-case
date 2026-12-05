@@ -1,7 +1,7 @@
-# API-F2-NOP-CAP-NHAT-COMPLIANCEDOCUMENT: 8. Nộp & Cập nhật ComplianceDocument (UC-27, UC-28)
+# API-F2-NOP-CAP-NHAT-COMPLIANCEDOCUMENT: 8. Nộp & Cập nhật ComplianceDocument
 Nguồn: archive/split-sources/api/flow2.md:908-1074
 Mã endpoint: U1, U2, U2b, U3, U4
-## 8. Nộp & Cập nhật ComplianceDocument (UC-27, UC-28)
+## 8. Nộp & Cập nhật ComplianceDocument
 
 > **Cập nhật Kiến trúc RESTful Phân cấp (Implementation-Led):** Mã nguồn Backend (`ComplianceDossiersController.Documents.cs`) và Frontend (`features/dossier/services.ts`) đã chuẩn hóa toàn bộ các thao tác tài liệu lồng trực tiếp theo bộ hồ sơ và yêu cầu cụ thể: `/api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/...`.
 
@@ -21,7 +21,7 @@ Mã endpoint: U1, U2, U2b, U3, U4
 
 | Field              | Type       | Bắt buộc | Mô tả                                             |
 | -------------------- | ---------- | -------- | ---------------------------------------------------- |
-| `files`            | file[]     | Yes      | ≥ 1 file, PDF/JPG/JPEG/PNG, ≤ 10MB/file (BR-039)   |
+| `files`            | file[]     | Yes      | ≥ 1 file, PDF/JPG/JPEG/PNG, ≤ 10MB/file    |
 | `documentName`     | string     | No       | Tối đa 200 ký tự; `ComplianceDocument.document_name` là cột bắt buộc, bỏ trống thì BE dùng `requirementName` của DR |
 | `documentNumber`   | string     | No       |                                                        |
 | `issuingAuthority` | string     | No       |                                                        |
@@ -30,9 +30,9 @@ Mã endpoint: U1, U2, U2b, U3, U4
 
 > **R21:** ngày hết hạn không hợp lệ bị chặn cứng. FE validate trước để phản hồi sớm, BE vẫn bắt buộc kiểm tra lại; không có luồng override.
 >
-> **Điều kiện CDos cho phép nộp** (UC-27/28 ghi "`IN_PREPARATION` hoặc `REJECTED`"): contract này chỉ chấp nhận `IN_PREPARATION`. CDos bị cơ quan từ chối hẳn thì `CLOSED` (không nộp được nữa); CDos bị trả về (`RETURNED`) quay lại `IN_PREPARATION` nên Customer nộp bổ sung được (R25).
+> **Điều kiện CDos cho phép nộp** (28 ghi "`IN_PREPARATION` hoặc `REJECTED`"): contract này chỉ chấp nhận `IN_PREPARATION`. CDos bị cơ quan từ chối hẳn thì `CLOSED` (không nộp được nữa); CDos bị trả về (`RETURNED`) quay lại `IN_PREPARATION` nên Customer nộp bổ sung được (R25).
 
-**Xử lý:** tạo `ComplianceDocument` (`documentCode` tự sinh — R20, `dossierRequirementId = drId`) + `DocumentVersion` `v1` chứa file primary + N-1 dòng `DocumentAttachment` (BR-039/R8) → DR chuyển `PROVIDED` (R6).
+**Xử lý:** tạo `ComplianceDocument` (`documentCode` tự sinh — R20, `dossierRequirementId = drId`) + `DocumentVersion` `v1` chứa file primary + N-1 dòng `DocumentAttachment` (R8) → DR chuyển `PROVIDED` (R6).
 
 **`201 Created`**
 
@@ -111,7 +111,7 @@ Mã endpoint: U1, U2, U2b, U3, U4
 
 ### U3. Nộp file (edit-in-place hoặc version mới)
 
-Một endpoint duy nhất, BE tự quyết định hành vi theo **R9 (BR-040)** — FE không cần biết trước là edit-in-place hay version mới.
+Một endpoint duy nhất, BE tự quyết định hành vi theo **R9 ** — FE không cần biết trước là edit-in-place hay version mới.
 
 `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/document/versions` · `multipart/form-data`
 
@@ -144,7 +144,7 @@ Khi version mới được nộp, `DocumentRequest` đang `OPEN` của DR (nếu
 
 ### U4. Sửa metadata only
 
-Dùng khi version hiện tại vẫn rõ, chỉ cần đính chính số liệu (UC-28 ALT-01). Chỉ cho phép khi phiên bản mới nhất **chưa được duyệt** (giống điều kiện edit-in-place ở R9); nếu đã duyệt/từ chối thì dùng U3.
+Dùng khi version hiện vẫn rõ, chỉ cần đính chính số liệu. Chỉ cho phép khi phiên bản mới nhất **chưa được duyệt** (giống điều kiện edit-in-place ở R9); nếu đã duyệt/từ chối thì dùng U3.
 
 `PATCH /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/document/metadata`
 
@@ -167,4 +167,3 @@ BE áp dụng cùng validation ngày hết hạn như U1/R21. **`200 OK`** chỉ
 | 409  | `DOSSIER_LOCKED` | Cannot modify documents unless the ComplianceDossier is IN_PREPARATION |
 
 ---
-

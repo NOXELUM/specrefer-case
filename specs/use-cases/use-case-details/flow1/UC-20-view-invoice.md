@@ -97,10 +97,10 @@ Người dùng truy cập vào màn hình Hóa đơn theo đúng phân quyền:
      - `total_amount`: Số tiền thực tế cần thanh toán sau thuế và trừ tiền đặt cọc (đối với hóa đơn FINAL).
    - **Lịch sử thanh toán & Biên nhận (`Receipt`)**: Nếu hóa đơn đã có thanh toán, hiển thị danh sách các biên nhận liên quan (`receipt_code`, `amount`, `payment_method`, `paid_at`, `status`).
 4. **Các thao tác nghiệp vụ khả dụng từ màn hình Chi tiết Hóa đơn** (áp dụng cho Logistics Manager):
-   - **Chỉnh sửa hóa đơn ("Edit Invoice")**: Nếu hóa đơn đang ở trạng thái `DRAFT`, Manager có thể nhấn "Edit" để cập nhật các dòng phí, hạn thanh toán và ghi chú (chuyển sang UC-18 ALT-04).
-   - **Tạo hóa đơn khác cho chuyến này ("Create another invoice for this transport")**: Manager nhấn nút này để mở form lập thêm một hóa đơn khác cho cùng Booking / Chuyến vận chuyển hiện tại (chuyển sang UC-18, ví dụ: tạo tiếp hóa đơn FINAL sau khi đã có DEPOSIT, hoặc lập hóa đơn SUPPLEMENTARY, CREDIT_NOTE).
-   - **Phát hành hóa đơn ("Issue Invoice")**: Nếu hóa đơn đang ở `DRAFT` (chuyển sang UC-19).
-   - **Ghi nhận thanh toán ("Record Payment")**: Nếu hóa đơn đang ở `ISSUED` hoặc `OVERDUE` và khác QUOTATION (chuyển sang UC-21).
+   - **Chỉnh sửa hóa đơn ("Edit Invoice")**: Nếu hóa đơn đang ở trạng thái `DRAFT`, Manager có thể nhấn "Edit" để cập nhật các dòng phí, hạn thanh toán và ghi chú (chuyển sang ALT-04).
+   - **Tạo hóa đơn khác cho chuyến này ("Create another invoice for this transport")**: Manager nhấn nút này để mở form lập thêm một hóa đơn khác cho cùng Booking / Chuyến vận chuyển hiện tại (chuyển sang, ví dụ: tạo tiếp hóa đơn FINAL sau khi đã có DEPOSIT, hoặc lập hóa đơn SUPPLEMENTARY, CREDIT_NOTE).
+   - **Phát hành hóa đơn ("Issue Invoice")**: Nếu hóa đơn đang ở `DRAFT` (chuyển sang ).
+   - **Ghi nhận thanh toán ("Record Payment")**: Nếu hóa đơn đang ở `ISSUED` hoặc `OVERDUE` và khác QUOTATION (chuyển sang ).
 
 ---
 
@@ -160,29 +160,6 @@ Người dùng truy cập vào màn hình Hóa đơn theo đúng phân quyền:
 - **Given**: Booking có hóa đơn đang ở trạng thái `DRAFT` hoặc hóa đơn bị hủy từ trạng thái `DRAFT`.
 - **When**: Customer mở tab "Invoices" trong màn hình Booking Details của mình.
 - **Then**: Danh sách hóa đơn của Customer hoàn toàn không hiển thị các hóa đơn này. Customer chỉ thấy các hóa đơn đã từng được phát hành (`ISSUED`, `PAID`, `OVERDUE`, hoặc `CANCELLED` nếu bị hủy sau khi đã phát hành).
-
----
-
-## References
-
-### TDDs
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
-### Rules
-- **BR-001 (RBAC & Entry Points)**: 
-  - Khách hàng (`CUSTOMER`) **chỉ có duy nhất một điểm truy cập** là từ màn hình Chi tiết Booking (`Booking Details`) của chính mình. Customer không có menu Invoices trên sidebar và không xem được hóa đơn DRAFT.
-  - Logistics Manager (`LOGISTICS_MANAGER`) có quyền truy cập qua cả 3 điểm: Sidebar Invoices, Transport Plans Actions, và Transport Plan Details.
-  - Các role khác không có quyền xem hóa đơn.
-- **BR-002 (Recipient)**: Người nhận hóa đơn luôn là `Customer`.
-- **BR-003 (Deposit Deduction Display)**: Thể hiện minh bạch dòng cấn trừ tiền cọc vào hóa đơn final.
-- **BR-004 (Tax & Promotion Rule)**: Thuế suất cố định là **20%** (`tax_rate = 20%`). Hệ thống không áp dụng chương trình khuyến mãi / giảm giá (`discount_amount = 0`).
-- **BR-005 (Cancelled Draft Invisibility Rule)**: Hóa đơn đang ở trạng thái `DRAFT` mà bị hủy thì Khách hàng hoàn toàn không nhìn thấy trên hệ thống.
-- Danh sách rỗng trả về mã `200 OK` với `items: []`.
-
-### Dependencies
-- **Services**: Invoice Service
-- **UC-18**: Lập hóa đơn thanh toán
-- **UC-21**: Ghi nhận thanh toán
 
 ---
 

@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Nhân viên Chuyên trách Vận tải (Transport Specialist), tôi muốn thẩm định tệp ảnh bằng chứng kiểm dịch do nhân viên đi cùng xe gửi từ trạm BCP, đối chiếu mã vi mạch (microchip) của từng con ngựa và chốt kết quả kiểm dịch chính thức để ghi nhận điều kiện kiểm dịch cửa khẩu của chuyến đi.
-- **Context**: Sau khi nhân viên đi cùng xe nộp hình ảnh tờ khai kiểm dịch BCP (UC-34), bản ghi minh chứng ở trạng thái Chờ thẩm định. Nhân viên Chuyên trách Vận tải kiểm tra hình ảnh mộc đỏ, chữ ký của Bác sĩ thú y cửa khẩu, đối chiếu mã vi mạch của từng con ngựa trên chuyến đi, nhập tên Bác sĩ thú y và số biên nhận BCP trước khi chốt kết quả kiểm dịch chính thức (Đạt, Đạt kèm điều kiện, không Đạt). Kết quả kiểm dịch BCP lưu trữ độc lập, không làm thay đổi trạng thái tổng thể của Hồ sơ Pháp lý chuẩn bị trước chuyến đi. Việc báo cáo sự cố y tế hoặc chi tiết bệnh lý của từng con ngựa được xử lý ở Quy trình xử lý sự cố (UC-68, UC-69, UC-70).
+- **Context**: Sau khi nhân viên đi cùng xe nộp hình ảnh tờ khai kiểm dịch BCP, bản ghi minh chứng ở trạng thái Chờ thẩm định. Nhân viên Chuyên trách Vận tải kiểm tra hình ảnh mộc đỏ, chữ ký của Bác sĩ thú y cửa khẩu, đối chiếu mã vi mạch của từng con ngựa trên chuyến đi, nhập tên Bác sĩ thú y và số biên nhận BCP trước khi chốt kết quả kiểm dịch chính thức (Đạt, Đạt kèm điều kiện, không Đạt). Kết quả kiểm dịch BCP lưu trữ độc lập, không làm thay đổi trạng thái tổng thể của Hồ sơ Pháp lý chuẩn bị trước chuyến đi. Việc báo cáo sự cố y tế hoặc chi tiết bệnh lý của từng con ngựa được xử lý ở Quy trình xử lý sự cố.
 - **Sprint**: 2
 - **Priority**: Must
 - **Status**: Todo
@@ -16,7 +16,7 @@
 
 ### Preconditions
 
-- Đã có bản ghi bằng chứng kiểm dịch ở trạng thái `PENDING_VERIFICATION` hoặc `HOLDBACK` do Escort/Driver nộp từ UC-34.
+- Đã có bản ghi bằng chứng kiểm dịch ở trạng thái `PENDING_VERIFICATION` hoặc `HOLDBACK` do Escort/Driver nộp.
 - Transport Specialist đang trong phiên làm việc trên ứng dụng Web.
 
 ### Trigger
@@ -55,16 +55,16 @@
 
 1. Transport Specialist phát hiện ảnh chụp bằng chứng bị mờ, rách trang hoặc không thấy rõ con mộc BCP.
 2. Transport Specialist chọn "Từ chối tệp ảnh" và nhập lý do (ví dụ: "Ảnh bị mờ con mộc của Bác sĩ thú y").
-3. Hệ thống cập nhật trạng thái tệp ảnh thành "Từ chối" (chưa chốt kết quả kiểm dịch chính thức) và gửi thông báo yêu cầu Escort chụp nộp lại ảnh mới (kích hoạt lại UC-34). Thao tác này không kích hoạt quy trình xử lý sự cố.
+3. Hệ thống cập nhật trạng thái tệp ảnh thành "Từ chối" (chưa chốt kết quả kiểm dịch chính thức) và gửi thông báo yêu cầu Escort chụp nộp lại ảnh mới (kích hoạt lại ). Thao tác này không kích hoạt quy trình xử lý sự cố.
 
 ### Exception Flow
 
 #### EXC-01: Kết quả kiểm dịch BCP không Đạt
 
-1. Giấy tờ BCP thể hiện kết quả kiểm dịch không Đạt (do phát hiện nghi ngờ dịch bệnh hoặc vi phạm quy định thú y). *(Lưu ý: nếu ảnh chụp tờ khai từ chối chưa rõ hoặc thiếu, TS chọn từ chối tệp ảnh `REJECT_PROOF` theo ALT-02 để tổ lái chụp bổ sung qua UC-34 trước khi chốt kết quả chính thức).*
+1. Giấy tờ BCP thể hiện kết quả kiểm dịch không Đạt (do phát hiện nghi ngờ dịch bệnh hoặc vi phạm quy định thú y). *(Lưu ý: nếu ảnh chụp tờ khai từ chối chưa rõ hoặc thiếu, TS chọn từ chối tệp ảnh `REJECT_PROOF` theo ALT-02 để tổ lái chụp bổ sung qua trước khi chốt kết quả chính thức).*
 2. Transport Specialist chọn kết quả "Không Đạt" (`FAILED`), nhập lý do từ chối chính thức (`rejectionReason` / `verificationNote`), đối chiếu đủ 100% mã vi mạch ngựa và chọn Chốt kết quả (`FINALIZE`).
 3. Hệ thống cập nhật kết quả kiểm dịch BCP thành `FAILED`, chốt bản ghi `QuarantineProof` bất biến (`isFinalized = true`) và giữ nguyên trạng thái `ComplianceDossier` của chuyến đi.
-4. Hệ thống phát cảnh báo mức độ khẩn cấp (`URGENT` Notification - Email + Web Notification) tới **Logistics Manager** (R18) để kích hoạt Quy trình xử lý sự cố (Flow 4) và xử lý phương án cho xe/ngựa (thông báo tới Customer tuân thủ quy tắc bảo mật/làm sạch của Flow 4 BR-065, không gửi cảnh báo kỹ thuật trực tiếp từ Flow 2).
+4. Hệ thống phát cảnh báo mức độ khẩn cấp (`URGENT` Notification - Email + Web Notification) tới **Logistics Manager** (R18) để kích hoạt Quy trình xử lý sự cố (Flow 4) và xử lý phương án cho xe/ngựa (thông báo tới Customer tuân thủ quy tắc bảo mật/làm sạch của Flow 4, không gửi cảnh báo kỹ thuật trực tiếp từ Flow 2).
 
 ## Acceptance Criteria
 
@@ -86,18 +86,6 @@
 - **When**: Nhân viên chọn Từ chối tệp ảnh.
 - **Then**: Hệ thống giữ bản ghi chưa chốt chính thức, gửi yêu cầu chụp lại cho nhân viên đi cùng xe và không kích hoạt quy trình xử lý sự cố.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch
-
-### Rules
-
-- BR-019: Quy định định danh và mã microchip ngựa
-- BR-034: Quy định thông quan tại trạm biên giới
-- BR-035: Quy trình xử lý kiểm dịch cửa khẩu
-
 ## Non-Functional
 
 - Performance: Lưu bản ghi kiểm dịch bất biến dưới 1.5 giây.
@@ -105,5 +93,4 @@
 
 ## Out of Scope
 
-- Báo cáo chi tiết sự cố y tế hoặc triệu chứng bệnh lý cụ thể của từng con ngựa (thuộc Quy trình xử lý sự cố ở UC-68, UC-69, UC-70).
-
+- Báo cáo chi tiết sự cố y tế hoặc triệu chứng bệnh lý cụ thể của từng con ngựa (thuộc Quy trình xử lý sự cố, ).

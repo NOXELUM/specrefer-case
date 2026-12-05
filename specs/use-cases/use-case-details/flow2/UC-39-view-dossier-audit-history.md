@@ -42,7 +42,7 @@
 
 #### ALT-01: Xem đối chiếu lịch sử các phiên bản giấy tờ (DocumentVersion History)
 
-1. Tại chi tiết một giấy tờ pháp lý (`ComplianceDocument`), Transport Specialist hoặc Logistics Manager nhấp chọn "Xem lịch sử phiên bản" (sử dụng API `U2` của UC-28).
+1. Tại chi tiết một giấy tờ pháp lý (`ComplianceDocument`), Transport Specialist hoặc Logistics Manager nhấp chọn "Xem lịch sử phiên bản" (sử dụng API `U2` ).
 2. Hệ thống truy vấn chi tiết `ComplianceDocument` và hiển thị danh sách các phiên bản `DocumentVersion` (v1, v2...) kèm thông tin các tệp đính kèm và kết quả thẩm định `DocumentReview` của từng phiên bản, song song với các sự kiện được ghi nhận trong `AuditDossier`.
 
 ### Exception Flow
@@ -72,18 +72,6 @@
 - **When**: Hệ thống kiểm tra quyền truy cập.
 - **Then**: Hệ thống từ chối truy cập và phản hồi lỗi phân quyền (403 Forbidden).
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-025: Quy định Nhật ký Lịch sử Trạng thái & Tính Bất biến (Immutable Audit Log)
-- BR-032: Xử lý Giấy tờ Pháp lý
-
 ## Non-Functional
 
 - Performance: Tải lịch sử dòng thời gian kiểm toán trong vòng 1 giây.
@@ -92,4 +80,3 @@
 ## Out of Scope
 
 - Ghi nhận nhật ký kiểm toán lên mạng lưới Blockchain.
-

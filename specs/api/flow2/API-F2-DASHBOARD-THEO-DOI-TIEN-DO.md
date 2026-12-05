@@ -1,7 +1,7 @@
-# API-F2-DASHBOARD-THEO-DOI-TIEN-DO: 14. Dashboard theo dõi tiến độ (UC-38)
+# API-F2-DASHBOARD-THEO-DOI-TIEN-DO: 14. Dashboard theo dõi tiến độ
 Nguồn: archive/split-sources/api/flow2.md:1662-1738
 Mã endpoint: K1, K2
-## 14. Dashboard theo dõi tiến độ (UC-38)
+## 14. Dashboard theo dõi tiến độ
 
 | #      | API                                        | Method & Endpoint                     | Auth | Role |
 | ------- | --------------------------------------------- | ---------------------------------------- | ---- | ---- |
@@ -77,4 +77,3 @@ Không có kết quả khớp filter: `value.items = []` (EXC-01, FE tự hiện
 | 400  | `INVALID_EXPORT_FORMAT` | format must be xlsx or pdf |
 
 ---
-

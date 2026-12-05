@@ -63,7 +63,7 @@
    - `item_code` chỉ chứa ký tự `[A-Z0-9_]`, tối đa 50 ký tự.
    - `unit_price` phải lớn hơn 0, là số nguyên VND và không vượt 10,000,000,000.
    - `unit` phải là `TRIP`, `HORSE` hoặc `HORSE_DAY`.
-   - `PriceList` cha không được đang active (BR-015).
+   - `PriceList` cha không được đang active.
    - `item_type` phải là giá trị hợp lệ trong enum `invoice_item_type`.
    - `vehicle_tier` nếu có giá trị thì phải là `S`, `M` hoặc `L`.
 4. Hệ thống lưu bản ghi `PriceListItem` mới liên kết với `price_list_id`, ghi `CatalogAuditLog` và trả về `price_list_item_id`.
@@ -161,30 +161,6 @@
 
 ---
 
-## References
-
-### TDDs
-
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
-### Rules
-
-- **BR-013 (ItemCode Uniqueness)**: `item_code` phải unique trong phạm vi một `PriceList`. Được phép trùng `item_code` trên các `PriceList` khác nhau.
-- **BR-014 (Snapshot Immutability)**: Thay đổi `PriceListItem.unit_price` không retroactively ảnh hưởng đến các `InvoiceItem` đã snapshot.
-- **BR-015 (Active PriceList Lock)**: Bảng giá đang `is_active = true` bị đóng băng hoàn toàn 100% (Immutable). Không được thêm, sửa hoặc xoá `PriceListItem` trên bảng giá active. Mọi thay đổi về đơn giá hoặc cấu hình dòng giá bắt buộc phải nhân bản (Clone) sang bảng giá mới, chỉnh sửa trên bản sao rồi kích hoạt.
-- **BR-016 (vehicle_tier Constraint)**: `vehicle_tier` nếu không null phải thuộc tập `{S, M, L}`, ánh xạ tương ứng với phân cấp xe Tier S (1–3 ngựa), Tier M (4–6 ngựa), Tier L (7–9 ngựa). Việc chọn tier theo số ngựa vẫn nằm trong code.
-- **BR-PL-05 (Unit Semantics)**: `unit` chỉ nhận `TRIP` (số lượng 1), `HORSE` (số lượng = số ngựa) hoặc `HORSE_DAY` (số lượng = số ngựa × số ngày hành trình).
-- **BR-001 (RBAC)**: Chỉ `LOGISTICS_MANAGER` được phép thêm, sửa, xoá `PriceListItem`.
-
-### Dependencies
-
-- **UC-40**: Quản lý bảng giá `PriceList` (bước tạo header trước khi thêm dòng giá).
-- **Quotation Generation Engine (Backend Automated Service)**: Tự động truy vấn `PriceListItem` của bảng giá đang hoạt động để sinh các dòng `InvoiceItem` khi LM tạo/lưu hóa đơn `QUOTATION` ở Flow 2 (IV2/IV3 cho Booking `APPROVED` 1–9 ngựa, không cho phép sửa dòng).
-- **UC-18**: Lập hóa đơn thanh toán (`DEPOSIT`, `FINAL`, `SUPPLEMENTARY`, `CREDIT_NOTE` — các khoản phát sinh ngoài báo giá được kê khai qua `SUPPLEMENTARY`).
-- **Services**: PriceList Service, PriceListItem Service.
-
----
-
 ## Non-Functional
 
 - **Performance**: Tạo/cập nhật/xoá `PriceListItem` hoàn thành trong `<= 300ms`.
@@ -199,4 +175,3 @@
 - Dòng giá theo từng khách hàng hoặc theo hành trình cụ thể.
 - Màn hình/API xem lịch sử thay đổi đơn giá từng dòng. Thay đổi đã được ghi vào `CatalogAuditLog` (`entity_type = PriceListItem`) nhưng chưa có API đọc.
 - Phê duyệt đa cấp khi thêm/sửa dòng giá.
-

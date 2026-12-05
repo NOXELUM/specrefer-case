@@ -14,7 +14,7 @@
 
 ## Conditions
 
-  - **Ràng buộc Thời gian Khởi hành Dự kiến (Planned Start Date Validation - BR-075)**:
+  - **Ràng buộc Thời gian Khởi hành Dự kiến (Planned Start Date Validation - )**:
     - `plannedStartAt` tuyệt đối không được ở thời điểm quá khứ. Vi phạm hệ thống từ chối với mã lỗi `400 BadRequest` (`PLANNED_START_IN_PAST`).
     - `plannedStartAt` phải đảm bảo thời gian xử lý thủ tục tối thiểu (Lead Time) theo cấu hình cặp quốc gia vận chuyển. Vi phạm trả về `400 BadRequest` (`PLANNED_START_TOO_EARLY`).
 
@@ -46,10 +46,10 @@
 5. Manager nhấn **[Lưu Kế hoạch]** (gọi API TP1).
 6. Hệ thống thực hiện:
    - Tạo bản ghi `TransportPlan` ở trạng thái mặc định `DRAFT`.
-   - Sinh mã `plan_code` duy nhất theo BR-016: `TP-YYYYMMDD-XXXX`.
+   - Sinh mã `plan_code` duy nhất: `TP-YYYYMMDD-XXXX`.
    - Chuyển `Transport.status` từ `CREATED` sang `PLANNING`.
 7. Hệ thống chuyển hướng Manager sang trang Chi tiết Transport Plan (`SCR-F3-005`), hiển thị thông tin kế hoạch vừa lập.
-8. Sau khi hóa đơn đặt cọc (`DEPOSIT`) được thanh toán (`PAID`), hệ thống cập nhật `TransportPlan.status` từ `DRAFT` sang `APPROVED`, kích hoạt điều kiện mở phân công Đợt 1 (UC-46).
+8. Sau khi hóa đơn đặt cọc (`DEPOSIT`) được thanh toán (`PAID`), hệ thống cập nhật `TransportPlan.status` từ `DRAFT` sang `APPROVED`, kích hoạt điều kiện mở phân công Đợt 1.
 
 ### Alternative Flow
 
@@ -70,20 +70,6 @@
 - **When**: Manager nhập đủ thông tin thời gian, quãng đường, thời gian ước tính, chọn Location và nhấn Lưu kế hoạch.
 - **Then**: Hệ thống lưu thành công vào bảng `TransportPlan` với `status = DRAFT` và sinh mã `plan_code` duy nhất dạng `TP-YYYYMMDD-XXXX`.
 
-
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- BR-016: Quy chuẩn sinh mã Transport Plan (`TP-YYYYMMDD-XXXX`)
-
-### Dependencies
-
-- Services: Booking Service, Employee Service
 
 ## Non-Functional
 

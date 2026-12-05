@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Logistics Manager (`LOGISTICS_MANAGER`), tôi muốn xem danh sách, cấp phát tài khoản mới, chỉnh sửa vai trò/trạng thái làm việc và vô hiệu hóa/xóa mềm tài khoản của Nhân viên nội bộ (`EMPLOYEE`) trên ứng dụng Web để kiểm soát nhân sự vận hành và bảo mật quyền truy cập hệ thống.
-- **Context**: Chức năng quản trị tài khoản **chỉ dành riêng cho `LOGISTICS_MANAGER`** và **chỉ thao tác trên tài khoản `EMPLOYEE`** (mọi `employee_role`, bao gồm LM, TS, FC, Driver, Escort - BR-002). Toàn bộ tài khoản Khách hàng (`CUSTOMER`) tự đăng ký/cập nhật qua UC-01 và UC-05, không nằm trong phạm vi quản lý của UC-06. Mọi nhân sự nội bộ không phải LM gọi các API này đều bị từ chối `403 FORBIDDEN`.
+- **Context**: Chức năng quản trị tài khoản **chỉ dành riêng cho `LOGISTICS_MANAGER`** và **chỉ thao tác trên tài khoản `EMPLOYEE`** (mọi `employee_role`, bao gồm LM, TS, FC, Driver, Escort - ). Toàn bộ tài khoản Khách hàng (`CUSTOMER`) tự đăng ký/cập nhật và, không nằm trong phạm vi quản lý của UC-06. Mọi nhân sự nội bộ không phải LM gọi các API này đều bị từ chối `403 FORBIDDEN`.
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Review
@@ -35,21 +35,21 @@
    - `fullName`: Họ và tên (tối đa 150 ký tự)
 3. LM nhấn **"Create"**.
 4. Hệ thống kiểm tra quyền `LOGISTICS_MANAGER`, kiểm tra Email chưa tồn tại (`409 EMAIL_ALREADY_EXISTS`), sau đó trong một giao dịch nguyên tử:
-   - Sinh mã nhân viên duy nhất `employeeCode` định dạng `EMP-XXXX-XXX` (BR-016).
+   - Sinh mã nhân viên duy nhất `employeeCode` định dạng `EMP-XXXX-XXX`.
    - Tạo `Account` với `accountType = EMPLOYEE`, `status = ACTIVE`, `email_verified_at = UTC NOW`, mật khẩu khởi tạo mặc định (băm an toàn, không trả trong response hay ghi log).
    - Tạo `Employee` gắn với `Account`, `is_active = true`.
-5. Hệ thống trả về `201 Created` (`"Employee account created successfully"`) kèm `employeeCode` mới sinh để LM bàn giao thông tin đăng nhập cho nhân viên (nhân viên sẽ đổi mật khẩu lần đầu tại UC-04).
+5. Hệ thống trả về `201 Created` (`"Employee account created successfully"`) kèm `employeeCode` mới sinh để LM bàn giao thông tin đăng nhập cho nhân viên (nhân viên sẽ đổi mật khẩu lần đầu ).
 
 ### Alternative Flow
 
 #### ALT-01: Cập nhật vai trò và trạng thái làm việc (`Update Role & isActive`)
 
-1. LM chọn một nhân viên từ danh sách, xem chi tiết (`GET /api/v1/employees/{employeeId}`; `employeeCode` là Read-only - BR-012) và nhấn **"Edit"**.
+1. LM chọn một nhân viên từ danh sách, xem chi tiết (`GET /api/v1/employees/{employeeId}`; `employeeCode` là Read-only - ) và nhấn **"Edit"**.
 2. LM chỉnh sửa một hoặc hai trường công việc (`PATCH /api/v1/employees/{employeeId}`):
    - `role`: đổi vai trò trong 5 `employee_role`
    - `isActive`: `true` / `false` (`Employee.is_active`)
-   *(Ghi chú: Thông tin cá nhân như `fullName`, `phone`, `email`, `address` do chính nhân viên tự cập nhật tại UC-05).*
-3. **Kiểm tra ràng buộc chuyến đang vận hành (Trip Assignment Check)**: Nếu đổi `role` hoặc đặt `isActive = false`, hệ thống kiểm tra xem nhân viên có đang được phân công trong các `TransportPlan` / `RoutePlan` chưa hoàn thành ở Flow 3 hay không. Nếu có, hệ thống cảnh báo LM hoặc yêu cầu điều phối viên/LM phân công nhân sự thay thế (`UC-46`) trước khi vô hiệu hóa.
+   *(Ghi chú: Thông tin cá nhân như `fullName`, `phone`, `email`, `address` do chính nhân viên tự cập nhật ).*
+3. **Kiểm tra ràng buộc chuyến đang vận hành (Trip Assignment Check)**: Nếu đổi `role` hoặc đặt `isActive = false`, hệ thống kiểm tra xem nhân viên có đang được phân công trong các `TransportPlan` / `RoutePlan` chưa hoàn thành ở Flow 3 hay không. Nếu có, hệ thống cảnh báo LM hoặc yêu cầu điều phối viên/LM phân công nhân sự thay thế trước khi vô hiệu hóa.
 4. Khi đặt `isActive = false`, hệ thống đồng thời thu hồi các `RefreshToken` đang hoạt động của nhân viên đó.
 5. Hệ thống lưu thay đổi và hiển thị thông báo *"Employment information updated successfully."*
 
@@ -60,7 +60,7 @@
    - **Activate (`INACTIVE` $\rightarrow$ `ACTIVE`)**: Kích hoạt lại tài khoản để nhân viên đăng nhập bình thường.
    - **Delete (`ACTIVE` / `INACTIVE` $\rightarrow$ `SUSPENDED`)**: Xóa mềm vĩnh viễn; hệ thống hiển thị hộp thoại xác nhận cảnh báo không thể khôi phục.
 2. **Kiểm tra ràng buộc chuyến đang vận hành**: Nếu chuyển sang `INACTIVE` hoặc `SUSPENDED`, hệ thống kiểm tra phân công hiện tại ở Flow 3 (cảnh báo/chặn nếu nhân viên đang phụ trách chuyến `IN_TRANSIT` hoặc chặng đang mở mà chưa bàn giao người thay thế).
-3. Khi LM xác nhận `SUSPENDED`, hệ thống đặt `Account.status = SUSPENDED`, `Account.is_deleted = true`, `Employee.is_deleted = true`, ghi `deleted_at`, `deleted_by_account_id` (BR-080), thu hồi mọi `RefreshToken` và loại tài khoản khỏi danh sách nhân viên.
+3. Khi LM xác nhận `SUSPENDED`, hệ thống đặt `Account.status = SUSPENDED`, `Account.is_deleted = true`, `Employee.is_deleted = true`, ghi `deleted_at`, `deleted_by_account_id`, thu hồi mọi `RefreshToken` và loại tài khoản khỏi danh sách nhân viên.
 4. Hệ thống hiển thị thông báo *"Account status updated successfully."*
 
 ### Exception Flow
@@ -94,20 +94,6 @@
 - **Given**: LM xác nhận xóa mềm một tài khoản Employee từ `ACTIVE`/`INACTIVE` sang `SUSPENDED`.
 - **When**: Hệ thống hoàn tất cập nhật.
 - **Then**: `Account.is_deleted = true`, `Employee.is_deleted = true`, toàn bộ `RefreshToken` bị thu hồi, tài khoản biến mất khỏi danh sách A12 và các truy vấn sau đó trả `404 EMPLOYEE_NOT_FOUND`.
-
-## References
-
-### TDDs
-
-- TDD-001: Quản trị Tài khoản & Kiến trúc Xác thực Người dùng (User Management & Authentication Architecture)
-
-### Rules
-
-- BR-002: Cấp phát Tài khoản Nhân sự Nội bộ & Mã Nhân viên (`EMP-XXXX-XXX`)
-- BR-003: Phân quyền Truy cập theo Vai trò (RBAC)
-- BR-012: Quy định Bảo vệ Trường Định danh Hồ sơ (`employeeCode` Read-only)
-- BR-016: Quy định Mã Định danh (`EMP-XXXX-XXX`)
-- BR-080: Quy định Xóa Mềm Thống Nhất (Soft Delete `Account`, `Employee`)
 
 ## Non-Functional
 

@@ -6,7 +6,7 @@
   - Là **Fleet & Route Coordinator**, **Logistics Manager**, hoặc **Customer**, tôi muốn xem vị trí thực tế của xe chở ngựa trên bản đồ số thời gian thực (Tab 4 - Real-time GPS Track) trên màn hình máy tính (Desktop), để nắm bắt chính xác xe đang ở đâu, tốc độ di chuyển và thời gian dự kiến đến điểm dừng/đích tiếp theo (ETA).
   - Là **Driver** (`DRIVER`), tôi muốn hệ thống tự động chia sẻ vị trí GPS an toàn từ trình duyệt web trên điện thoại di động khi đang chạy xe (không đòi hỏi lắp đặt cảm biến IoT phần cứng phức tạp) để trung tâm theo dõi mà không phải gọi điện hỏi đường liên tục.
 - **Context**: 
-  - Vận chuyển ngựa đua đòi hỏi kiểm soát chặt chẽ vị trí phương tiện để đảm bảo an toàn và tuân thủ các quy định về thời gian di chuyển/nghỉ ngơi (BR-033).
+  - Vận chuyển ngựa đua đòi hỏi kiểm soát chặt chẽ vị trí phương tiện để đảm bảo an toàn và tuân thủ các quy định về thời gian di chuyển/nghỉ ngơi.
   - **Phương án Kỹ thuật Tối ưu Chi phí**: Hệ thống **không sử dụng thiết bị cảm biến phần cứng IoT rời** (nhằm giảm thiểu chi phí đầu tư và tương thích linh hoạt với nhiều xe/nhà xe khác nhau). Thay vào đó, hệ thống sử dụng cơ chế chia sẻ vị trí trực tiếp từ trình duyệt Web Responsive trên điện thoại của Tài xế (`HTML5 Geolocation API` - `navigator.geolocation.watchPosition`).
   - **Quy tắc Phân quyền Giao diện (Platform Display Rule)**:
     - **Tab 4: Real-time GPS Track (Bản đồ số thời gian thực)**: **CHỈ HIỂN THỊ TRÊN GIAO DIỆN DESKTOP** cho Back Office (`LOGISTICS_MANAGER`, `FLEET_ROUTE_COORDINATOR`, `TRANSPORT_SPECIALIST`) và `CUSTOMER` trên Web Portal.
@@ -34,7 +34,7 @@
 ### Trigger
 
 - **Phía Driver**: Driver nhấn nút **[Chia sẻ vị trí]** trên giao diện di động khi bắt đầu chuyến xe. Driver của chặng vừa nhận bàn giao cũng phải bật, xem ALT-03.
-- **Phía Back Office / Customer**: Người dùng chọn **Tab 4: Real-time GPS Track** trên màn hình **View Ongoing Transport** (UC-63) trên máy tính.
+- **Phía Back Office / Customer**: Người dùng chọn **Tab 4: Real-time GPS Track** trên màn hình **View Ongoing Transport** trên máy tính.
 
 ---
 
@@ -45,13 +45,13 @@
 1. **Phía Tài xế (Nguồn phát tọa độ ngầm)**:
    - Khi tài xế nhấn nút **[Chia sẻ vị trí]** trên giao diện điện thoại di động, trình duyệt kích hoạt hàm `navigator.geolocation.watchPosition` chạy ngầm.
    - **Chu kỳ gửi tọa độ:** Định kỳ **15 giây / lần** (15s interval), Frontend gửi bản tin định vị lên endpoint `POST /api/v1/transports/{id}/tracking/location` gồm: `latitude`, `longitude`, `transport_id`, `route_plan_route_id`.
-   - **Kích hoạt thủ tục quan trọng phía Backend (500m Geofence Auto-Arrival, BR-045):**
+   - **Kích hoạt thủ tục quan trọng phía Backend (500m Geofence Auto-Arrival):**
      - Backend tiếp nhận `latitude` và `longitude` thời gian thực và lưu đệm trên In-memory / Redis cache.
-     - **Tự động nhận diện Đến đích / Hoàn tất chặng (500m Geofence):** Khi tọa độ GPS gửi về nằm trong bán kính **500 mét** so với điểm đến của chặng hoặc điểm đến cuối cùng của chuyến đi liên tiếp trong 2 chu kỳ pings ($\ge 30$s), Backend tự động ghi nhận sự kiện đến đích (`Destination Arrival`), kích hoạt chuyển trạng thái chặng (`RoutePlanRoute.status = COMPLETED`), sẵn sàng mở biên bản bàn giao và ghi nhận `actual_end_at` (BR-045).
-   - **Chính sách Không lưu dữ liệu GPS (BR-046):** Hệ thống **tuyệt đối không lưu các data GPS** (không lưu bảng breadcrumbs hay log tọa độ thô vào CSDL quan hệ); dữ liệu tọa độ chỉ được truyền phát (stream) thời gian thực qua WebSocket/SSE hoặc Redis pub/sub.
+     - **Tự động nhận diện Đến đích / Hoàn tất chặng (500m Geofence):** Khi tọa độ GPS gửi về nằm trong bán kính **500 mét** so với điểm đến của chặng hoặc điểm đến cuối cùng của chuyến đi liên tiếp trong 2 chu kỳ pings ($\ge 30$s), Backend tự động ghi nhận sự kiện đến đích (`Destination Arrival`), kích hoạt chuyển trạng thái chặng (`RoutePlanRoute.status = COMPLETED`), sẵn sàng mở biên bản bàn giao và ghi nhận `actual_end_at`.
+   - **Chính sách Không lưu dữ liệu GPS:** Hệ thống **tuyệt đối không lưu các data GPS** (không lưu bảng breadcrumbs hay log tọa độ thô vào CSDL quan hệ); dữ liệu tọa độ chỉ được truyền phát (stream) thời gian thực qua WebSocket/SSE hoặc Redis pub/sub.
    - Nếu tài xế tắt màn hình hoặc chuyển tab, ứng dụng sử dụng cơ chế Web Worker / Service Worker để duy trì việc truyền tọa độ.
 2. **Phía Người theo dõi (Back Office & Customer trên Desktop)**:
-   - Người dùng mở màn hình **View Ongoing Transport** (UC-63) trên máy tính.
+   - Người dùng mở màn hình **View Ongoing Transport** trên máy tính.
    - Người dùng bấm chọn **Tab 4: Real-time GPS Track**.
 3. Hệ thống tải thành phần Bản đồ số tương tác (Interactive Map):
    - **Vẽ lộ trình chuẩn (Planned Route)**: Hiển thị đường kẻ liền màu xanh dương nối từ điểm khởi hành qua các trạm dừng đến điểm đích.
@@ -78,7 +78,7 @@
    - Biểu tượng xe giữ nguyên ở vị trí ghi nhận cuối cùng trước khi mất tín hiệu.
    - Thẻ thông số chuyển sang trạng thái cảnh báo màu vàng: *"Tín hiệu gián đoạn lúc [HH:mm]. Đang chờ xe ra khỏi vùng khuất sóng..."*
 3. Khi xe ra khỏi hầm và có tín hiệu định vị trở lại:
-   - **Vẽ từ đoạn có tín hiệu (BR-046):** Bản đồ **tiếp tục vẽ cung đường từ đúng điểm bắt đầu nhận lại tín hiệu**, tuyệt đối không tự ý nội suy hay vẽ giả lập đường nối thẳng qua đoạn mất tín hiệu. Biểu tượng xe được cập nhật ngay lập tức tại tọa độ mới.
+   - **Vẽ từ đoạn có tín hiệu:** Bản đồ **tiếp tục vẽ cung đường từ đúng điểm bắt đầu nhận lại tín hiệu**, tuyệt đối không tự ý nội suy hay vẽ giả lập đường nối thẳng qua đoạn mất tín hiệu. Biểu tượng xe được cập nhật ngay lập tức tại tọa độ mới.
 
 #### ALT-02: Khách hàng xem vị trí chuyến xe trên Web Portal
 1. Khách hàng (`CUSTOMER`) mở màn hình xem chi tiết đơn hàng của mình trên máy tính và bấm chọn tab **"Tracking"**.
@@ -88,7 +88,7 @@
 
 #### ALT-03: Bàn giao giữa hai Driver (chuyển chặng)
 1. Hệ thống chỉ nhận vị trí của **Driver đang phụ trách chặng `IN_TRANSIT`**. Trước khi ký biên bản bàn giao, đó vẫn là Driver chặng trước, nên geofence và popup điểm cuối chặng chạy theo điện thoại của họ.
-2. Ngay khi biên bản bàn giao được ký (UC-72), chặng tiếp theo thành `IN_TRANSIT` và Driver chặng tiếp theo (Driver 2) trở thành người được nhận. Vị trí từ điện thoại Driver chặng trước (Driver 1) bị bỏ qua (không lưu, không phát, không chạy geofence), nên Driver 1 **không cần tắt** chia sẻ vị trí; ứng dụng của Driver 1 tự dừng khi nhận phản hồi "bỏ qua".
+2. Ngay khi biên bản bàn giao được ký, chặng tiếp theo thành `IN_TRANSIT` và Driver chặng tiếp theo (Driver 2) trở thành người được nhận. Vị trí từ điện thoại Driver chặng trước (Driver 1) bị bỏ qua (không lưu, không phát, không chạy geofence), nên Driver 1 **không cần tắt** chia sẻ vị trí; ứng dụng của Driver 1 tự dừng khi nhận phản hồi "bỏ qua".
 3. Driver 2 nhận thông báo "You can start your segment" kèm nhắc bật vị trí. Cho tới khi Driver 2 bật chia sẻ vị trí, ứng dụng vô hiệu hóa mọi chức năng trừ xem Thông báo; khi Driver 2 chạm vào chuyến thì hiện popup chặn yêu cầu bật chia sẻ vị trí, chỉ mở khóa khi hệ thống đã nhận được vị trí đầu tiên của Driver 2.
 4. Nếu Driver 2 chưa bật, Tab 4 của Back Office giữ xe ở điểm cuối của Driver 1 và chuyển sang `LOST` theo thời gian.
 
@@ -121,7 +121,7 @@
 - **When**: Người điều phối mở Tab 4 trên Desktop.
 - **Then**: Bản đồ hiển thị biểu tượng xe tải chở ngựa có hướng di chuyển chính xác, đường kẻ lộ trình quy hoạch, cập nhật theo chu kỳ dưới 30 giây.
 
-### AC-004: Tự động tiếp tục hiển thị vị trí khi có sóng mạng trở lại (BR-046)
+### AC-004: Tự động tiếp tục hiển thị vị trí khi có sóng mạng trở lại
 - **Given**: Xe bị mất sóng trong 10 phút.
 - **When**: Có kết nối mạng trở lại.
 - **Then**: Bản đồ tiếp tục hiển thị vị trí trực tiếp từ tọa độ mới nhất nhận được, tuyệt đối không tự ý nội suy giả lập đường nối thẳng qua đoạn mất tín hiệu.
@@ -133,22 +133,4 @@
 
 ---
 
-## References
-
-### TDDs
-- TDD-004: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế
-- TDD-005: Ứng dụng di động tối ưu thao tác cho Driver & Escort
-
-### Rules
-- **BR-004**: Quy định Web Responsive không phát triển Native App.
-- **BR-033**: Giám sát giới hạn thời gian chạy xe liên tục tối đa 24 giờ và trạm dừng nghỉ 45 phút.
-- **BR-035**: Theo dõi nhật ký hành trình gắn tọa độ thời gian thực.
-
-### Dependencies
-- **UC-63**: Xem tiến độ hành trình (màn hình chứa Tab 4).
-
----
-
 ## Non-Functional
-
-

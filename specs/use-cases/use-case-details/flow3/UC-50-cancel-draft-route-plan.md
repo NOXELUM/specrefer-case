@@ -33,7 +33,7 @@
 4. Coordinator nhập lý do hủy (ví dụ: "Tạo trùng bản ghi", "Thay đổi hoàn toàn phương án vận tải") và nhấn "Xác nhận Hủy".
 5. Hệ thống cập nhật trạng thái `RoutePlan` sang `CANCELLED`.
 6. Hệ thống lưu vết mốc thời gian và người hủy trong bản ghi lịch sử audit.
-7. Hệ thống ghi nhận `TransportPlan` chưa có lộ trình hợp lệ để cho phép Coordinator khởi tạo bản lộ trình mới (UC-43).
+7. Hệ thống ghi nhận `TransportPlan` chưa có lộ trình hợp lệ để cho phép Coordinator khởi tạo bản lộ trình mới.
 
 ### Alternative Flow
 
@@ -63,25 +63,10 @@
 - **When**: Thực hiện UC-50.
 - **Then**: `TransportPlan` và `Booking` gốc tuyệt đối không bị chuyển sang `CANCELLED`.
 
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- BR-025: Nhật ký lịch sử bất biến
-- Quy tắc Nghiệp vụ: Hủy lộ trình không đồng nghĩa với hủy Transport Plan hay Booking.
-
-### Dependencies
-
-- Services: Route Service, Audit Log Service
-
 ## Non-Functional
 
 - Data Integrity: Bản ghi bị hủy vẫn lưu trữ trong DB dưới dạng Soft Delete (`is_deleted = true` / `status = CANCELLED`).
 
 ## Out of Scope
 
-- Hủy Yêu cầu vận chuyển của khách hàng (thuộc UC-12 trong Flow 1).
+- Hủy Yêu cầu vận chuyển của khách hàng (thuộc trong Flow 1).

@@ -1,7 +1,7 @@
-# API-F2-NOP-CAP-NHAT-KET-QUA-CO-QUAN-CHUC-NANG: 11. Nộp & Cập nhật kết quả cơ quan chức năng — AuthoritySubmission (UC-32, UC-33)
+# API-F2-NOP-CAP-NHAT-KET-QUA-CO-QUAN-CHUC-NANG: 11. Nộp & Cập nhật kết quả cơ quan chức năng — AuthoritySubmission
 Nguồn: archive/split-sources/api/flow2.md:1220-1338
 Mã endpoint: S1, S2, S3
-## 11. Nộp & Cập nhật kết quả cơ quan chức năng — AuthoritySubmission (UC-32, UC-33)
+## 11. Nộp & Cập nhật kết quả cơ quan chức năng — AuthoritySubmission
 
 | #      | API                                                      | Method & Endpoint                                                    | Auth | Role |
 | ------- | --------------------------------------------------------- | --------------------------------------------------------------------- | ---- | ---- |
@@ -99,7 +99,7 @@ Lần nộp đầu yêu cầu `ComplianceDossier.status = READY_FOR_SUBMISSION`;
 
 **Mapping (R5):**
 
-- `APPROVED` → submission hiện tại `APPROVED`; chỉ đặt CDos `APPROVED` khi **tất cả** submission `isRequired = true` đều `APPROVED` (khi `MAIN` đạt `APPROVED`, nếu `RoutePlan PRIMARY` đã `CONFIRMED` và đủ nhân sự Đợt 2 thì mở khóa chuyển `Transport = READY` / `PICKUP` ở UC-72), nếu chưa đủ các cơ quan bắt buộc thì CDos `PENDING` (trả `200` với `dossierStatus = "PENDING"`, không phải lỗi).
+- `APPROVED` → submission hiện tại `APPROVED`; chỉ đặt CDos `APPROVED` khi **tất cả** submission `isRequired = true` đều `APPROVED` (khi `MAIN` đạt `APPROVED`, nếu `RoutePlan PRIMARY` đã `CONFIRMED` và đủ nhân sự Đợt 2 thì mở khóa chuyển `Transport = READY` / `PICKUP` ), nếu chưa đủ các cơ quan bắt buộc thì CDos `PENDING` (trả `200` với `dossierStatus = "PENDING"`, không phải lỗi).
 - File `decisionFile` lưu ở `AuthoritySubmissionEvidenceFile` (`uploaded_by_employee_id` = TS hiện tại) với `evidenceType`: `APPROVED` → `ACCEPTANCE`, `REJECTED` → `REJECTION`, `RETURNED` → `ADDITIONAL_INFORMATION`.
 - `REJECTED` (**TS chọn** khi từ chối hẳn) → submission hiện tại `REJECTED`; nếu là submission bắt buộc thì **đóng vĩnh viễn CDos** (`CLOSED`, ghi `rejectedAt`, `rejectionReason`, `closedAt`; R5/R25 — không giữ trạng thái `REJECTED` trên CDos), `value.dossierStatus = "CLOSED"`. Nếu là submission không bắt buộc thì CDos giữ nguyên trạng thái.
 - `RETURNED` (**TS chọn** khi cho sửa và nộp lại; không giới hạn số lần) → submission hiện tại `RETURNED`, CDos về `IN_PREPARATION` để sửa/bổ sung hồ sơ rồi nộp lại (R25).
@@ -119,4 +119,3 @@ Lần nộp đầu yêu cầu `ComplianceDossier.status = READY_FOR_SUBMISSION`;
 | 409  | `SUBMISSION_ALREADY_DECIDED` | This AuthoritySubmission already has a decision and is read-only (R19) |
 
 ---
-

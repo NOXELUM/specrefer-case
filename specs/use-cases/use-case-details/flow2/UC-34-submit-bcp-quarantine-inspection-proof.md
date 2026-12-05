@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Escort hoặc Driver, tôi muốn chụp ảnh và tải lên nhanh Tờ khai kiểm dịch cửa khẩu (BCP Clearance Sheet) ngay tại trạm kiểm dịch BCP để trung tâm kịp thời tiếp nhận bằng chứng mà không làm gián đoạn hành trình xe.
-- **Context**: Khi xe chở ngựa đến Trạm Kiểm soát Biên giới (BCP), Bác sĩ thú y cửa khẩu kiểm tra và cấp tờ khai thông quan y tế. Escort hoặc Driver nhận tờ khai, chụp ảnh và gửi nhanh về hệ thống qua giao diện di động vào entity `QuarantineProof`. Người nộp chỉ có nhiệm vụ gửi tệp ảnh, thông báo trạm kiểm dịch và đánh dấu nếu xe/ngựa đang bị giữ lại kiểm tra thêm; người nộp không tự đưa ra kết luận kiểm dịch chính thức. Kết quả chính thức do Transport Specialist thẩm định ở UC-35. Việc báo cáo chi tiết sự cố y tế (ngựa nào bị bệnh gì) sẽ được xử lý riêng ở Quy trình xử lý sự cố (UC-68, UC-69, UC-70).
+- **Context**: Khi xe chở ngựa đến Trạm Kiểm soát Biên giới (BCP), Bác sĩ thú y cửa khẩu kiểm tra và cấp tờ khai thông quan y tế. Escort hoặc Driver nhận tờ khai, chụp ảnh và gửi nhanh về hệ thống qua giao diện di động vào entity `QuarantineProof`. Người nộp chỉ có nhiệm vụ gửi tệp ảnh, thông báo trạm kiểm dịch và đánh dấu nếu xe/ngựa đang bị giữ lại kiểm tra thêm; người nộp không tự đưa ra kết luận kiểm dịch chính thức. Kết quả chính thức do Transport Specialist thẩm định. Việc báo cáo chi tiết sự cố y tế (ngựa nào bị bệnh gì) sẽ được xử lý riêng ở Quy trình xử lý sự cố.
 - **Sprint**: 2
 - **Priority**: Must
 - **Status**: Todo
@@ -18,7 +18,7 @@
 
 - Xe chở ngựa đã đến trạm kiểm soát BCP (`Transport` đang `IN_TRANSIT`).
 - `ComplianceDossier` (`MAIN`) của chuyến đi đã được phê duyệt hoàn tất (`APPROVED`).
-- Escort hoặc Driver được phân công đúng chuyến đi và đã đăng nhập hệ thống trên trình duyệt Web di động (Responsive Web App, BR-004).
+- Escort hoặc Driver được phân công đúng chuyến đi và đã đăng nhập hệ thống trên trình duyệt Web di động (Responsive Web App).
 
 ### Trigger
 
@@ -77,19 +77,6 @@
 - **When**: Tải ảnh lên hệ thống.
 - **Then**: Ứng dụng tự động nén dung lượng ảnh (không vượt quá 10MB/tệp) đảm bảo gửi nhanh qua mạng di động biên giới.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-- TDD-005: Giao diện Web Responsive tối ưu thao tác di động cho Driver & Escort
-
-### Rules
-
-- BR-004: Quy định nền tảng Web đáp ứng (Responsive Web App Only)
-- BR-019: Quy định định danh và mã microchip ngựa
-- BR-034: Quy định thông quan tại trạm biên giới
-
 ## Non-Functional
 
 - Performance: Thời gian tải ảnh và lưu bản ghi dưới 3 giây trên kết nối di động.
@@ -97,7 +84,5 @@
 
 ## Out of Scope
 
-- Thẩm định pháp lý chi tiết và chốt kết quả kiểm dịch chính thức (thuộc UC-35).
-- Báo cáo chi tiết sự cố y tế hoặc chi tiết bệnh lý từng con ngựa (thuộc Quy trình xử lý sự cố ở UC-68, UC-69, UC-70).
-
-
+- Thẩm định pháp lý chi tiết và chốt kết quả kiểm dịch chính thức (thuộc ).
+- Báo cáo chi tiết sự cố y tế hoặc chi tiết bệnh lý từng con ngựa (thuộc Quy trình xử lý sự cố, ).

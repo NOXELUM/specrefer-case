@@ -17,7 +17,7 @@
 ### Preconditions
 
 - Người dùng (Customer, Transport Specialist, Logistics Manager) đã đăng nhập vào hệ thống.
-- Chuyến đi đã được khởi tạo `ComplianceDossier` (UC-24).
+- Chuyến đi đã được khởi tạo `ComplianceDossier`.
 
 ### Trigger
 
@@ -29,10 +29,10 @@
 
 1. Người dùng truy cập màn hình Chi tiết Đơn vận chuyển và chọn tab "Hồ sơ Pháp lý".
 2. Hệ thống kiểm tra quyền truy cập (Customer chỉ xem hồ sơ do mình sở hữu, Transport Specialist và Logistics Manager xem được toàn bộ).
-3. Nếu chuyến vận chuyển có cả 2 bộ hồ sơ do phát sinh lộ trình quay đầu khẩn cấp (`RETURN`, BR-048), hệ thống hiển thị thanh chọn loại hồ sơ: **Hồ sơ chính (`MAIN`)** và **Hồ sơ bổ sung (`EXTRA`)**. Mặc định hiển thị hồ sơ `MAIN`. *(Lưu ý: Lộ trình dự phòng `BACKUP` dùng chung hồ sơ `MAIN`, không sinh hồ sơ `EXTRA`; hồ sơ ở trạng thái `DRAFT` bị ẩn với Customer).*
+3. Nếu chuyến vận chuyển có cả 2 bộ hồ sơ do phát sinh lộ trình quay đầu khẩn cấp (`RETURN`), hệ thống hiển thị thanh chọn loại hồ sơ: **Hồ sơ chính (`MAIN`)** và **Hồ sơ bổ sung (`EXTRA`)**. Mặc định hiển thị hồ sơ `MAIN`. *(Lưu ý: Lộ trình dự phòng `BACKUP` dùng chung hồ sơ `MAIN`, không sinh hồ sơ `EXTRA`; hồ sơ ở trạng thái `DRAFT` bị ẩn với Customer).*
 4. Hệ thống hiển thị trang Tổng quan `ComplianceDossier` tương ứng bao gồm:
    - Thông tin loại hồ sơ (`dossier_type`: `MAIN` hoặc `EXTRA`).
-   - Trạng thái tổng thể hồ sơ (Bản nháp `DRAFT` — chỉ TS/LM thấy, Đang chuẩn bị `IN_PREPARATION`, Sẵn sàng nộp `READY_FOR_SUBMISSION`, Đã nộp `SUBMITTED`, Chờ các cơ quan còn lại `PENDING`, Đã phê duyệt `APPROVED`, Đã đóng `CLOSED` khi bị cơ quan bắt buộc từ chối hẳn hoặc hủy đơn). Khi hồ sơ ở trạng thái `APPROVED`, giao diện hiển thị huy hiệu "Đã phê duyệt - Đã khóa chỉnh sửa" (BR-048).
+   - Trạng thái tổng thể hồ sơ (Bản nháp `DRAFT` — chỉ TS/LM thấy, Đang chuẩn bị `IN_PREPARATION`, Sẵn sàng nộp `READY_FOR_SUBMISSION`, Đã nộp `SUBMITTED`, Chờ các cơ quan còn lại `PENDING`, Đã phê duyệt `APPROVED`, Đã đóng `CLOSED` khi bị cơ quan bắt buộc từ chối hẳn hoặc hủy đơn). Khi hồ sơ ở trạng thái `APPROVED`, giao diện hiển thị huy hiệu "Đã phê duyệt - Đã khóa chỉnh sửa".
    - Thanh tiến độ hoàn thành (tính theo tỷ lệ số mục `DossierRequirement` bắt buộc Đã duyệt hoặc Được miễn nộp chia cho Tổng số mục giấy tờ bắt buộc; các mục tùy chọn không tính vào tiến độ này).
    - Trạng thái tham chiếu kết quả kiểm dịch `QuarantineProof` và thông quan Hải quan `CustomsClearanceProof` gần nhất (nếu xe đã di chuyển đến cửa khẩu).
    - Danh sách các `DossierRequirement` áp dụng chung cho toàn bộ chuyến xe (như Giấy phép vận tải, Sổ ATA Carnet).
@@ -56,7 +56,7 @@
 
 #### EXC-02: Hồ sơ Pháp lý chưa được khởi tạo hoặc chưa mở cho Khách hàng
 
-1. Người dùng xem tab hồ sơ của một đơn vận chuyển khi hồ sơ chưa được khởi tạo (chưa thanh toán cọc / chưa phân công TS ở UC-46 / TS chưa chạy UC-24) hoặc hồ sơ đang ở trạng thái `DRAFT` chưa qua thẩm định pháp lý lộ trình (RP7).
+1. Người dùng xem tab hồ sơ của một đơn vận chuyển khi hồ sơ chưa được khởi tạo (chưa thanh toán cọc / chưa phân công TS ở / TS chưa chạy ) hoặc hồ sơ đang ở trạng thái `DRAFT` chưa qua thẩm định pháp lý lộ trình (RP7).
 2. Hệ thống hiển thị thông báo: "Hồ sơ Pháp lý chưa được khởi tạo hoặc đang được chuyên viên hoàn thiện cùng lộ trình. Vui lòng chờ thông báo khi lộ trình được xác nhận."
 
 ## Acceptance Criteria
@@ -79,18 +79,6 @@
 - **When**: Kiểm tra giao diện từng `DossierRequirement`.
 - **Then**: Customer nhìn thấy nút "Tải lên giấy tờ", không nhìn thấy các nút thẩm định hoặc nút phê duyệt của Transport Specialist.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-024: Quy định cách ly dữ liệu giữa các khách hàng
-- BR-032: Xử lý Giấy tờ Pháp lý
-
 ## Non-Functional
 
 - Performance: Thời gian tải trang hồ sơ pháp lý dưới 1.5 giây.
@@ -99,5 +87,3 @@
 ## Out of Scope
 
 - Tải về toàn bộ tệp tin chứng từ thành một file nén ZIP duy nhất.
-
-

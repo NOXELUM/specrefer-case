@@ -5,10 +5,10 @@
 - **Story**: Là **Horse Escort**  tôi muốn chụp ảnh thực tế tình trạng ngựa và đính kèm ghi chú mô tả chi tiết vào nhật ký kiểm tra sức khỏe ngay trên điện thoại di động, để lưu lại bằng chứng khách quan có gắn tọa độ GPS và thời gian thực, phục vụ nghiệm thu bàn giao sau chuyến đi.
 - **Context**: 
   - Ngựa đua quốc tế là tài sản có giá trị kinh tế rất cao (hàng trăm ngàn đến hàng triệu USD mỗi con). Trong quá trình vận chuyển đường bộ và qua phà/máy bay, nguy cơ ngựa bị căng thẳng (`STRESS`), va đập xây xát (`INJURY`), hoặc mất nước (`DEHYDRATION`) là rất lớn.
-  - UC-65 cung cấp công cụ chụp ảnh hiện trường có gắn thẻ thời gian và tọa độ GPS (`Geotagged Photo`) theo quy định nghiệp vụ **BR-035**.
+  - UC-65 cung cấp công cụ chụp ảnh hiện trường có gắn thẻ thời gian và tọa độ GPS (`Geotagged Photo`) theo quy định nghiệp vụ ****.
   - Các hình ảnh và ghi chú này được liên kết trực tiếp với bản ghi `HorseHealthLog` (hoặc `HorseHealthIncidentDetail` nếu phát sinh sự cố).
   - Tệp ảnh được tự động nén phía thiết bị di động để đảm bảo dung lượng $\le 10\text{MB}$, phù hợp với đường truyền mạng di động tại các cung đường cao tốc hoặc vùng biên giới.
-  - Các bức ảnh này có tính chất bất biến (`Immutable Evidence`), đóng vai trò căn cứ pháp lý quan trọng khi lập Biên bản Bàn giao (UC-72).
+  - Các bức ảnh này có tính chất bất biến (`Immutable Evidence`), đóng vai trò căn cứ pháp lý quan trọng khi lập Biên bản Bàn giao.
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -25,7 +25,7 @@
 ### Preconditions
 
 1. Người dùng đã đăng nhập với vai trò `ESCORT`  trên thiết bị di động.
-2. Người dùng đang ở màn hình ghi nhận sức khỏe (UC-64) hoặc màn hình chi tiết lịch sử sức khỏe của cá thể ngựa trong chuyến đi được phân công.
+2. Người dùng đang ở màn hình ghi nhận sức khỏe hoặc màn hình chi tiết lịch sử sức khỏe của cá thể ngựa trong chuyến đi được phân công.
 3. Trình duyệt trên thiết bị di động đã được cấp quyền truy cập Camera và Vị trí (Location).
 
 ### Trigger
@@ -39,7 +39,7 @@
 ### Main Flow: Chụp ảnh hiện trường và ghi chú tình trạng thực tế của ngựa
 
 
-1. Tại biểu mẫu kiểm tra sức khỏe của ngựa (UC-64), Escort nhấn vào nút **[Chụp ảnh kiểm tra]** (hoặc nút Camera lớn).
+1. Tại biểu mẫu kiểm tra sức khỏe của ngựa, Escort nhấn vào nút **[Chụp ảnh kiểm tra]** (hoặc nút Camera lớn).
 2. Hệ thống gọi API máy ảnh của trình duyệt di động:
    - Cho phép Escort chọn: Chụp ảnh mới trực tiếp từ camera hoặc Chọn tệp từ thư viện ảnh máy.
    - Ưu tiên chụp trực tiếp để đảm bảo tính xác thực thời gian thực.
@@ -55,7 +55,7 @@
 6. Escort có thể chụp thêm ảnh thứ 2, thứ 3 nếu cần phản ánh nhiều góc độ (tối đa 5 ảnh cho mỗi lần kiểm tra).
 7. Escort nhấn **[Lưu ảnh & Ghi chú]**.
 8. Hệ thống tải ảnh và metadata lên máy chủ lưu trữ đám mây an toàn, cập nhật liên kết tệp `photo_url` vào bản ghi `HorseHealthLog`.
-9. Dữ liệu ảnh và ghi chú lập tức sẵn sàng hiển thị trên Tab 3 Track sức khỏe của màn hình theo dõi hành trình (UC-63, UC-67).
+9. Dữ liệu ảnh và ghi chú lập tức sẵn sàng hiển thị trên Tab 3 Track sức khỏe của màn hình theo dõi hành trình.
 
 ---
 
@@ -63,7 +63,7 @@
 
 #### ALT-01: Bổ sung thêm ảnh vào bản ghi kiểm tra sức khỏe đã lưu trước đó
 1. Escort đã lưu bản ghi sức khỏe ở trạm dừng nhưng sau 15 phút phát hiện thêm vết xước khi dẫn ngựa đi dạo dãn cơ.
-2. Escort mở màn hình xem lịch sử sức khỏe của con ngựa đó (UC-67 History List) -> Chọn bản ghi vừa tạo.
+2. Escort mở màn hình xem lịch sử sức khỏe của con ngựa đó (History List) -> Chọn bản ghi vừa tạo.
 3. Nhấn nút **[Bổ sung ảnh / Ghi chú hiện trường]**.
 4. Thực hiện chụp và tải ảnh bổ sung. Hệ thống lưu ảnh mới kèm timestamp bổ sung vào nhật ký của bản ghi đó.
 
@@ -88,30 +88,13 @@
 ### AC-002: Tự động gắn Geotag GPS và thời gian vào ảnh
 - **Given**: Escort chụp ảnh thành công một con ngựa.
 - **When**: Hệ thống chuẩn bị tải ảnh lên.
-- **Then**: Metadata của ảnh được đính kèm chính xác tọa độ GPS (vĩ độ, kinh độ) và mốc thời gian UTC/Local tại thời điểm chụp theo đúng BR-035.
+- **Then**: Metadata của ảnh được đính kèm chính xác tọa độ GPS (vĩ độ, kinh độ) và mốc thời gian UTC/Local tại thời điểm chụp theo đúng.
 
 
 ### AC-003: Ghi chú tình trạng rõ ràng và phân loại ảnh
 - **Given**: Escort nhập ghi chú vết thương.
 - **When**: Bản ghi được lưu.
-- **Then**: Dữ liệu hiển thị trực quan trong lịch sử kiểm tra sức khỏe của ngựa (UC-67), cho phép phóng to xem ảnh kích thước lớn khi click vào.
-
----
-
-## References
-
-### TDDs
-- TDD-004: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế
-- TDD-005: Ứng dụng di động tối ưu thao tác cho Driver & Escort
-
-### Rules
-- **BR-013**: Quy chuẩn định dạng và dung lượng tệp ảnh tải lên ($\le 10\text{MB}$, JPG/PNG).
-- **BR-035**: Bắt buộc chụp ảnh hiện trường có gắn thẻ thời gian và tọa độ GPS định kỳ sau mỗi 4 - 6 giờ.
-
-### Dependencies
-- **UC-64**: Ghi nhật ký sức khỏe ngựa (nghiệp vụ cha chứa ảnh).
-- **UC-67**: Xem trạng thái ngựa (nơi hiển thị ảnh và ghi chú cho Quản lý và Khách hàng).
-- **UC-72**: Bàn giao ngựa (đối chiếu ảnh tình trạng lúc xuất phát và điểm đến).
+- **Then**: Dữ liệu hiển thị trực quan trong lịch sử kiểm tra sức khỏe của ngựa, cho phép phóng to xem ảnh kích thước lớn khi click vào.
 
 ---
 

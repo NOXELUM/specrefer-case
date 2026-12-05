@@ -1,9 +1,9 @@
-# API-F3-THAY-DOI-LO-TRINH-KHAN-CAP: 12. Thay đổi lộ trình khẩn cấp (UC-58)
+# API-F3-THAY-DOI-LO-TRINH-KHAN-CAP: 12. Thay đổi lộ trình khẩn cấp
 Nguồn: archive/split-sources/api/flow3.md:2800-3038
 Mã endpoint: EC1, EC2, EC3, EC4
-## 12. Thay đổi lộ trình khẩn cấp (UC-58)
+## 12. Thay đổi lộ trình khẩn cấp
 
-> V7 không có bảng đề xuất đổi lộ trình, nên mục này chỉ dùng bảng có sẵn: `RoutePlan` + `RoutePlanRoute.route_type` (`BACKUP`/`RETURN`) + `Notification` + `AuditDossier`. Thay đổi lệch **< 50 km và < 1 giờ** do Driver tự chọn được ghi nhận ở Flow 4 (BR-036), không qua các API này. Chỉ áp dụng khi `Transport.status = IN_TRANSIT`.
+> V7 không có bảng đề xuất đổi lộ trình, nên mục này chỉ dùng bảng có sẵn: `RoutePlan` + `RoutePlanRoute.route_type` (`BACKUP`/`RETURN`) + `Notification` + `AuditDossier`. Thay đổi lệch **< 50 km và < 1 giờ** do Driver tự chọn được ghi nhận ở Flow 4, không qua các API này. Chỉ áp dụng khi `Transport.status = IN_TRANSIT`.
 
 Có hai phương án, chuẩn bị ở hai thời điểm khác nhau:
 
@@ -20,9 +20,9 @@ Có hai phương án, chuẩn bị ở hai thời điểm khác nhau:
 1. Trước khi khởi hành: RC lập RoutePlan `BACKUP` (RP1); RP7 của PRIMARY xác nhận luôn BACKUP. Khi primary gặp sự cố, RC gửi yêu cầu bật backup (EC1); LM nhận thông báo `URGENT`.
 2. LM quyết định (EC2 — hoặc LM chủ động gọi thẳng EC2 trên `BACKUP` `CONFIRMED` mà không cần EC1 trước): duyệt thì backup `CONFIRMED → ACTIVE`, thông báo RC, Customer, Driver và Escort của chặng hiện tại; từ chối thì RC được thông báo để lập phương án khác (`BACKUP` vẫn `CONFIRMED`).
 
-### 12.2. RETURN (quay đầu khẩn cấp, UC-58 EXC-01)
+### 12.2. RETURN (quay đầu khẩn cấp, EXC-01)
 
-RETURN xảy ra giữa đường nên không thể chuẩn bị sẵn. Hồ sơ `MAIN` lúc này đã `APPROVED` nên bị khóa (Flow 2, UC-25) và không bao giờ quay về `DRAFT` (BR-048); luồng dưới đây tạo hồ sơ `EXTRA` riêng.
+RETURN xảy ra giữa đường nên không thể chuẩn bị sẵn. Hồ sơ `MAIN` lúc này đã `APPROVED` nên bị khóa (Flow 2) và không bao giờ quay về `DRAFT`; luồng dưới đây tạo hồ sơ `EXTRA` riêng.
 
 1. **Tạo RoutePlan RETURN** bằng RP1 (`routeType = RETURN`, `routeNote` là lý do ≥ 10 ký tự, `action = SAVE_DRAFT`, tùy chọn `incidentReportId`; RC hoặc LM đều được tạo). Điều kiện: `Transport.status = IN_TRANSIT`, đã có PRIMARY, CDos `APPROVED`, chưa có RETURN ở trạng thái khác `CANCELLED`/`REJECTED_BY_MANAGER`. RoutePlan ở `DRAFT`; CDos **chưa đổi**. Nếu RC tạo thì thông báo LM (`URGENT`). TS chưa được báo ở bước này.
 2. **LM quyết định (EC2).** `APPROVE`: BE tạo hồ sơ `EXTRA` ở `DRAFT` (kế thừa yêu cầu của `MAIN`, ghi `AuditDossier`; `MAIN` giữ `APPROVED`), thông báo TS (để bổ sung yêu cầu) và RC. `REJECT`: RoutePlan RETURN `DRAFT → REJECTED_BY_MANAGER` (trạng thái cuối, không còn giữ lịch/chỗ), `note` (LM Note, ≥ 10 ký tự) ghi vào `route_note`, thông báo RC (`HIGH`) và gửi thông báo khẩn cấp (`ROUTE`, `URGENT`) nhúng nguyên văn `note` cho **Driver và Escort của chặng hiện tại** yêu cầu tạm dừng và làm theo chỉ dẫn (không tạo bản ghi hold có đồng hồ đếm ngược); RC hoặc LM có thể tạo RETURN mới sau đó.
@@ -51,12 +51,12 @@ Từ lúc RC tạo yêu cầu đến khi LM kích hoạt, `Transport` vẫn `IN_
 | 409  | `DOSSIER_NOT_APPROVED`      | The compliance dossier must be approved to approve a return route plan         | EC2           |
 | 409  | `EXTRA_DOSSIER_ALREADY_EXISTS` | An extra compliance dossier already exists for this transport               | EC2           |
 | 422  | `RETURN_DOSSIER_NOT_APPROVED` | The extra compliance dossier must be approved before the return route can be activated | EC3 |
-| 422  | `APPROVAL_NOT_REQUIRED`     | The change is below the approval threshold (BR-036)                            | EC1           |
+| 422  | `APPROVAL_NOT_REQUIRED`     | The change is below the approval threshold                             | EC1           |
 | 422  | `INVALID_INCIDENT_STATUS`   | Sự cố không cùng Transport hoặc không ở `REPORTED`/`PENDING`                  | EC1, EC2      |
 
 ### EC1. RC gửi yêu cầu bật BACKUP
 
-Chỉ cho phương án **BACKUP đã `CONFIRMED`**. Không ghi bảng mới: tạo `Notification` (`ROUTE`, `URGENT`, `reference_type = RoutePlan`, `reference_id = routePlanId`) gửi LM (kèm `incidentCode` trong nội dung nếu có `incidentReportId`). `422 APPROVAL_NOT_REQUIRED` khi dưới ngưỡng BR-036 (không đổi BCP, không thêm trạm nghỉ 24h, lệch < 50 km, trễ < 1 giờ).
+Chỉ cho phương án **BACKUP đã `CONFIRMED`**. Không ghi bảng mới: tạo `Notification` (`ROUTE`, `URGENT`, `reference_type = RoutePlan`, `reference_id = routePlanId`) gửi LM (kèm `incidentCode` trong nội dung nếu có `incidentReportId`). `422 APPROVAL_NOT_REQUIRED` khi dưới ngưỡng (không đổi BCP, không thêm trạm nghỉ 24h, lệch < 50 km, trễ < 1 giờ).
 
 `POST /api/v1/route-plans/{routePlanId}/change-request`
 
@@ -235,8 +235,7 @@ Không đổi trạng thái; chỉ tạo `Notification` (`ROUTE`, `URGENT`) gử
 2. **Danh sách yêu cầu chờ LM duyệt:** không có bảng, nên không có API danh sách toàn hệ thống. BACKUP: LM mở từ `Notification` (`notification_type = ROUTE`, `priority = URGENT`, `reference_id` = phương án). RETURN: từ `Notification` hoặc RP2 của TransportPlan.
 3. **Chi phí phát sinh (`estimatedExtraCost`, EC1):** chỉ nằm trong `Notification.message`; ghi nhận chính thức thuộc Flow 3.
 4. **RP7 nhánh RETURN chỉ đưa `EXTRA` `DRAFT → IN_PREPARATION`**, không tự chạy tiếp: `EXTRA` đi đủ vòng đời (Customer nộp, TS thẩm định, nộp cơ quan, duyệt) và EC3 chờ `EXTRA` `APPROVED`.
-5. **Không có ngoại lệ mở lại `MAIN`:** CDos không bao giờ quay về `DRAFT` (BR-048). TS không thao tác trên `MAIN` khi có Return vì `MAIN` đang `APPROVED` đã bị khóa theo luật UC-25; EC2 chỉ tạo `EXTRA` mới.
+5. **Không có ngoại lệ mở lại `MAIN`:** CDos không bao giờ quay về `DRAFT`. TS không thao tác trên `MAIN` khi có Return vì `MAIN` đang `APPROVED` đã bị khóa theo luật; EC2 chỉ tạo `EXTRA` mới.
 6. **Xe của RETURN:** thường là chính xe đang chở ngựa (`IN_USE`) và lịch chồng với các chặng chưa đi của primary. R9 (RP1) và kiểm trùng lịch của EC1–EC3 (`409 SCHEDULE_CONFLICT`) bỏ qua hai trường hợp này khi xe đã gán cho PRIMARY của cùng Transport; chặng cùng TransportPlan không bao giờ tính trùng.
 
 ---
-

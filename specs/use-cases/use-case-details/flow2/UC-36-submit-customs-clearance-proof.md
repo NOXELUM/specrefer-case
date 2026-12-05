@@ -78,17 +78,6 @@
 - **When**: Tải các tệp ảnh lên hệ thống.
 - **Then**: Hệ thống đảm bảo mỗi tệp ảnh đính kèm không vượt quá 10MB và gửi thành công trên mạng di động.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-032: Quy định về Sổ tạm nhập tái xuất ATA Carnet & Tờ khai CDS/AIS
-
 ## Non-Functional
 
 - Performance: Thời gian tải ảnh và tạo bản ghi sơ bộ trong vòng 3 giây trên mạng di động.
@@ -96,12 +85,12 @@
 
 ## Out of Scope
 
-- Kiểm tra tính hợp lệ pháp lý chi tiết của mã MRN và chốt kết quả hải quan chính thức (Thuộc phạm vi UC-37 của Transport Specialist).
+- Kiểm tra tính hợp lệ pháp lý chi tiết của mã MRN và chốt kết quả hải quan chính thức (Thuộc phạm vi của Transport Specialist).
 
 ---
 
 ## Rationale & Business Context (Lý do cần UC-36)
 
 1. **Loại bỏ điểm nghẽn thông tin tại cửa khẩu (Zero Bottleneck):** Driver là người trực tiếp làm việc với công chức Hải quan và nhận lại Sổ ATA Carnet đã đóng mộc. Việc cho phép Driver chụp nộp bằng chứng ngay tại luồng thông quan giúp dữ liệu được truyền về trung tâm tức thì, tránh ngưng trệ hành trình.
-2. **Đáp ứng chính xác vai trò Driver theo `overall.md`:** Tài liệu kiến trúc tổng quan `overall.md` quy định Driver có nhiệm vụ báo cáo bằng chứng thông quan tại cửa khẩu (`UC-36`) trên giao diện Web Responsive di động (`BR-004`, liên kết từ Driver Mobile Home Menu trong Flow 4).
-3. **Tối ưu trải nghiệm Web di động (Mobile Responsive UX):** Thao tác được thiết kế cực kỳ tối giản (chụp ảnh + chọn kết quả sơ bộ), mất dưới 30 giây, giúp tài xế hoàn thành nhanh chóng mà không làm ảnh hưởng đến việc điều khiển xe di chuyển rời cửa khẩu. Việc kiểm tra tính pháp lý chi tiết của mã MRN và chốt bản ghi bất biến thuộc phạm vi UC-37 của Transport Specialist.
+2. **Đáp ứng chính xác vai trò Driver theo `overall.md`:** Tài liệu kiến trúc tổng quan `overall.md` quy định Driver có nhiệm vụ báo cáo bằng chứng thông quan tại cửa khẩu (`UC-36`) trên giao diện Web Responsive di động (liên kết từ Driver Mobile Home Menu trong Flow 4).
+3. **Tối ưu trải nghiệm Web di động (Mobile Responsive UX):** Thao tác được thiết kế cực kỳ tối giản (chụp ảnh + chọn kết quả sơ bộ), mất dưới 30 giây, giúp tài xế hoàn thành nhanh chóng mà không làm ảnh hưởng đến việc điều khiển xe di chuyển rời cửa khẩu. Việc kiểm tra tính pháp lý chi tiết của mã MRN và chốt bản ghi bất biến thuộc phạm vi của Transport Specialist.

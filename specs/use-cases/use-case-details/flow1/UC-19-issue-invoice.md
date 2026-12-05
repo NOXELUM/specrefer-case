@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Quản lý Điều hành Logistics (Logistics Manager - LM), tôi muốn phát hành hóa đơn đã lập đến Khách hàng, để thông báo chính thức số tiền thu vào (đặt cọc, quyết toán, phụ thu), số tiền chi ra/bồi thường (hóa đơn ghi có) hoặc gửi bản báo giá không cần thanh toán cho Khách hàng.
-- **Context**: UC-19 thuộc Flow 1. Sau khi hóa đơn được lập ở trạng thái `DRAFT` (UC-18), Manager xem lại lần cuối và quyết định phát hành. Khi phát hành:
+- **Context**: UC-19 thuộc Flow 1. Sau khi hóa đơn được lập ở trạng thái `DRAFT`, Manager xem lại lần cuối và quyết định phát hành. Khi phát hành:
   - Người nhận duy nhất là `Customer` liên kết với Booking.
   - Các role khác (`TRANSPORT_SPECIALIST`, `FLEET_ROUTE_COORDINATOR`, `DRIVER`, `ESCORT`) hoàn toàn không được can thiệp vào quá trình này.
   - Hóa đơn chuyển sang trạng thái `ISSUED` và nội dung dòng phí bị khóa bất biến (không chỉnh sửa được).
@@ -21,7 +21,7 @@
 
 ## Conditions
 
-  - **Quy chuẩn Hạn thanh toán (DueDate Timestamp UTC & Thứ tự Thời hạn - R29/R30 / BR-077)**:
+  - **Quy chuẩn Hạn thanh toán (DueDate Timestamp UTC & Thứ tự Thời hạn - R29/R30 / )**:
     - Hạn thanh toán `due_date` được chuẩn hóa thành kiểu `timestamp with time zone` (chuỗi ISO 8601 UTC, ví dụ `2026-11-19T17:00:00Z`).
     - Đối với các hóa đơn theo đợt của cùng một Booking, thời hạn thanh toán của hóa đơn đợt sau (`FINAL`, `SUPPLEMENTARY`) tuyệt đối **không được sớm hơn** thời hạn thanh toán của hóa đơn đợt trước (`DEPOSIT`). Nếu vi phạm, hệ thống từ chối phát hành với lỗi `400 BadRequest` (`VALIDATION_ERROR` trên trường `dueDate`).
     - Hóa đơn không thể phát hành nếu chuyến vận chuyển hoặc Booking đã bị hủy.
@@ -111,24 +111,6 @@
 
 ---
 
-## References
-
-### TDDs
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
-### Rules
-- **BR-001 (RBAC)**: Chỉ duy nhất `LOGISTICS_MANAGER` có quyền phát hành hóa đơn.
-- **BR-002 (Recipient)**: Người nhận duy nhất là `Customer`.
-- **BR-005 (Quotation Rule)**: Hóa đơn `QUOTATION` sau khi phát hành không phát sinh nghĩa vụ thanh toán hay quá hạn.
-- Sau khi `ISSUED`, nội dung `Invoice` và `InvoiceItem` là bất biến.
-
-### Dependencies
-- **Services**: Invoice Service, Notification Engine, Email Service
-- **UC-18**: Lập hóa đơn thanh toán (tiền điều kiện)
-- **UC-21**: Ghi nhận thanh toán (bước tiếp theo cho các hóa đơn yêu cầu thanh toán)
-
----
-
 ## Non-Functional
 - **Data Integrity**: Giao dịch cập nhật `Invoice` + `InvoiceStatusHistory` + tạo thông báo OutboxMessage là nguyên tử.
 - **Notification**: Thông báo gửi qua hệ thống Outbox, đảm bảo at-least-once delivery đến Customer.
@@ -138,4 +120,4 @@
 ## Out of Scope
 - Các hóa đơn chi nội bộ hoặc thanh toán chi phí bên ngoài.
 - Tích hợp cổng thanh toán trực tuyến tự động.
-- Ghi nhận thanh toán (thuộc UC-21).
+- Ghi nhận thanh toán (thuộc ).

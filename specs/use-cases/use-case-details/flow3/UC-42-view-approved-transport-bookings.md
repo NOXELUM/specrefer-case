@@ -70,22 +70,6 @@
 - **When**: Coordinator chọn lọc "Quốc tế Xuyên biên giới".
 - **Then**: Hệ thống chỉ hiển thị các đơn hàng có điểm đi và điểm đến nằm ở hai quốc gia khác nhau thuộc khu vực Châu Âu.
 
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện (Fleet & Route Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (RBAC - Coordinator & Manager)
-- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (Châu Âu & Tiếng Anh)
-- BR-016: Quy định Mã định danh Booking (`REQ-YYYYMMDD-XXXX`)
-
-### Dependencies
-
-- Dịch vụ Quản lý Booking (Booking Management Service)
-
 ## Non-Functional
 
 - Performance: Tải và hiển thị danh sách 100 booking dưới 1.5 giây.

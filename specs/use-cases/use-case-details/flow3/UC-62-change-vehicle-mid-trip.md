@@ -8,18 +8,18 @@
   - Là **Quản lý Logistics (LM)**, tôi muốn nhận thông báo khi RC hoàn tất đổi xe để giám sát toàn diện tiến độ giải quyết sự cố.
 - **Context**: UC-62 thuộc Flow 3 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp), kết nối trực tiếp với Flow 3 (Kế hoạch Lộ trình) và Flow 4 (Điều hành Chuyến đi).
   - **Chu trình đổi xe giữa chặng chuẩn mực (End-to-End Incident Vehicle Replacement Flow)**:
-    1. Tài xế hoặc Hộ tống báo sự cố xe (UC-68) $\rightarrow$ Sự cố `REPORTED`, có `VehicleIncidentDetail`. **Xe chưa bị khóa lúc báo cáo**.
-    2. Tài xế hoặc Hộ tống gửi yêu cầu chi phí phát sinh loại `REPLACEMENT_VEHICLE` (thuê xe thay thế) cho sự cố đó (UC-60) $\rightarrow$ Chi phí `PENDING`.
+    1. Tài xế hoặc Hộ tống báo sự cố xe $\rightarrow$ Sự cố `REPORTED`, có `VehicleIncidentDetail`. **Xe chưa bị khóa lúc báo cáo**.
+    2. Tài xế hoặc Hộ tống gửi yêu cầu chi phí phát sinh loại `REPLACEMENT_VEHICLE` (thuê xe thay thế) cho sự cố đó $\rightarrow$ Chi phí `PENDING`.
     3. Route Coordinator thấy yêu cầu chi phí và theo dõi tiến độ.
-    4. Logistics Manager (LM) thẩm định và phê duyệt chi phí (UC-61) $\rightarrow$ Chi phí `APPROVED`. Tại thời điểm này, xe hỏng chính thức chuyển sang trạng thái `OUT_OF_SERVICE`.
+    4. Logistics Manager (LM) thẩm định và phê duyệt chi phí $\rightarrow$ Chi phí `APPROVED`. Tại thời điểm này, xe hỏng chính thức chuyển sang trạng thái `OUT_OF_SERVICE`.
     5. **UC-62**: Route Coordinator vào Route Plan `ACTIVE` và thực hiện đổi phương tiện cho chặng đang chạy và các chặng sau.
   - **Quy tắc thứ tự nghiêm ngặt phía Backend (Strict BE Order Enforcement)**:
     - Backend bắt buộc RC chỉ đổi xe được khi sự cố có ít nhất một chi phí `REPLACEMENT_VEHICLE` đã ở trạng thái `APPROVED` (nếu chưa duyệt $\rightarrow$ trả lỗi `422 REPLACEMENT_COST_NOT_APPROVED`).
-    - LM không duyệt lần thứ hai ở bước đổi xe; việc duyệt tiền tại UC-61 chính là sự đồng ý của LM đối với phương án thay xe.
+    - LM không duyệt lần thứ hai ở bước đổi xe; việc duyệt tiền tại chính là sự đồng ý của LM đối với phương án thay xe.
     - Phê duyệt chi phí và đổi xe là hai thao tác tách rời: BE không tự đổi xe khi LM duyệt chi phí, và không tự đổi trạng thái chi phí khi RC đổi xe.
     - Chi phí đã duyệt không bị "tiêu hao hết": cùng một sự cố có thể đổi xe nhiều lần (ví dụ đổi chặng đang chạy trước, đổi chặng sau sau).
   - **Phân định hai chế độ của API Đổi xe (RP8 - `PATCH /route-plans/{id}/vehicles`)**:
-    - **Chế độ Trước khi khởi hành**: Route Plan `PRIMARY` đang `CONFIRMED`, chọn chặng theo `sequenceNo`, **không gửi `incidentReportId`** (xem UC-49).
+    - **Chế độ Trước khi khởi hành**: Route Plan `PRIMARY` đang `CONFIRMED`, chọn chặng theo `sequenceNo`, **không gửi `incidentReportId`**.
     - **Chế độ Giữa chuyến (UC-62)**: Route Plan đang `ACTIVE`, Transport đang `IN_TRANSIT`, chọn chặng theo `routePlanRouteId` (chọn theo `sequenceNo` bị từ chối `400`), **bắt buộc gửi kèm `incidentReportId`** của sự cố thuộc Transport này.
   - **Phạm vi các chặng đổi được khi `ACTIVE`**:
     - Chặng đang chạy (đã `ActualDepartureAt`, chưa `ActualArrivalAt`): Đổi được.
@@ -37,7 +37,7 @@
     - Xe mới gán vào chặng đang chạy $\rightarrow$ chuyển sang `IN_USE`.
     - Xe mới chỉ gán vào chặng chưa khởi hành $\rightarrow$ chuyển sang `ASSIGNED` (nếu đang `AVAILABLE`).
     - Xe hỏng bị gỡ, đang `IN_USE` $\rightarrow$ chuyển sang `MAINTENANCE` (nếu sự cố ghi cần sửa, kéo xe, hoặc xe không chạy được).
-    - Xe hỏng đã là `OUT_OF_SERVICE` (từ UC-61) $ightarrow$ giữ nguyên `OUT_OF_SERVICE`.
+    - Xe hỏng đã là `OUT_OF_SERVICE` $ightarrow$ giữ nguyên `OUT_OF_SERVICE`.
     - Xe mới đang `IN_USE` ở **chuyến khác** không được gán vào bất kỳ chặng nào khi đổi giữa chuyến (`422 VEHICLE_UNAVAILABLE`), vì sự cố cần xe ngay, xe đang chạy chuyến khác chưa chắc về kịp.
   - **Audit Trail & Thông báo**:
     - Ghi nhận `CatalogAuditLog` loại `ROUTE_PLAN_VEHICLES_CHANGED`.
@@ -61,13 +61,13 @@
 2. Chuyến vận chuyển (`Transport`) đang ở trạng thái di chuyển trên đường (`IN_TRANSIT`).
 3. Kế hoạch lộ trình (`RoutePlan`) mở trên giao diện đang ở trạng thái `ACTIVE`.
 4. Bản ghi sự cố xe (`IncidentReport`) của chuyến vận chuyển này đang ở trạng thái hoạt động (`REPORTED` hoặc `PENDING`).
-5. Sự cố xe đã có ít nhất một yêu cầu chi phí loại `REPLACEMENT_VEHICLE` ở trạng thái đã phê duyệt (`APPROVED`) bởi Quản lý Logistics (từ UC-61).
+5. Sự cố xe đã có ít nhất một yêu cầu chi phí loại `REPLACEMENT_VEHICLE` ở trạng thái đã phê duyệt (`APPROVED`) bởi Quản lý Logistics.
 6. Phương tiện bị gỡ bỏ phải đúng là xe được ghi nhận trong sự cố (`VehicleIncidentDetail`).
 7. Có ít nhất một phương tiện chuyên dụng thay thế hợp lệ và khả dụng (đáp ứng phương thức, tải trọng, giấy tờ còn hạn và không trùng lịch).
 
 ### Trigger
 
-- Route Coordinator xem chi tiết sự cố tại màn hình Xử lý sự cố (UC-59), thấy chi phí `REPLACEMENT_VEHICLE` đã được duyệt và bấm nút **"Đổi xe"** (Task D-04), hệ thống tự động điều hướng sang trang Route Plan `ACTIVE` kèm tham số `?changeVehicle={incidentReportId}`.
+- Route Coordinator xem chi tiết sự cố tại màn hình Xử lý sự cố, thấy chi phí `REPLACEMENT_VEHICLE` đã được duyệt và bấm nút **"Đổi xe"** (Task D-04), hệ thống tự động điều hướng sang trang Route Plan `ACTIVE` kèm tham số `?changeVehicle={incidentReportId}`.
 - Hoặc Route Coordinator trực tiếp truy cập trang chi tiết Route Plan `ACTIVE` của chuyến và bấm nút **"Đổi xe"** trên thanh công cụ (Task D-02).
 
 ---
@@ -125,13 +125,13 @@
    - **Tự động thay thế theo**: Hệ thống tự động thay xe hỏng bằng xe mới ở tất cả các chặng tiếp theo chưa đến của cùng kế hoạch vận chuyển (kể cả các chặng của Route Plan BACKUP/RETURN `CONFIRMED`).
    - Cập nhật trạng thái xe:
      - Xe mới: Chuyển sang `IN_USE` nếu gán vào chặng đang chạy; chuyển sang `ASSIGNED` nếu gán vào chặng sau.
-     - Xe cũ bị gỡ: Chuyển sang `MAINTENANCE` nếu sự cố báo cần sửa/kéo/không chạy được; hoặc giữ nguyên `OUT_OF_SERVICE` nếu đã bị khóa từ UC-61.
+     - Xe cũ bị gỡ: Chuyển sang `MAINTENANCE` nếu sự cố báo cần sửa/kéo/không chạy được; hoặc giữ nguyên `OUT_OF_SERVICE` nếu đã bị khóa.
    - Ghi bản ghi kiểm toán `ROUTE_PLAN_VEHICLES_CHANGED` vào `CatalogAuditLog`.
    - Phát thông báo khẩn cấp ưu tiên **`URGENT`** ("Route plan vehicles changed") tới Tài xế, Hộ tống, Transport Specialist và toàn bộ Quản lý Logistics đang hoạt động.
 8. **Phản hồi và hoàn tất**:
    - Hệ thống trả về kết quả thành công `200 OK` kèm danh sách xe được giải phóng (`releasedVehicleIds`), xe đưa vào bảo trì (`maintenanceVehicleIds`), các chặng tự đổi theo (`appliedSegmentIds`) và thời điểm cập nhật mới `updatedAt`.
    - Giao diện đóng Dialog, hiển thị thông báo thành công: *"Đổi phương tiện lộ trình thành công. Xe mới [Biển số] đã được gán vào hành trình."*
-   - Giao diện Route Plan và Giám sát hành trình (UC-63) tự động làm mới dữ liệu để hiển thị thông tin xe mới.
+   - Giao diện Route Plan và Giám sát hành trình tự động làm mới dữ liệu để hiển thị thông tin xe mới.
 
 ---
 
@@ -153,7 +153,7 @@
 
 #### EXC-01: Chi phí thay xe chưa được phê duyệt (422 REPLACEMENT_COST_NOT_APPROVED)
 1. RC cố tình thực hiện đổi xe giữa chuyến khi chi phí `REPLACEMENT_VEHICLE` đang ở trạng thái `PENDING`, `REJECTED`, hoặc sự cố chưa có yêu cầu chi phí thay xe nào.
-2. Hệ thống chặn thao tác và hiển thị thông báo lỗi: *"Chi phí thuê xe thay thế chưa được Quản lý Logistics phê duyệt. Vui lòng chờ phê duyệt chi phí tại UC-61 trước khi thực hiện đổi xe."*
+2. Hệ thống chặn thao tác và hiển thị thông báo lỗi: *"Chi phí thuê xe thay thế chưa được Quản lý Logistics phê duyệt. Vui lòng chờ phê duyệt chi phí tại trước khi thực hiện đổi xe."*
 
 #### EXC-02: Phương tiện thay thế không khả dụng hoặc bận ở chuyến khác (422 VEHICLE_UNAVAILABLE)
 1. RC chọn một phương tiện đang ở trạng thái `MAINTENANCE`, `INACTIVE`, `OUT_OF_SERVICE`, hoặc xe đang di chuyển (`IN_USE`) ở một chuyến vận chuyển khác.
@@ -220,35 +220,6 @@
 
 ---
 
-## References
-
-### Rules
-- **BR-036**: Quy định điều chỉnh lộ trình và phương tiện vận chuyển khẩn cấp.
-- Quy chuẩn bắt buộc phê duyệt chi phí `REPLACEMENT_VEHICLE` trước khi cho phép đổi phương tiện giữa chuyến.
-- Cơ chế khóa lạc quan (Optimistic Concurrency Control) với `lastUpdatedAt`.
-
-### Database Mapping
-- `RoutePlan`: `route_plan_id`, `status` (`ACTIVE`), `updated_at`.
-- `RoutePlanRoute`: `route_plan_route_id`, `route_plan_id`, `sequence_no`.
-- `RoutePlanRouteVehicle`: Gán `vehicle_id` vào `route_plan_route_id`.
-- `Vehicle`: `vehicle_id`, `status` (`AVAILABLE` $\rightarrow$ `ASSIGNED` / `IN_USE`; xe cũ $\rightarrow$ `MAINTENANCE` / `OUT_OF_SERVICE`).
-- `IncidentReport`: `incident_report_id`, `status` (`REPORTED`, `PENDING`).
-- `EmergencyCostRequest`: `emergency_cost_request_id`, `category = REPLACEMENT_VEHICLE`, `status = APPROVED`.
-- `CatalogAuditLog`: `action = ROUTE_PLAN_VEHICLES_CHANGED`, lưu `beforeData` và `afterData`.
-- `Notification`: `notification_type = ROUTE`, `priority = URGENT`.
-
-### Dependencies
-- **API**: `PATCH /api/v1/route-plans/{routePlanId}/vehicles` (`api-contract/route-plan-change-vehicles.md`, `flow3.md` RP8).
-- **Backend Architecture**: `Backend.Everything/VEHICLE_REPLACEMENT_MID_TRIP_FLOW.md`.
-- **UC-68**: Báo cáo sự cố phương tiện và giao thông ban đầu.
-- **UC-60**: Đề xuất chi phí thuê xe thay thế khẩn cấp (`category = REPLACEMENT_VEHICLE`).
-- **UC-61**: Phê duyệt chi phí thuê xe thay thế khẩn cấp (Logistics Manager).
-- **UC-59**: Điều hướng đổi xe cho Route Coordinator từ màn hình sự cố (Nút "Đổi xe" - Task D-04).
-- **UC-58**: Phê duyệt thay đổi lộ trình trong lúc vận chuyển.
-- **UC-72**: Xử lý biên bản bàn giao chặng hành trình (liên quan mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP`).
-
----
-
 ## Non-Functional
 
 - **Data Integrity & Concurrency**: Giao dịch đổi xe được bọc trong mức cô lập Serializable với thứ tự khóa tài nguyên nghiêm ngặt: `Transport` $\rightarrow$ `TransportPlan` $\rightarrow$ `RoutePlan` $\rightarrow$ `Vehicles`, triệt tiêu hoàn toàn nguy cơ deadlock và race condition.
@@ -258,6 +229,6 @@
 
 ## Out of Scope
 
-- Tự động thay đổi tài xế hoặc nhân viên hộ tống cùng lúc với đổi xe (việc phân công lại nhân sự thực hiện qua quy trình điều động riêng tại UC-46).
+- Tự động thay đổi tài xế hoặc nhân viên hộ tống cùng lúc với đổi xe (việc phân công lại nhân sự thực hiện qua quy trình điều động riêng ).
 - Lập biên bản bàn giao điện tử khi hoán đổi xe giữa chặng (cần quy định nghiệp vụ riêng do cùng tài xế vận hành).
-- Đổi xe khi chuyến chưa khởi hành (thuộc phạm vi chế độ trước khởi hành tại UC-49).
+- Đổi xe khi chuyến chưa khởi hành (thuộc phạm vi chế độ trước khởi hành ).

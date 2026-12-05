@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Khách (Guest), tôi muốn đăng ký tài khoản trực tuyến qua Email/Mật khẩu (xác thực OTP 6 số) hoặc qua Tài khoản Google (Google OAuth 2.0) trên ứng dụng Web responsive để có thể truy cập hệ thống và khởi tạo các yêu cầu vận chuyển ngựa đua trong khu vực Châu Âu & Vương quốc Anh.
-- **Context**: UC-01 phục vụ Khách hàng (Guest $\rightarrow$ Customer) đăng ký tài khoản trên nền tảng Responsive Web App (BR-004) trong phạm vi 27 quốc gia EU + Vương quốc Anh (`GB`, mã ISO 3166-1 alpha-2) và giao diện Tiếng Anh (BR-005). Hệ thống hỗ trợ hai hình thức đăng ký (BR-001): (1) Email/Mật khẩu kèm xác thực OTP 6 số lưu trong Redis (hiệu lực 5 phút, tối đa 5 lần nhập sai, gửi lại tối thiểu sau 60 giây), và (2) Đăng nhập/đăng ký nhanh qua Google OAuth 2.0. Khi tạo mới, hệ thống khởi tạo 1 `Account` (`account_type = CUSTOMER`) và 1 `Customer` kèm mã định danh `CUS-XXXX-XXX` (BR-016). Nhân sự nội bộ không tự đăng ký mà do Logistics Manager cấp phát (BR-002, UC-06).
+- **Context**: UC-01 phục vụ Khách hàng (Guest $\rightarrow$ Customer) đăng ký tài khoản trên nền tảng Responsive Web App trong phạm vi 27 quốc gia EU + Vương quốc Anh (`GB`, mã ISO 3166-1 alpha-2) và giao diện Tiếng Anh. Hệ thống hỗ trợ hai hình thức đăng ký: (1) Email/Mật khẩu kèm xác thực OTP 6 số lưu trong Redis (hiệu lực 5 phút, tối đa 5 lần nhập sai, gửi lại tối thiểu sau 60 giây), và (2) Đăng nhập/đăng ký nhanh qua Google OAuth 2.0. Khi tạo mới, hệ thống khởi tạo 1 `Account` (`account_type = CUSTOMER`) và 1 `Customer` kèm mã định danh `CUS-XXXX-XXX`. Nhân sự nội bộ không tự đăng ký mà do Logistics Manager cấp phát.
 - **Sprint**: 1
 - **Priority**: Must
 - **Status**: Review
@@ -16,7 +16,7 @@
 
 ### Preconditions
 
-- Khách hàng truy cập cổng thông tin hệ thống trên ứng dụng Web đáp ứng (Responsive Web App) thông qua trình duyệt web trên máy tính, điện thoại hoặc máy tính bảng (BR-004).
+- Khách hàng truy cập cổng thông tin hệ thống trên ứng dụng Web đáp ứng (Responsive Web App) thông qua trình duyệt web trên máy tính, điện thoại hoặc máy tính bảng.
 - Khách hàng chưa đăng nhập và sở hữu địa chỉ Email hợp lệ hoặc Tài khoản Google (`@gmail.com` / Google Workspace) đang hoạt động.
 
 ### Trigger
@@ -31,20 +31,20 @@
 2. Khách hàng nhập đầy đủ thông tin bắt buộc (`POST /api/v1/auth/register`):
    - `fullName` (Họ và tên, tối đa 150 ký tự)
    - `email` (Địa chỉ email đăng nhập, duy nhất trong toàn hệ thống)
-   - `password` và `confirmPassword` (Mật khẩu tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt - BR-011)
-   - `phone` (Số điện thoại liên hệ, tối đa 30 ký tự - tùy chọn khi đăng ký nhanh, bổ sung được ở UC-05)
+   - `password` và `confirmPassword` (Mật khẩu tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt - )
+   - `phone` (Số điện thoại liên hệ, tối đa 30 ký tự - tùy chọn khi đăng ký nhanh, bổ sung được )
    - `address` (Địa chỉ, tối đa 500 ký tự - tùy chọn khi đăng ký nhanh)
-   - `country` (Quốc gia thuộc 27 nước EU hoặc Vương quốc Anh `GB` theo chuẩn ISO 3166-1 alpha-2 - BR-005 - tùy chọn khi đăng ký nhanh)
+   - `country` (Quốc gia thuộc 27 nước EU hoặc Vương quốc Anh `GB` theo chuẩn ISO 3166-1 alpha-2 - - tùy chọn khi đăng ký nhanh)
 3. Khách hàng nhấn nút **"Create Account"**.
 4. Hệ thống kiểm tra dữ liệu đầu vào (định dạng email, độ mạnh mật khẩu, khớp `confirmPassword`, quốc gia hợp lệ).
 5. Hệ thống kiểm tra Email chưa tồn tại trong CSDL (`Account`), khởi tạo giao dịch nguyên tử:
    - Mã hóa mật khẩu (`password_hash`), tạo bản ghi `Account` với `account_type = CUSTOMER`, `status = ACTIVE`, `email_verified_at = null`.
-   - Sinh mã khách hàng duy nhất `customer_code` định dạng `CUS-XXXX-XXX` (BR-016) và tạo bản ghi `Customer`.
+   - Sinh mã khách hàng duy nhất `customer_code` định dạng `CUS-XXXX-XXX` và tạo bản ghi `Customer`.
    - Sinh mã **OTP 6 chữ số** ngẫu nhiên, lưu vào **Redis** với TTL **5 phút (300 giây)**, bộ đếm nhập sai tối đa **5 lần**, và cooldown gửi lại **60 giây**; gửi Email chứa mã OTP tới khách hàng.
 6. Hệ thống chuyển sang màn hình nhập mã OTP xác thực Email (`Verify Email`).
 7. Khách hàng kiểm tra hộp thư, nhập mã OTP 6 chữ số và nhấn **"Verify Email"** (`POST /api/v1/auth/verify-email`).
 8. Hệ thống đối chiếu mã OTP trong Redis:
-   - Nếu hợp lệ: đánh dấu `email_verified_at = UTC NOW` trên `Account`, xóa khóa OTP khỏi Redis, hiển thị thông báo *"Email verified successfully"* và điều hướng về màn hình Đăng nhập (UC-02).
+   - Nếu hợp lệ: đánh dấu `email_verified_at = UTC NOW` trên `Account`, xóa khóa OTP khỏi Redis, hiển thị thông báo *"Email verified successfully"* và điều hướng về màn hình Đăng nhập.
 
 ### Alternative Flow
 
@@ -110,26 +110,6 @@
 - **When**: Nhập sai liên tiếp quá 5 lần hoặc nhập sau khi hết hạn 5 phút.
 - **Then**: Hệ thống trả `429 OTP_TOO_MANY_ATTEMPTS` (hủy mã OTP trong Redis) hoặc `400 OTP_EXPIRED` và yêu cầu gửi lại mã mới (tôn trọng cooldown 60 giây).
 
-## References
-
-### TDDs
-
-- TDD-001: Quản trị Tài khoản & Kiến trúc Xác thực Người dùng (User Management & Authentication Architecture)
-
-### Rules
-
-- BR-001: Đăng ký & Đăng nhập Khách hàng qua Google Account & Email/Mật khẩu
-- BR-002: Cấp phát Tài khoản Nhân sự Nội bộ (EMP-CODE)
-- BR-004: Quy định Nền tảng Truy cập (Responsive Web App Only)
-- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (EU + UK `GB` & English Only)
-- BR-011: Quy định Tiêu chuẩn Mật khẩu
-- BR-016: Quy định Mã Định danh (CUS-XXXX-XXX)
-
-### Dependencies
-
-- Dịch vụ xác thực Google Identity Services (Google OAuth 2.0 API)
-- Dịch vụ bộ nhớ đệm Redis (lưu trữ OTP 6 số) & Dịch vụ gửi Email giao dịch
-
 ## Non-Functional
 
 - Performance: Thời gian phản hồi đăng ký/xác thực Google và khởi tạo phiên $\le 2$ giây.
@@ -138,6 +118,6 @@
 
 ## Out of Scope
 
-- Phát triển ứng dụng di động độc lập (Native/Hybrid Mobile App - BR-004).
-- Tự đăng ký cho nhân sự nội bộ (do Logistics Manager cấp phát tại UC-06 - BR-002).
+- Phát triển ứng dụng di động độc lập (Native/Hybrid Mobile App - ).
+- Tự đăng ký cho nhân sự nội bộ (do Logistics Manager cấp phát tại - ).
 - Xác thực đăng ký bằng OTP SMS hoặc cuộc gọi điện thoại.

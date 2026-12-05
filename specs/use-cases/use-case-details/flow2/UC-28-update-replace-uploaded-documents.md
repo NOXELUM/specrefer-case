@@ -87,18 +87,6 @@
 - **When**: Customer mở giao diện quản lý chứng từ.
 - **Then**: Hệ thống khóa nút chỉnh sửa/tải lại tệp.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-025: Quy định nhật ký lịch sử phiên bản
-- BR-032: Xử lý Giấy tờ Pháp lý
-- BR-040: Quy định tăng số hiệu phiên bản chứng từ
-
 ## Non-Functional
 
 - Performance: Thao tác cập nhật chứng từ hoàn tất dưới 2 giây.
@@ -107,5 +95,3 @@
 ## Out of Scope
 
 - So sánh sự khác biệt chi tiết trên hình ảnh giữa 2 tệp chứng từ cũ và mới.
-
-

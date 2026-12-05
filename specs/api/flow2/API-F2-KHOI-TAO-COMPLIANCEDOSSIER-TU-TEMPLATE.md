@@ -1,7 +1,7 @@
-# API-F2-KHOI-TAO-COMPLIANCEDOSSIER-TU-TEMPLATE: 5. Khởi tạo ComplianceDossier từ Template (UC-24)
+# API-F2-KHOI-TAO-COMPLIANCEDOSSIER-TU-TEMPLATE: 5. Khởi tạo ComplianceDossier từ Template
 Nguồn: archive/split-sources/api/flow2.md:523-655
 Mã endpoint: D1, D2
-## 5. Khởi tạo ComplianceDossier từ Template (UC-24)
+## 5. Khởi tạo ComplianceDossier từ Template
 
 | #      | API                                                                  | Method & Endpoint                                    | Auth | Role |
 | ------- | ----------------------------------------------------------------------- | -------------------------------------------------------- | ---- | ---- |
@@ -19,7 +19,7 @@ Dùng để FE biết hiển thị nút "Apply DossierTemplate" hay chuyển th�
 
 **`200 OK`** (đã có CDos) — trả tóm tắt của CDos `MAIN`: `{ complianceDossierId, dossierCode, dossierType: "MAIN", status, ... }` (giữ các field tổng quan cũ) kèm `complianceDossiers[]` liệt kê mọi CDos của Booking: `[{ complianceDossierId, dossierCode, dossierType: "MAIN" | "EXTRA", status }]`. Customer không thấy CDos `DRAFT` (→ `404 DOSSIER_NOT_FOUND`).
 
-**`404 NOT_FOUND`** (chưa có CDos) — UC-24 precondition / UC-26 EXC-02: `"ComplianceDossier has not been initialized. Waiting for transport booking approval."`
+**`404 NOT_FOUND`** (chưa có CDos) — precondition / `"ComplianceDossier has not been initialized. Waiting for transport booking approval."`
 
 ### D2. Khởi tạo CDos từ Template / thủ công
 
@@ -27,7 +27,7 @@ Dùng để FE biết hiển thị nút "Apply DossierTemplate" hay chuyển th�
 
 | Field                        | Type    | Bắt buộc | Mô tả                                                                 |
 | ------------------------------ | ------- | -------- | ------------------------------------------------------------------------ |
-| `dossierTemplateId`          | uuid/number | No   | Bỏ trống = tạo thủ công (UC-24 ALT-01)                                |
+| `dossierTemplateId`          | uuid/number | No   | Bỏ trống = tạo thủ công                                 |
 | `selectedTemplateItemIds`    | array   | No*      | Danh sách UUID `dossierTemplateItemId` được tick chọn (nếu có `dossierTemplateId`) |
 | `items`                      | array   | No*      | Mảng `{ complianceRequirementId, isMandatory, appliesPerHorse, instruction }`. Dùng khi không dùng template hoặc ghi đè/bổ sung yêu cầu (nếu gửi cả hai, `items` thắng). `manualRequirements` (kèm `dueDate`/`horseId`) chưa được BE hỗ trợ |
 
@@ -133,4 +133,3 @@ Flow 1 gọi endpoint này **sau khi đã commit** thay đổi Booking do quy tr
 | ---- | --------- | ------- |
 | 400  | `INVALID_BOOKING_STATUS` | Unsupported bookingStatus |
 | 401/403 | `FORBIDDEN` | Service authentication failed |
-

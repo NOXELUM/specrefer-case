@@ -4,8 +4,8 @@
 
 - **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn phân công nhân sự phụ trách thực hiện chuyến đi theo 2 giai đoạn chuẩn mực (Giai đoạn 1: TS & Coordinator; Giai đoạn 2: Driver & Escort sau khi chốt lộ trình & hồ sơ), đồng thời xử lý gán ProviderID đối với các chặng thuê bên thứ 3 để đảm bảo quy trình vận hành và pháp lý diễn ra chính xác.
 - **Context**: UC-46 thuộc Flow 3. Quy trình phân công nhân sự tuân thủ nghiêm ngặt mô hình 2 đợt:
-  1. **Đợt 1 (Sau khi Khách hàng Duyệt Báo giá / Thanh toán cọc `DEPOSIT PAID`)**: Kế tiếp quá trình tạo Transport Plan (UC-44), khi `TransportPlan` đạt `APPROVED`, Manager phân công Chuyên viên Pháp lý (`Transport Specialist` - TS) và Điều phối viên Lộ trình (`Fleet & Route Coordinator` - RC) để khởi tạo `ComplianceDossier` (`DRAFT` ở UC-24) và xây dựng lộ trình (`UC-43`). TS và RC lúc này sẽ có quyền truy cập xem các thông tin của Booking và Transport Plan.
-  2. **Đợt 2 (Sau khi `RoutePlan` đạt `CONFIRMED`)**: Sau khi Lộ trình được TS thẩm định khả thi pháp lý qua `RP7` (`RoutePlan` chuyển `CONFIRMED` và `ComplianceDossier` chuyển `IN_PREPARATION` mở cho Khách hàng nộp giấy tờ), Manager được phép phân công Tài xế (`Driver` - `DRIVER`) và Nhân viên đi kèm chăm sóc ngựa (`Escort`) cho chuyến đi. *(Lưu ý: Phân công Đợt 2 mở ngay khi `RoutePlan = CONFIRMED`, còn việc chuyển `Transport = READY` và bàn giao khởi hành `PICKUP` ở UC-72 sẽ kiểm tra thêm điều kiện `MAIN` `ComplianceDossier = APPROVED`).*
+  1. **Đợt 1 (Sau khi Khách hàng Duyệt Báo giá / Thanh toán cọc `DEPOSIT PAID`)**: Kế tiếp quá trình tạo Transport Plan, khi `TransportPlan` đạt `APPROVED`, Manager phân công Chuyên viên Pháp lý (`Transport Specialist` - TS) và Điều phối viên Lộ trình (`Fleet & Route Coordinator` - RC) để khởi tạo `ComplianceDossier` (`DRAFT` ) và xây dựng lộ trình. TS và RC lúc này sẽ có quyền truy cập xem các thông tin của Booking và Transport Plan.
+  2. **Đợt 2 (Sau khi `RoutePlan` đạt `CONFIRMED`)**: Sau khi Lộ trình được TS thẩm định khả thi pháp lý qua `RP7` (`RoutePlan` chuyển `CONFIRMED` và `ComplianceDossier` chuyển `IN_PREPARATION` mở cho Khách hàng nộp giấy tờ), Manager được phép phân công Tài xế (`Driver` - `DRIVER`) và Nhân viên đi kèm chăm sóc ngựa (`Escort`) cho chuyến đi. *(Lưu ý: Phân công Đợt 2 mở ngay khi `RoutePlan = CONFIRMED`, còn việc chuyển `Transport = READY` và bàn giao khởi hành `PICKUP` ở sẽ kiểm tra thêm điều kiện `MAIN` `ComplianceDossier = APPROVED`).*
   3. **Quy tắc Thuê ngoài Bên thứ 3 (3rd Party Provider Mapping)**: Nếu chặng vận chuyển sử dụng bên thứ 3 (hãng hàng không, đơn vị xe tải thuê ngoài), hệ thống **không quản lý chi tiết đơn hàng/tài xế bên thứ 3**, cặp `driver_id` + `escort_id` được thay thế bằng `provider_id`. Hệ thống gắn `provider_id` và tuyến đường (`Route`) trực tiếp với nhau.
 - **Sprint**: 3
 - **Priority**: Must
@@ -38,7 +38,7 @@
    - Chọn Transport Specialist (`EMP-XXXX-XXX`) từ danh sách chuyên viên pháp lý rảnh rỗi.
    - Chọn Fleet & Route Coordinator (`EMP-XXXX-XXX`) từ danh sách điều phối viên.
 3. Manager nhấn "Xác nhận Phân công Giai đoạn 1".
-4. Hệ thống lưu bản ghi `EmployeeTransportPlan` đợt 1 và gửi thông báo công việc cho TS và Coordinator (lúc này TS và RC sẽ thấy danh sách việc trong UC-42).
+4. Hệ thống lưu bản ghi `EmployeeTransportPlan` đợt 1 và gửi thông báo công việc cho TS và Coordinator (lúc này TS và RC sẽ thấy danh sách việc ).
 
 #### Luồng Phân công Đợt 2 (Post-Route Confirmation & Dossier Preparation):
 
@@ -109,22 +109,6 @@
 - **Given**: `TransportPlan` đang ở trạng thái `CANCELLED` do đơn hàng bị hủy.
 - **When**: Quản lý truy cập giao diện phân công nhân sự.
 - **Then**: Hệ thống khóa toàn bộ các nút thao tác phân công và đổi người, chỉ cho phép xem lịch sử phân công ở chế độ chỉ đọc.
-
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- BR-002: Mã nhân viên `EMP-XXXX-XXX`
-- Quy tắc 2 Đợt phân công: Đợt 1 (TS + Coordinator) sau khi `TransportPlan` `APPROVED`; Đợt 2 (Driver + Escort) sau khi `RoutePlan` `CONFIRMED` (`RP7`); khởi hành `PICKUP` sau khi `MAIN` `ComplianceDossier` `APPROVED`.
-- Quy tắc 3rd Party Provider: `escort_id` + `driver_id` $\rightarrow$ `provider_id`, không quản lý chi tiết tài xế bên thứ 3.
-
-### Dependencies
-
-- Services: Employee Service, Transport Provider Service, Calendar/Schedule Conflict Checker
 
 ## Non-Functional
 

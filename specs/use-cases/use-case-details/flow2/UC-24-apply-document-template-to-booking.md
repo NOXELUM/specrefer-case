@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Transport Specialist, tôi muốn lựa chọn một bộ hồ sơ mẫu (`DossierTemplate`) phù hợp để khởi tạo Hồ sơ Pháp lý chính thức (`ComplianceDossier`) cho một chuyến vận chuyển (`Transport`) đã được phân công, đồng thời hệ thống tự động sinh ra danh sách các mục giấy tờ (`DossierRequirement`) cần chuẩn bị.
-- **Context**: Sau khi Booking được duyệt, hệ thống tự động sinh ra một `Transport`. LM lập Transport Plan và khi khách hàng thanh toán đặt cọc (`DEPOSIT PAID`), LM phân công Transport Specialist (TS) và Route Coordinator (RC). Từ danh sách công việc (UC-42), TS xem chi tiết Booking và Transport Plan (thông tin khách hàng, số lượng ngựa, điểm đi, điểm đến, yêu cầu đặc biệt, planned start/end at, planning note, estimated_duration_minutes, estimated_distance_km). Từ đó, TS tự tìm kiếm và chọn một `DossierTemplate` phù hợp để khởi tạo hồ sơ chính (`dossier_type = MAIN`, theo BR-048). Hệ thống tự động sinh danh sách giấy tờ bắt buộc/tùy chọn theo template (Hộ chiếu ngựa, Giấy chứng nhận sức khỏe, ATA Carnet, v.v.). Mỗi chuyến vận chuyển (`Transport`) có tối đa 1 hồ sơ `MAIN` và 1 hồ sơ `EXTRA` (ràng buộc CSDL V9 `(transport_id, dossier_type) [unique]`).
+- **Context**: Sau khi Booking được duyệt, hệ thống tự động sinh ra một `Transport`. LM lập Transport Plan và khi khách hàng thanh toán đặt cọc (`DEPOSIT PAID`), LM phân công Transport Specialist (TS) và Route Coordinator (RC). Từ danh sách công việc, TS xem chi tiết Booking và Transport Plan (thông tin khách hàng, số lượng ngựa, điểm đi, điểm đến, yêu cầu đặc biệt, planned start/end at, planning note, estimated_duration_minutes, estimated_distance_km). Từ đó, TS tự tìm kiếm và chọn một `DossierTemplate` phù hợp để khởi tạo hồ sơ chính (`dossier_type = MAIN`, ). Hệ thống tự động sinh danh sách giấy tờ bắt buộc/tùy chọn theo template (Hộ chiếu ngựa, Giấy chứng nhận sức khỏe, ATA Carnet, v.v.). Mỗi chuyến vận chuyển (`Transport`) có tối đa 1 hồ sơ `MAIN` và 1 hồ sơ `EXTRA` (ràng buộc CSDL V9 `(transport_id, dossier_type) [unique]`).
 - **Sprint**: 2
 - **Priority**: Must
 - **Status**: Todo
@@ -42,12 +42,12 @@
    - Hoặc chỉnh sửa, bổ sung các yêu cầu ngoài template bằng danh sách `items[]` (`[{ complianceRequirementId, isMandatory, appliesPerHorse, instruction }]`). Nếu gửi cả hai, hệ thống ưu tiên áp dụng `items[]`.
 6. Transport Specialist chọn "Xác nhận & Khởi tạo Hồ sơ".
 7. Hệ thống tiến hành xử lý trong cùng một giao dịch (API D2: `POST /api/v1/transports/{transportId}/compliance-dossier`):
-   - Tạo mới `ComplianceDossier` cho chuyến đi với mã tự động sinh duy nhất (ví dụ: `CD-20260925-7731`) và đặt loại hồ sơ `dossier_type = MAIN` (BR-048).
+   - Tạo mới `ComplianceDossier` cho chuyến đi với mã tự động sinh duy nhất (ví dụ: `CD-20260925-7731`) và đặt loại hồ sơ `dossier_type = MAIN`.
    - Với mỗi mục yêu cầu được xác định:
      - **Nếu quy định áp dụng riêng từng con ngựa (`appliesPerHorse = true`)**: Hệ thống tự động nhân bản thành các `DossierRequirement` riêng biệt cho từng con ngựa trong `BookingHorse` (ví dụ: Chuyến đi 3 con ngựa × 2 mục giấy tờ riêng = 6 mục yêu cầu riêng).
      - **Nếu quy định áp dụng chung cả chuyến đi (`appliesPerHorse = false`)**: Hệ thống tạo 1 `DossierRequirement` duy nhất cho toàn bộ chuyến xe (`horseId = null`).
    - Nếu loại giấy tờ có yêu cầu về thời hạn hiệu lực, hệ thống tự động tính toán hạn chót hiệu lực cho từng mục giấy tờ dựa trên quy định số ngày hiệu lực tiêu chuẩn.
-8. Hệ thống khởi tạo `ComplianceDossier` ở trạng thái bản nháp (`DRAFT` — ẩn với Customer để TS rà soát/bổ sung thêm mục nếu cần). Hồ sơ chỉ chuyển sang đang chuẩn bị (`IN_PREPARATION`) và `RoutePlan.status` chuyển từ `DRAFT` sang `CONFIRMED` sau khi Transport Specialist thẩm định tính khả thi pháp lý của `RoutePlan` qua Flow 3 (`RP7`, theo BR-041).
+8. Hệ thống khởi tạo `ComplianceDossier` ở trạng thái bản nháp (`DRAFT` — ẩn với Customer để TS rà soát/bổ sung thêm mục nếu cần). Hồ sơ chỉ chuyển sang đang chuẩn bị (`IN_PREPARATION`) và `RoutePlan.status` chuyển từ `DRAFT` sang `CONFIRMED` sau khi Transport Specialist thẩm định tính khả thi pháp lý của `RoutePlan` qua Flow 3 (`RP7`, ).
 9. Hệ thống hiển thị thông báo thành công: "Bộ hồ sơ pháp lý chính (MAIN) đã được khởi tạo ở trạng thái Nháp (DRAFT). Vui lòng thẩm định pháp lý Route Plan để mở quyền nộp giấy tờ cho Khách hàng." (Thông báo nhắc Customer nộp giấy tờ sẽ được gửi qua Email + Web Notification ngay khi RP7 hoàn tất chuyển `IN_PREPARATION`).
 
 ### Alternative Flow
@@ -72,7 +72,7 @@
 
 #### EXC-03: Đơn vận chuyển bị hủy qua quy trình đàm phán / hotline CS (B12)
 
-1. Trong quá trình khởi tạo hoặc sau khi vừa khởi tạo hồ sơ, đơn vận chuyển đã duyệt (`APPROVED`) được Logistics Manager hủy theo đàm phán/hotline (`CANCELLED`, UC-12 ALT-02).
+1. Trong quá trình khởi tạo hoặc sau khi vừa khởi tạo hồ sơ, đơn vận chuyển đã duyệt (`APPROVED`) được Logistics Manager hủy theo đàm phán/hotline (`CANCELLED`, ALT-02).
 2. Hệ thống tự động đồng bộ trạng thái (D2I):
    - `ComplianceDossier` (`MAIN` và `EXTRA` nếu có) tự động chuyển sang trạng thái đã đóng (`CLOSED`), lưu lý do hủy (`closedAt`, `reason`), hủy các `DocumentRequest` đang `OPEN` sang `CANCELLED`, và khóa vĩnh viễn mọi thao tác ghi của Customer và Transport Specialist qua cơ chế write guard (không xóa mềm `DossierRequirement`). *(Ghi chú: Hệ thống không sử dụng trạng thái `DRAFT` trên Booking).*
 3. Hệ thống gửi thông báo (Email + Web Notification) và cảnh báo real-time cho Transport Specialist: "Trạng thái Đơn vận chuyển liên quan đã thay đổi. Hồ sơ pháp lý đã được tự động đồng bộ."
@@ -97,18 +97,6 @@
 - **When**: Đơn vận chuyển bị hủy trên hệ thống do yêu cầu hotline.
 - **Then**: Hệ thống tự động đóng `ComplianceDossier`, khóa các chức năng nộp giấy tờ và ghi nhận lịch sử hệ thống.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-016: Quy định mã định danh tự động
-- BR-020: Quy định xử lý đơn vận chuyển sau phê duyệt
-- BR-032: Xử lý giấy tờ pháp lý
-
 ## Non-Functional
 
 - Performance: Thời gian sinh `ComplianceDossier` và danh sách giấy tờ cho 10 con ngựa dưới 2.5 giây.
@@ -117,5 +105,3 @@
 ## Out of Scope
 
 - Tự động lấy các tệp tin cũ của khách hàng từ các chuyến đi trước để gắn vào hồ sơ mới.
-
-

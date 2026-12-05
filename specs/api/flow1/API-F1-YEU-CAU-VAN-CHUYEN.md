@@ -492,7 +492,7 @@ Lỗi riêng: `BOOKING_NOT_FOUND`.
 
 ### B12. Hủy đàm phán sau duyệt
 
-🔒 **Chỉ LM.** Thực hiện Cascade Cancellation cho Booking đang `APPROVED` khi khách hàng yêu cầu hủy qua hotline trước lúc xe khởi hành (`Transport` chưa `IN_TRANSIT` hoặc `COMPLETED`). Chi tiết chuỗi hủy xem `business-rules/BOOKING_CANCELLATION_CASCADE.md` và `BR-078`.
+🔒 **Chỉ LM.** Thực hiện Cascade Cancellation cho Booking đang `APPROVED` khi khách hàng yêu cầu hủy qua hotline trước lúc xe khởi hành (`Transport` chưa `IN_TRANSIT` hoặc `COMPLETED`). Chi tiết chuỗi hủy xem `business-rules/BOOKING_CANCELLATION_CASCADE.md` và.
 
 `PATCH /api/v1/bookings/{bookingId}/negotiated-status`
 
@@ -503,7 +503,6 @@ Lỗi riêng: `BOOKING_NOT_FOUND`.
 }
 ```
 
-**`200 OK`** — trả `bookingId`, `status = CANCELLED`, `complianceDossierId` (`null` nếu đơn bị hủy trước khi TS khởi tạo `ComplianceDossier` ở UC-24), `dossierStatus` (`"CLOSED"` hoặc `null`), `reason` và ghi lịch sử `CANCEL` (`APPROVED → CANCELLED`). Trả `409 TRANSPORT_ALREADY_DEPARTED` nếu chuyến đã `IN_TRANSIT` hoặc `COMPLETED` (hướng dẫn dùng tuyến `RETURN`).
+**`200 OK`** — trả `bookingId`, `status = CANCELLED`, `complianceDossierId` (`null` nếu đơn bị hủy trước khi TS khởi tạo `ComplianceDossier` ), `dossierStatus` (`"CLOSED"` hoặc `null`), `reason` và ghi lịch sử `CANCEL` (`APPROVED → CANCELLED`). Trả `409 TRANSPORT_ALREADY_DEPARTED` nếu chuyến đã `IN_TRANSIT` hoặc `COMPLETED` (hướng dẫn dùng tuyến `RETURN`).
 
 ---
-

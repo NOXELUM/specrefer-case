@@ -8,16 +8,16 @@
 - **Context**: UC-70 thuộc Flow 4 (Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp).
   - Vận chuyển ngựa đua đường dài xuyên biên giới đòi hỏi thời gian phản ứng khi xảy ra sự cố phải tính bằng phút. Mọi sự chậm trễ trong việc tiếp nhận thông tin sự cố hỏng điều hòa, ngựa đau bụng Colic hay tắc đường cửa khẩu đều có thể dẫn tới thiệt hại nghiêm trọng.
   - Trung tâm cảnh báo khẩn cấp hoạt động dựa trên hai thực thể cốt lõi trong DB v9: `Notification` và `AccountNotification`.
-  - **Cơ chế truyền tải thời gian thực**: Sử dụng kết nối hai chiều thời gian thực (WebSocket / Server-Sent Events - SSE). Khi có sự cố mới từ UC-68, UC-69 (ở mọi mức độ) hoặc yêu cầu chi phí từ UC-60, hoặc chỉ đạo nghiệp vụ từ UC-59, hệ thống đẩy ngay thông báo xuống trình duyệt của người dùng liên quan mà không cần tải lại trang.
+  - **Cơ chế truyền tải thời gian thực**: Sử dụng kết nối hai chiều thời gian thực (WebSocket / Server-Sent Events - SSE). Khi có sự cố mới, (ở mọi mức độ) hoặc yêu cầu chi phí, hoặc chỉ đạo nghiệp vụ, hệ thống đẩy ngay thông báo xuống trình duyệt của người dùng liên quan mà không cần tải lại trang.
   - **Phân cấp ưu tiên cảnh báo theo mức độ nghiêm trọng**:
     - **Mọi mức độ, kể cả `LOW`**: đều có cảnh báo tới LM, RC, TS được phân công (quyết định 20/10). Chỉ Khách hàng bị giới hạn từ `HIGH` trở lên.
     - `priority = URGENT`: Khi sự cố ở mức `HIGH` hoặc `CRITICAL` (hỏng xe phải dừng chờ sửa chữa, ngựa nguy kịch, hỏng điều hòa thùng xe, va chạm xe nghiêm trọng), sự cố sức khỏe ngựa ở mọi mức, hoặc phân loại `BOTH`, yêu cầu thú y khẩn, hoặc đề xuất RETURN khẩn cấp từ RC. Hệ thống hiển thị Modal khẩn cấp màu đỏ chớp nháy kèm âm thanh cảnh báo (*Audible Emergency Alarm*).
-    - `priority = HIGH`: Khi sự cố xe ở mức `LOW` hoặc `MEDIUM` (không thuộc nhóm `URGENT`; ví dụ tắc đường nhẹ), yêu cầu duyệt chi phí khẩn cấp (UC-60), đề xuất chuyển lộ trình BACKUP (UC-59), hoặc chỉ đạo Tạm Dừng Chờ Đợi (Hold & Wait) kèm NOTE của LM gửi cho Driver & Escort. Hiển thị Toast/Banner nổi bật màu cam góc trên màn hình trong 15 giây.
+    - `priority = HIGH`: Khi sự cố xe ở mức `LOW` hoặc `MEDIUM` (không thuộc nhóm `URGENT`; ví dụ tắc đường nhẹ), yêu cầu duyệt chi phí khẩn cấp, đề xuất chuyển lộ trình BACKUP, hoặc chỉ đạo Tạm Dừng Chờ Đợi (Hold & Wait) kèm NOTE của LM gửi cho Driver & Escort. Hiển thị Toast/Banner nổi bật màu cam góc trên màn hình trong 15 giây.
     - `priority = NORMAL`: Khi có cập nhật không khẩn (bổ sung thông tin, đóng sự cố), hoặc thông báo sự cố đã được tổ lái tự xử lý an toàn tại chỗ mà không phát sinh chi phí.
   - **Quy tắc bảo mật nội bộ — Loại trừ tuyệt đối Khách hàng (`CUSTOMER`)**:
     - Mọi thông báo về sự cố kỹ thuật, y tế và điều phối lộ trình khẩn cấp chỉ gửi đích danh tới các tài khoản điều hành nội bộ: `LOGISTICS_MANAGER`, `FLEET_ROUTE_COORDINATOR`, và các nhân viên tổ lái phụ trách (`DRIVER`, `ESCORT`).
     - **Tài khoản Khách hàng (`CUSTOMER`)** không nhận thông báo kỹ thuật nội bộ (chi phí, lộ trình, tạm dừng chờ, bổ sung thông tin). Riêng sự cố `HIGH` / `CRITICAL`, chủ Booking nhận **thông báo đã làm sạch** (tạo, tăng mức, đóng, hủy; không email, không nêu loại sự cố, ngựa, xe, chi phí, vị trí) theo IN8; **bấm vào thông báo thì xem được chi tiết sự cố** (chỉ đọc; ẩn chi phí, nút hành động, số điện thoại).
-  - **Liên kết điều hướng hành động trực tiếp (`action_url`)**: Cảnh báo chứa đường dẫn trực tiếp giúp người quản lý nhấp chuột là chuyển ngay tới màn hình xử lý tương ứng (UC-59 điều chỉnh lộ trình, UC-61 phê duyệt chi phí).
+  - **Liên kết điều hướng hành động trực tiếp (`action_url`)**: Cảnh báo chứa đường dẫn trực tiếp giúp người quản lý nhấp chuột là chuyển ngay tới màn hình xử lý tương ứng (điều chỉnh lộ trình, phê duyệt chi phí).
 - **Sprint**: 4
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -47,7 +47,7 @@ Hệ thống phát sinh một bản ghi `Notification` mới với `notification
 
 ### Main Flow: Tiếp nhận và xử lý cảnh báo khẩn cấp thời gian thực
 
-1. Sự kiện khẩn cấp xảy ra từ hiện trường (Tài xế gửi UC-68 hoặc Escort gửi UC-69 ở mọi mức độ, hoặc yêu cầu chi phí UC-60, hoặc đề xuất đổi tuyến UC-59).
+1. Sự kiện khẩn cấp xảy ra từ hiện trường (Tài xế gửi hoặc Escort gửi ở mọi mức độ, hoặc yêu cầu chi phí, hoặc đề xuất đổi tuyến ).
 2. Backend lưu bản ghi `Notification` và sinh các bản ghi liên kết `AccountNotification` cho tài khoản Quản lý (`LOGISTICS_MANAGER`) cùng Điều phối viên (`FLEET_ROUTE_COORDINATOR`) và Chuyên viên pháp lý (`TRANSPORT_SPECIALIST`) được phân công vào kế hoạch vận chuyển của chuyến đó (thông báo kỹ thuật nội bộ không sinh cho `CUSTOMER`; riêng sự cố `HIGH` / `CRITICAL` Customer nhận thông báo đã làm sạch, IN8).
 3. Notification Engine đẩy gói tin cảnh báo qua kênh WebSocket thời gian thực tới trình duyệt người dùng.
 4. Giao diện Web của LM / RC nhận tín hiệu và phản ứng theo mức độ ưu tiên:
@@ -70,7 +70,7 @@ Hệ thống phát sinh một bản ghi `Notification` mới với `notification
 6. Hệ thống thực hiện:
    - Cập nhật trạng thái thông báo của tài khoản: Chuyển `AccountNotification.status = READ`, ghi nhận `read_at = now()`.
    - Giảm số lượng thông báo khẩn cấp chưa đọc trên thanh tiêu đề.
-   - Tự động điều hướng trình duyệt đến địa chỉ `action_url` được gắn kèm trong thông báo (ví dụ: màn hình chi tiết sự cố tại Flow 4, màn hình quyết định lộ trình khẩn cấp UC-59, hoặc màn hình duyệt chi phí UC-61).
+   - Tự động điều hướng trình duyệt đến địa chỉ `action_url` được gắn kèm trong thông báo (ví dụ: màn hình chi tiết sự cố tại Flow 4, màn hình quyết định lộ trình khẩn cấp, hoặc màn hình duyệt chi phí ).
 7. Người quản lý tiếp nhận toàn diện hồ sơ sự cố và bắt đầu thực hiện các biện pháp ứng phó.
 
 ---
@@ -97,11 +97,11 @@ Hệ thống phát sinh một bản ghi `Notification` mới với `notification
 2. Hệ thống phát sinh `Notification` loại `ROUTE` với `priority = URGENT` gửi tức thời qua kênh WebSocket/Push Notification tới tài khoản di động của **Driver** và **Escort** phụ trách chuyến xe:
    - Tiêu đề: `[CHỈ ĐẠO CẤP TRÊN] Tạm dừng chờ đợi và thực hiện theo hướng dẫn`
    - Nội dung: Hiển thị nguyên văn **NOTE do LM ghi** (trích xuất từ `RoutePlan.route_note`), chỉ đạo tổ lái tạm thời dừng xe an toàn tại trạm nghỉ, duy trì thông gió/cho ngựa uống nước và chờ hướng dẫn tiếp theo cho đến khi có cập nhật mới.
-3. Ứng dụng di động của Driver và Escort phát âm báo, hiển thị banner cảnh báo nổi bật màu cam ở đầu màn hình (tại Tab 1 - UC-63).
+3. Ứng dụng di động của Driver và Escort phát âm báo, hiển thị banner cảnh báo nổi bật màu cam ở đầu màn hình (tại Tab 1 - ).
 4. Tổ lái bấm nút **"Đã Nhận Chỉ Đạo"** (Acknowledge) để xác nhận đã nắm rõ chỉ dẫn của LM; thao tác này chỉ đánh dấu thông báo đã đọc (không có API hay cột riêng, LM không thấy được). Biểu ngữ Hold & Wait cùng nội dung NOTE được ghim cố định trên giao diện của tổ lái cho đến khi có cập nhật mới. RC cũng nhận thông báo và có thể gửi lại đề xuất RETURN mới (RoutePlan RETURN bị từ chối ở trạng thái cuối, không sửa lại được).
 
 #### ALT-05: LM và RC nhận thông báo khi tổ lái tự giải quyết sự cố tại hiện trường không phát sinh chi phí
-1. Khi Driver (UC-68) hoặc Escort (UC-69) tự khắc phục an toàn sự cố tại chỗ mà không làm phát sinh thêm chi phí (`emergency_settlement_required = false`), tổ lái nhấn nút **"Đã Tự Xử Lý Xong"**.
+1. Khi Driver hoặc Escort tự khắc phục an toàn sự cố tại chỗ mà không làm phát sinh thêm chi phí (`emergency_settlement_required = false`), tổ lái nhấn nút **"Đã Tự Xử Lý Xong"**.
 2. Hệ thống tạo bản ghi `Notification` loại `INCIDENT` với `priority = NORMAL`:
    - Tiêu đề: `[CẬP NHẬT SỰ CỐ] Sự cố [incident_code] đã được tổ lái tự xử lý tại chỗ`
    - Nội dung: `Sự cố [incident_code] trên chuyến [transport_code] đã được tổ lái tự xử lý an toàn tại chỗ mà không phát sinh thêm chi phí. Trạng thái sự cố đã chuyển sang RESOLVED.`
@@ -128,7 +128,7 @@ Hệ thống phát sinh một bản ghi `Notification` mới với `notification
 
 ### AC-001: Nhận thông báo khẩn cấp tức thời qua WebSocket khi có sự cố URGENT
 - **Given**: Logistics Manager đang mở màn hình Web Dashboard trên máy tính.
-- **When**: Escort gửi báo cáo sự cố ngựa nguy kịch (UC-69) với `severity = CRITICAL`.
+- **When**: Escort gửi báo cáo sự cố ngựa nguy kịch với `severity = CRITICAL`.
 - **Then**:
   - Trình duyệt hiển thị cửa sổ Modal cảnh báo khẩn cấp màu đỏ trong vòng dưới 1 giây.
   - Âm thanh cảnh báo khẩn cấp được kích hoạt.
@@ -166,26 +166,6 @@ Hệ thống phát sinh một bản ghi `Notification` mới với `notification
 - **Then**:
   - Hệ thống sinh thông báo mức `NORMAL` gửi tới `LOGISTICS_MANAGER` và `FLEET_ROUTE_COORDINATOR` thông báo sự cố đã chuyển sang `RESOLVED`.
   - Không phát âm thanh báo động khẩn cấp, cập nhật trạng thái sự cố trên Dashboard điều hành.
-
----
-
-## References
-
-### TDDs
-- TDD-005: Xử lý Sự cố & Điều chỉnh Lộ trình Khẩn cấp (Notification Subsystem)
-
-### Rules
-- **BR-051**: Quy định phát cảnh báo khẩn cấp tức thời cho ban quản lý khi ngựa hoặc phương tiện gặp sự cố nghiêm trọng.
-- Quy chuẩn phương thức thông báo: Chỉ sử dụng Web Notification thời gian thực và Email (loại trừ hoàn toàn tin nhắn SMS theo `overall.md`).
-
-### Database Mapping
-- `Notification`: `notification_id`, `transport_id`, `notification_type`, `priority`, `title`, `message`, `reference_type`, `reference_id`, `action_url`, `created_at`, `expires_at`.
-- `AccountNotification`: `account_id`, `notification_id`, `status` (`recipient_status.PENDING / DELIVERED / READ / FAILED`), `read_at`, `created_at`.
-
-### Dependencies
-- **Services**: Notification Engine, WebSocket Gateway, Email Notification Service, Incident Service.
-- **UC-68, UC-69, UC-60**: Các nguồn sinh sự kiện cảnh báo khẩn cấp.
-- **UC-59, UC-61**: Các màn hình đích tiếp nhận xử lý từ thông báo.
 
 ---
 

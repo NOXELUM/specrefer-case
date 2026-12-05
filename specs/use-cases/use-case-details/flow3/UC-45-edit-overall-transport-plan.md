@@ -67,25 +67,10 @@
 - **When**: Manager gọi API cập nhật `TransportPlan`.
 - **Then**: Hệ thống trả về lỗi 400 Bad Request và không sửa dữ liệu.
 
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- BR-003: Phân quyền RBAC (Chỉ Manager có quyền sửa Transport Plan)
-- BR-025: Nhật ký lịch sử bất biến
-
-### Dependencies
-
-- Services: Transport Plan Service, Notification Service
-
 ## Non-Functional
 
 - Data Integrity: Lưu lại lịch sử phiên bản chỉnh sửa để dễ dàng truy vết (Audit Log).
 
 ## Out of Scope
 
-- Thay đổi phân công nhân sự cụ thể (được xử lý riêng ở UC-46).
+- Thay đổi phân công nhân sự cụ thể (được xử lý riêng ).

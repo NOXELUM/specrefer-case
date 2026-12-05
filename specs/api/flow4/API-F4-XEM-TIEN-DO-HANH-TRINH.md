@@ -1,7 +1,7 @@
-# API-F4-XEM-TIEN-DO-HANH-TRINH: 4. Xem tiến độ hành trình (UC-63)
+# API-F4-XEM-TIEN-DO-HANH-TRINH: 4. Xem tiến độ hành trình
 Nguồn: archive/split-sources/api/flow4.md:504-813
 Mã endpoint: OT1, OT2, OT3, OT4
-## 4. Xem tiến độ hành trình (UC-63)
+## 4. Xem tiến độ hành trình
 
 | #   | API                                        | Method & Endpoint                          | Role                         |
 | --- | ------------------------------------------ | ------------------------------------------ | ---------------------------- |
@@ -130,7 +130,7 @@ Dùng cho Escort Mobile Home Menu (screen §8) và Driver Home: hiển thị tê
 
 ### OT3. Tab 1: Tổng quan
 
-Screen §2, UC-63 bước 3. Một lần gọi cho cả thẻ chặng hiện tại, tóm tắt sức khỏe, hồ sơ pháp lý và sự cố đang xử lý.
+Screen §2, Một lần gọi cho cả thẻ chặng hiện tại, tóm tắt sức khỏe, hồ sơ pháp lý và sự cố đang xử lý.
 
 `GET /api/v1/transports/{transportId}/overview`
 
@@ -211,17 +211,17 @@ Screen §2, UC-63 bước 3. Một lần gọi cho cả thẻ chặng hiện t�
 }
 ```
 
-- `canViewGpsTab`: `true` cho `LM`, `RC`, `TS`, `CUS`; `false` cho `DRV`, `ESC` (UC-66 AC-002). FE dựa vào cờ này để dựng 3 hay 4 tab, không tự suy từ role.
-- `currentSegment`: chặng thuê ngoài thì `driver`/`escort` là `null`, `provider` có giá trị (UC-63 ALT-03). `null` nếu chưa có chặng. Đây là **Active `RoutePlanRoute`** (BR-046).
+- `canViewGpsTab`: `true` cho `LM`, `RC`, `TS`, `CUS`; `false` cho `DRV`, `ESC`. FE dựa vào cờ này để dựng 3 hay 4 tab, không tự suy từ role.
+- `currentSegment`: chặng thuê ngoài thì `driver`/`escort` là `null`, `provider` có giá trị. `null` nếu chưa có chặng. Đây là **Active `RoutePlanRoute`**.
 - `routeType`, `routePlan`: của `currentSegment`.
-- `complianceDossiers`: mảng hồ sơ pháp lý của Transport (BR-048), `MAIN` trước rồi `EXTRA` (kèm nhãn "Bổ sung (quay đầu)"); mỗi hồ sơ một dòng `dossierCode` + `status`. **⏳ B-07:** `dossierType` luôn `null` và mảng có tối đa 1 phần tử tới khi DB đổi. Mảng rỗng nếu chưa có hồ sơ.
-- Khi `activeIncidents = []` FE hiển thị nhãn xanh "Hành trình an toàn, không có sự cố ghi nhận." (UC-63 bước 3).
+- `complianceDossiers`: mảng hồ sơ pháp lý của Transport, `MAIN` trước rồi `EXTRA` (kèm nhãn "Bổ sung (quay đầu)"); mỗi hồ sơ một dòng `dossierCode` + `status`. **⏳ B-07:** `dossierType` luôn `null` và mảng có tối đa 1 phần tử tới khi DB đổi. Mảng rỗng nếu chưa có hồ sơ.
+- Khi `activeIncidents = []` FE hiển thị nhãn xanh "Hành trình an toàn, không có sự cố ghi nhận.".
 - `CUS`: `driver.phone`, `escort.phone`, `vehicles`, `note` bị ẩn (`phone: null`, `vehicles: []`, `note: null`); `activeIncidents` luôn trả `[]` (Customer xem chi tiết sự cố từ thông báo khi được phép).
-- `etaAt` là `planned_arrival_at` chặng cuối (kế hoạch). ETA theo vị trí xe thuộc Tab 4 và do FE tính. `transport.actualDepartureAt` = thời điểm hoàn tất biên bản `PICKUP` (BR-045); `actualArrivalAt` = giờ ký biên bản `DELIVERY` (M7; GPS không ghi giờ này).
+- `etaAt` là `planned_arrival_at` chặng cuối (kế hoạch). ETA theo vị trí xe thuộc Tab 4 và do FE tính. `transport.actualDepartureAt` = thời điểm hoàn tất biên bản `PICKUP`; `actualArrivalAt` = giờ ký biên bản `DELIVERY` (M7; GPS không ghi giờ này).
 
 ### OT4. Tab 2: Các chặng + ranh giới bàn giao
 
-Screen §3. Mọi chặng của lộ trình hiệu lực (R3), kèm các ranh giới để hiển thị nút **[Create Handover Record]** / **[Xem biên bản bàn giao]** (UC-72).
+Screen §3. Mọi chặng của lộ trình hiệu lực (R3), kèm các ranh giới để hiển thị nút **[Create Handover Record]** / **[Xem biên bản bàn giao]**.
 
 `GET /api/v1/transports/{transportId}/segments`
 
@@ -304,9 +304,9 @@ Screen §3. Mọi chặng của lộ trình hiệu lực (R3), kèm các ranh gi
 }
 ```
 
-- Trạng thái chặng (`status`) là `PLANNED`, `IN_TRANSIT`, `COMPLETED` (⏳ B-06: DB chưa có cột, BE tạm suy). Màu: `COMPLETED` xám nhạt, `IN_TRANSIT` (`isCurrent`) xanh dương + nhãn "Đang di chuyển", `PLANNED` vàng. Chặng đang chạy chính là chặng `isCurrent` (Active `RoutePlanRoute`, BR-046).
+- Trạng thái chặng (`status`) là `PLANNED`, `IN_TRANSIT`, `COMPLETED` (⏳ B-06: DB chưa có cột, BE tạm suy). Màu: `COMPLETED` xám nhạt, `IN_TRANSIT` (`isCurrent`) xanh dương + nhãn "Đang di chuyển", `PLANNED` vàng. Chặng đang chạy chính là chặng `isCurrent` (Active `RoutePlanRoute`).
 - `actualDepartureAt`, `actualArrivalAt`, `updatedAt` do HO5 (mốc chính thức, ghi đè), HO7 và geofence GPS (tạm, chỉ ranh giới miễn biên bản) ghi (M1–M9). Ví dụ trên: chặng 1 kết thúc đúng lúc chặng 2 bắt đầu (`05:10`) vì cùng bằng giờ ký `TRANSFER`.
-- **Ranh giới miễn biên bản** (`handoverRequired = false`, hai chặng cùng Driver): `allowedHandoverTypes = []`, `canCreate = false`, `existingHandover = null`. Driver cập nhật giờ đến bằng [HO7](#ho7-driver-xác-nhận-đã-đến-điểm-cuối-chặng-miễn-biên-bản) từ popup (không có nút ở Tab 2). **Không có** lịch sử cập nhật chặng và không có `lastUpdatedBy`, `gpsCoordinates` (BR-046).
+- **Ranh giới miễn biên bản** (`handoverRequired = false`, hai chặng cùng Driver): `allowedHandoverTypes = []`, `canCreate = false`, `existingHandover = null`. Driver cập nhật giờ đến bằng [HO7](#ho7-driver-xác-nhận-đã-đến-điểm-cuối-chặng-miễn-biên-bản) từ popup (không có nút ở Tab 2). **Không có** lịch sử cập nhật chặng và không có `lastUpdatedBy`, `gpsCoordinates`.
 - Chặng thuê ngoài (`isOutsourced = true`): hiển thị `provider` (tên hãng, `providerReference` là số chuyến bay/mã đặt phà). Ranh giới sang/từ chặng đó chỉ tạo được biên bản `CARRIER_HANDOVER` khi B-03 xong (hiện `allowedHandoverTypes = []`, `canCreate = false`).
 - Mảng `segments` rỗng → `200` với `segments: []`, `handoverBoundaries: []`.
 

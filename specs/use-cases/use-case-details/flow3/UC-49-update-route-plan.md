@@ -42,7 +42,7 @@
    - Gửi thông báo cho Transport Specialist (TS) để kiểm tra giấy tờ cho tuyến đường mới.
 7. TS tiến hành rà soát giấy tờ pháp lý cho các mốc địa lý mới của tuyến đường:
    - Nếu tất cả giấy tờ của tuyến mới đều xin được ("xin được hết"), TS thông qua thẩm định pháp lý (RP7: `POST /api/v1/route-plans/{routePlanId}/legal-review`).
-   - Lộ trình hoàn tất rà soát mà không cần thủ tục phê duyệt lộ trình riêng biệt của LM trước khởi hành (thủ tục duyệt lộ trình trước khởi hành đã được gộp vào thẩm định pháp lý của TS; LM chỉ phê duyệt đổi lộ trình phát sinh khi đang di chuyển tại UC-58).
+   - Lộ trình hoàn tất rà soát mà không cần thủ tục phê duyệt lộ trình riêng biệt của LM trước khởi hành (thủ tục duyệt lộ trình trước khởi hành đã được gộp vào thẩm định pháp lý của TS; LM chỉ phê duyệt đổi lộ trình phát sinh khi đang di chuyển ).
 
 ### Alternative Flow
 
@@ -54,7 +54,7 @@
 #### ALT-02: Đổi xe trước khi khởi hành trên Route Plan đã xác nhận (RP8 - Pre-departure Vehicle Change)
 
 1. Tuyến đường `RoutePlan` đã ở trạng thái `CONFIRMED` (và là tuyến chính `PRIMARY`), nhưng trước giờ khởi hành xảy ra tình huống:
-   - Phương tiện đã phân công bị trễ từ chuyến trước chưa về kịp (gặp mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP` tại biên bản giao nhận `PICKUP` - UC-72).
+   - Phương tiện đã phân công bị trễ từ chuyến trước chưa về kịp (gặp mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP` tại biên bản giao nhận `PICKUP` - ).
    - Hoặc phương tiện gặp lỗi kỹ thuật đột xuất trong bãi xe cần đổi xe khác.
 2. Route Coordinator mở trang chi tiết Route Plan `CONFIRMED` và nhấn nút **"Đổi xe"** (Change Vehicles - Task D-01, K-01).
 3. Hệ thống mở hộp thoại "Đổi phương tiện trước khởi hành":
@@ -79,7 +79,7 @@
 #### EXC-01: Chuyến đi đã khởi hành (In-Transit Route Edit Restrictions)
 
 1. Coordinator cố gắng dùng UC-49 để sửa lộ trình chuẩn khi xe đã khởi hành chạy trên đường.
-2. Hệ thống chặn và thông báo: "Transport is currently in transit. Please use Emergency Route Change (UC-58) for in-transit modifications."
+2. Hệ thống chặn và thông báo: "Transport is currently in transit. Please use Emergency Route Change for in-transit modifications."
 
 ## Acceptance Criteria
 
@@ -99,27 +99,10 @@
 - **When**: Route Coordinator chọn chặng 1, chọn xe thay thế Y (`AVAILABLE`), nhập lý do và gửi yêu cầu đổi xe.
 - **Then**: Hệ thống gán xe Y vào chặng 1, tự động thay thế xe X thành xe Y ở chặng 2 (`auto-replacement`), giải phóng xe X về `AVAILABLE`, và cập nhật thành công mà không làm gián đoạn kế hoạch lộ trình.
 
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- BR-033: Giới hạn thời gian lái và nghỉ ngơi
-- BR-034: Giới hạn tổng hành trình nghỉ 24h
-- BR-036: Điều chỉnh lộ trình và phê duyệt
-- Quy tắc Nghiệp vụ: Đổi Route Plan khi không xin được giấy tờ pháp lý tại khu vực đó, chỉ chốt khi "xin được hết".
-
-### Dependencies
-
-- Services: Route Management Service, Legal Dossier Service
-
 ## Non-Functional
 
 - Concurrency: Xử lý giao dịch khóa lạc quan (Optimistic Locking) ngăn hai người cùng sửa một Route Plan.
 
 ## Out of Scope
 
-- Phê duyệt thay đổi lộ trình khẩn cấp khi đang di chuyển (thuộc UC-58).
+- Phê duyệt thay đổi lộ trình khẩn cấp khi đang di chuyển (thuộc ).

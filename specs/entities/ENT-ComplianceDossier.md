@@ -13,7 +13,7 @@ Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport
 | `compliance_dossier_id` | `uuid` | PK | No | Khóa chính định danh duy nhất bản ghi `ComplianceDossier`. |
 | `dossier_code` | `varchar(50)` |  | Yes | Mã bộ hồ sơ pháp lý thực tế. |
 | `transport_id` | `uuid` | FK | Yes | Transport sở hữu bộ hồ sơ pháp lý thực tế này; quan hệ 1-N (tối đa một hồ sơ cho mỗi `dossier_type`). |
-| `dossier_type` | `dossier_type` |  | Yes | Loại hồ sơ (V9). Enum `dossier_type`: MAIN, EXTRA. `MAIN` là hồ sơ của chuyến; `EXTRA` là hồ sơ bổ sung mở khi LM duyệt RoutePlan RETURN (BR-048). Mặc định MAIN. |
+| `dossier_type` | `dossier_type` |  | Yes | Loại hồ sơ (V9). Enum `dossier_type`: MAIN, EXTRA. `MAIN` là hồ sơ của chuyến; `EXTRA` là hồ sơ bổ sung mở khi LM duyệt RoutePlan RETURN. Mặc định MAIN. |
 | `dossier_template_id` | `uuid` | FK | No | Template dùng làm cơ sở sinh các yêu cầu pháp lý cho dossier; có thể NULL. |
 | `status` | `compliance_dossier_status` |  | Yes | Trạng thái vòng đời bộ hồ sơ trước chuyến/AuthoritySubmission. Enum: DRAFT, IN_PREPARATION, READY_FOR_SUBMISSION, SUBMITTED, PENDING, APPROVED, REJECTED, CLOSED. Không cập nhật field này từ kết quả BCP/Hải quan. |
 | `opened_at` | `timestamp` |  | Yes | Thời điểm bộ hồ sơ thực tế được mở/tạo để xử lý. |
@@ -25,4 +25,3 @@ Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport
 | `note` | `text` |  | No | Ghi chú bổ sung. |
 | `created_at` | `timestamp` |  | Yes | Thời điểm bản ghi được tạo. |
 | `updated_at` | `timestamp` |  | Yes | Thời điểm bản ghi được cập nhật gần nhất. |
-

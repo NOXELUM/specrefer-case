@@ -1,13 +1,13 @@
-# API-F3-PHAN-CONG-NHAN-SU: 11. Phân công nhân sự (UC-46)
+# API-F3-PHAN-CONG-NHAN-SU: 11. Phân công nhân sự
 Nguồn: archive/split-sources/api/flow3.md:2416-2799
 Mã endpoint: PS6, PS1, PS5, PS2, PS3, PS4
-## 11. Phân công nhân sự (UC-46)
+## 11. Phân công nhân sự
 
 > **Lưu ý kế hoạch bị hủy (U-12):** Khi `TransportPlan` hoặc `RoutePlan` ở trạng thái `CANCELLED` (do LM hủy booking đã duyệt B12), toàn bộ thao tác phân công (PS1, PS3) và đổi nhân sự (PS4, PS5) đều bị vô hiệu/khóa. Dữ liệu `EmployeeTransportPlan` được giữ lại làm lịch sử.
 
 
 
-Phân công 2 đợt. Quy tắc dưới đây dựa trên UC-44/46, `EmployeeTransportPlan` và `RoutePlanRoute` của DB V7. **Phân công lần đầu dùng `POST`, đổi người dùng `PUT`** (đổi bắt buộc `reason`).
+Phân công 2 đợt. Quy tắc dưới đây dựa trên /46, `EmployeeTransportPlan` và `RoutePlanRoute` của DB V7. **Phân công lần đầu dùng `POST`, đổi người dùng `PUT`** (đổi bắt buộc `reason`).
 
 | #   | API                                | Method & Endpoint                                                      | Role                       |
 | --- | ---------------------------------- | ---------------------------------------------------------------------- | -------------------------- |
@@ -22,12 +22,12 @@ Phân công 2 đợt. Quy tắc dưới đây dựa trên UC-44/46, `EmployeeTra
 
 | Nội dung                | Quy tắc                                                                                                                                                                                                                                                                                                                                                      |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Khi nào phân công đợt 1 | Sau khi khách đã đồng ý/cọc: `TransportPlan.status = APPROVED` (UC-46 precondition). Chưa đạt → `422 DEPOSIT_REQUIRED`. LM chọn 1 TS + 1 RC. Đợt 1 không phải lúc tạo TransportPlan (TP1 không còn nhận TS/RC).                                                                                                                                              |
-| Ai thấy gì sau đợt 1    | TS và RC được thông báo và thấy booking/plan trong AB1/AB2 (UC-42); trước khi được phân công họ không thấy.                                                                                                                                                                                                                                                  |
+| Khi nào phân công đợt 1 | Sau khi khách đã đồng ý/cọc: `TransportPlan.status = APPROVED`. Chưa đạt → `422 DEPOSIT_REQUIRED`. LM chọn 1 TS + 1 RC. Đợt 1 không phải lúc tạo TransportPlan (TP1 không còn nhận TS/RC).                                                                                                                                              |
+| Ai thấy gì sau đợt 1    | TS và RC được thông báo và thấy booking/plan trong AB1/AB2; trước khi được phân công họ không thấy.                                                                                                                                                                                                                                                  |
 | Kích hoạt đợt 2         | **Tự động, không có API riêng**: khi RoutePlan PRIMARY `CONFIRMED` (TS thẩm định RP7, CDos `IN_PREPARATION`) thì `phase2.enabled = true` trong PS2.                                                                                                                                                                                                          |
 | Đổi đợt 1               | Được, **chỉ khi chưa mở đợt 2** (`phase2.enabled = false`). Đã mở đợt 2 → `409 PHASE1_LOCKED` (khóa đợt 1). |
-| Đổi đợt 2               | Được trước khi khởi hành, **theo từng chặng** (PS4), bắt buộc `reason` (UC-46 ALT-01). Chặng đã `IN_PROGRESS/COMPLETED` → `409 SEGMENT_LOCKED`; plan đã `IN_PROGRESS/COMPLETED/CANCELLED` → `409 PLAN_LOCKED`.                                                                                                                                               |
-| Trùng lịch              | Đợt 2 (PS3/PS4): `409 SCHEDULE_CONFLICT` **chỉ khi** Driver/Escort đã có chặng thuộc **TransportPlan khác** (booking khác) mà RoutePlan `CONFIRMED`/`ACTIVE` và khoảng thời gian **giao nhau thật sự** (`other.planned_departure_at < new.planned_arrival_at` và `other.planned_arrival_at > new.planned_departure_at`; chạm đầu mút, ví dụ chặng này đến đúng lúc chặng kia đi, không tính; UC-46 EXC-02 nêu Driver, áp dụng cả Escort). Chặng thuộc **cùng TransportPlan** (mọi RoutePlan: PRIMARY, BACKUP, RETURN) **không bao giờ** tính là trùng: cùng một Driver/Escort được gán cho nhiều chặng, kể cả toàn bộ chặng nội bộ của một TransportPlan; các chặng trong một RoutePlan tuần tự nhau nên tự không giao nhau (R5). Đợt 1 (TS/RC): không kiểm tra lịch; PS6 trả mọi nhân viên đang hoạt động đúng role. PS6 đã lọc sẵn Driver/Escort rảnh, lúc lưu BE kiểm tra lại. |
+| Đổi đợt 2               | Được trước khi khởi hành, **theo từng chặng** (PS4), bắt buộc `reason`. Chặng đã `IN_PROGRESS/COMPLETED` → `409 SEGMENT_LOCKED`; plan đã `IN_PROGRESS/COMPLETED/CANCELLED` → `409 PLAN_LOCKED`.                                                                                                                                               |
+| Trùng lịch              | Đợt 2 (PS3/PS4): `409 SCHEDULE_CONFLICT` **chỉ khi** Driver/Escort đã có chặng thuộc **TransportPlan khác** (booking khác) mà RoutePlan `CONFIRMED`/`ACTIVE` và khoảng thời gian **giao nhau thật sự** (`other.planned_departure_at < new.planned_arrival_at` và `other.planned_arrival_at > new.planned_departure_at`; chạm đầu mút, ví dụ chặng này đến đúng lúc chặng kia đi, không tính; EXC-02 nêu Driver, áp dụng cả Escort). Chặng thuộc **cùng TransportPlan** (mọi RoutePlan: PRIMARY, BACKUP, RETURN) **không bao giờ** tính là trùng: cùng một Driver/Escort được gán cho nhiều chặng, kể cả toàn bộ chặng nội bộ của một TransportPlan; các chặng trong một RoutePlan tuần tự nhau nên tự không giao nhau (R5). Đợt 1 (TS/RC): không kiểm tra lịch; PS6 trả mọi nhân viên đang hoạt động đúng role. PS6 đã lọc sẵn Driver/Escort rảnh, lúc lưu BE kiểm tra lại. |
 | Nước đang công tác      | Mỗi Driver/Escort trả `country` ở PS6. Khác nước với chặng **không** bị `409`: chỉ FE cảnh báo và RC tự quyết định (R18). |
 | Chặng thuê ngoài        | Không gán Driver/Escort (`transport_provider_id` có giá trị) → `422 OUTSOURCED_SEGMENT`.                                                                                                                                                                                                                                                                     |
 | Lưu ở đâu               | `EmployeeTransportPlan` `(employee_id, transport_plan_id)` (mỗi nhân viên 1 dòng/plan, `responsibility` = giá trị `employee_role`, `is_primary = true` cho TS/RC) và `RoutePlanRoute.driver_employee_id` / `escort_employee_id`.                                                                                                                             |
@@ -83,7 +83,7 @@ Phân công 2 đợt. Quy tắc dưới đây dựa trên UC-44/46, `EmployeeTra
 
 ### PS6. Danh sách nhân sự có thể phân công
 
-UC-46: dropdown chọn nhân sự theo role. BE đã **lọc sẵn**, FE chỉ hiển thị danh sách trả về, không có màn hình quản lý lịch nhân sự. Flow 1 A12 (`GET /employees`) chỉ phục vụ quản lý tài khoản nên không dùng cho dropdown phân công.
+: dropdown chọn nhân sự theo role. BE đã **lọc sẵn**, FE chỉ hiển thị danh sách trả về, không có màn hình quản lý lịch nhân sự. Flow 1 A12 (`GET /employees`) chỉ phục vụ quản lý tài khoản nên không dùng cho dropdown phân công.
 
 `GET /api/v1/employees/assignable?role=DRIVER&availableFrom=2026-10-27T06:00:00Z&availableTo=2026-10-27T08:00:00Z&transportPlanId={uuid}&search=nam&pageIndex=1&pageSize=20`
 
@@ -134,7 +134,7 @@ UC-46: dropdown chọn nhân sự theo role. BE đã **lọc sẵn**, FE chỉ h
 
 ### PS1. Phân công đợt 1 lần đầu
 
-UC-46 luồng đợt 1. LM mở Transport Plan Detail → tab Personnel → Phân công đợt 1. Chỉ khi `TransportPlan.status = APPROVED`; chưa có phân công đợt 1 (đã có → `409 PHASE1_ALREADY_ASSIGNED`). Ghi 2 dòng `EmployeeTransportPlan` (`responsibility` = `TRANSPORT_SPECIALIST` / `FLEET_ROUTE_COORDINATOR`, `is_primary = true`) và notify TS, RC.
+luồng đợt 1. LM mở Transport Plan Detail → tab Personnel → Phân công đợt 1. Chỉ khi `TransportPlan.status = APPROVED`; chưa có phân công đợt 1 (đã có → `409 PHASE1_ALREADY_ASSIGNED`). Ghi 2 dòng `EmployeeTransportPlan` (`responsibility` = `TRANSPORT_SPECIALIST` / `FLEET_ROUTE_COORDINATOR`, `is_primary = true`) và notify TS, RC.
 
 `POST /api/v1/transport-plans/{transportPlanId}/assignments/phase-1`
 
@@ -206,7 +206,7 @@ Thay TS và/hoặc RC. Chỉ khi đã có phân công đợt 1 (chưa có → `4
 
 ### PS2. Xem phân công
 
-Dùng cho tab Personnel của Transport Plan Detail và màn hình phân công nhân sự (2 tab đợt 1 / đợt 2). Driver và Escort cũng xem được để biết mình được giao chặng nào (UC-46 bước 9); **chỉ xem Transport Plan mình được phân công**, ngoài phạm vi trả `403 FORBIDDEN`.
+Dùng cho tab Personnel của Transport Plan Detail và màn hình phân công nhân sự (2 tab đợt 1 / đợt 2). Driver và Escort cũng xem được để biết mình được giao chặng nào; **chỉ xem Transport Plan mình được phân công**, ngoài phạm vi trả `403 FORBIDDEN`.
 
 `GET /api/v1/transport-plans/{transportPlanId}/assignments`
 
@@ -292,15 +292,15 @@ Dùng cho tab Personnel của Transport Plan Detail và màn hình phân công n
 - `phase1.isLocked = true` khi `phase2.enabled = true`: FE ẩn/khóa nút đổi đợt 1.
 - `complianceDossier`: `null` khi Transport chưa có CDos. `status` là `compliance_dossier_status` của DB (`DRAFT`, `IN_PREPARATION`, `READY_FOR_SUBMISSION`, `SUBMITTED`, `PENDING`, `APPROVED`, `REJECTED`, `CLOSED`); FE chỉ hiển thị chip, không rẽ nhánh theo giá trị này.
 - `phase1.*.assignedAt`: thời điểm gán (`EmployeeTransportPlan.assigned_at`), FE hiển thị "Assigned on …".
-- `phase2.enabled = false` (và `routePlanId = null`, `segments = []`) khi RoutePlan PRIMARY chưa `CONFIRMED`: FE khóa giao diện chọn Driver/Escort (UC-46 AC-001).
+- `phase2.enabled = false` (và `routePlanId = null`, `segments = []`) khi RoutePlan PRIMARY chưa `CONFIRMED`: FE khóa giao diện chọn Driver/Escort.
 
 ### PS3. Phân công đợt 2 lần đầu (cả route)
 
-UC-46 luồng đợt 2 ("Xác nhận & Giao nhiệm vụ Chuyến đi"). Atomic: kiểm tra từng chặng, ghi `driver_employee_id`/`escort_employee_id`, ghi `EmployeeTransportPlan` (`responsibility` = `DRIVER` / `ESCORT`), thông báo Driver/Escort.
+luồng đợt 2 ("Xác nhận & Giao nhiệm vụ Chuyến đi"). Atomic: kiểm tra từng chặng, ghi `driver_employee_id`/`escort_employee_id`, ghi `EmployeeTransportPlan` (`responsibility` = `DRIVER` / `ESCORT`), thông báo Driver/Escort.
 
 `POST /api/v1/route-plans/{routePlanId}/personnel`
 
-Điều kiện: RoutePlan PRIMARY `status = CONFIRMED` (chưa → `422 ROUTE_NOT_CONFIRMED`). Mỗi chặng **nội bộ** phải gửi `driverEmployeeId` **và** `escortEmployeeId`; chặng thuê ngoài **không** gửi (UC-46 AC-002). Chặng đã có người → `409 SEGMENT_ALREADY_ASSIGNED` (đổi dùng PS4). Cùng một Driver/Escort được phép gán cho nhiều chặng trong request (và cho chặng của RoutePlan khác cùng TransportPlan); `SCHEDULE_CONFLICT` chỉ khi trùng với TransportPlan khác (mục 11.0).
+Điều kiện: RoutePlan PRIMARY `status = CONFIRMED` (chưa → `422 ROUTE_NOT_CONFIRMED`). Mỗi chặng **nội bộ** phải gửi `driverEmployeeId` **và** `escortEmployeeId`; chặng thuê ngoài **không** gửi. Chặng đã có người → `409 SEGMENT_ALREADY_ASSIGNED` (đổi dùng PS4). Cùng một Driver/Escort được phép gán cho nhiều chặng trong request (và cho chặng của RoutePlan khác cùng TransportPlan); `SCHEDULE_CONFLICT` chỉ khi trùng với TransportPlan khác (mục 11.0).
 
 | Field           | Type   | Bắt buộc | Mô tả                                                                            |
 | --------------- | ------ | -------- | -------------------------------------------------------------------------------- |
@@ -362,7 +362,7 @@ UC-46 luồng đợt 2 ("Xác nhận & Giao nhiệm vụ Chuyến đi"). Atomic:
 
 ### PS4. Đổi nhân sự một chặng (đợt 2)
 
-UC-46 ALT-01 ("Thay đổi / Điều động nhân sự bổ sung"). Dùng cho Driver/Escort ốm/bận trước khi khởi hành; hoạt động cả khi route đã `CONFIRMED`. Chặng phải đã có phân công (PS3). Không sửa khi chặng đã `IN_PROGRESS/COMPLETED` (`409 SEGMENT_LOCKED`). Kiểm tra `SCHEDULE_CONFLICT` cho người mới (chỉ tính chặng của TransportPlan khác, mục 11.0); người mới đã phụ trách chặng khác của chính plan này thì hợp lệ; notify người mới và người cũ.
+("Thay đổi / Điều động nhân sự bổ sung"). Dùng cho Driver/Escort ốm/bận trước khi khởi hành; hoạt động cả khi route đã `CONFIRMED`. Chặng phải đã có phân công (PS3). Không sửa khi chặng đã `IN_PROGRESS/COMPLETED` (`409 SEGMENT_LOCKED`). Kiểm tra `SCHEDULE_CONFLICT` cho người mới (chỉ tính chặng của TransportPlan khác, mục 11.0); người mới đã phụ trách chặng khác của chính plan này thì hợp lệ; notify người mới và người cũ.
 
 `PUT /api/v1/route-plans/{routePlanId}/segments/{routePlanRouteId}/personnel`
 
@@ -384,4 +384,3 @@ UC-46 ALT-01 ("Thay đổi / Điều động nhân sự bổ sung"). Dùng cho D
 **`200 OK`** — trả `routePlanId`, `segment` (cấu trúc như một phần tử `phase2.segments` của PS2), `isPersonnelComplete`, `updatedAt`.
 
 ---
-

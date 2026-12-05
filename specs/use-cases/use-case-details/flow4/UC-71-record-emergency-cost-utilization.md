@@ -3,15 +3,15 @@
 ## Metadata
 
 - **Story**: Là Quản lý Logistics (Logistics Manager - LM), Điều phối viên (RC), hoặc Nhân viên hiện trường (Driver / Escort), tôi muốn xác nhận hoàn tất các khoản chi phí khẩn cấp đã được phê duyệt và ghi nhận báo cáo xử lý sự cố (`resolution_summary`), để cập nhật trạng thái sự cố sang đã giải quyết (`RESOLVED`) và đánh dấu hoàn tất quyết toán khẩn cấp (`emergency_settlement_required = false`). Driver và Escort có quyền tự đánh dấu đóng sự cố đã báo là đã giải quyết xong ngay tại hiện trường nếu xử lý tức thời mà không phát sinh thêm chi phí.
-- **Context**: UC-71 thuộc Flow 4 (Giám sát hành trình và xử lý sự cố), là bước đóng chu trình xử lý sự cố. Khoản chi phí đã duyệt có thể được đưa vào hóa đơn `FINAL` theo UC-18 ở Flow 1.
+- **Context**: UC-71 thuộc Flow 4 (Giám sát hành trình và xử lý sự cố), là bước đóng chu trình xử lý sự cố. Khoản chi phí đã duyệt có thể được đưa vào hóa đơn `FINAL` theo ở Flow 1.
   - **Lưu ý Kiến trúc & Khớp nối CSDL DB v9 (Architecture & DB v9 Compliance SSOT)**:
     - Trong mô hình CSDL vật lý DB v9:
       - **Hoàn toàn KHÔNG có trường `actual_spent_amount` hay `actual_spend_amount`**.
       - **Hoàn toàn KHÔNG có bảng lưu chứng từ / tệp đính kèm hóa đơn chi phí khẩn cấp**. (Bảng `Receipt` chỉ dùng cho Khách hàng thanh toán tiền cước hóa đơn `Invoice`; bảng `ProofAttachment` chỉ gắn với `QuarantineProof` và `CustomsClearanceProof` tại cửa khẩu biên giới).
       - Enum `emergency_cost_status` chỉ bao gồm 4 giá trị: `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED` (không có trạng thái `UTILIZED` hay `SPENT`).
     - **Căn cứ tài chính duy nhất (Single Source of Truth - SSOT)**:
-      - Số tiền được Quản lý Logistics phê duyệt (`EmergencyCostRequest.approved_amount` qua `CostApprovalDecision` tại UC-61) là **con số chuẩn duy nhất** trên hệ thống phần mềm.
-      - Hệ thống dùng `approved_amount` để tạo dòng `InvoiceItem` tương ứng trong hóa đơn `FINAL` (UC-18) khi quyết toán chuyến.
+      - Số tiền được Quản lý Logistics phê duyệt (`EmergencyCostRequest.approved_amount` qua `CostApprovalDecision` ) là **con số chuẩn duy nhất** trên hệ thống phần mềm.
+      - Hệ thống dùng `approved_amount` để tạo dòng `InvoiceItem` tương ứng trong hóa đơn `FINAL` khi quyết toán chuyến.
     - **Quy trình Chứng từ thực tế**: Việc bàn giao hóa đơn tài chính đỏ hoặc biên lai giấy của gara/phòng khám thú y giữa Tài xế và Kế toán công ty là quy trình hành chính kế toán nội bộ offline. Phần mềm Pegaxus quản lý theo hạn mức và quyết định phê duyệt `approved_amount`.
   - **Cơ chế Đóng sự cố Linh hoạt (Flexible Incident Resolution)**:
     - **Trường hợp 1 — Có phát sinh chi phí khẩn cấp**: Bắt buộc mọi yêu cầu chi phí (`EmergencyCostRequest`) liên kết với sự cố đều phải được giải quyết xong (không còn ở trạng thái `PENDING`), trước khi LM/RC thực hiện đóng sự cố.
@@ -103,7 +103,7 @@ Người dùng nhấn nút **"Xác Nhận Hoàn Tất Sự Cố"** (Resolve Inci
 #### EXC-01: Còn yêu cầu chi phí đang ở trạng thái PENDING
 1. Tại Bước 5, hệ thống phát hiện có ít nhất 1 bản ghi `EmergencyCostRequest` vẫn đang ở trạng thái `PENDING` (chưa được LM phê duyệt hoặc từ chối).
 2. Hệ thống chặn thao tác đóng sự cố và thông báo lỗi:
-   - *"Không thể đóng sự cố khi vẫn còn yêu cầu chi phí [request_code] chưa được phê duyệt. Vui lòng hoàn tất phê duyệt tại UC-61 trước khi đóng sự cố."* (Mã lỗi `422 UNRESOLVED_EMERGENCY_COSTS`).
+   - *"Không thể đóng sự cố khi vẫn còn yêu cầu chi phí [request_code] chưa được phê duyệt. Vui lòng hoàn tất phê duyệt tại trước khi đóng sự cố."* (Mã lỗi `422 UNRESOLVED_EMERGENCY_COSTS`).
 
 #### EXC-02: Người dùng để trống báo cáo tổng kết
 1. Người dùng nhấn nút đóng sự cố nhưng không nhập `resolution_summary`.
@@ -140,19 +140,3 @@ Người dùng nhấn nút **"Xác Nhận Hoàn Tất Sự Cố"** (Resolve Inci
 - **Then**: Trả về lỗi `403 FORBIDDEN`.
 
 ---
-
-## References
-
-### Rules
-- **BR-058**: Quy định tiền tệ VND và tính toán số nguyên.
-
-### Database Mapping
-- `IncidentReport`: `incident_report_id`, `incident_code`, `status` (`incident_status: REPORTED, PENDING, RESOLVED, CANCELLED`), `emergency_settlement_required` (boolean), `resolution_summary`, `resolved_at`, `updated_at`.
-- `EmergencyCostRequest`: `emergency_cost_request_id`, `incident_report_id`, `request_code`, `status` (`emergency_cost_status: APPROVED, REJECTED, CANCELLED`), `approved_amount`.
-- `Notification`: `notification_type = INCIDENT`.
-
-### Dependencies
-- **Services**: Incident Service, Emergency Cost Service, Notification Engine.
-- **UC-68, UC-69**: Sự cố ban đầu.
-- **UC-60, UC-61**: Tạo và phê duyệt chi phí khẩn cấp liên kết.
-- **UC-18**: Dùng dữ liệu chi phí đã duyệt để lập hóa đơn `FINAL`.

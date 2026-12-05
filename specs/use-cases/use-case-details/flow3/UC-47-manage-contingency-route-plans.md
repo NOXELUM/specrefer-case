@@ -39,7 +39,7 @@
    - Các chặng thay thế từ điểm rẽ nhánh được đánh dấu `routeType = BACKUP`.
 5. Coordinator nhấn "Lưu Lộ trình Dự phòng".
 6. Hệ thống kiểm tra tính hợp lệ (điểm neo đầu/cuối, tính liên tục của tọa độ) và lưu `RoutePlan` mới vào CSDL ở trạng thái `DRAFT` (gắn các segment `BACKUP`).
-7. Theo quy tắc BR-048, lộ trình dự phòng `BACKUP` **dùng chung hồ sơ `MAIN`** của chuyến đi và **không làm thay đổi trạng thái `ComplianceDossier`**, không yêu cầu TS thẩm định lại hồ sơ; các `BACKUP` đang `DRAFT` sẽ tự động được chuyển `CONFIRMED` cùng lúc khi `RoutePlan` chính (`PRIMARY`) đạt `CONFIRMED` ở `RP7` (nếu `BACKUP` được lập sau khi `PRIMARY` đã `CONFIRMED`, TS xác nhận qua `RP7` cho riêng `BACKUP` mà không đụng `ComplianceDossier`).
+7. Theo quy tắc, lộ trình dự phòng `BACKUP` **dùng chung hồ sơ `MAIN`** của chuyến đi và **không làm thay đổi trạng thái `ComplianceDossier`**, không yêu cầu TS thẩm định lại hồ sơ; các `BACKUP` đang `DRAFT` sẽ tự động được chuyển `CONFIRMED` cùng lúc khi `RoutePlan` chính (`PRIMARY`) đạt `CONFIRMED` ở `RP7` (nếu `BACKUP` được lập sau khi `PRIMARY` đã `CONFIRMED`, TS xác nhận qua `RP7` cho riêng `BACKUP` mà không đụng `ComplianceDossier`).
 
 ### Alternative Flow
 
@@ -66,21 +66,6 @@
 - **Given**: Lộ trình dự phòng `BACKUP` được tạo thành công ở trạng thái `DRAFT`.
 - **When**: TS xác nhận tính khả thi pháp lý cho `RoutePlan` chính (`PRIMARY`) qua `RP7` (hoặc gọi `RP7` cho `BACKUP` nếu lập sau).
 - **Then**: Các `BACKUP` chuyển sang `CONFIRMED` cùng `PRIMARY`, dùng chung `ComplianceDossier` `MAIN` và không tạo hồ sơ `EXTRA` hay đưa `ComplianceDossier` quay lại `DRAFT`.
-
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- Quy trình nghiệp vụ: S6a (lập RoutePlan chính + dự phòng), S7 (lập Dossier phần chung + riêng chính + riêng dự phòng)
-- BR-036: Điều chỉnh lộ trình và phê duyệt
-
-### Dependencies
-
-- Services: Route Service, Legal Dossier Service
 
 ## Non-Functional
 

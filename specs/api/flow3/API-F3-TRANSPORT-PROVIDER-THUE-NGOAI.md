@@ -1,7 +1,7 @@
-# API-F3-TRANSPORT-PROVIDER-THUE-NGOAI: 7. Transport Provider (UC-51) & thuê ngoài (UC-52)
+# API-F3-TRANSPORT-PROVIDER-THUE-NGOAI: 7. Transport Provider & thuê ngoài
 Nguồn: archive/split-sources/api/flow3.md:1028-1319
 Mã endpoint: PV1, PV2, PV3, PV4, PV5, PV6, OS1
-## 7. Transport Provider (UC-51) & thuê ngoài (UC-52)
+## 7. Transport Provider & thuê ngoài
 
 | #   | API                           | Method & Endpoint                                                        | Role                                    |
 | --- | ----------------------------- | ------------------------------------------------------------------------ | --------------------------------------- |
@@ -21,7 +21,7 @@ Mã endpoint: PV1, PV2, PV3, PV4, PV5, PV6, OS1
 | 409  | `TAX_CODE_DUPLICATED`      | Transport Provider with this Code / Tax ID already exists. (cho `taxCode`)      |
 | 409  | `PROVIDER_MODIFIED`        | The provider was just modified. Please reload the page                          |
 
-> Hệ thống chỉ quản lý **master** của provider; không có API/field cho tài xế hay phương tiện nội bộ của bên thứ 3 (UC-51 AC-002).
+> Hệ thống chỉ quản lý **master** của provider; không có API/field cho tài xế hay phương tiện nội bộ của bên thứ 3.
 
 ### PV1. Danh sách provider
 
@@ -204,7 +204,7 @@ Provider `INACTIVE/SUSPENDED` bị ẩn khỏi danh sách chọn mới (PV1 cho 
 
 ### PV6. Xóa mềm provider
 
-`DELETE /api/v1/transport-providers/{providerId}` — đặt `is_deleted = true`, `deleted_at`, `deleted_by_account_id`. Không xóa tham chiếu lịch sử (UC-51 ALT-02). Provider đang gán cho chặng của route **chưa `COMPLETED/CANCELLED`** → `409 PROVIDER_IN_USE`.
+`DELETE /api/v1/transport-providers/{providerId}` — đặt `is_deleted = true`, `deleted_at`, `deleted_by_account_id`. Không xóa tham chiếu lịch sử. Provider đang gán cho chặng của route **chưa `COMPLETED/CANCELLED`** → `409 PROVIDER_IN_USE`.
 
 **`200 OK`**
 
@@ -223,18 +223,18 @@ Provider `INACTIVE/SUSPENDED` bị ẩn khỏi danh sách chọn mới (PV1 cho 
 
 ### OS1. Gán / gỡ thuê ngoài cho chặng
 
-UC-52. Chỉ ghi `transport_provider_id` (và `note`) trên `RoutePlanRoute`. DB V7 không có `service_type`/`provider_reference`: số chuyến bay / AWB / mã booking dịch vụ thuê ngoài ghi vào `note`. Chặng thuê ngoài **không** có Driver/Escort/Vehicle: nếu chặng đang có sẽ bị **gỡ** (response trả `clearedPersonnel`/`clearedVehicles`).
+. Chỉ ghi `transport_provider_id` (và `note`) trên `RoutePlanRoute`. DB V7 không có `service_type`/`provider_reference`: số chuyến bay / AWB / mã booking dịch vụ thuê ngoài ghi vào `note`. Chặng thuê ngoài **không** có Driver/Escort/Vehicle: nếu chặng đang có sẽ bị **gỡ** (response trả `clearedPersonnel`/`clearedVehicles`).
 
 `PUT /api/v1/route-plans/{routePlanId}/segments/{routePlanRouteId}/outsourcing`
 
-Chỉ khi RoutePlan `status = DRAFT`; sau `CONFIRMED` không còn sửa chặng (đổi khi đang chạy: UC-58, mục 12; RoutePlan RETURN đã `CONFIRMED` gán provider qua EC3) → `409 ROUTE_LOCKED`. Không đổi status route.
+Chỉ khi RoutePlan `status = DRAFT`; sau `CONFIRMED` không còn sửa chặng (đổi khi đang chạy:, mục 12; RoutePlan RETURN đã `CONFIRMED` gán provider qua EC3) → `409 ROUTE_LOCKED`. Không đổi status route.
 
 | Field                 | Type    | Bắt buộc                | Mô tả                                                              |
 | --------------------- | ------- | ----------------------- | ------------------------------------------------------------------ |
 | `lastUpdatedAt`       | string  | Yes                     | `updatedAt` của RoutePlan                                          |
 | `outsourced`          | boolean | Yes                     | `true` = thuê ngoài; `false` = chuyển về nội bộ                    |
 | `transportProviderId` | uuid    | Khi `outsourced = true` | Provider `ACTIVE`, `supportedModes` chứa `transportMode` của chặng |
-| `note`                | string  | No                      | Số chuyến bay / AWB / mã booking dịch vụ thuê ngoài (UC-52 bước 6) |
+| `note`                | string  | No                      | Số chuyến bay / AWB / mã booking dịch vụ thuê ngoài  |
 
 ```json
 {
@@ -292,4 +292,3 @@ Gỡ về nội bộ: body `{ "lastUpdatedAt": "…", "outsourced": false }` →
 | 422  | `PROVIDER_MODE_MISMATCH`                     | The provider does not support the transport mode of this segment      |
 
 ---
-

@@ -1,7 +1,7 @@
-# API-F2-QUAN-LY-DOSSIERREQUIREMENT-TRONG-CDOS: 6. Quản lý DossierRequirement trong CDos (UC-25)
+# API-F2-QUAN-LY-DOSSIERREQUIREMENT-TRONG-CDOS: 6. Quản lý DossierRequirement trong CDos
 Nguồn: archive/split-sources/api/flow2.md:656-755
 Mã endpoint: D3, D4, D5, D6
-## 6. Quản lý DossierRequirement trong CDos (UC-25)
+## 6. Quản lý DossierRequirement trong CDos
 
 | #      | API                                                       | Method & Endpoint                                                       | Auth | Role |
 | ------- | -------------------------------------------------------------- | --------------------------------------------------------------------------- | ---- | ---- |
@@ -100,4 +100,3 @@ Không nằm trong UC gốc nhưng cột `waived_reason` đã có sẵn trong ER
 | 409  | `DOSSIER_LOCKED` | Cannot modify DossierRequirements after dossier submission (EXC-02) |
 
 ---
-

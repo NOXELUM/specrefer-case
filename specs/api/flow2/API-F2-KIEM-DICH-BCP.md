@@ -1,7 +1,7 @@
-# API-F2-KIEM-DICH-BCP: 12. Kiểm dịch BCP (UC-34, UC-35)
+# API-F2-KIEM-DICH-BCP: 12. Kiểm dịch BCP
 Nguồn: archive/split-sources/api/flow2.md:1339-1500
 Mã endpoint: Q1, Q1b, Q2, Q3
-## 12. Kiểm dịch BCP (UC-34, UC-35)
+## 12. Kiểm dịch BCP
 
 > ERD V7 lưu toàn bộ bằng chứng và kết quả kiểm dịch trong `QuarantineProof`. Bảng này liên kết tới CDos để đối chiếu chuyến đi, nhưng mọi kết quả `PASSED`, `PASSED_WITH_CONDITIONS`, `HOLDBACK`, `FAILED` hoặc `REJECTED` chỉ cập nhật `QuarantineProof.status`, không cập nhật `ComplianceDossier.status`.
 
@@ -162,4 +162,3 @@ Thông báo gửi TS khi Q1 thành công mở thẳng trang duyệt `/quarantine
 > D7 (Mục 7) trả projection `quarantineStatus: { latestProofId, status, verifiedAt } | null`. Đây chỉ là dữ liệu tổng hợp từ `QuarantineProof`, không phải trạng thái của CDos.
 
 ---
-

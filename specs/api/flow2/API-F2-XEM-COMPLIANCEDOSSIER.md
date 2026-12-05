@@ -1,7 +1,7 @@
-# API-F2-XEM-COMPLIANCEDOSSIER: 7. Xem ComplianceDossier (UC-26)
+# API-F2-XEM-COMPLIANCEDOSSIER: 7. Xem ComplianceDossier
 Nguồn: archive/split-sources/api/flow2.md:756-907
 Mã endpoint: D7, D8
-## 7. Xem ComplianceDossier (UC-26)
+## 7. Xem ComplianceDossier
 
 | #      | API                                              | Method & Endpoint                                          | Auth | Role |
 | ------- | --------------------------------------------------- | -------------------------------------------------------------- | ---- | ---- |
@@ -149,7 +149,6 @@ Nếu DR chưa có giấy tờ được nộp thì `document = null`. Nếu khô
 | 403 | `FORBIDDEN` | You do not have access to this ComplianceDossier |
 | 404 | `DOSSIER_NOT_FOUND` | ComplianceDossier not found |
 
-> **Phân quyền hiển thị nút hành động** (UC-26 AC-003, xử lý ở FE dựa theo `role` trong token, server vẫn enforce ở API ghi tương ứng): Customer thấy "Upload" (Mục 8); TS thấy "Add/Remove DR" (Mục 6), "Review" (Mục 9).
+> **Phân quyền hiển thị nút hành động** (AC-003, xử lý ở FE dựa theo `role` trong token, server vẫn enforce ở API ghi tương ứng): Customer thấy "Upload" (Mục 8); TS thấy "Add/Remove DR" (Mục 6), "Review" (Mục 9).
 
 ---
-

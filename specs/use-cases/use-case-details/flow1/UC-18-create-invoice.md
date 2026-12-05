@@ -4,12 +4,12 @@
 
 - **Story**: Là Quản lý Điều hành Logistics (Logistics Manager - LM), tôi muốn lập các hóa đơn theo từng giai đoạn (đặt cọc, quyết toán cuối cùng, phụ thu cho các khoản phát sinh ngoài báo giá, hóa đơn ghi có) gửi đến Khách hàng, để quản lý chính xác các khoản thu chi, tự động cấn trừ đặt cọc và minh bạch nghĩa vụ tài chính với Khách hàng.
 - **Context**: UC-18 thuộc Flow 1. Logistics Manager là người trực tiếp kê khai các khoản tiền và lập hóa đơn thủ công trong hệ thống cho các loại hóa đơn phát sinh nghiệp vụ. Hệ thống hỗ trợ 5 loại hóa đơn (`invoice_type`):
-  - `QUOTATION` (Hóa đơn báo giá): Khi Booking đã được duyệt (`APPROVED`) và LM lập/lưu hóa đơn Báo giá (API IV2/IV3 cho booking 1–9 ngựa), hệ thống **tự động tính toán và điền sẵn các dòng phí (`InvoiceItem`)** dựa trên bảng giá `PriceList` và `PriceListItem` đang hoạt động (từ 10 ngựa LM nhập tay); **các dòng phí hệ thống dựng là cố định (read-only)**, không yêu cầu thanh toán. *(Việc duyệt Booking ở UC-15 chỉ tạo `Transport CREATED`, LM chủ động lập `QUOTATION` và `DEPOSIT` ở Flow 1 theo BR-044).*
+  - `QUOTATION` (Hóa đơn báo giá): Khi Booking đã được duyệt (`APPROVED`) và LM lập/lưu hóa đơn Báo giá (API IV2/IV3 cho booking 1–9 ngựa), hệ thống **tự động tính toán và điền sẵn các dòng phí (`InvoiceItem`)** dựa trên bảng giá `PriceList` và `PriceListItem` đang hoạt động (từ 10 ngựa LM nhập tay); **các dòng phí hệ thống dựng là cố định (read-only)**, không yêu cầu thanh toán. *(Việc duyệt Booking ở chỉ tạo `Transport CREATED`, LM chủ động lập `QUOTATION` và `DEPOSIT` ở Flow 1 ).*
   - `DEPOSIT` (Hóa đơn đặt cọc): Thu tiền cọc từ khách hàng trước khi thực hiện vận chuyển (thường là 40% giá trị hợp đồng từ báo giá định mức).
   - `FINAL` (Hóa đơn quyết toán cuối cùng): Quyết toán toàn bộ chi phí sau khi hoàn thành chuyến đi. **Mỗi Booking chỉ có duy nhất một hóa đơn FINAL có hiệu lực. Hệ thống tuyệt đối không chấp nhận tạo hóa đơn FINAL thứ hai cho cùng một booking, trừ khi hóa đơn FINAL trước đó đã bị hủy (`CANCELLED`)**. Nếu Booking đã có hóa đơn `DEPOSIT` đã thanh toán (`PAID`), hệ thống **tự động thêm một dòng chi phí (InvoiceItem) khấu trừ tiền đặt cọc** (tiền cọc không hoàn lại bằng tiền mặt mà trừ trực tiếp sang hóa đơn final).
   - `SUPPLEMENTARY` (Hóa đơn phụ thu): **Thu các khoản thu khác và chi phí bổ sung phát sinh ngoài báo giá định mức gốc** (ví dụ: phát sinh dịch vụ chăm sóc đặc biệt, lưu kho bãi/chuồng trạm nghỉ thêm ngày, chi phí thay đổi lộ trình theo yêu cầu khách hàng). Do báo giá gốc `QUOTATION` là cố định không edit, mọi khoản thu điều chỉnh hoặc thu thêm đều bắt buộc phải kê khai qua hóa đơn `SUPPLEMENTARY`.
   - `CREDIT_NOTE` (Hóa đơn ghi có / Chi ra): Khoản chi trả hoặc giảm trừ cho khách hàng.
-  - **Quy tắc Emergency Cost:** Chi phí khẩn cấp được Logistics Manager phê duyệt tại UC-61 có thể được kê khai trong hóa đơn `FINAL` nếu Khách hàng chịu khoản phí đó theo hợp đồng.
+  - **Quy tắc Emergency Cost:** Chi phí khẩn cấp được Logistics Manager phê duyệt tại có thể được kê khai trong hóa đơn `FINAL` nếu Khách hàng chịu khoản phí đó theo hợp đồng.
 - **Sprint**: 4
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -24,7 +24,7 @@
 
 - Người dùng đăng nhập với vai trò `LOGISTICS_MANAGER`. Các role khác (`TRANSPORT_SPECIALIST`, `FLEET_ROUTE_COORDINATOR`, `DRIVER`, `ESCORT`) hoàn toàn **không được phép can thiệp**.
 - Booking hợp lệ và trạng thái phù hợp với từng loại hóa đơn mà Manager lập thủ công:
-  - Hóa đơn `QUOTATION`: Được Logistics Manager khởi tạo khi Booking đang `APPROVED` (1–9 ngựa: server tự động dựng `InvoiceItem` từ `PriceList` đang hoạt động, khóa chỉnh sửa dòng; $\ge 10$ ngựa: LM nhập tay); **không tự động sinh trong UC-15**.
+  - Hóa đơn `QUOTATION`: Được Logistics Manager khởi tạo khi Booking đang `APPROVED` (1–9 ngựa: server tự động dựng `InvoiceItem` từ `PriceList` đang hoạt động, khóa chỉnh sửa dòng; $\ge 10$ ngựa: LM nhập tay); **không tự động sinh trong **.
   - Với `DEPOSIT`: Booking đang `APPROVED` (thường được lập sau khi hệ thống đã sinh `QUOTATION`).
   - Với `FINAL`: Transport ở trạng thái `COMPLETED` (đã hoàn tất chuyến và bàn giao) và **chưa có bất kỳ hóa đơn `FINAL` nào khác ngoài những hóa đơn đã bị hủy (`CANCELLED`)**.
   - Với `SUPPLEMENTARY`: Dùng để kê khai các khoản thu khác, phụ phí hoặc chi phí phát sinh ngoài Báo giá gốc; Booking đã phát hành hóa đơn hoặc đang trong quá trình thực hiện vận chuyển.
@@ -59,7 +59,7 @@ Manager thực hiện một trong các hành động sau để mở màn hình l
 2. Hệ thống hiển thị giao diện tạo hóa đơn với các trường thông tin:
    - Loại hóa đơn (`type`: `QUOTATION`, `DEPOSIT`, `FINAL`, `SUPPLEMENTARY`, `CREDIT_NOTE`).
      *(Lưu ý: Với `QUOTATION` 1–9 ngựa, `DEPOSIT`, `FINAL`, server tự động dựng các dòng `InvoiceItem` theo công thức `PriceList`/cọc/phát sinh trong Flow 1 — không nhận chỉnh sửa thủ công dòng phí).*
-   - Đơn vị tiền tệ (`currency`): Mặc định là **`VND`** (lưu vào trường `currency varchar(3) [not null]` của bảng `Invoice` theo chuẩn DB V9). Số tiền (`decimal(18,2)`) được tính toán và xử lý theo quy chuẩn số nguyên VND không có cents/phần thập phân theo BR-058.
+   - Đơn vị tiền tệ (`currency`): Mặc định là **`VND`** (lưu vào trường `currency varchar(3) [not null]` của bảng `Invoice` theo chuẩn DB V9). Số tiền (`decimal(18,2)`) được tính toán và xử lý theo quy chuẩn số nguyên VND không có cents/phần thập phân.
    - Hạn thanh toán (`due_date`).
    - Ghi chú thanh toán (`billing_note`).
    - Đối tượng nhận: Khách hàng của Booking (`Customer` - cố định theo Booking, không thể thay đổi sang đối tượng khác).
@@ -84,7 +84,7 @@ Manager thực hiện một trong các hành động sau để mở màn hình l
 6. Manager nhập `due_date` và `billing_note` (nếu có), sau đó nhấn "Lưu Nháp" (Save Draft).
 7. Hệ thống thực hiện trong một giao dịch nguyên tử (Atomic Transaction):
    - Sinh mã hóa đơn duy nhất: `INV-YYYYMMDD-XXXX`.
-   - Tính toán lại server-side theo chuẩn số nguyên VND (BR-058):
+   - Tính toán lại server-side theo chuẩn số nguyên VND:
      - `subtotal`: Tổng tiền các dòng phí hợp lệ do Manager nhập thủ công (số nguyên VND).
      - *(Lưu ý DB v9 SSOT: Bảng Invoice không có cột emergency_cost. Nếu có chi phí khẩn cấp được duyệt cần thu khách hàng, khoản đó được biểu diễn dưới dạng dòng InvoiceItem với item_type = EMERGENCY_COST và liên kết 1-1 qua emergency_cost_request_id)*.
      - `tax_amount`: Tiền thuế được **ghi nhận cố định với thuế suất 20% và làm tròn đến hàng đơn vị**: `tax_amount = (long) Math.Round(subtotal * 0.20m, MidpointRounding.AwayFromZero)`.
@@ -158,7 +158,7 @@ Manager thực hiện một trong các hành động sau để mở màn hình l
 - **Then**: Hệ thống tự động thêm 1 dòng `InvoiceItem` loại `OTHER` với mô tả khấu trừ đặt cọc, `line_amount = -30,000,000 [currency]`. Tổng tiền `total_amount` của hóa đơn `FINAL` tự động giảm đi đúng 30,000,000 [currency]. Tiền đặt cọc không được chi trả lại bằng tiền mặt cho khách hàng.
 
 ### AC-004: Hóa đơn QUOTATION (1–9 ngựa) dựng dòng phí tự động, cố định không cho phép chỉnh sửa
-- **Given**: Booking đã được phê duyệt (`APPROVED`) tại UC-15 với `1–9` ngựa.
+- **Given**: Booking đã được phê duyệt (`APPROVED`) tại với `1–9` ngựa.
 - **When**: Logistics Manager khởi tạo hóa đơn `QUOTATION` ở Flow 1 theo bảng giá `PriceList` đang hoạt động (`IV2`).
 - **Then**: Hóa đơn mang tính chất báo giá định mức, server tự dựng các `InvoiceItem` snapshot cố định, không yêu cầu thanh toán bắt buộc, không bị tự động đánh dấu quá hạn (`OVERDUE`), và **hệ thống không cho phép chỉnh sửa thủ công các dòng phí đã dựng** (`422 INVOICE_ITEMS_GENERATED`). Mọi khoản thu phát sinh khác phải được lập qua hóa đơn `SUPPLEMENTARY`.
 
@@ -183,34 +183,6 @@ Manager thực hiện một trong các hành động sau để mở màn hình l
 
 ---
 
-## References
-
-### TDDs
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
-### Rules
-- **BR-001 (RBAC)**: Chỉ duy nhất `LOGISTICS_MANAGER` có quyền lập, chỉnh sửa và quản lý hóa đơn. Các vai trò khác không được can thiệp.
-- **BR-002 (Recipient)**: Người nhận hóa đơn duy nhất là `Customer`.
-- **BR-003 (Deposit Deduction Rule)**: Tiền đặt cọc (`DEPOSIT`) không hoàn lại bằng tiền mặt mà tự động cấn trừ sang hóa đơn quyết toán (`FINAL`) của cùng booking.
-- **BR-005 (Quotation Rule)**: Hóa đơn báo giá (`QUOTATION`) được sinh hoàn toàn tự động từ bảng giá định mức (`PriceList`), mang tính chất tham khảo, hoàn toàn cố định (**không cho phép chỉnh sửa - read-only**), không yêu cầu thanh toán và không phát sinh biên nhận.
-- **BR-009 (Supplementary for Additional Costs)**: Báo giá gốc không được chỉnh sửa. Mọi khoản thu khác, phụ phí hoặc chi phí phát sinh ngoài báo giá định mức (dịch vụ chăm sóc đặc biệt, lưu chuồng phát sinh, đổi lộ trình) đều bắt buộc phải được lập qua hóa đơn phụ thu (`SUPPLEMENTARY`).
-- **BR-006 (Tax & Promotion Rule)**: 
-  - Thuế suất được ghi nhận cố định là **20%** (`tax_rate = 20%`, lấy từ cấu hình `PriceList`).
-  - Hệ thống **không có chương trình khuyến mãi hay giảm giá** (no promotion/discount), `discount_amount` luôn luôn bằng 0.
-- **BR-007 (Single Active FINAL Invoice Rule)**: 
-  - Mỗi Booking chỉ có tối đa một hóa đơn `FINAL` có hiệu lực.
-  - Hệ thống **không chấp nhận tạo hóa đơn `FINAL` thứ hai cho cùng một booking, trừ khi hóa đơn `FINAL` trước đó đã bị hủy (`CANCELLED`)**.
-- **BR-008 (Emergency Cost Rule)**: Chi phí khẩn cấp đã được phê duyệt được đưa vào hóa đơn `FINAL` theo API IV2.
-- Mã hóa đơn sinh tự động: `INV-YYYYMMDD-XXXX`, unique, retry tối đa 20 lần.
-
-### Dependencies
-- **Services**: Invoice Service, Finance Service, Notification Engine, Quotation Engine (Backend background service)
-- **UC-40**: Quản lý bảng giá định mức `PriceList` (cung cấp `tax_rate`, `deposit_rate` đang hoạt động)
-- **UC-41**: Quản lý dòng giá định mức `PriceListItem` (cung cấp các dòng giá gốc cho engine sinh `QUOTATION`)
-- **UC-19**: Phát hành hóa đơn cho khách hàng (bước tiếp theo)
-
----
-
 ## Non-Functional
 - **Data Integrity**: Giao dịch tạo `Invoice` + `InvoiceItem` + `InvoiceStatusHistory` phải là nguyên tử (Atomic Transaction).
 - **Performance**: Sinh mã hóa đơn, kiểm tra điều kiện đặt cọc và tính toán tổng tiền hoàn thành trong `<= 500ms`.
@@ -220,5 +192,5 @@ Manager thực hiện một trong các hành động sau để mở màn hình l
 ## Out of Scope
 - **Các hoạt động tài chính nội bộ**: Trả lương nhân viên, thanh toán nhà cung cấp/đối tác bên ngoài, thanh toán garage sửa xe, viện thú y khi xử lý sự cố nội bộ — hoàn toàn nằm ngoài phạm vi xử lý của hệ thống.
 - Chi phí phát sinh khẩn cấp (`EMERGENCY_COST`) do tính năng này chưa được triển khai.
-- Gửi hóa đơn cho Customer (thuộc UC-19).
-- Ghi nhận thanh toán và sinh biên nhận (thuộc UC-21).
+- Gửi hóa đơn cho Customer (thuộc ).
+- Ghi nhận thanh toán và sinh biên nhận (thuộc ).

@@ -3,7 +3,7 @@ Nguồn: archive/split-sources/api/flow3.md:431-662
 Mã endpoint: LOC1, LOC2, LOC3, LOC4, LOC5, ROT1, ROT2, ROT3, ROT4, ROT5
 ## 4. Location & Route master, Map
 
-Dữ liệu master dùng cho Route Builder (SCR-F3-008, UC-43 bước 3) và bản đồ lộ trình (SCR-F3-032). Thuộc **Flow 3**: RC (`FLEET_ROUTE_COORDINATOR`) tạo/sửa/xóa trực tiếp trên bản đồ (không có UC/screen riêng); RC, LM, TS đọc để lập/xem RoutePlan.
+Dữ liệu master dùng cho Route Builder (SCR-F3-008, bước 3) và bản đồ lộ trình (SCR-F3-032). Thuộc **Flow 3**: RC (`FLEET_ROUTE_COORDINATOR`) tạo/sửa/xóa trực tiếp trên bản đồ (không có UC/screen riêng); RC, LM, TS đọc để lập/xem RoutePlan.
 
 | #    | API                | Method & Endpoint                | Role       |
 | ---- | ------------------ | -------------------------------- | ---------- |
@@ -232,4 +232,3 @@ Validation: `fromLocationId`, `toLocationId` bắt buộc và khác nhau; `trans
 **`200 OK`** — `value`: `{ "routeId": "uuid", "deletedAt": "2026-10-08T10:00:00Z" }`.
 
 ---
-

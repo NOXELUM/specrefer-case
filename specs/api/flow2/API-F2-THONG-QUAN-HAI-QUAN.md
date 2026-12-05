@@ -1,7 +1,7 @@
-# API-F2-THONG-QUAN-HAI-QUAN: 13. Thông quan Hải quan (UC-36, UC-37)
+# API-F2-THONG-QUAN-HAI-QUAN: 13. Thông quan Hải quan
 Nguồn: archive/split-sources/api/flow2.md:1501-1661
 Mã endpoint: X1, X2, X3, X4
-## 13. Thông quan Hải quan (UC-36, UC-37)
+## 13. Thông quan Hải quan
 
 > ERD V7 lưu toàn bộ bằng chứng và kết quả hải quan trong `CustomsClearanceProof`. Kết quả `CLEARED`, `HELD` hoặc `REJECTED` không ghi đè `ComplianceDossier.status`.
 
@@ -129,7 +129,7 @@ Yêu cầu kết quả kiểm dịch mới nhất (Mục 12) = `PASSED`/`PASSED_
 | `action`           | string | Yes      | `FINALIZE` \| `REJECT_PROOF`                                    |
 | `mrnNumber`        | string | Yes nếu `FINALIZE` |                                                        |
 | `customsLane`      | string | Yes nếu `FINALIZE` | `GREEN_LANE` \| `ORANGE_LANE` \| `RED_LANE`            |
-| `ataCarnetExpiryDate` | date | No    | Lưu `CustomsClearanceProof.ata_carnet_expiry_date`; ngày hết hạn ATA Carnet để đối chiếu ở SCR-F2-022/UC-37 |
+| `ataCarnetExpiryDate` | date | No    | Lưu `CustomsClearanceProof.ata_carnet_expiry_date`; ngày hết hạn ATA Carnet để đối chiếu ở SCR-F2-022/ |
 | `status`           | string | Yes nếu `FINALIZE` | `CLEARED` \| `HELD` \| `REJECTED`                     |
 | `verificationNote` | string | No       | Ghi chú thẩm định; dùng để mô tả lý do giữ xe nếu `HELD`          |
 | `rejectionReason`  | string | Yes nếu `status = REJECTED` hoặc `action = REJECT_PROOF` |                                    |
@@ -161,4 +161,3 @@ Yêu cầu kết quả kiểm dịch mới nhất (Mục 12) = `PASSED`/`PASSED_
 | 400  | `FIELD_REQUIRED_FOR_ACTION` | `mrnNumber`/`customsLane`/`status` (FINALIZE) hoặc `rejectionReason` bị thiếu |
 
 ---
-

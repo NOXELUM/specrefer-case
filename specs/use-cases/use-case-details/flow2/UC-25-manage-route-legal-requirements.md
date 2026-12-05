@@ -16,7 +16,7 @@
 
 ### Preconditions
 
-- Chuyến đi đã được khởi tạo `ComplianceDossier` (UC-24).
+- Chuyến đi đã được khởi tạo `ComplianceDossier`.
 - `ComplianceDossier` đang ở trạng thái bản nháp (`DRAFT`), đang chuẩn bị (`IN_PREPARATION`), hoặc sẵn sàng nộp (`READY_FOR_SUBMISSION`).
 - Transport Specialist đang xem trang quản lý `ComplianceDossier` của đơn vận chuyển.
 
@@ -99,17 +99,6 @@
 - **When**: Customer thử thực hiện các thao tác thêm hoặc xóa `DossierRequirement`.
 - **Then**: Hệ thống từ chối thao tác do người dùng không đủ quyền quản lý.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-032: Xử lý Giấy tờ Pháp lý
-
 ## Non-Functional
 
 - Performance: Thao tác thêm/xóa `DossierRequirement` phản hồi dưới 1.5 giây.
@@ -118,5 +107,3 @@
 ## Out of Scope
 
 - Tự động thay đổi danh sách giấy tờ khi xe bị chệch lộ trình trên đường (được xử lý tại Flow 3).
-
-

@@ -21,7 +21,7 @@
 
 ### Trigger
 
-- Logistics Manager nhấp chọn nút "Reject Booking" trên giao diện Chi tiết yêu cầu (UC-14) hoặc Danh sách yêu cầu (UC-13).
+- Logistics Manager nhấp chọn nút "Reject Booking" trên giao diện Chi tiết yêu cầu hoặc Danh sách yêu cầu.
 
 ## Flow
 
@@ -37,12 +37,12 @@
 4. Manager chọn lý do mẫu hoặc nhập lý do chi tiết vào ô Rejection Reason (độ dài $\ge 10$ ký tự).
 5. Manager nhấp nút **"Confirm Rejection"** (`POST /api/v1/bookings/{bookingId}/reject`).
 6. Hệ thống kiểm tra dữ liệu phía server:
-   - Vai trò người thực hiện là `LOGISTICS_MANAGER` (`403 FORBIDDEN` với vai trò khác - BR-003).
+   - Vai trò người thực hiện là `LOGISTICS_MANAGER` (`403 FORBIDDEN` với vai trò khác - ).
    - Booking tồn tại (`404 BOOKING_NOT_FOUND`).
    - Ô lý do từ chối bắt buộc và tối thiểu 10 ký tự (`400 REASON_REQUIRED` / `VALIDATION_ERROR`).
    - Trạng thái đơn hàng tại thời điểm xử lý là `PENDING` (`409 INVALID_BOOKING_STATUS` nếu không còn `PENDING`).
 7. Hệ thống cập nhật trạng thái yêu cầu sang `REJECTED` (Từ chối).
-8. Hệ thống lưu `rejected_at = UTC NOW`, `assigned_employee_id = Manager ID`, `rejection_reason`, và ghi 1 bản ghi `REJECT` (`PENDING` $\rightarrow$ `REJECTED`) vào `BookingStatusHistory` (UC-17).
+8. Hệ thống lưu `rejected_at = UTC NOW`, `assigned_employee_id = Manager ID`, `rejection_reason`, và ghi 1 bản ghi `REJECT` (`PENDING` $\rightarrow$ `REJECTED`) vào `BookingStatusHistory`.
 9. Hệ thống gửi email và thông báo trên Web app cho Khách hàng: "Your transport booking REQ-YYYYMMDD-XXXX has been Rejected. Reason: [Rejection Reason]".
 10. Hệ thống đóng hộp thoại và cập nhật trạng thái đơn hàng trên giao diện thành `REJECTED` với nhãn màu đỏ.
 
@@ -88,24 +88,6 @@
 - **Given**: Người dùng có vai trò `CUSTOMER` cố gắng gọi API từ chối đơn hàng.
 - **When**: Gửi yêu cầu POST Reject.
 - **Then**: Hệ thống từ chối và trả về lỗi HTTP 403 Forbidden.
-
-## References
-
-### TDDs
-
-- TDD-002: Quản lý Yêu cầu Vận chuyển & Quy trình Phê duyệt (Transport Booking Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-004: Quy định Nền tảng Truy cập (Responsive Web App Only)
-- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (EU + UK `GB` & English Only)
-- BR-023: Quy định Từ chối Yêu cầu Vận chuyển (`Rejection Reason` $\ge 10$ ký tự)
-- BR-025: Quy định Nhật ký Lịch sử Trạng thái (BookingStatusHistory)
-
-### Dependencies
-
-- Dịch vụ Thông báo & Email (Notification Service)
 
 ## Non-Functional
 

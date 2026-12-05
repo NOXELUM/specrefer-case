@@ -10,18 +10,18 @@
     - Mã định danh sinh tự động: `request_code` định dạng `ECR-YYYYMMDD-XXXX`.
   - **Quy tắc Nghiệp vụ: Một tai nạn/sự cố có thể phát sinh nhiều lần yêu cầu chi phí (Multiple Emergency Cost Requests per Incident)**:
     - **Lần 1 — Tại hiện trường do Tài xế / Escort đề xuất**:
-      - Khi xe hoặc ngựa gặp sự cố, Tài xế hoặc Escort tạo báo cáo sự cố khẩn cấp (UC-68 / UC-69).
+      - Khi xe hoặc ngựa gặp sự cố, Tài xế hoặc Escort tạo báo cáo sự cố khẩn cấp.
       - Ngay tại chỗ, nhân viên hiện trường tạo đề xuất chi phí khẩn cấp lần 1 cho các dịch vụ cứu hộ/y tế cấp bách tại chỗ: kéo cứu hộ xe (`TOWING`), sửa xe khẩn cấp (`VEHICLE_REPAIR`), bác sĩ thú y cấp cứu (`VETERINARY`), hoặc thuốc men (`MEDICATION`).
     - **Lần 2 — Tại trung tâm điều phối do Điều phối viên (RC) đề xuất**:
-      - Khi tuyến chính không thể tiếp tục, RC đề xuất chuyển lộ trình khẩn cấp (UC-59).
+      - Khi tuyến chính không thể tiếp tục, RC đề xuất chuyển lộ trình khẩn cấp.
       - Quá trình chuyển tuyến làm phát sinh thêm các chi phí mới $\rightarrow$ RC tạo tiếp đề xuất chi phí lần 2: phụ phí đổi tuyến/cầu phà cao tốc (`ROUTE_CHANGE`), điều động thuê xe chở ngựa chuyên dụng thay thế (`REPLACEMENT_VEHICLE`), hoặc thuê chuồng lưu trú khẩn cấp (`EMERGENCY_STABLE`).
-    - **Thẩm quyền phê duyệt**: Cả 2 lần đề xuất chi phí trên đều do duy nhất **Quản lý Logistics (LM)** thẩm định và phê duyệt (UC-61) thông qua bảng `CostApprovalDecision`.
-  - **Quy chuẩn tiền tệ & Số tiền theo DB v9 (BR-058)**:
+    - **Thẩm quyền phê duyệt**: Cả 2 lần đề xuất chi phí trên đều do duy nhất **Quản lý Logistics (LM)** thẩm định và phê duyệt thông qua bảng `CostApprovalDecision`.
+  - **Quy chuẩn tiền tệ & Số tiền theo DB v9 **:
     - Toàn bộ giao dịch và lưu trữ trên hệ thống sử dụng tiền tệ chuẩn `currency = 'VND'`.
     - Số tiền đề xuất `requested_amount` (`decimal(18,2)`) được nhập và xử lý theo quy chuẩn số nguyên VND (làm tròn số nguyên, phần thập phân `.00`).
   - **Tính nhất quán dữ liệu với Flow 1 (Single Source of Truth - SSOT)**:
     - Số tiền được LM phê duyệt (`approved_amount`) trong `EmergencyCostRequest` là con số tài chính chốt cuối cùng trên hệ thống:
-      - Liên kết với dòng hóa đơn `InvoiceItem.emergency_cost_request_id` trong hóa đơn `FINAL` (UC-18) khi khoản chi được duyệt.
+      - Liên kết với dòng hóa đơn `InvoiceItem.emergency_cost_request_id` trong hóa đơn `FINAL` khi khoản chi được duyệt.
 - **Sprint**: 4
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -65,7 +65,7 @@ Người dùng nhấn nút **"Đề Xuất Chi Phí Khẩn Cấp"** (Request Eme
      - `ACCOMMODATION`: Chi phí lưu trú qua đêm khẩn cấp cho tổ lái/escort do sự cố dừng xe bất khả kháng.
      - `OTHER`: Chi phí phát sinh khẩn cấp khác.
    - Số tiền đề xuất (`requested_amount`): Người dùng nhập số tiền (số nguyên VND, ví dụ: 25.000.000).
-   - Đơn vị tiền tệ (`currency`): Mặc định là **`VND`** (read-only theo BR-058).
+   - Đơn vị tiền tệ (`currency`): Mặc định là **`VND`** (read-only ).
    - Mô tả chi tiết khoản chi (`description`): Ghi rõ đơn vị cung cấp dịch vụ, nội dung công việc (ví dụ: *Chi phí xe cẩu chuyên dụng kéo xe tải 5 tấn từ cao tốc A1 về gara sửa chữa gần nhất tại Lille*).
    - Căn cứ & Tính cấp bách (`justification`): Giải trình lý do bắt buộc phải chi trả ngay để cứu ngựa hoặc giải phóng phương tiện / triển khai lộ trình thay thế.
 3. Người dùng kiểm tra thông tin và nhấn nút **"Gửi Đề Xuất Duyệt Khẩn"** (Submit Emergency Cost Request).
@@ -106,7 +106,7 @@ Người dùng nhấn nút **"Đề Xuất Chi Phí Khẩn Cấp"** (Request Eme
 
 #### ALT-01: Một tai nạn phát sinh 2 lần đề xuất chi phí độc lập
 1. **Lần 1**: Tài xế báo sự cố va chạm xe trên cao tốc và tạo ngay đề xuất chi phí cứu hộ xe cẩu (`category = TOWING`, số tiền 15.000.000 VND).
-2. LM nhận thông báo và phê duyệt yêu cầu lần 1 của Tài xế qua UC-61.
+2. LM nhận thông báo và phê duyệt yêu cầu lần 1 của Tài xế.
 3. **Lần 2**: Sau khi cẩu xe về trạm, RC phân tích thấy không thể tiếp tục tuyến chính nên đề xuất chuyển sang lộ trình dự phòng và thuê xe tải chuyên dụng khác (`category = REPLACEMENT_VEHICLE`, số tiền 30.000.000 VND).
 4. RC tạo tiếp bản ghi `EmergencyCostRequest` thứ hai liên kết cùng `incident_report_id`.
 5. Hệ thống chấp nhận bản ghi thứ hai (quan hệ N-1), sinh mã `request_code` mới và gửi thông báo khẩn tới LM để phê duyệt lần 2.
@@ -154,19 +154,3 @@ Người dùng nhấn nút **"Đề Xuất Chi Phí Khẩn Cấp"** (Request Eme
 - **Then**: Trả về lỗi `403 FORBIDDEN`. Chỉ `DRIVER`, `ESCORT` (được phân công vào chuyến) và `FLEET_ROUTE_COORDINATOR` (được phân công kế hoạch vận chuyển) mới có quyền tạo đề xuất chi phí; `LOGISTICS_MANAGER` chỉ duyệt, `TRANSPORT_SPECIALIST` chỉ đọc.
 
 ---
-
-## References
-
-### Rules
-- **BR-058**: Quy định tiền tệ VND và tính toán số nguyên.
-
-### Database Mapping
-- `EmergencyCostRequest`: `emergency_cost_request_id`, `incident_report_id`, `request_code`, `category` (`emergency_cost_category`), `description`, `requested_amount`, `approved_amount`, `currency = 'VND'`, `status` (`emergency_cost_status: PENDING, APPROVED, REJECTED, CANCELLED`), `justification`, `requested_at`.
-- `CostApprovalDecision`: Tiếp nhận phê duyệt độc lập tại UC-61.
-- `Notification`: `notification_type = EMERGENCY_COST`.
-
-### Dependencies
-- **Services**: Emergency Cost Service, Notification Engine.
-- **UC-68, UC-69**: Cung cấp bản ghi sự cố khởi tạo.
-- **UC-59**: Kích hoạt đề xuất chi phí phát sinh do đổi lộ trình.
-- **UC-61**: Tiếp nhận phê duyệt chi phí từ Quản lý Logistics.

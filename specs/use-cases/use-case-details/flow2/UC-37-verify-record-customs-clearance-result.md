@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Transport Specialist, tôi muốn thẩm định bằng chứng thông quan hải quan do Driver nộp, đối chiếu thông tin mã MRN, phân luồng hải quan, hạn hiệu lực Sổ ATA Carnet và chốt kết quả trong `CustomsClearanceProof` để chính thức hoàn tất thủ tục hải quan của chuyến đi.
-- **Context**: Sau khi Driver nộp bằng chứng thông quan sơ bộ từ cửa khẩu (UC-36), bản ghi minh chứng trong entity `CustomsClearanceProof` ở trạng thái chờ xác minh. Transport Specialist mở giao diện hệ thống, đối chiếu hình ảnh con mộc trên Sổ ATA Carnet / Tờ khai hải quan, kiểm tra hạn hiệu lực Sổ ATA Carnet đối chiếu với `ComplianceDocument` của `ComplianceDossier`, nhập mã MRN và xác nhận kết quả thông quan chính thức.
+- **Context**: Sau khi Driver nộp bằng chứng thông quan sơ bộ từ cửa khẩu, bản ghi minh chứng trong entity `CustomsClearanceProof` ở trạng thái chờ xác minh. Transport Specialist mở giao diện hệ thống, đối chiếu hình ảnh con mộc trên Sổ ATA Carnet / Tờ khai hải quan, kiểm tra hạn hiệu lực Sổ ATA Carnet đối chiếu với `ComplianceDocument` của `ComplianceDossier`, nhập mã MRN và xác nhận kết quả thông quan chính thức.
 - **Sprint**: 2
 - **Priority**: Must
 - **Status**: Todo
@@ -16,7 +16,7 @@
 
 ### Preconditions
 
-- Chuyến đi đã có bằng chứng thông quan do Driver nộp từ cửa khẩu (bản ghi entity `CustomsClearanceProof` ở trạng thái `PENDING_VERIFICATION` hoặc `HELD` từ UC-36).
+- Chuyến đi đã có bằng chứng thông quan do Driver nộp từ cửa khẩu (bản ghi entity `CustomsClearanceProof` ở trạng thái `PENDING_VERIFICATION` hoặc `HELD` ).
 - Transport Specialist có quyền quản lý hồ sơ pháp lý (`ComplianceDossier`) trên hệ thống.
 
 ### Trigger
@@ -55,7 +55,7 @@
 
 1. Transport Specialist phát hiện ảnh chụp Sổ Carnet bị mờ, không thấy mộc đóng cửa khẩu hoặc thiếu trang xác nhận.
 2. Transport Specialist chọn từ chối minh chứng và nhập lý do chi tiết (ví dụ: "Ảnh mờ không thấy rõ mộc đóng của Hải quan Calais").
-3. Hệ thống cập nhật trạng thái `CustomsClearanceProof` thành từ chối, nhưng giữ cờ hoàn tất là chưa chốt, đồng thời phát thông báo Email và Web Notification yêu cầu Driver nộp lại ảnh bằng chứng mới qua UC-36 (không kích hoạt cảnh báo sự cố Flow 4).
+3. Hệ thống cập nhật trạng thái `CustomsClearanceProof` thành từ chối, nhưng giữ cờ hoàn tất là chưa chốt, đồng thời phát thông báo Email và Web Notification yêu cầu Driver nộp lại ảnh bằng chứng mới qua (không kích hoạt cảnh báo sự cố Flow 4).
 
 ### Exception Flow
 
@@ -64,7 +64,7 @@
 1. Hải quan cửa khẩu từ chối cho thông quan chính thức (do sai lệch chứng từ nghiêm trọng hoặc Sổ ATA Carnet không hợp lệ).
 2. Transport Specialist chọn kết quả "Từ chối thông quan", nhập lý do từ chối chính thức của Hải quan và chọn chốt kết quả.
 3. Hệ thống cập nhật `CustomsClearanceProof` thành trạng thái từ chối, được đánh dấu chốt chính thức hoàn tất, lưu lý do từ chối, khóa bản ghi và giữ nguyên trạng thái của `ComplianceDossier`.
-4. Do bản ghi đã chốt chính thức bị từ chối (`status = REJECTED` và `isFinalized = true`), hệ thống tự động phát thông báo cảnh báo mức độ khẩn cấp (`URGENT` Notification - Email + Web Notification) tới **Logistics Manager** (R18), đồng thời kích hoạt luồng xử lý sự cố khẩn cấp (Flow 4). *(Thông báo cho Customer nếu có được xử lý theo quy tắc bảo mật/làm sạch của Flow 4 BR-065).*
+4. Do bản ghi đã chốt chính thức bị từ chối (`status = REJECTED` và `isFinalized = true`), hệ thống tự động phát thông báo cảnh báo mức độ khẩn cấp (`URGENT` Notification - Email + Web Notification) tới **Logistics Manager** (R18), đồng thời kích hoạt luồng xử lý sự cố khẩn cấp (Flow 4). *(Thông báo cho Customer nếu có được xử lý theo quy tắc bảo mật/làm sạch của Flow 4 ).*
 
 ## Acceptance Criteria
 
@@ -86,23 +86,6 @@
 - **When**: Gửi yêu cầu chốt kết quả.
 - **Then**: Hệ thống từ chối truy cập và phản hồi lỗi phân quyền (403 Forbidden).
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### APIs
-
-- X2: `GET /api/v1/compliance-dossiers/{dossierId}/customs-clearance-proofs?status=...` (Danh sách proof thông quan)
-- X3: `GET /api/v1/customs-clearance-proofs/{proofId}` (Chi tiết proof chờ duyệt)
-- X4: `PATCH /api/v1/customs-clearance-proofs/{proofId}/finalize` (Chốt hoặc từ chối kết quả)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-032: Xử lý Giấy tờ Pháp lý & Sổ ATA Carnet
-
 ## Non-Functional
 
 - Performance: Thời gian xử lý và lưu kết quả thông quan hải quan trong vòng 1.5 giây.
@@ -119,4 +102,3 @@
 1. **Phân định Trách nhiệm & Quản trị Rủi ro Hải quan:** Driver chỉ có nhiệm vụ chụp ảnh chứng từ tại cửa khẩu. Transport Specialist là người có chuyên môn nghiệp vụ về Hải quan quốc tế, phải rà soát mã MRN, tính hợp pháp của con mộc và thời hạn Sổ ATA Carnet trước khi chốt hồ sơ, tránh nguy cơ xe bị tạm giữ hoặc phạt tiền ở các cửa khẩu tiếp theo.
 2. **Tính bất biến và sẵn sàng Kiểm toán:** Thao tác chốt của Transport Specialist đánh dấu bất biến bản ghi `CustomsClearanceProof` (đã được chốt chính thức) và ghi sự kiện vào `AuditDossier`, giúp hệ thống sẵn sàng cung cấp bằng chứng cho cơ quan Hải quan và Thuế đối soát sau chuyến đi.
 3. **Phân biệt rõ ràng từ chối minh chứng và hải quan từ chối:** Giúp hệ thống xử lý đúng quy trình: yêu cầu tài xế nộp lại ảnh nếu ảnh mờ (chưa chốt chính thức), hoặc kích hoạt ngay quy trình xử lý sự cố khẩn cấp ở Flow 4 nếu Hải quan cửa khẩu chính thức từ chối thông quan (đã được chốt chính thức).
-

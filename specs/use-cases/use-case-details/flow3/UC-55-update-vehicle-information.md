@@ -21,13 +21,13 @@
 
 ### Trigger
 
-- Coordinator nhấp chọn nút "Chỉnh sửa Thông tin" (Edit Vehicle) từ màn hình Chi tiết Phương tiện (UC-53).
+- Coordinator nhấp chọn nút "Chỉnh sửa Thông tin" (Edit Vehicle) từ màn hình Chi tiết Phương tiện.
 
 ## Flow
 
 ### Main Flow
 
-1. Coordinator chọn phương tiện cần cập nhật thông tin trong danh sách (UC-53).
+1. Coordinator chọn phương tiện cần cập nhật thông tin trong danh sách.
 2. Coordinator nhấn "Chỉnh sửa Thông tin".
 3. Hệ thống mở biểu mẫu chỉnh sửa hiển thị dữ liệu hiện tại của xe trong CSDL:
    - Các trường chỉ đọc (Read-only): `vehicle_id`, Mã phương tiện (`vehicle_code`), Phương thức vận chuyển (`transport_mode` = `ROAD`), Trạng thái (`status`).
@@ -36,7 +36,7 @@
      - Biển số xe (`license_plate`)
      - Loại phương tiện (`vehicle_type`)
      - Hãng sản xuất (`manufacturer`) & Dòng xe / Model (`model`)
-     - Sức chứa ngựa (`capacity_horses`: từ 2 đến 9 cá thể theo BR-BOOKING-02)
+     - Sức chứa ngựa (`capacity_horses`: từ 2 đến 9 cá thể )
      - Số đăng kiểm (`registration_number`) & Ngày hết hạn đăng kiểm (`registration_expiry_date`)
      - Số hợp đồng bảo hiểm (`insurance_number`) & Ngày hết hạn bảo hiểm (`insurance_expiry_date`)
      - Trang thiết bị chuyên dụng (`special_equipment`)
@@ -58,10 +58,10 @@
 
 ### Exception Flow
 
-#### EXC-01: Chỉnh sửa sức chứa vượt mức quy định (Vi phạm BR-BOOKING-02)
+#### EXC-01: Chỉnh sửa sức chứa vượt mức quy định (Vi phạm )
 
 1. Coordinator chỉnh sửa `capacity_horses` thành 1 hoặc 10 ngựa.
-2. Hệ thống từ chối lưu và báo lỗi: "Vehicle capacity must be between 2 and 9 racehorses (BR-BOOKING-02)."
+2. Hệ thống từ chối lưu và báo lỗi: "Vehicle capacity must be between 2 and 9 racehorses."
 
 #### EXC-02: Trùng biển số xe với phương tiện khác
 
@@ -79,7 +79,7 @@
 
 - **Given**: Xe `VEH-ROAD-001` vừa hoàn tất gia hạn đăng kiểm (`registration_expiry_date`) và gia hạn hợp đồng bảo hiểm (`insurance_expiry_date`) sang năm 2027.
 - **When**: Coordinator nhập ngày gia hạn mới và nhấn "Lưu Thay đổi".
-- **Then**: Hệ thống cập nhật CSDL thành công, ghi nhận `updated_at` và xóa các biểu tượng cảnh báo hết hạn trên giao diện UC-53.
+- **Then**: Hệ thống cập nhật CSDL thành công, ghi nhận `updated_at` và xóa các biểu tượng cảnh báo hết hạn trên giao diện.
 
 ### AC-002: Kiểm soát ràng buộc sức chứa từ 2 đến 9
 
@@ -87,26 +87,10 @@
 - **When**: Nhấn lưu.
 - **Then**: Hệ thống chặn lưu và báo lỗi vi phạm quy định sức chứa tối thiểu 2 ngựa.
 
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- BR-BOOKING-02: Giới hạn sức chứa phương tiện (tối đa từ 2 đến 9 cá thể ngựa)
-- BR-003: Phân quyền RBAC
-
-### Dependencies
-
-- Services: Vehicle Master Service
-
 ## Non-Functional
 
 - Auditability: Hệ thống tự động cập nhật mốc thời gian `updated_at` để phục vụ truy vết.
 
 ## Out of Scope
 
-- Thay đổi trạng thái vận hành thủ công (`status` - xử lý ở UC-56).
-
+- Thay đổi trạng thái vận hành thủ công (`status` - xử lý ).

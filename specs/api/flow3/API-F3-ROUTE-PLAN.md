@@ -1,7 +1,7 @@
-# API-F3-ROUTE-PLAN: 9. Route Plan (UC-43, UC-47 → UC-50)
+# API-F3-ROUTE-PLAN: 9. Route Plan
 Nguồn: archive/split-sources/api/flow3.md:1651-2314
 Mã endpoint: RP1, RP2, RP3, RP4, RP5, RP6, RP8
-## 9. Route Plan (UC-43, UC-47 → UC-50)
+## 9. Route Plan
 
 | #   | API                               | Method & Endpoint                                     | Role                              |
 | --- | --------------------------------- | ----------------------------------------------------- | --------------------------------- |
@@ -32,7 +32,7 @@ Mã endpoint: RP1, RP2, RP3, RP4, RP5, RP6, RP8
 | 409  | `INVALID_ROUTE_PLAN_STATUS`                                    | This action cannot be performed while the route plan is in {status} status                                                                    | RP4, RP5  |
 | 409  | `RETURN_NOT_APPROVED`                                          | A return route plan cannot be submitted for legal review before the Logistics Manager approves it (EC2)                                       | RP4       |
 | 409  | `RETURN_ALREADY_APPROVED`                                      | An approved return route plan cannot be cancelled                                                                                             | RP5       |
-| 409  | `ROUTE_LOCKED`                                                 | Transport is currently in transit. Please use Emergency Route Change (UC-58) for in-transit modifications.                                    | RP4       |
+| 409  | `ROUTE_LOCKED`                                                 | Transport is currently in transit. Please use Emergency Route Change for in-transit modifications.                                    | RP4       |
 | 409  | `ROUTE_PLAN_MODIFIED`                                          | The route plan was just modified. Please reload the page                                                                                      | RP4, RP5  |
 | 409  | `VEHICLE_SCHEDULE_CONFLICT`                                    | A selected vehicle is already assigned to another Transport during this time slot                                                                                  | RP1, RP4  |
 | 422  | `DEPOSIT_REQUIRED`                                             | The deposit must be paid before a route plan can be created                                                                                   | RP1       |
@@ -55,14 +55,14 @@ Mã endpoint: RP1, RP2, RP3, RP4, RP5, RP6, RP8
 | `plannedDepartureAt`              | string | Yes          |                                                                                                   |
 | `plannedArrivalAt`                | string | Yes          | Sau `plannedDepartureAt`                                                                          |
 | `vehicleIds`                      | uuid[] | No           | Chỉ chặng nội bộ; ≥ 1 khi `SUBMIT_FOR_LEGAL_REVIEW`                                               |
-| `outsourcing`                     | object | No           | Chặng thuê ngoài: `{ transportProviderId, note }` (UC-43 bước 4). Có field này ⇒ chặng thuê ngoài |
+| `outsourcing`                     | object | No           | Chặng thuê ngoài: `{ transportProviderId, note }`. Có field này ⇒ chặng thuê ngoài |
 | `note`                            | string | No           | Ví dụ "BCP Calais"                                                                                |
 
 > Trạm dừng nghỉ/BCP **không** là mảng riêng: chúng là `Location` nối giữa 2 chặng liên tiếp, thời gian dừng = khoảng cách giữa `plannedArrivalAt` chặng trước và `plannedDepartureAt` chặng sau.
 
 ### RP1. Tạo Route Plan (chính / dự phòng)
 
-UC-43 (PRIMARY), UC-47 (BACKUP) và UC-58 (RETURN, R17). `route_type` đặt theo từng chặng (`segments[].routeType`); bỏ trống thì lấy `routeType` của request (R11). `routeType` = `PRIMARY` thì mọi chặng phải `PRIMARY`; `BACKUP` thì phải có ít nhất một chặng `BACKUP` (các chặng còn lại `PRIMARY` hoặc `BACKUP`); `RETURN` thì mọi chặng `RETURN`; vi phạm → `400 VALIDATION_ERROR`.
+Route Plan có các loại PRIMARY, BACKUP và RETURN (R17). `route_type` đặt theo từng chặng (`segments[].routeType`); bỏ trống thì lấy `routeType` của request (R11). `routeType` = `PRIMARY` thì mọi chặng phải `PRIMARY`; `BACKUP` thì phải có ít nhất một chặng `BACKUP` (các chặng còn lại `PRIMARY` hoặc `BACKUP`); `RETURN` thì mọi chặng `RETURN`; vi phạm → `400 VALIDATION_ERROR`.
 
 `POST /api/v1/transport-plans/{transportPlanId}/route-plans`
 
@@ -291,7 +291,7 @@ UC-43 (PRIMARY), UC-47 (BACKUP) và UC-58 (RETURN, R17). `route_type` đặt the
 }
 ```
 
-**Backup (UC-47).** Ví dụ request thay toàn tuyến (qua Dunkirk):
+**Backup.** Ví dụ request thay toàn tuyến (qua Dunkirk):
 
 ```json
 {
@@ -323,13 +323,13 @@ UC-43 (PRIMARY), UC-47 (BACKUP) và UC-58 (RETURN, R17). `route_type` đặt the
 }
 ```
 
-Response `201` cùng cấu trúc, `routeType: "BACKUP"`, `status: "DRAFT"`, `branchSequenceNo` và `branchLocation` (điểm rẽ). Với BACKUP hỗn hợp, `segments[]` gồm các chặng `PRIMARY` giữ nguyên từ lộ trình chính và các chặng `BACKUP` ở đoạn thay thế. Khi `SUBMIT_FOR_LEGAL_REVIEW` hệ thống notify TS (UC-47 bước 7, AC-002).
+Response `201` cùng cấu trúc, `routeType: "BACKUP"`, `status: "DRAFT"`, `branchSequenceNo` và `branchLocation` (điểm rẽ). Với BACKUP hỗn hợp, `segments[]` gồm các chặng `PRIMARY` giữ nguyên từ lộ trình chính và các chặng `BACKUP` ở đoạn thay thế. Khi `SUBMIT_FOR_LEGAL_REVIEW` hệ thống notify TS (bước 7, AC-002).
 
-**Return (UC-58 EXC-01, R17).** Cùng cấu trúc request với `"routeType": "RETURN"` và `"action": "SAVE_DRAFT"`; `routeNote` là lý do (có thể gửi thêm `incidentReportId`). Response `201` cùng cấu trúc, `routeType: "RETURN"`, `status: "DRAFT"`. Đây chính là yêu cầu gửi LM; LM duyệt ở [EC2](#12-thay-đổi-lộ-trình-khẩn-cấp-uc-58).
+**Return (EXC-01, R17).** Cùng cấu trúc request với `"routeType": "RETURN"` và `"action": "SAVE_DRAFT"`; `routeNote` là lý do (có thể gửi thêm `incidentReportId`). Response `201` cùng cấu trúc, `routeType: "RETURN"`, `status: "DRAFT"`. Đây chính là yêu cầu gửi LM; LM duyệt ở [EC2](#12-thay-đổi-lộ-trình-khẩn-cấp-uc-58).
 
 ### RP2. Danh sách Route Plan của Transport Plan
 
-UC-48 (chuyển tab tuyến chính / dự phòng), UC-47 (danh sách dự phòng, SCR-F3-013).
+(chuyển tab tuyến chính / dự phòng), (danh sách dự phòng, SCR-F3-013).
 
 `GET /api/v1/transport-plans/{transportPlanId}/route-plans?routeType=BACKUP&includeCancelled=false`
 
@@ -381,11 +381,11 @@ UC-48 (chuyển tab tuyến chính / dự phòng), UC-47 (danh sách dự phòng
 }
 ```
 
-Chưa có route nào → `200`, `items: []` (FE hiển thị "This booking does not have a Route Plan created yet. Please create a Route Plan first.", UC-48 EXC-01).
+Chưa có route nào → `200`, `items: []` (FE hiển thị "This booking does not have a Route Plan created yet. Please create a Route Plan first.", EXC-01).
 
 ### RP3. Chi tiết Route Plan
 
-UC-48. Dữ liệu cho bản đồ + timeline (SCR-F3-009, SCR-F3-032).
+. Dữ liệu cho bản đồ + timeline (SCR-F3-009, SCR-F3-032).
 
 `GET /api/v1/route-plans/{routePlanId}`
 
@@ -439,14 +439,14 @@ UC-48. Dữ liệu cho bản đồ + timeline (SCR-F3-009, SCR-F3-032).
 
 ### RP4. Sửa Route Plan
 
-UC-49 (PRIMARY), UC-47 (BACKUP) và RETURN (sau khi LM duyệt ở EC2). Ghi đè toàn bộ `segments` (thêm/sửa/xóa chặng). Chỉ khi `status = DRAFT` (kể cả sau khi TS báo không khả thi). `CONFIRMED` trở đi → `409 ROUTE_LOCKED` (đổi lộ trình khi đang chạy dùng UC-58). Chặng cũ bị xóa trong lần sửa được ghi audit (AC-002 UC-43). RoutePlan `RETURN` chỉ gửi thẩm định (`SUBMIT_FOR_LEGAL_REVIEW`) được sau khi LM duyệt ở EC2 (đã có hồ sơ `EXTRA` ở `DRAFT`); trước đó → `409 RETURN_NOT_APPROVED`. `segments[].routeType` như RP1 (bỏ trống thì giữ loại hiện có của chặng cùng `sequenceNo`).
+Áp dụng cho Route Plan PRIMARY, BACKUP và RETURN (sau khi LM duyệt ở EC2). Ghi đè toàn bộ `segments` (thêm/sửa/xóa chặng). Chỉ khi `status = DRAFT` (kể cả sau khi TS báo không khả thi). `CONFIRMED` trở đi → `409 ROUTE_LOCKED`; đổi lộ trình khi đang chạy theo quy trình khẩn cấp. Chặng cũ bị xóa trong lần sửa được ghi audit. RoutePlan `RETURN` chỉ gửi thẩm định (`SUBMIT_FOR_LEGAL_REVIEW`) được sau khi LM duyệt ở EC2 (đã có hồ sơ `EXTRA` ở `DRAFT`); trước đó → `409 RETURN_NOT_APPROVED`. `segments[].routeType` như RP1 (bỏ trống thì giữ loại hiện có của chặng cùng `sequenceNo`).
 
 `PUT /api/v1/route-plans/{routePlanId}`
 
 | Field           | Type   | Bắt buộc | Mô tả                                                                                    |
 | --------------- | ------ | -------- | ---------------------------------------------------------------------------------------- |
-| `lastUpdatedAt` | string | Yes      | Optimistic locking (UC-49 Non-Functional)                                                |
-| `updateReason`  | string | Yes      | Lý do cập nhật lộ trình (UC-49 bước 4); đưa vào thông báo cho TS, không có cột lưu riêng |
+| `lastUpdatedAt` | string | Yes      | Optimistic locking                                                 |
+| `updateReason`  | string | Yes      | Lý do cập nhật lộ trình; đưa vào thông báo cho TS, không có cột lưu riêng |
 | `segments`      | array  | Yes      | Toàn bộ chặng mới, [9.1](#91-cấu-trúc-segments-khi-tạosửa)                               |
 | `routeNote`     | string | No       |                                                                                          |
 | `action`        | string | Yes      | `SAVE_DRAFT` \| `SUBMIT_FOR_LEGAL_REVIEW` ("Lưu & Gửi Thẩm định Pháp lý")                |
@@ -500,11 +500,11 @@ UC-49 (PRIMARY), UC-47 (BACKUP) và RETURN (sau khi LM duyệt ở EC2). Ghi đ�
 }
 ```
 
-> Response thu gọn để FE cập nhật nhanh; cần dữ liệu đầy đủ thì gọi lại RP3. Khi `SUBMIT_FOR_LEGAL_REVIEW` hệ thống notify TS (UC-49 bước 6).
+> Response thu gọn để FE cập nhật nhanh; cần dữ liệu đầy đủ thì gọi lại RP3. Khi `SUBMIT_FOR_LEGAL_REVIEW` hệ thống notify TS.
 
 ### RP5. Hủy Route Plan
 
-UC-50 (PRIMARY, RC) và UC-47 (BACKUP, soft-cancel). Chỉ khi `DRAFT`; RoutePlan `RETURN` đã được LM duyệt ở EC2 (CDos đã mở lại) không hủy được → `409 RETURN_ALREADY_APPROVED`; `CONFIRMED` trở đi → `409 INVALID_ROUTE_PLAN_STATUS` (message "Cannot cancel a Confirmed Route Plan. Please contact Logistics Manager if a route change is required."). Giải phóng xe đã giữ chỗ. Không đổi trạng thái Booking hay TransportPlan.
+(PRIMARY, RC) và (BACKUP, soft-cancel). Chỉ khi `DRAFT`; RoutePlan `RETURN` đã được LM duyệt ở EC2 (CDos đã mở lại) không hủy được → `409 RETURN_ALREADY_APPROVED`; `CONFIRMED` trở đi → `409 INVALID_ROUTE_PLAN_STATUS` (message "Cannot cancel a Confirmed Route Plan. Please contact Logistics Manager if a route change is required."). Giải phóng xe đã giữ chỗ. Không đổi trạng thái Booking hay TransportPlan.
 
 `POST /api/v1/route-plans/{routePlanId}/cancel`
 
@@ -547,7 +547,7 @@ Sau khi commit thành công, BE gửi thông báo web (`ROUTE`, `HIGH`, link và
 
 ### RP6. Xuất PDF
 
-UC-48 ALT-01 (SCR-F3-033).
+(SCR-F3-033).
 
 `GET /api/v1/route-plans/{routePlanId}/export?format=pdf`
 
@@ -664,4 +664,3 @@ BE luôn tự động thay xe cũ bằng xe mới ở **mọi chặng chưa đ�
 - **Audit & Thông báo:** ghi `CatalogAuditLog` (`ROUTE_PLAN_VEHICLES_CHANGED`: `beforeData.segments`, `afterData` kèm `incidentReportId` và danh sách `segments`) và gửi thông báo `ROUTE` ("Route plan vehicles changed", xem bảng Thông báo đầu file). Gặp lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP` khi hoàn tất biên bản `PICKUP` thì RC dùng API này để đổi xe.
 
 ---
-

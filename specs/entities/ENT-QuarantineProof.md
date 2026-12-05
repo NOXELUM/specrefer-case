@@ -2,7 +2,7 @@
 Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1055-1084
 # 46. `QuarantineProof`
 
-**Ý nghĩa bảng:** QuarantineProof: Bằng chứng và kết quả kiểm dịch tại trạm BCP do Driver hoặc Escort nộp và Transport Specialist xác minh. Đây là entity riêng cho UC-34/UC-35; mọi kết quả đạt, tạm giữ, thất bại hoặc từ chối đều lưu tại đây và không ghi vào trạng thái CDos.
+**Ý nghĩa bảng:** QuarantineProof: Bằng chứng và kết quả kiểm dịch tại trạm BCP do Driver hoặc Escort nộp và Transport Specialist xác minh. Đây là entity riêng cho; mọi kết quả đạt, tạm giữ, thất bại hoặc từ chối đều lưu tại đây và không ghi vào trạng thái CDos.
 
 **Nhiều file:** Các file của proof được lưu ở bảng `ProofAttachment`, không lưu trực tiếp trong bảng này.
 
@@ -29,4 +29,3 @@ Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport
 | `finalized_at` | `timestamp` |  | No | Thời điểm proof được chốt bất biến. |
 | `created_at` | `timestamp` |  | Yes | Thời điểm bản ghi được tạo. |
 | `updated_at` | `timestamp` |  | Yes | Thời điểm bản ghi được cập nhật gần nhất. |
-

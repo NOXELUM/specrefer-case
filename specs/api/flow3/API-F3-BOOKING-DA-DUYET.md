@@ -1,7 +1,7 @@
-# API-F3-BOOKING-DA-DUYET: 5. Booking đã duyệt (UC-42)
+# API-F3-BOOKING-DA-DUYET: 5. Booking đã duyệt
 Nguồn: archive/split-sources/api/flow3.md:663-834
 Mã endpoint: AB1, AB2
-## 5. Booking đã duyệt (UC-42)
+## 5. Booking đã duyệt
 
 | #   | API                        | Method & Endpoint                    | Role       |
 | --- | -------------------------- | ------------------------------------ | ---------- |
@@ -10,7 +10,7 @@ Mã endpoint: AB1, AB2
 
 > **Endpoint riêng, B7/B8 của Flow 1 không đổi** (LM và Customer vẫn dùng `/bookings`). AB1/AB2 là danh sách công việc của LM, RC, TS và gắn thêm `transportPlan`, `complianceDossier`, `routePlan`.
 >
-> **Phạm vi dữ liệu theo role (UC-42):**
+> **Phạm vi dữ liệu theo role:**
 >
 > - **LM:** mọi Booking `APPROVED` (để lập TransportPlan, phân công TS/RC).
 > - **RC, TS:** chỉ Booking có `TransportPlan.status = APPROVED` (khách đã đồng ý/cọc) **và** người dùng đang đăng nhập đã được LM phân công đợt 1 vào plan đó (`EmployeeTransportPlan`). Ngoài phạm vi: AB1 không trả dòng đó, AB2 trả `403 FORBIDDEN`.
@@ -26,7 +26,7 @@ Chỉ trả Booking `status = APPROVED` (không cần truyền `status`).
 | `pageIndex` / `pageSize`        | number  | No       | Phân trang (mặc định `1` / `20`)                                                                                                            |
 | `search`                        | string  | No       | Mã Booking hoặc tên khách hàng                                                                                                              |
 | `isInternational`               | boolean | No       | `true` = đi/đến khác quốc gia (suy ra từ `origin_country` ≠ `destination_country`; `Booking` lưu địa chỉ dạng text, không có `location_id`) |
-| `transportPlanStatus`           | string  | No       | `transport_plan_status` của DB (`DRAFT, PENDING, APPROVED, ...`). `APPROVED` = khách đã đồng ý/cọc (UC-42 ALT-01)                           |
+| `transportPlanStatus`           | string  | No       | `transport_plan_status` của DB (`DRAFT, PENDING, APPROVED,...`). `APPROVED` = khách đã đồng ý/cọc                            |
 | `routePlanStatus`               | string  | No       | `route_plan_status` của DB (`DRAFT, CONFIRMED, ACTIVE, COMPLETED, CANCELLED`) của RoutePlan chính                                           |
 | `hasRoutePlan`                  | boolean | No       | `false` = chưa có RoutePlan chính chưa hủy                                                                                                  |
 | `hasTransportPlan`              | boolean | No       | `false` = LM chưa lập TransportPlan                                                                                                         |
@@ -94,7 +94,7 @@ Chỉ trả Booking `status = APPROVED` (không cần truyền `status`).
 
 **Bộ lọc sẵn cho menu sidebar** (FE gọi AB1 với query cố định, không có màn hình danh sách riêng): RC "Route Plans List" → `routePlanStatus=DRAFT` hoặc `hasRoutePlan=false`; TS "Legal Feasibility Feedback" → `routePlanStatus=DRAFT`; TS "chưa Apply Template" → `hasComplianceDossier=false`; LM "chưa lập plan" → `hasTransportPlan=false`.
 
-Không có dữ liệu → `200`, `items: []` (FE hiển thị "Hiện chưa có yêu cầu vận chuyển nào được phân công.", UC-42 EXC-01).
+Không có dữ liệu → `200`, `items: []` (FE hiển thị "Hiện chưa có yêu cầu vận chuyển nào được phân công.", EXC-01).
 
 | HTTP | errorCode                | Message                       |
 | ---- | ------------------------ | ----------------------------- |
@@ -172,4 +172,3 @@ Không có dữ liệu → `200`, `items: []` (FE hiển thị "Hiện chưa có
 | 409  | `INVALID_BOOKING_STATUS` | This action cannot be performed while the booking is in {statusName} status (booking chưa `APPROVED`)        |
 
 ---
-

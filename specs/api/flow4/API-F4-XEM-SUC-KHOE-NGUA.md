@@ -1,7 +1,7 @@
-# API-F4-XEM-SUC-KHOE-NGUA: 5. Xem sức khỏe ngựa (UC-67)
+# API-F4-XEM-SUC-KHOE-NGUA: 5. Xem sức khỏe ngựa
 Nguồn: archive/split-sources/api/flow4.md:814-969
 Mã endpoint: HH1, HH2, HH3
-## 5. Xem sức khỏe ngựa (UC-67)
+## 5. Xem sức khỏe ngựa
 
 | #   | API                                  | Method & Endpoint                                            | Role                      |
 | --- | ------------------------------------ | ------------------------------------------------------------ | ------------------------- |
@@ -57,7 +57,7 @@ Screen §5. Một dòng mỗi ngựa của Transport (`BookingHorse`), kể cả
 }
 ```
 
-- Màu tiêu đề Accordion theo `latestHealthStatus`: `NORMAL` xanh lá, `OBSERVATION_REQUIRED` vàng hổ phách, `AT_RISK` cam, `CRITICAL` đỏ; `null` = xám trung tính "Chưa có dữ liệu kiểm tra. Đang chờ ghi nhận mốc xuất phát." (UC-67 EXC-01). Mỗi màu đi kèm biểu tượng + nhãn chữ (UC-67 NFR).
+- Màu tiêu đề Accordion theo `latestHealthStatus`: `NORMAL` xanh lá, `OBSERVATION_REQUIRED` vàng hổ phách, `AT_RISK` cam, `CRITICAL` đỏ; `null` = xám trung tính "Chưa có dữ liệu kiểm tra. Đang chờ ghi nhận mốc xuất phát.". Mỗi màu đi kèm biểu tượng + nhãn chữ (NFR).
 - `currentEscort`: `escort` của chặng hiện tại; `null` nếu chặng thuê ngoài hoặc chưa có chặng hiện tại. Với `CUS`, `phone` là `null`.
 - `latestLog.checkedBy` là "Người cập nhật gần nhất"; `currentEscort` là "Người phụ trách hiện tại" (khác nhau khi đổi ca).
 - Vị trí: `locationDescription` là văn bản; `gpsCoordinates` ⏳ B-05 nên **không** có trong `latestLog`.
@@ -65,14 +65,14 @@ Screen §5. Một dòng mỗi ngựa của Transport (`BookingHorse`), kể cả
 
 ### HH2. Lịch sử kiểm tra của một ngựa
 
-Screen §6 (danh sách). Sắp **mới nhất lên đầu**, không đổi được (UC-67 AC-003).
+Screen §6 (danh sách). Sắp **mới nhất lên đầu**, không đổi được.
 
 `GET /api/v1/transports/{transportId}/horses/{horseId}/health-logs`
 
 | Query           | Type   | Bắt buộc | Mô tả                                                                                                    |
 | --------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------- |
 | `logType`       | string | No       | CSV `horse_health_log_type`                                                                              |
-| `healthStatus`  | string | No       | CSV `horse_health_status`. "Chỉ xem bất thường" = `OBSERVATION_REQUIRED,AT_RISK,CRITICAL` (UC-67 ALT-01) |
+| `healthStatus`  | string | No       | CSV `horse_health_status`. "Chỉ xem bất thường" = `OBSERVATION_REQUIRED,AT_RISK,CRITICAL`  |
 | `pageIndex`, `pageSize` | number | No | Mặc định `0`, `20`                                                                                    |
 
 **`200 OK`**
@@ -153,7 +153,6 @@ Screen §6 (Row Detail — modal/drawer, chỉ đọc). `value` là [`HealthLog`
 }
 ```
 
-FE hiển thị ảnh bằng Lightbox toàn màn hình (UC-67 bước 5). Sinh hiệu bình thường để FE đánh dấu: nhiệt độ 37.5–38.5 °C, nhịp tim 28–44 bpm, nhịp thở 8–16 bpm (UC-64); đây là mốc **hiển thị**, không phải ngưỡng chặn. `CUS`: `veterinarianNote` là `null`.
+FE hiển thị ảnh bằng Lightbox toàn màn hình. Sinh hiệu bình thường để FE đánh dấu: nhiệt độ 37.5–38.5 °C, nhịp tim 28–44 bpm, nhịp thở 8–16 bpm; đây là mốc **hiển thị**, không phải ngưỡng chặn. `CUS`: `veterinarianNote` là `null`.
 
 ---
-

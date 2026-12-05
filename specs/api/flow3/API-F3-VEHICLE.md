@@ -1,7 +1,7 @@
-# API-F3-VEHICLE: 8. Vehicle (UC-53 → UC-56)
+# API-F3-VEHICLE: 8. Vehicle
 Nguồn: archive/split-sources/api/flow3.md:1320-1650
 Mã endpoint: VH1, VH2, VH3, VH4, VH5
-## 8. Vehicle (UC-53 → UC-56)
+## 8. Vehicle
 
 | #   | API                     | Method & Endpoint                    | Role   |
 | --- | ----------------------- | ------------------------------------ | ------ |
@@ -81,7 +81,7 @@ Chỉ trả `is_deleted = false`.
 }
 ```
 
-Không có xe phù hợp → `200`, `items: []` (FE hiển thị "No available vehicles matching the search criteria.", UC-53 EXC-02).
+Không có xe phù hợp → `200`, `items: []` (FE hiển thị "No available vehicles matching the search criteria.", EXC-02).
 
 | HTTP | errorCode                | Message                                                                                |
 | ---- | ------------------------ | -------------------------------------------------------------------------------------- |
@@ -92,7 +92,7 @@ Không có xe phù hợp → `200`, `items: []` (FE hiển thị "No available v
 
 `GET /api/v1/vehicles/{vehicleId}`
 
-**`200 OK`** — object [`Vehicle`](#34-vehicle) + `upcomingAssignments` (lịch các chặng đã gán, UC-53 bước 5).
+**`200 OK`** — object [`Vehicle`](#34-vehicle) + `upcomingAssignments` (lịch các chặng đã gán, bước 5).
 
 ```json
 {
@@ -139,11 +139,11 @@ Không có xe phù hợp → `200`, `items: []` (FE hiển thị "No available v
 }
 ```
 
-`warnings` có thể gồm: `REGISTRATION_EXPIRED`, `REGISTRATION_EXPIRING_SOON`, `INSURANCE_EXPIRED`, `INSURANCE_EXPIRING_SOON` (UC-53 EXC-01).
+`warnings` có thể gồm: `REGISTRATION_EXPIRED`, `REGISTRATION_EXPIRING_SOON`, `INSURANCE_EXPIRED`, `INSURANCE_EXPIRING_SOON`.
 
 ### VH3. Thêm phương tiện
 
-UC-54.
+.
 
 `POST /api/v1/vehicles`
 
@@ -156,7 +156,7 @@ UC-54.
 | `licensePlate`           | string        | Có điều kiện | **Bắt buộc khi `ROAD`**; duy nhất |
 | `vehicleType`            | string        | No           |                                   |
 | `manufacturer` / `model` | string        | No           |                                   |
-| `capacityHorses`         | number        | Yes          | Số nguyên **2–9** (BR-BOOKING-02) |
+| `capacityHorses`         | number        | Yes          | Số nguyên **2–9**  |
 | `registrationNumber`     | string        | No           |                                   |
 | `registrationExpiryDate` | string (date) | No           | Nếu có phải **sau hôm nay**       |
 | `insuranceNumber`        | string        | No           |                                   |
@@ -228,7 +228,7 @@ Lỗi `400 VALIDATION_ERROR` có `errors[]` theo từng field, ví dụ:
   "errors": [
     {
       "field": "capacityHorses",
-      "message": "Vehicle capacity must be between 2 and 9 racehorses (BR-BOOKING-02)."
+      "message": "Vehicle capacity must be between 2 and 9 racehorses."
     },
     {
       "field": "insuranceExpiryDate",
@@ -241,7 +241,7 @@ Lỗi `400 VALIDATION_ERROR` có `errors[]` theo từng field, ví dụ:
 
 ### VH4. Sửa thông tin phương tiện
 
-UC-55. Gửi đủ các field cho phép sửa. **Không sửa** `vehicleId`, `vehicleCode` (do BE sinh, request không có), `status` (gửi giá trị khác → `400 VALIDATION_ERROR`; đổi status dùng VH5). Đổi `transportMode` khi xe đang gán cho chặng chưa hoàn thành → `409 VEHICLE_IN_USE`.
+. Gửi đủ các field cho phép sửa. **Không sửa** `vehicleId`, `vehicleCode` (do BE sinh, request không có), `status` (gửi giá trị khác → `400 VALIDATION_ERROR`; đổi status dùng VH5). Đổi `transportMode` khi xe đang gán cho chặng chưa hoàn thành → `409 VEHICLE_IN_USE`.
 
 `PUT /api/v1/vehicles/{vehicleId}`
 
@@ -294,7 +294,7 @@ UC-55. Gửi đủ các field cho phép sửa. **Không sửa** `vehicleId`, `ve
 
 ### VH5. Đổi trạng thái thủ công
 
-UC-56.
+.
 
 `PATCH /api/v1/vehicles/{vehicleId}/status`
 
@@ -328,7 +328,6 @@ UC-56.
 }
 ```
 
-Xe sang trạng thái khác `AVAILABLE` tự động bị ẩn khỏi danh sách gợi ý khi lập route/phân công (UC-56 ALT-01). Xe **hiện đang** `ASSIGNED` hoặc `IN_USE` → `409 VEHICLE_STATUS_LOCKED` (khác với trạng thái đích ở trên). Thiếu `reason` → `400 VALIDATION_ERROR`.
+Xe sang trạng thái khác `AVAILABLE` tự động bị ẩn khỏi danh sách gợi ý khi lập route/phân công. Xe **hiện đang** `ASSIGNED` hoặc `IN_USE` → `409 VEHICLE_STATUS_LOCKED` (khác với trạng thái đích ở trên). Thiếu `reason` → `400 VALIDATION_ERROR`.
 
 ---
-

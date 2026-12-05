@@ -1,7 +1,7 @@
-# API-F2-LICH-SU-KIEM-TOAN: 15. Lịch sử kiểm toán (UC-39)
+# API-F2-LICH-SU-KIEM-TOAN: 15. Lịch sử kiểm toán
 Nguồn: archive/split-sources/api/flow2.md:1739-1800
 Mã endpoint: K3
-## 15. Lịch sử kiểm toán (UC-39)
+## 15. Lịch sử kiểm toán
 
 | #      | API                              | Method & Endpoint                                       | Auth | Role |
 | ------- | ----------------------------------- | ------------------------------------------------------------ | ---- | ---- |
@@ -62,4 +62,3 @@ ERD V7 đã có bảng `AuditDossier` append-only. Mọi thao tác nghiệp vụ
 > **ALT-01 (Version History)** đã có sẵn ở [U2](#u2-chi-tiết-cdoc--lịch-sử-version) — không cần API riêng.
 
 ---
-

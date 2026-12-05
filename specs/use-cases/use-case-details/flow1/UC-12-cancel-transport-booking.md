@@ -54,7 +54,7 @@
    - Ô lý do hủy không được để trống (tối thiểu 10 ký tự).
    - Kiểm tra trạng thái yêu cầu phía server vẫn ở trạng thái `PENDING`.
 7. Hệ thống cập nhật trạng thái yêu cầu sang `CANCELLED` (Đã hủy).
-8. Hệ thống lưu lý do hủy, mốc thời gian hủy (`cancelled_at`) và định danh người thực hiện (`cancelled_by = Customer ID`) vào cơ sở dữ liệu và nhật ký lịch sử trạng thái (UC-17).
+8. Hệ thống lưu lý do hủy, mốc thời gian hủy (`cancelled_at`) và định danh người thực hiện (`cancelled_by = Customer ID`) vào cơ sở dữ liệu và nhật ký lịch sử trạng thái.
 9. Hệ thống gửi thông báo xác nhận hủy thành công cho khách hàng: "Transport booking REQ-YYYYMMDD-XXXX has been canceled."
 10. Hệ thống cập nhật giao diện, chuyển nút thao tác về chế độ xem và đánh nhãn trạng thái màu đỏ `CANCELLED`.
 
@@ -123,26 +123,6 @@
 - **When**: Khách hàng gửi lệnh hủy đơn.
 - **Then**: Hệ thống từ chối hủy và báo lỗi "This booking has already been Approved by Logistics Manager. Direct cancellation is no longer permitted."
 
-## References
-
-### TDDs
-
-- TDD-002: Quản lý Yêu cầu Vận chuyển & Quy trình Phê duyệt (Transport Booking Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-004: Quy định Nền tảng Truy cập (Responsive Web App Only)
-- BR-005: Quy định Giới hạn Địa lý & Ngôn ngữ Hệ thống (EU + UK `GB` & English Only)
-- BR-021: Quy định Hủy Yêu cầu Vận chuyển từ Khách hàng
-- BR-025: Quy định Nhật ký Lịch sử Trạng thái (BookingStatusHistory)
-- BR-078: Quy định Lan Truyền Hủy Toàn Diện Khi Booking Bị Hủy (Cascade Cancellation Propagation Policy)
-
-### Dependencies
-
-- Hệ thống Lịch sử Trạng thái Yêu cầu (Booking Status Log Entity)
-- Tài liệu đặc tả Cascade Cancellation (`BOOKING_CANCELLATION_CASCADE.md`)
-
 ## Non-Functional
 
 - Security: Đảm bảo khách hàng chỉ hủy được yêu cầu do chính mình sở hữu (truy cập đơn của người khác trả `404 BOOKING_NOT_FOUND`); chỉ `LOGISTICS_MANAGER` được thực hiện hủy đàm phán đơn `APPROVED`. Không cho phép khôi phục yêu cầu đã hủy (`CANCELLED` là trạng thái kết thúc luồng).
@@ -150,5 +130,5 @@
 
 ## Out of Scope
 
-- Hủy các chuyến xe đang di chuyển trên đường (`IN_TRANSIT`) — bắt buộc phải sử dụng quy trình Lộ trình Quay đầu khẩn cấp (`RETURN`) tại UC-58/UC-59.
-- Hoàn tiền dịch vụ (quy định không hoàn tiền đặt cọc và các hóa đơn đã thanh toán `PAID`/`PARTIALLY_PAID` khi hủy theo BR-078 & `BOOKING_CANCELLATION_CASCADE.md`).
+- Hủy các chuyến xe đang di chuyển trên đường (`IN_TRANSIT`) — bắt buộc phải sử dụng quy trình Lộ trình Quay đầu khẩn cấp (`RETURN`) tại.
+- Hoàn tiền dịch vụ (quy định không hoàn tiền đặt cọc và các hóa đơn đã thanh toán `PAID`/`PARTIALLY_PAID` khi hủy theo & `BOOKING_CANCELLATION_CASCADE.md`).

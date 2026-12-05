@@ -24,7 +24,7 @@ Mã endpoint: A1, A1b, A2, A3, A4, A5, A6, A7, A8, A9, A10a, A10b, A11, A12, A13
 > - **Quên mật khẩu (A6 → A7):** người dùng **chưa đăng nhập**, không nhớ mật khẩu cũ, nên xác minh bằng OTP gửi qua email.
 > - **Thay đổi mật khẩu (A11):** người dùng **đã đăng nhập**, chỉ cần nhập mật khẩu cũ và mật khẩu mới.
 
-**Quản lý tài khoản Employee (UC-06)** — chỉ LM dùng được, chỉ áp dụng cho tài khoản Employee. Customer tự đăng ký ([A1](#a1-đăng-ký)), không thuộc chức năng này. Phân quyền ở [R15](#1-quy-tắc-nghiệp-vụ).
+**Quản lý tài khoản Employee ** — chỉ LM dùng được, chỉ áp dụng cho tài khoản Employee. Customer tự đăng ký ([A1](#a1-đăng-ký)), không thuộc chức năng này. Phân quyền ở [R15](#1-quy-tắc-nghiệp-vụ).
 
 | #   | API                                                                                            | Method & Endpoint                      | Auth | Role |
 | --- | ---------------------------------------------------------------------------------------------- | -------------------------------------- | ---- | ---- |
@@ -393,7 +393,7 @@ Người dùng mở email, lấy OTP nhận được ở A6, rồi nhập OTP c�
 | `email`          | string        | No       | Email mới, không trùng tài khoản khác. **Xem BR đổi email bên dưới** |
 | `avatar`         | file          | No       | JPG/PNG, tối đa 10 MB                                                 |
 
-> **BR — Đổi email (áp dụng cho A10a và A10b, BR-083):** gửi `email` mới **không** đổi ngay `Account.email`. Hệ thống kiểm tra trùng email, giữ `Account.email` hiện tại, lưu `pendingEmail` vào Redis (`email-change-pending:{accountId}`, đồng bộ trả `pendingEmail` trong A9/A10a/A10b), và gửi OTP 6 số (`purpose = EMAIL_CHANGE`, TTL 5 phút, tối đa 5 lần thử sai, cooldown 60s) tới email mới. Người dùng gọi `POST /api/v1/auth/verify-email` (`{ email: pendingEmail, otp, purpose: "EMAIL_CHANGE" }`) để áp dụng `Account.email` mới và xóa `pendingEmail`. Các field khác trong cùng request A10a/A10b vẫn được lưu bình thường. Gửi email trùng email hiện tại thì bỏ qua.
+> **BR — Đổi email (áp dụng cho A10a và A10b):** gửi `email` mới **không** đổi ngay `Account.email`. Hệ thống kiểm tra trùng email, giữ `Account.email` hiện tại, lưu `pendingEmail` vào Redis (`email-change-pending:{accountId}`, đồng bộ trả `pendingEmail` trong A9/A10a/A10b), và gửi OTP 6 số (`purpose = EMAIL_CHANGE`, TTL 5 phút, tối đa 5 lần thử sai, cooldown 60s) tới email mới. Người dùng gọi `POST /api/v1/auth/verify-email` (`{ email: pendingEmail, otp, purpose: "EMAIL_CHANGE" }`) để áp dụng `Account.email` mới và xóa `pendingEmail`. Các field khác trong cùng request A10a/A10b vẫn được lưu bình thường. Gửi email trùng email hiện thì bỏ qua.
 
 **`200 OK`** — `value` có cấu trúc giống [A9](#a9-xem-hồ-sơ), thêm `pendingEmail` (string \| null): email mới đang chờ xác thực, `null` nếu không có.
 
@@ -692,4 +692,3 @@ Khi xóa mềm:
 > **Kiểm tra trạng thái trên mỗi request:** access token không lưu trong DB (R2), vì vậy middleware phải kiểm tra lại `Account.status`, `Account.is_deleted`, `Employee.is_active` và `Employee.is_deleted` ở mỗi request để `INACTIVE`, `SUSPENDED` hoặc nghỉ làm có hiệu lực ngay.
 
 ---
-

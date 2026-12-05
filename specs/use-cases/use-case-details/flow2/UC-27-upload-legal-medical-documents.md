@@ -14,7 +14,7 @@
 
 ## Conditions
 
-  - **Kiến trúc RESTful Phân cấp (Hierarchical Dossier Endpoints - BR-079)**:
+  - **Kiến trúc RESTful Phân cấp (Hierarchical Dossier Endpoints - )**:
     - Thao tác nộp tài liệu lần đầu: `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/document`.
     - Thao tác nộp phiên bản bổ sung: `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/document/versions`.
     - Thao tác sửa metadata tại chỗ (khi chưa review): `PATCH /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/document/metadata`.
@@ -24,7 +24,7 @@
 
 - Customer đã đăng nhập và là người sở hữu đơn vận chuyển.
 - `ComplianceDossier` của chuyến đi đang ở trạng thái đang chuẩn bị (`IN_PREPARATION`).
-- `DossierRequirement` chọn nộp đang ở trạng thái Chưa nộp (`PENDING`), Đã yêu cầu nộp (`REQUESTED` — sau UC-31), hoặc Bị từ chối (`REJECTED`).
+- `DossierRequirement` chọn nộp đang ở trạng thái Chưa nộp (`PENDING`), Đã yêu cầu nộp (`REQUESTED` — sau ), hoặc Bị từ chối (`REJECTED`).
 - Customer đã chuẩn bị tệp tin định dạng PDF, JPG, JPEG hoặc PNG (dung lượng không vượt quá 10MB mỗi tệp).
 
 ### Trigger
@@ -113,18 +113,6 @@
 - **When**: Transport Specialist thực hiện thao tác nộp chứng từ.
 - **Then**: Hệ thống từ chối và báo lỗi phân quyền.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-004: Quy định ứng dụng Web responsive
-- BR-032: Xử lý Giấy tờ Pháp lý
-- BR-039: Quy định đính kèm nhiều tệp tin trong một phiên bản chứng từ
-
 ## Non-Functional
 
 - Performance: Thời gian tải tệp tin 10MB dưới 4 giây.
@@ -133,5 +121,3 @@
 ## Out of Scope
 
 - Tự động nhận diện chữ viết trên ảnh bằng trí tuệ nhân tạo (AI OCR).
-
-

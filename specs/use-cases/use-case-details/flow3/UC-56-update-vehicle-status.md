@@ -28,13 +28,13 @@
 
 ### Trigger
 
-- Coordinator chọn "Cập nhật Trạng thái" (Change Vehicle Status) từ màn hình Danh sách hoặc Chi tiết phương tiện (UC-53).
+- Coordinator chọn "Cập nhật Trạng thái" (Change Vehicle Status) từ màn hình Danh sách hoặc Chi tiết phương tiện.
 
 ## Flow
 
 ### Main Flow
 
-1. Coordinator truy cập màn hình Danh sách Phương tiện (UC-53).
+1. Coordinator truy cập màn hình Danh sách Phương tiện.
 2. Coordinator chọn phương tiện cần cập nhật trạng thái (ví dụ: Phương tiện `VEH-ROAD-002` vừa hoàn thành bảo dưỡng hệ thống điều hòa).
 3. Coordinator chọn nút "Cập nhật Trạng thái".
 4. Hệ thống mở danh sách các trạng thái thủ công hợp lệ:
@@ -51,7 +51,7 @@
 #### ALT-01: Chuyển xe sang trạng thái MAINTENANCE hoặc INACTIVE khi hết hạn Đăng kiểm / Bảo hiểm
 
 1. Tại bước 4, khi phát hiện `registration_expiry_date` hoặc `insurance_expiry_date` đã hết hạn, Coordinator chọn chuyển trạng thái từ `AVAILABLE` sang `INACTIVE` hoặc `MAINTENANCE`.
-2. Hệ thống lưu trạng thái mới và tự động ẩn phương tiện này khỏi danh sách phương tiện khả dụng khi phân công (UC-46).
+2. Hệ thống lưu trạng thái mới và tự động ẩn phương tiện này khỏi danh sách phương tiện khả dụng khi phân công.
 
 ### Exception Flow
 
@@ -74,21 +74,6 @@
 - **When**: Coordinator cố gắng sửa trạng thái thủ công.
 - **Then**: Hệ thống từ chối cập nhật và trả về lỗi vi phạm quy trình vận hành.
 
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- Quy tắc Nghiệp vụ UC-56: Các trạng thái `ASSIGNED` và `IN_TRANSIT` do hệ thống tự động cập nhật theo tiến trình chuyến đi, không thao tác thủ công tại UC-56.
-- BR-003: Phân quyền RBAC
-
-### Dependencies
-
-- Services: Vehicle Master Service, Trip Status Sync Service
-
 ## Non-Functional
 
 - Integrity: Bảo đảm tính toàn vẹn trạng thái xe, ngăn chặn xung đột phân công xe đang di chuyển trên đường.
@@ -96,4 +81,3 @@
 ## Out of Scope
 
 - Tự động theo dõi số km bảo dưỡng định kỳ (hệ thống thực hiện cập nhật trạng thái theo xác nhận của Coordinator).
-

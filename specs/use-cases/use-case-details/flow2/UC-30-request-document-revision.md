@@ -80,17 +80,6 @@
 - **When**: Xem `DossierRequirement` vừa bị từ chối.
 - **Then**: Hệ thống hiển thị khung cảnh báo màu đỏ chứa chính xác nội dung hướng dẫn `DocumentRequest` và nút "Nộp chứng từ mới".
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-032: Xử lý Giấy tờ Pháp lý
-
 ## Non-Functional
 
 - Performance: Thời gian xử lý từ chối và gửi thông báo dưới 2 giây.
@@ -99,5 +88,3 @@
 ## Out of Scope
 
 - Tự động gọi điện thoại báo thoại cho khách hàng.
-
-

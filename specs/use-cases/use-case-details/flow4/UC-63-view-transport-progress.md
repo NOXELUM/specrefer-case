@@ -7,15 +7,15 @@
   - Là **Driver** (`DRIVER`) hoặc **Escort**, tôi muốn xem nhanh tiến độ hành trình trên giao diện di động (Mobile-first, tối ưu 3 tab không bản đồ nặng) bằng nút "Xem chặng" từ màn hình chính để nắm rõ chặng hiện tại, người phối hợp và tình hình chuyến đi.
   - Là **Customer**, tôi muốn theo dõi tiến độ chuyến đi của ngựa đua qua Web Portal để an tâm về lộ trình và thời gian dự kiến đến nơi.
 - **Context**: UC-63 là trung tâm hiển thị tiến độ thời gian thực của Flow 4 (Cập nhật Trạng thái & Nhật ký Hành trình).
-  - Tích hợp dữ liệu từ: Kế hoạch lộ trình (`RoutePlan`, `RoutePlanRoute`), Tọa độ định vị GPS di động gửi định kỳ 15s (UC-66), Biên bản bàn giao (`HandoverRecord` - UC-72), Nhật ký sức khỏe do Escort cập nhật (UC-64, UC-67), và các sự cố phát sinh (Flow 4).
-  - **Quy tắc Nghiệp vụ Theo dõi Tiến độ (BR-045 & BR-046):**
-    - **Thời gian thực tế:** `actual_start_at` được ghi nhận theo thời điểm hoàn thành Biên bản bàn giao trước đó; `actual_end_at` được ghi nhận tự động theo định vị GPS đến đích (với phương án dự phòng `fallback` theo Biên bản bàn giao cuối cùng theo BR-045).
+  - Tích hợp dữ liệu từ: Kế hoạch lộ trình (`RoutePlan`, `RoutePlanRoute`), Tọa độ định vị GPS di động gửi định kỳ 15s, Biên bản bàn giao (`HandoverRecord` - ), Nhật ký sức khỏe do Escort cập nhật, và các sự cố phát sinh (Flow 4).
+  - **Quy tắc Nghiệp vụ Theo dõi Tiến độ:**
+    - **Thời gian thực tế:** `actual_start_at` được ghi nhận theo thời điểm hoàn thành Biên bản bàn giao trước đó; `actual_end_at` được ghi nhận tự động theo định vị GPS đến đích (với phương án dự phòng `fallback` theo Biên bản bàn giao cuối cùng ).
     - **Xác định tiến độ chặng:** Chặng đang chạy chính là **Active `RoutePlanRoute`**. Tiến độ các chặng (Chặng đang chạy - Active `RoutePlanRoute`, chặng sắp tới, và chặng đã qua) **không phải là các giá trị status riêng trong CSDL hay bảng nhật ký rời**, mà được hệ thống tự động theo dõi động theo thời gian thực dựa trên luồng tọa độ GPS và các mốc `HandoverRecord`.
     - **Không lưu log chặng bằng table:** Hệ thống không dùng bảng log chặng (`LegStatusHistory`), trạng thái hiện hành được quản lý trực tiếp trong trường `status` của bản ghi `RoutePlanRoute`.
   - **Màn hình View Ongoing Transport**:
     - **Tab 1 - Overview (Tổng quan)**: Tên chặng hiện tại, trạng thái chặng, trạng thái tổng thể đàn ngựa, trạng thái bộ hồ sơ pháp lý, thời gian xuất phát thực tế/dự kiến, 2 nhân sự phụ trách hiện tại (Driver & Escort) hoặc đơn vị vận chuyển đối tác (`TransportProvider`), danh mục sự cố đang phát sinh (ngựa bệnh, lở đường, hư xe) hiển thị cảnh báo nổi bật.
     - **Tab 2 - Track đường đi (Route Leg Tracking)**: Biểu diễn toàn bộ các chặng dưới dạng danh sách/bảng. Chặng hiện tại được đánh dấu màu xanh dương nổi bật, chặng sắp tới màu vàng, các chặng đã hoàn thành màu xám. 
-    - **Tab 3 - Track sức khỏe (Horse Health Tracking)**: Tích hợp Accordion từng con ngựa với màu sắc tiêu đề thay đổi theo trạng thái sức khỏe (UC-67).
+    - **Tab 3 - Track sức khỏe (Horse Health Tracking)**: Tích hợp Accordion từng con ngựa với màu sắc tiêu đề thay đổi theo trạng thái sức khỏe.
     - **Tab 4 - Real-time GPS Track**: Bản đồ số theo dõi trực tiếp vị trí xe chở ngựa (chỉ hiển thị trên giao diện Desktop cho Back Office và Customer; ẩn trên Mobile của Driver/Escort để tối ưu băng thông và an toàn lái xe).
 - **Sprint**: 3
 - **Priority**: Must
@@ -86,11 +86,11 @@
 
 #### ALT-01: Chuyển sang Tab 3 - Track sức khỏe (Horse Health Tracking)
 1. Người dùng bấm chọn **Tab 3: Track sức khỏe**.
-2. Hệ thống chuyển sang màn hình Accordion danh sách cá thể ngựa với tiêu đề đổi màu sắc theo trạng thái sức khỏe (Chi tiết xử lý tại **UC-67**).
+2. Hệ thống chuyển sang màn hình Accordion danh sách cá thể ngựa với tiêu đề đổi màu sắc theo trạng thái sức khỏe (Chi tiết xử lý tại ****).
 
 #### ALT-02: Chuyển sang Tab 4 - Real-time GPS Track (Chỉ Desktop)
 1. Người dùng Back Office hoặc Customer trên Desktop bấm chọn **Tab 4: Real-time GPS Track**.
-2. Hệ thống tải bản đồ số thời gian thực hiển thị vị trí xe chở ngựa, lộ trình đã đi và điểm dừng tiếp theo (Chi tiết xử lý tại **UC-66**).
+2. Hệ thống tải bản đồ số thời gian thực hiển thị vị trí xe chở ngựa, lộ trình đã đi và điểm dừng tiếp theo (Chi tiết xử lý tại ****).
 
 #### ALT-03: Chuyến vận chuyển sử dụng đơn vị thuê ngoài (Outsourced Leg)
 1. Tại chặng do đối tác vận chuyển (`TransportProvider` đường hàng không/phà biển), chặng không có Driver/Escort nội bộ.
@@ -137,23 +137,6 @@
 - **Given**: Chuyến xe đang di chuyển trên đường.
 - **When**: Tọa độ GPS được cập nhật định kỳ mỗi 15s hoặc mốc HandoverRecord hoàn thành.
 - **Then**: Hệ thống tự động nhận diện chặng đang chạy, chặng sắp tới và chặng đã qua mà không cần truy vấn bảng lịch sử log chặng riêng, đảm bảo hiển thị đúng trạng thái thời gian thực.
-
----
-
-## References
-
-### TDDs
-- TDD-004: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế
-- TDD-005: Ứng dụng di động tối ưu thao tác cho Driver & Escort
-
-### Rules
-- **BR-004**: Quy định nền tảng Web đáp ứng (Responsive Web App).
-- **BR-033**: Giới hạn thời gian lái xe tối đa 24 giờ và dừng nghỉ 45 phút sau mỗi 4.5 giờ.
-- **BR-035**: Giám sát nhật ký hành trình và cập nhật tọa độ có gắn thẻ thời gian.
-
-### Dependencies
-- **UC-64 & UC-67**: Ghi và xem nhật ký sức khỏe ngựa (nguồn dữ liệu cho Tab 3).
-- **UC-66**: Theo dõi vị trí thực tế (nguồn dữ liệu cho Tab 4).
 
 ---
 

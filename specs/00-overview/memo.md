@@ -24,23 +24,23 @@ Các quy định bắt buộc phải tuân thủ trong tất cả Use Case của
 
 ### 🚚 Flow 3: Lập Kế hoạch Lộ trình & Điều phối Phương tiện (Fleet & Route Dispatching)
 
-- **Tiêu chí khởi chạy:** Chuyến đi chỉ đủ điều kiện lập lộ trình chính thức khi `ComplianceDossier` (CDos) đạt trạng thái `APPROVED_BY_AUTHORITIES` (từ UC-33).
-- **Tích hợp kết quả Kiểm dịch & Hải quan (từ UC-35 & UC-37):**
-  - **Trạng thái `PASSED_WITH_CONDITIONS` (UC-35):** Khi BCP yêu cầu điều kiện di chuyển (nghỉ 4 tiếng tại trạm tiếp theo, kiểm tra lại sức khỏe), Flow 3 phải tự động nhận diện ghi chú này để Fleet Coordinator tính toán bổ sung điểm dừng nghỉ và điều chỉnh ETA.
-  - **Trạng thái Phân luồng Hải quan (`RED_LANE` - UC-37):** Khi hải quan chọn luồng Đỏ để kiểm tra thực tế, Fleet Coordinator phải nhận cảnh báo để tự động cộng thêm thời gian chờ thông quan (Customs Buffer Time) vào lịch trình.
+- **Tiêu chí khởi chạy:** Chuyến đi chỉ đủ điều kiện lập lộ trình chính thức khi `ComplianceDossier` (CDos) đạt trạng thái `APPROVED_BY_AUTHORITIES`.
+- **Tích hợp kết quả Kiểm dịch & Hải quan:**
+  - **Trạng thái `PASSED_WITH_CONDITIONS`:** Khi BCP yêu cầu điều kiện di chuyển (nghỉ 4 tiếng tại trạm tiếp theo, kiểm tra lại sức khỏe), Flow 3 phải tự động nhận diện ghi chú này để Fleet Coordinator tính toán bổ sung điểm dừng nghỉ và điều chỉnh ETA.
+  - **Trạng thái Phân luồng Hải quan (`RED_LANE` - ):** Khi hải quan chọn luồng Đỏ để kiểm tra thực tế, Fleet Coordinator phải nhận cảnh báo để tự động cộng thêm thời gian chờ thông quan (Customs Buffer Time) vào lịch trình.
 
 ### 📍 Flow 4: Cập nhật Trạng thái & Nhật ký Lộ trình (Live Tracking & Trip Status Updates)
 
 - **Đồng bộ theo dõi & bàn giao của Tài xế (`Driver`):**
-  - Driver sử dụng Responsive Web UI trên di động để xem chặng (`UC-63`), bật chia sẻ GPS (`UC-66`), thực hiện biên bản bàn giao (`UC-72`) và nộp bằng chứng kiểm dịch (`UC-34`) / thông quan (`UC-36`). *(Lưu ý: Use case cũ `NOT_USE_UC-50` cập nhật mốc thủ công đã bị loại bỏ và thay bằng GPS 500m geofence + `HandoverRecord`)*.
+  - Driver sử dụng Responsive Web UI trên di động để xem chặng, bật chia sẻ GPS, thực hiện biên bản bàn giao và nộp bằng chứng kiểm dịch / thông quan. *(Lưu ý: Use case cũ `NOT_USE_` cập nhật mốc thủ công đã bị loại bỏ và thay bằng GPS 500m geofence + `HandoverRecord`)*.
 
 ### 🚨 Xử lý sự cố trong Flow 3 và Flow 4 (Emergency & Exception Handling)
 
 - **Kích hoạt tự động từ Flow 2:**
-  - **Khi `QUARANTINE_FAILED` / `EMERGENCY_HALT` (UC-35):** Ngựa bị nghi nhiễm bệnh hoặc sai mã Microchip tại cửa khẩu BCP $\rightarrow$ kích hoạt xử lý sự cố tại Flow 4 (UC-69/UC-70), đồng thời xem xét tuyến RETURN tại Flow 3 (UC-59).
-  - **Khi `CUSTOMS_REJECTED` / `CUSTOMS_HELD` (UC-37):** Hải quan bác bỏ chứng từ hoặc từ chối thông quan $\rightarrow$ Logistics Manager phối hợp với TS xử lý hồ sơ bổ sung và RC đánh giá lộ trình dự phòng tại Flow 3.
+  - **Khi `QUARANTINE_FAILED` / `EMERGENCY_HALT`:** Ngựa bị nghi nhiễm bệnh hoặc sai mã Microchip tại cửa khẩu BCP $\rightarrow$ kích hoạt xử lý sự cố tại Flow 4, đồng thời xem xét tuyến RETURN tại Flow 3.
+  - **Khi `CUSTOMS_REJECTED` / `CUSTOMS_HELD`:** Hải quan bác bỏ chứng hoặc từ chối thông quan $\rightarrow$ Logistics Manager phối hợp với TS xử lý hồ sơ bổ sung và RC đánh giá lộ trình dự phòng tại Flow 3.
 
 ### 🏁 Bàn giao và nghiệm thu trong Flow 4 (Delivery & Trip Clearance)
 
 - **Hồ sơ nghiệm thu chuyến đi (Post-trip Compliance Audit):**
-  - Bộ hồ sơ `ComplianceDossier` (CDos) hoàn chỉnh với đầy đủ bản ghi bất biến: Chứng nhận kiểm dịch BCP (`QUARANTINE_PASSED` - UC-35) và Chứng nhận thông quan Hải quan (`CUSTOMS_CLEARED` - UC-37) là điều kiện bắt buộc để Logistics Manager đóng chuyến đi và phát hành biên bản nghiệm thu cho Khách hàng.
+  - Bộ hồ sơ `ComplianceDossier` (CDos) hoàn chỉnh với đầy đủ bản ghi bất biến: Chứng nhận kiểm dịch BCP (`QUARANTINE_PASSED` - ) và Chứng nhận thông quan Hải quan (`CUSTOMS_CLEARED` - ) là điều kiện bắt buộc để Logistics Manager đóng chuyến đi và phát hành biên bản nghiệm thu cho Khách hàng.

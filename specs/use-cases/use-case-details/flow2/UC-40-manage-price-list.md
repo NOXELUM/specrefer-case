@@ -41,7 +41,7 @@
    - `deposit_rate` phải nằm trong khoảng `0.00` đến `100.00`.
    - `currency` phải là mã ISO 4217 hợp lệ (3 ký tự).
 5. Hệ thống lưu bản ghi `PriceList` mới vào CSDL với `is_active = false` (chưa kích hoạt), `created_at = now()` và `created_by_account_id` là tài khoản đang thao tác, đồng thời ghi một dòng `CatalogAuditLog`. Trả về `price_list_id`.
-6. Hệ thống hiển thị thông báo thành công và chuyển hướng Manager vào màn hình chi tiết `PriceList` vừa tạo (để tiếp tục thêm các dòng giá — xem UC-41).
+6. Hệ thống hiển thị thông báo thành công và chuyển hướng Manager vào màn hình chi tiết `PriceList` vừa tạo (để tiếp tục thêm các dòng giá — xem ).
 
 ---
 
@@ -56,7 +56,7 @@
 5. Hệ thống hiển thị thông báo cập nhật thành công.
 
 > [!NOTE]
-> Bảng giá đang `is_active = true` bị khóa hoàn toàn 100% (cả header và toàn bộ dòng giá): sửa header hay sửa/xóa dòng đều trả `422 ACTIVE_PRICELIST_LOCKED`. Muốn thay đổi bất kỳ thông tin nào thì nhân bản (UC-41 ALT-03), sửa bản sao rồi kích hoạt.
+> Bảng giá đang `is_active = true` bị khóa hoàn toàn 100% (cả header và toàn bộ dòng giá): sửa header hay sửa/xóa dòng đều trả `422 ACTIVE_PRICELIST_LOCKED`. Muốn thay đổi bất kỳ thông tin nào thì nhân bản, sửa bản sao rồi kích hoạt.
 
 #### ALT-02: Kích hoạt bảng giá (Activate)
 
@@ -153,31 +153,6 @@ Kích hoạt lại bảng đã active không làm gì. Hệ thống **không** c
 
 ---
 
-## References
-
-### TDDs
-
-- TDD-006: Kiến trúc Bàn giao, Tài chính & Báo cáo Quản trị
-
-### Rules
-
-- **BR-010 (Single Active PriceList)**: Tại mỗi thời điểm chỉ tồn tại đúng một `PriceList` có `is_active = true`. Khi kích hoạt bảng giá mới, hệ thống phải vô hiệu hoá toàn bộ bảng giá cũ trong cùng một Atomic Transaction.
-- **BR-011 (PriceList Activation Guard)**: Không thể kích hoạt `PriceList` chưa có `PriceListItem` nào.
-- **BR-012 (Tax & Deposit Rate Boundary)**: `tax_rate` và `deposit_rate` phải là số dương hoặc bằng 0, không vượt quá 100 (%).
-- **BR-001 (RBAC)**: Chỉ `LOGISTICS_MANAGER` được phép tạo, chỉnh sửa, kích hoạt hoặc vô hiệu hoá `PriceList`.
-- **BR-PL-01 (Tax Rate Applies to Invoices)**: `tax_rate` của `PriceList` đang active là thuế suất cho mọi hóa đơn tạo hoặc lưu lại sau đó (trừ `CREDIT_NOTE` luôn 0%). Thuế suất được ghi vào `Invoice.tax_rate`, nên hóa đơn đã lập không đổi khi đổi bảng giá.
-- **BR-PL-02 (Active PriceList Lock)**: Bảng giá active bị khóa hoàn toàn 100% (cả header và toàn bộ dòng giá, xem BR-015 của UC-41). Muốn thay đổi bất kỳ thông tin nào thì nhân bản, sửa bản sao rồi kích hoạt.
-- **BR-PL-03 (Activation Currency)**: Chỉ bảng giá `currency = VND` được kích hoạt.
-- **BR-PL-04 (No Active List)**: Nếu DB đã có bảng giá nhưng không bảng nào active thì tạo hóa đơn sinh tự động trả `422 NO_ACTIVE_PRICE_LIST`. Nếu DB chưa có bảng giá nào, hệ thống dùng bảng giá mặc định trong code (giá của `business/quotation.md`).
-
-### Dependencies
-
-- **UC-41**: Quản lý dòng giá `PriceListItem` (bước tiếp theo sau khi tạo `PriceList`).
-- **Quotation Generation Engine (Backend Automated Service)**: Khi LM tạo hoặc cập nhật bản nháp hóa đơn `QUOTATION` (IV2/IV3 trong Flow 2 cho Booking `APPROVED`, 1–9 ngựa), hệ thống tự động tra cứu `PriceList` đang `is_active` để dựng sẵn các dòng phí cố định (không cho phép sửa dòng); các chi phí phát sinh khác sẽ được thu qua hóa đơn phụ thu (`SUPPLEMENTARY`).
-- **Services**: PriceList Service, Auth/RBAC Service.
-
----
-
 ## Non-Functional
 
 - **Performance**: Tạo/cập nhật `PriceList` hoàn thành trong `<= 300ms`.
@@ -192,4 +167,3 @@ Kích hoạt lại bảng đã active không làm gì. Hệ thống **không** c
 - Import bảng giá từ file Excel/CSV.
 - Phê duyệt đa cấp khi thay đổi bảng giá.
 - Bảng giá theo từng khách hàng (customer-specific pricing).
-

@@ -105,17 +105,6 @@
 - **Given**: Loại giấy tờ `ComplianceRequirement` đã được liên kết trong `DossierTemplate` hoặc `ComplianceDossier`.
 - **When**: Transport Specialist bấm xóa thì bị chặn và gợi ý tạm ngừng sử dụng; khi sửa thông tin thì phải xác nhận hiểu rõ mức độ ảnh hưởng trước khi lưu.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-032: Xử lý Giấy tờ Pháp lý
-
 ## Non-Functional
 
 - Performance: Phản hồi thao tác danh mục dưới 1.5 giây.
@@ -124,5 +113,3 @@
 ## Out of Scope
 
 - Tự động cập nhật văn bản pháp luật từ các cổng thông tin chính phủ bên ngoài.
-
-

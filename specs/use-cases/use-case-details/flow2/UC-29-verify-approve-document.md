@@ -14,7 +14,7 @@
 
 ## Conditions
 
-  - **Quy chuẩn Thẩm định Bất biến (Immutable Review Actions - BR-079)**:
+  - **Quy chuẩn Thẩm định Bất biến (Immutable Review Actions - )**:
     - Phê duyệt Đạt: `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/approve`.
     - Từ chối Yêu cầu nộp lại: `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/reject`.
     - Bản ghi `DocumentReview` và chứng từ đã duyệt Đạt có tính chất **bất biến (`Immutable / Read-only`)**, không có API thu hồi (`Revoke`).
@@ -82,17 +82,6 @@
 - **When**: Transport Specialist bấm "Chuyển sang Sẵn sàng nộp".
 - **Then**: Hệ thống ngăn chặn và thông báo lý do chưa hoàn thành 100% giấy tờ bắt buộc.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-032: Xử lý Giấy tờ Pháp lý
-
 ## Non-Functional
 
 - Performance: Thời gian xử lý thẩm định chứng từ dưới 1 giây.
@@ -102,5 +91,3 @@
 
 - Tự động đóng dấu mộc điện tử của hệ thống lên tệp PDF.
 - Tự động gửi hồ sơ lên cổng thông tin của cơ quan chức năng bên ngoài.
-
-

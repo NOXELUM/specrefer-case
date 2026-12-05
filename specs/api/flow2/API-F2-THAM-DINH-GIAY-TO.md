@@ -1,7 +1,7 @@
-# API-F2-THAM-DINH-GIAY-TO: 9. Thẩm định giấy tờ — DocumentReview & DocumentRequest (UC-29, UC-30)
+# API-F2-THAM-DINH-GIAY-TO: 9. Thẩm định giấy tờ — DocumentReview & DocumentRequest
 Nguồn: archive/split-sources/api/flow2.md:1075-1184
 Mã endpoint: V1, V2, V4
-## 9. Thẩm định giấy tờ — DocumentReview & DocumentRequest (UC-29, UC-30)
+## 9. Thẩm định giấy tờ — DocumentReview & DocumentRequest
 
 > **Cập nhật Backend:** Backend phân tách rõ ràng thành các action riêng biệt trong `ComplianceDossiersController.Reviews.cs` (`V1` Approve, `V2` Reject, và `V4` Ready for submission qua `POST`). Bản ghi `DocumentReview` và chứng từ đã duyệt Đạt là **bất biến (`Immutable`)**, không cung cấp API thu hồi (`Revoke`).
 
@@ -62,7 +62,7 @@ Mã endpoint: V1, V2, V4
 | `documentRequest.message`          | string | Yes      | Tối thiểu 15 ký tự (EXC-01)                                                 |
 | `documentRequest.dueDate`          | date   | No       |                                                                                |
 
-**Xử lý:** tạo `DocumentReview` (`result`) + tạo `DocumentRequest` (`requested_by_account_id` = TS hiện tại, `requestCode` tự sinh — R20) → `ComplianceDocument.status = REJECTED` → DR chuyển `REJECTED` → CDos chuyển về `IN_PREPARATION` nếu đang khác (R5). UC-30 còn wording "IN_PREPARATION (hoặc REJECTED)"; contract chọn luôn `IN_PREPARATION`.
+**Xử lý:** tạo `DocumentReview` (`result`) + tạo `DocumentRequest` (`requested_by_account_id` = TS hiện tại, `requestCode` tự sinh — R20) → `ComplianceDocument.status = REJECTED` → DR chuyển `REJECTED` → CDos chuyển về `IN_PREPARATION` nếu đang khác (R5). còn wording "IN_PREPARATION (hoặc REJECTED)"; contract chọn luôn `IN_PREPARATION`.
 
 Endpoint phân cấp: `POST /api/v1/compliance-dossiers/{dossierId}/requirements/{requirementId}/versions/{versionId}/reject`.
 
@@ -92,7 +92,7 @@ Endpoint phân cấp: `POST /api/v1/compliance-dossiers/{dossierId}/requirements
 
 ### V4. Chuyển CDos sang READY_FOR_SUBMISSION
 
-TS chủ động bấm sau khi review xong DR mandatory cuối cùng (UC-29 bước 9 — hệ thống **không** tự động chuyển).
+TS chủ động bấm sau khi review xong DR mandatory cuối cùng (bước 9 — hệ thống **không** tự động chuyển).
 
 `POST /api/v1/compliance-dossiers/{dossierId}/ready-for-submission`
 
@@ -110,4 +110,3 @@ TS chủ động bấm sau khi review xong DR mandatory cuối cùng (UC-29 bư�
 Request không có body. Thành công đặt `ready_for_submission_at = now` và ghi audit `DOSSIER_STATUS_CHANGED`.
 
 ---
-

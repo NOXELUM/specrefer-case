@@ -1,7 +1,7 @@
-# API-F2-NHAC-NOP-BO-SUNG: 10. Nhắc nộp bổ sung (UC-31)
+# API-F2-NHAC-NOP-BO-SUNG: 10. Nhắc nộp bổ sung
 Nguồn: archive/split-sources/api/flow2.md:1185-1219
 Mã endpoint: V5
-## 10. Nhắc nộp bổ sung (UC-31)
+## 10. Nhắc nộp bổ sung
 
 | #      | API                                      | Method & Endpoint                                       | Auth | Role |
 | ------- | ------------------------------------------- | ----------------------------------------------------------- | ---- | ---- |
@@ -32,7 +32,6 @@ Mã endpoint: V5
 
 `dueDate` (tùy chọn ở request; trong DB `MissingDocumentReminder.due_date` là `not null` nên nếu TS bỏ trống, BE tự điền hạn mặc định theo ngày khởi hành dự kiến/hạn yêu cầu) được ghi vào `DossierRequirement.due_date` của các DR được nhắc; `note` (tùy chọn) đưa vào nội dung Notification/Email gửi Customer. DR không còn ở trạng thái `PENDING`/`REQUESTED` bị bỏ qua, `remindedCount` là số DR thực sự được nhắc.
 
-> **UC-31 ALT-01** (cron job tự động nhắc theo lịch 21/60 ngày) là tác vụ nền (scheduler), không phải API do FE gọi — không đưa vào contract này, chỉ note để BE tạo background job riêng dùng lại đúng logic "chuyển `PENDING → REQUESTED`" ở trên.
+> **** (cron job tự động nhắc theo lịch 21/60 ngày) là tác vụ nền (scheduler), không phải API do FE gọi — không đưa vào contract này, chỉ note để BE tạo background job riêng dùng lại đúng logic "chuyển `PENDING → REQUESTED`" ở trên.
 
 ---
-

@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Quản lý Điều hành Logistics (Trần Anh Tuấn), tôi muốn quản lý danh mục các đối tác vận chuyển bên thứ 3 (`TransportProvider` - hãng hàng không, đơn vị xe tải/đường thủy thuê ngoài chuyên dụng) để thiết lập danh sách đối tác tin cậy và sẵn sàng gán `transport_provider_id` vào các kế hoạch và chặng vận chuyển thuê ngoài.
-- **Context**: UC-51 thuộc Flow 3. Khi các chuyến vận chuyển xuyên biên giới cần sử dụng đường hàng không (Air Charter / Stall flight), đường thủy hoặc chặng đường bộ thuê ngoài đối tác local, hệ thống sử dụng danh mục Master Data `TransportProvider`. Dữ liệu bảng `TransportProvider` phục vụ cho việc gắn `transport_provider_id` trực tiếp vào chặng `RoutePlanRoute` (UC-43, UC-46, UC-52). **Hệ thống không quản lý chi tiết đơn hàng hay tài xế nội bộ của bên thứ 3**, mà chỉ quản lý thông tin nhà cung cấp và năng lực phương thức vận chuyển hỗ trợ.
+- **Context**: UC-51 thuộc Flow 3. Khi các chuyến vận chuyển xuyên biên giới cần sử dụng đường hàng không (Air Charter / Stall flight), đường thủy hoặc chặng đường bộ thuê ngoài đối tác local, hệ thống sử dụng danh mục Master Data `TransportProvider`. Dữ liệu bảng `TransportProvider` phục vụ cho việc gắn `transport_provider_id` trực tiếp vào chặng `RoutePlanRoute`. **Hệ thống không quản lý chi tiết đơn hàng hay tài xế nội bộ của bên thứ 3**, mà chỉ quản lý thông tin nhà cung cấp và năng lực phương thức vận chuyển hỗ trợ.
 - **Sprint**: 3
 - **Priority**: Must
 - **Status**: Todo
@@ -42,7 +42,7 @@
    - **Đổi Trạng thái / Xóa mềm**: Chuyển `status` sang `INACTIVE`/`SUSPENDED`, hoặc thực hiện xóa mềm (`is_deleted = true`, ghi nhận `deleted_at`, `deleted_by_account_id`).
 4. Manager nhấn "Lưu Thông tin Đối tác".
 5. Hệ thống kiểm tra dữ liệu phía server (kiểm tra duy nhất `provider_code` và `tax_code`) và lưu vào bảng `TransportProvider`.
-6. Hệ thống hiển thị thông báo thành công và cập nhật danh sách đối tác sẵn sàng cho việc chọn dịch vụ thuê ngoài (`RoutePlanRoute` - UC-52).
+6. Hệ thống hiển thị thông báo thành công và cập nhật danh sách đối tác sẵn sàng cho việc chọn dịch vụ thuê ngoài (`RoutePlanRoute` - ).
 
 ### Alternative Flow
 
@@ -76,21 +76,6 @@
 - **Given**: Đối tác `TransportProvider` được chọn.
 - **When**: Xem thông tin chi tiết đối tác trên hệ thống.
 - **Then**: Hệ thống chỉ hiển thị thông tin master (`provider_code`, `provider_name`, `supported_modes`, liên hệ), tuyệt đối không yêu cầu cấu hình danh sách tài xế hay phương tiện nội bộ của đối tác.
-
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- BR-003: Phân quyền RBAC (Chỉ `LOGISTICS_MANAGER` quản lý Provider catalog)
-- Quy tắc 3rd Party Provider: Không quản lý chi tiết đơn hàng với bên thứ 3, chỉ quản lý danh mục `TransportProvider`.
-
-### Dependencies
-
-- Services: Transport Provider Master Service
 
 ## Non-Functional
 

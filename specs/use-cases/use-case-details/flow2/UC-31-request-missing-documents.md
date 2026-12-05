@@ -14,7 +14,7 @@
 
 ## Conditions
 
-  - **Quy chuẩn Nhắc nhở Nộp Giấy tờ Còn thiếu (Missing Document Reminders - BR-079)**:
+  - **Quy chuẩn Nhắc nhở Nộp Giấy tờ Còn thiếu (Missing Document Reminders - )**:
     - TS gửi thông báo và email nhắc nhở Khách hàng qua endpoint `POST /api/v1/compliance-dossiers/{dossierId}/missing-document-reminders`.
     - Lấy danh sách các yêu cầu còn thiếu để hiển thị trên màn hình hồ sơ: `GET /api/v1/compliance-dossiers/{dossierId}/requirements?status=PENDING` (API D8, hoặc lọc `REQUESTED`).
     - Hệ thống lưu vết lịch sử nhắc nhở vào bảng `MissingDocumentReminder` phục vụ kiểm toán (`due_date` bắt buộc ở mức CSDL: nếu TS không nhập tay thì mặc định lấy theo ngày khởi hành dự kiến hoặc hạn hợp lệ của yêu cầu).
@@ -77,17 +77,6 @@
 - **When**: Lịch quét tự động của hệ thống thực thi.
 - **Then**: Hệ thống tự động gửi Email hối thúc Customer hoàn thiện chứng từ.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-017: Quy định thời gian chuẩn bị tối thiểu trước khởi hành
-- BR-032: Xử lý Giấy tờ Pháp lý
-
 ## Non-Functional
 
 - Performance: Thời gian xử lý tạo và gửi thông báo nhắc nhở dưới 3 giây.
@@ -96,5 +85,3 @@
 ## Out of Scope
 
 - Gửi tin nhắn tự động qua các ứng dụng tin nhắn bên thứ ba (Zalo, WhatsApp).
-
-

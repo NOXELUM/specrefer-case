@@ -68,21 +68,6 @@
 - **When**: Người dùng xem danh sách `RoutePlan` và chọn `RoutePlan` dự phòng.
 - **Then**: Hệ thống vẽ đúng sơ đồ tuyến đường dự phòng và danh sách chặng `CONTINGENCY` tương ứng, phân biệt rõ với lộ trình chính.
 
-## References
-
-### TDDs
-
-- TDD-003: Kiến trúc Lập Kế hoạch Lộ trình & Điều phối Phương tiện
-
-### Rules
-
-- BR-003: Phân quyền RBAC
-- Quy tắc 3rd Party Provider: Gắn `provider_id` trực tiếp với tuyến đường, hiển thị thông tin nhà cung cấp trên giao diện.
-
-### Dependencies
-
-- Map API Service (OpenStreetMap / Mapbox), PDF Export Engine
-
 ## Non-Functional
 
 - Performance: Hiển thị bản đồ và dòng thời gian chặng dưới 2.0 giây.
@@ -90,4 +75,4 @@
 
 ## Out of Scope
 
-- Theo dõi GPS vị trí xe thời gian thực của tài xế (thuộc Flow 4 / UC-66).
+- Theo dõi GPS vị trí xe thời gian thực của tài xế (thuộc Flow 4 / ).

@@ -84,17 +84,6 @@
 - **When**: Customer tìm chức năng ghi nhận nộp cơ quan chức năng.
 - **Then**: Nút thao tác bị ẩn hoàn toàn, chỉ dành riêng cho Transport Specialist.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-032: Xử lý Giấy tờ Pháp lý
-
 ## Non-Functional
 
 - Performance: Thời gian xử lý ghi nhận nộp hồ sơ dưới 2 giây.
@@ -103,5 +92,3 @@
 ## Out of Scope
 
 - Tự động đẩy dữ liệu sang hệ thống cổng dịch vụ công của chính phủ nước ngoài qua API.
-
-

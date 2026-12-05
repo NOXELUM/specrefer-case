@@ -5,17 +5,17 @@
 - **Story**: 
   - Là **Driver** hoặc **Horse Escort**, tôi muốn lập, đối chiếu và ký biên bản bàn giao điện tử (`HandoverRecord`) tại các điểm mốc giao cắt giữa các chặng (`RoutePlanRoute`) — bao gồm tiếp nhận đầu chuyến từ khách hàng (`PICKUP`), bàn giao chuyển giao giữa các tài xế nội bộ (`TRANSFER`), bàn giao kiểm soát tại cửa khẩu (`BORDER_HANDOVER`), chuyển tiếp cho đối tác vận chuyển bên ngoài (`CARRIER_HANDOVER`), và giao ngựa cho khách hàng tại đích đến cuối cùng (`DELIVERY`) — để phân định rõ ràng trách nhiệm pháp lý giữa các bên, xác nhận tình trạng thể chất của ngựa, kiểm đếm hồ sơ giấy tờ và bàn giao nguyên vẹn trang thiết bị đi kèm.
   - Là **Customer** (hoặc người đại diện nhận bàn giao), tôi muốn cùng nhân sự vận chuyển kiểm tra thể trạng ngựa, đối chiếu hồ sơ và trang thiết bị đi kèm, ghi nhận sai lệch (nếu có) và ký xác nhận trên biên bản bàn giao điện tử (e-POD) tại điểm xuất phát (`PICKUP`) và điểm đến cuối cùng (`DELIVERY`), để xác nhận tình trạng ngựa và tài sản khi bàn giao.
-  - Là **Logistics Manager** hoặc **Fleet & Route Coordinator**, tôi muốn theo dõi và nghiệm thu các mốc bàn giao theo từng chặng hành trình trong thời gian thực, đảm bảo tính liên tục của chuỗi vận chuyển, quản lý chặt chẽ sự chuyển giao giữa các nhân sự/đối tác phụ trách từng `RoutePlanRoute`, và làm căn cứ đóng chuyến đi cũng như quyết toán hóa đơn cuối cùng (UC-18).
+  - Là **Logistics Manager** hoặc **Fleet & Route Coordinator**, tôi muốn theo dõi và nghiệm thu các mốc bàn giao theo từng chặng hành trình trong thời gian thực, đảm bảo tính liên tục của chuỗi vận chuyển, quản lý chặt chẽ sự chuyển giao giữa các nhân sự/đối tác phụ trách từng `RoutePlanRoute`, và làm căn cứ đóng chuyến đi cũng như quyết toán hóa đơn cuối cùng.
 - **Context**: 
   - **Kiến trúc phân rã tuyến đường & vận hành trong hệ thống:**
     - `Booking`: Đơn đặt dịch vụ vận chuyển của Khách hàng (`Customer`).
-    - `Transport`: Chuyến vận chuyển thực tế tương ứng 1-1 với `Booking` (theo BR-042).
+    - `Transport`: Chuyến vận chuyển thực tế tương ứng 1-1 với `Booking`.
     - `TransportPlan`: Kế hoạch vận chuyển tổng thể cho chuyến `Transport`.
     - `Route`: Tuyến đường có hướng nối giữa hai địa điểm (`from_location_id` $\rightarrow$ `to_location_id`), là **đơn vị đường đi cơ sở nhỏ nhất** được định nghĩa sẵn trong danh mục CSDL của công ty và có thể tái sử dụng.
     - `RoutePlan`: Tập hợp các `Route` có thứ tự nối tiếp nhau tạo thành lộ trình di chuyển hoàn chỉnh từ điểm đón đến điểm trả.
     - `RoutePlanRoute`: Việc áp dụng một `Route` cụ thể trong một `RoutePlan`, quy định số thứ tự chặng (`sequence_no`), nhân sự phụ trách (`driver_employee_id`), thời gian dự kiến và thực tế.
   - **Lý do nghiệp vụ phải bàn giao giữa các `RoutePlanRoute`:**
-    - Mỗi chặng `RoutePlanRoute` được phụ trách bởi các nhân sự `Employee` khác nhau (đổi tài xế/escort tại các trạm trung chuyển để đảm bảo giới hạn thời gian lái xe an toàn theo BR-033) hoặc bởi các đơn vị vận chuyển bên ngoài `TransportProvider` khác nhau (chặng bay, phà biển theo BR-043).
+    - Mỗi chặng `RoutePlanRoute` được phụ trách bởi các nhân sự `Employee` khác nhau (đổi tài xế/escort tại các trạm trung chuyển để đảm bảo giới hạn thời gian lái xe an toàn ) hoặc bởi các đơn vị vận chuyển bên ngoài `TransportProvider` khác nhau (chặng bay, phà biển ).
     - Do đó, tại điểm kết thúc của mỗi `RoutePlanRoute` và chuyển sang `RoutePlanRoute` tiếp theo, hệ thống **bắt buộc phải lập biên bản bàn giao (`HandoverRecord`)** để phân định trách nhiệm pháp lý đối với đàn ngựa giá trị cao, hồ sơ pháp lý và tài sản đi kèm.
   - **Phân loại các hình thức bàn giao (`handover_type`):**
     1. `PICKUP`: Tiếp nhận ngựa từ Khách hàng tại điểm xuất phát. Bên giao là Khách hàng (`from_type = CUSTOMER`, `from_customer_id`), bên nhận là Nhân sự công ty (`to_type = EMPLOYEE`, `to_employee_id`). Chặng: `from_route_plan_route_id = null`, `to_route_plan_route_id` = Chặng 1 (`sequence_no = 1`).
@@ -27,10 +27,10 @@
     5. `DELIVERY`: Giao ngựa cho Khách hàng tại điểm đích cuối cùng. Bên giao là Nhân sự công ty (`from_type = EMPLOYEE`, `from_employee_id`) hoặc Đối tác (`from_type = PROVIDER`), bên nhận là Khách hàng (`to_type = CUSTOMER`, `to_customer_id`). Chặng: `from_route_plan_route_id` = Chặng cuối cùng, `to_route_plan_route_id = null`.
     6. `OTHER`: Bàn giao trong các tình huống đặc biệt khác (chuyển viện thú y khẩn cấp, bàn giao tạm thời).
   - Thu thập chữ ký xác nhận hai bên (`sender_signature_url` và `receiver_signature_url`) tạo thành biên bản bàn giao điện tử có tính chất pháp lý (e-POD - Electronic Proof of Delivery).
-  - **Tác động nghiệp vụ sau khi hoàn tất bàn giao (`status = COMPLETED` - BR-045):**
+  - **Tác động nghiệp vụ sau khi hoàn tất bàn giao (`status = COMPLETED` - ):**
     - Với bàn giao đầu chuyến (`PICKUP`): Hệ thống chính thức ghi nhận **thời gian xuất phát thực tế (`actual_departure_at`)** cho chuyến `Transport`.
     - Với bàn giao trung gian (`TRANSFER`, `BORDER_HANDOVER`, `CARRIER_HANDOVER`): Chốt xong trách nhiệm chặng trước, kích hoạt điều kiện mở quyền thực hiện cho chặng tiếp theo (`to_route_plan_route_id`).
-    - Với bàn giao cuối cùng (`DELIVERY` hoặc `CARRIER_HANDOVER` chặng cuối): Cập nhật chuyến `Transport` sang `COMPLETED`, ghi nhận `completed_at`; ghi nhận **thời gian kết thúc thực tế (`actual_arrival_at`)** làm phương án dự phòng (`fallback`) nếu tín hiệu định vị GPS không khả dụng; cập nhật `RoutePlan` sang `COMPLETED`; đủ điều kiện tạo hóa đơn quyết toán cuối cùng `FINAL` (UC-18).
+    - Với bàn giao cuối cùng (`DELIVERY` hoặc `CARRIER_HANDOVER` chặng cuối): Cập nhật chuyến `Transport` sang `COMPLETED`, ghi nhận `completed_at`; ghi nhận **thời gian kết thúc thực tế (`actual_arrival_at`)** làm phương án dự phòng (`fallback`) nếu tín hiệu định vị GPS không khả dụng; cập nhật `RoutePlan` sang `COMPLETED`; đủ điều kiện tạo hóa đơn quyết toán cuối cùng `FINAL`.
 - **Sprint**: 4
 - **Priority**: Must
 - **Status**: Ready for Review
@@ -63,7 +63,7 @@
   - Thao tác nhấn nút **[Create Handover Record]** (hoặc **[Tiến hành bàn giao]**) có thể được thực hiện bởi **Bên giao** hoặc **Bên nhận**, miễn là người thực hiện là `EMPLOYEE`:
     - *Bên giao thực hiện*: Driver chặng trước bấm **[Create Handover Record]** để bàn giao ngựa cho người kế tiếp.
     - *Bên nhận thực hiện*: Driver chặng tiếp theo (hoặc Driver đến điểm đón `PICKUP`) chủ động bấm **[Create Handover Record]** để tiếp nhận bàn giao.
-  - Từ màn hình tiến độ hành trình (UC-63), người dùng nhấn nút **[Create Handover Record]** tại thẻ chặng tương ứng.
+  - Từ màn hình tiến độ hành trình, người dùng nhấn nút **[Create Handover Record]** tại thẻ chặng tương ứng.
 - **Đối với Logistics Manager (Desktop)**: Từ màn hình chi tiết kế hoạch vận chuyển (Transport Plan Details) hoặc chi tiết chuyến đi, mở tab **"Handover Records"** và nhấn nút **[Create Handover Record]** (hoặc chọn một biên bản `PLANNED` để xử lý).
 
 ---
@@ -94,7 +94,7 @@
      - **Trường hợp `BORDER_HANDOVER` (Kiểm soát tại cửa khẩu biên giới)**:
        - Cả hai bên đều là Nhân sự nội bộ (`from_type = EMPLOYEE`, `to_type = EMPLOYEE`) — Driver chặng trước bàn giao cho Driver phụ trách chặng sau qua biên giới (O-F4-22).
      - **Trường hợp `CARRIER_HANDOVER` (Chuyển giao đối tác vận chuyển bên ngoài)**:
-       - Bàn giao giữa Nhân sự công ty và Đối tác (`EMPLOYEE ↔ PROVIDER` theo BR-047): bên giao là Employee (`from_type = EMPLOYEE`, `from_employee_id`) và bên nhận là Provider (`to_type = PROVIDER`, `to_transport_provider_id`), hoặc ngược lại khi nhận lại ngựa từ Provider (`from_type = PROVIDER`, `from_transport_provider_id`).
+       - Bàn giao giữa Nhân sự công ty và Đối tác (`EMPLOYEE ↔ PROVIDER` ): bên giao là Employee (`from_type = EMPLOYEE`, `from_employee_id`) và bên nhận là Provider (`to_type = PROVIDER`, `to_transport_provider_id`), hoặc ngược lại khi nhận lại ngựa từ Provider (`from_type = PROVIDER`, `from_transport_provider_id`).
        - Hoặc đối tác nhận/giao trực tiếp với khách hàng (`PROVIDER ↔ CUSTOMER`): `from_type = PROVIDER`, `from_transport_provider_id` và `to_type = CUSTOMER`, `to_customer_id` (hoặc ngược lại).
      - **Trường hợp `DELIVERY` (Giao hàng cuối chuyến)**:
        - Bên giao: `from_type = EMPLOYEE`, `from_employee_id` là Driver chặng cuối (hoặc `from_type = PROVIDER`, `from_transport_provider_id`); `from_customer_id = null`.
@@ -105,8 +105,8 @@
    - Cho phép người thao tác hiệu chỉnh lại tên và số điện thoại người đại diện giao/nhận thực tế tại hiện trường.
 3. **Kiểm tra và ghi nhận tình trạng thực tế của ngựa**:
    - Hai bên cùng kiểm tra thể trạng từng cá thể ngựa trong đàn:
-     - Đối chiếu với nhật ký sức khỏe gần nhất (`HorseHealthLog` loại `ROUTINE_CHECK`, `REST_STOP_CHECK`, hoặc `POST_TRIP_CHECK` do Escort ghi tại UC-64).
-     - Đối chiếu với ảnh chụp hiện trường tại chặng trước (UC-65).
+     - Đối chiếu với nhật ký sức khỏe gần nhất (`HorseHealthLog` loại `ROUTINE_CHECK`, `REST_STOP_CHECK`, hoặc `POST_TRIP_CHECK` do Escort ghi ).
+     - Đối chiếu với ảnh chụp hiện trường tại chặng trước.
    - Người thao tác nhập đánh giá vào trường **Ghi chú tình trạng ngựa (`horse_condition_note`)**:
      - Ví dụ: *"Ngựa thể trạng tốt, nhịp thở đều, mắt sáng, không phát hiện vết xước hay dấu hiệu chấn thương sau chặng di chuyển."*
 4. **Kiểm đếm và ghi nhận bàn giao hồ sơ giấy tờ pháp lý**:
@@ -136,12 +136,12 @@
    - **Nếu là `TRANSFER` / `BORDER_HANDOVER` / `CARRIER_HANDOVER`**: 
      - Chặng trước `from_route_plan_route_id` được đóng hoàn toàn.
      - Quyền lái xe và trách nhiệm được chuyển giao cho Driver của chặng tiếp theo `to_route_plan_route_id`. Chặng tiếp theo được phép kích hoạt bắt đầu di chuyển.
-     - Hệ thống gửi thông báo cho Driver và Escort của chặng tiếp theo; Driver được nhắc mở chuyến và bật chia sẻ vị trí. Từ lúc này GPS (UC-66) chỉ nhận vị trí của Driver chặng tiếp theo, vị trí từ điện thoại Driver chặng trước bị bỏ qua nên Driver chặng trước không cần tắt chia sẻ.
+     - Hệ thống gửi thông báo cho Driver và Escort của chặng tiếp theo; Driver được nhắc mở chuyến và bật chia sẻ vị trí. Từ lúc này GPS chỉ nhận vị trí của Driver chặng tiếp theo, vị trí từ điện thoại Driver chặng trước bị bỏ qua nên Driver chặng trước không cần tắt chia sẻ.
    - **Nếu là `DELIVERY` (Bàn giao kết thúc chuyến)**:
-     - Cập nhật `Transport`: `status = COMPLETED`, `completed_at` = Thời điểm hiện tại. Nếu `actual_arrival_at` chưa được hệ thống GPS tự động ghi nhận khi vào geofence 500m đích (do mất sóng hoặc lỗi định vị), hệ thống lấy mốc hoàn tất biên bản này làm thời điểm đến thực tế (`actual_arrival_at` fallback theo BR-045).
+     - Cập nhật `Transport`: `status = COMPLETED`, `completed_at` = Thời điểm hiện tại. Nếu `actual_arrival_at` chưa được hệ thống GPS tự động ghi nhận khi vào geofence 500m đích (do mất sóng hoặc lỗi định vị), hệ thống lấy mốc hoàn tất biên bản này làm thời điểm đến thực tế (`actual_arrival_at` fallback ).
      - Cập nhật `RoutePlan`: `status = COMPLETED`.
       - Gửi thông báo hoàn tất tự động qua Email cho Khách hàng (HO5).
-     - Mở điều kiện tiên quyết cho phép Logistics Manager lập hóa đơn quyết toán cuối cùng (`FINAL` Invoice - UC-18).
+     - Mở điều kiện tiên quyết cho phép Logistics Manager lập hóa đơn quyết toán cuối cùng (`FINAL` Invoice - ).
 
 ---
 
@@ -158,7 +158,7 @@
 1. Tại chặng vận chuyển qua phà biển hoặc chuyến bay hàng không, xe chở ngựa bàn giao cho đối tác (`TransportProvider`).
 2. Bản ghi `HandoverRecord` có `handover_type = CARRIER_HANDOVER`:
    - Bên giao: Tài xế của công ty (`from_type = EMPLOYEE`, `from_employee_id`).
-   - Bên nhận: Đơn vị vận chuyển đối tác (`to_type = PROVIDER`, `to_provider_id` trỏ vào `TransportProvider`, `to_party_name` lưu tên hãng vận chuyển, `to_contact_name` tên nhân viên tiếp nhận theo BR-047).
+   - Bên nhận: Đơn vị vận chuyển đối tác (`to_type = PROVIDER`, `to_provider_id` trỏ vào `TransportProvider`, `to_party_name` lưu tên hãng vận chuyển, `to_contact_name` tên nhân viên tiếp nhận ).
 3. Sau khi đối tác vận chuyển xong, tại điểm tiếp nhận đầu bên kia, tài xế tiếp theo của công ty lập một bản ghi `HandoverRecord` tiếp theo (`CARRIER_HANDOVER`) để nhận lại ngựa từ Provider (`from_type = PROVIDER`, `from_provider_id`, `to_type = EMPLOYEE`, `to_employee_id`).
 
 #### ALT-03: Hủy mốc bàn giao do điều chỉnh lộ trình hoặc sự cố (Cancel Handover)
@@ -205,7 +205,7 @@
   - Người thực hiện hành động **[Create Handover Record]** bắt buộc phải là nhân sự nội bộ (`EMPLOYEE` - có thể thuộc Bên giao hoặc Bên nhận của mốc đó, hoặc Điều phối viên/Quản lý). Khách hàng (`CUSTOMER`) không có nút này và không được cấp quyền khởi tạo/tạo biên bản bàn giao.
   - `handover_type` được xác định chính xác theo đúng ngữ cảnh: `PICKUP` (đầu chuyến), `TRANSFER` (chuyển giao giữa 2 chặng nội bộ), `BORDER_HANDOVER` (cửa khẩu), `CARRIER_HANDOVER` (đối tác thuê ngoài), hoặc `DELIVERY` (trả hàng cuối cùng).
   - Thứ tự mốc `sequence_no` tăng dần tương ứng với hành trình.
-  - Mã biên bản `handover_code` tuân thủ đúng định dạng `HO-YYYYMMDD-XXXX` theo BR-016.
+  - Mã biên bản `handover_code` tuân thủ đúng định dạng `HO-YYYYMMDD-XXXX`.
 
 ### AC-002: Ràng buộc tính nhất quán của Parties và RoutePlanRoute
 - **Given**: Một bản ghi `HandoverRecord` được tạo hoặc cập nhật.
@@ -213,10 +213,10 @@
 - **Then**:
   - Nếu `from_type = CUSTOMER` $\Rightarrow$ `from_customer_id` có giá trị và `from_employee_id = null, from_transport_provider_id = null`.
   - Nếu `from_type = EMPLOYEE` $\Rightarrow$ `from_employee_id` có giá trị và `from_customer_id = null, from_transport_provider_id = null`.
-  - Nếu `from_type = PROVIDER` $\Rightarrow$ `from_transport_provider_id` có giá trị và `from_employee_id = null, from_customer_id = null` (BR-047).
+  - Nếu `from_type = PROVIDER` $\Rightarrow$ `from_transport_provider_id` có giá trị và `from_employee_id = null, from_customer_id = null`.
   - Nếu `to_type = CUSTOMER` $\Rightarrow$ `to_customer_id` có giá trị và `to_employee_id = null, to_transport_provider_id = null`.
   - Nếu `to_type = EMPLOYEE` $\Rightarrow$ `to_employee_id` có giá trị và `to_customer_id = null, to_transport_provider_id = null`.
-  - Nếu `to_type = PROVIDER` $\Rightarrow$ `to_transport_provider_id` có giá trị và `to_employee_id = null, to_customer_id = null` (BR-047).
+  - Nếu `to_type = PROVIDER` $\Rightarrow$ `to_transport_provider_id` có giá trị và `to_employee_id = null, to_customer_id = null`.
   - Khi cả `from_route_plan_route_id` và `to_route_plan_route_id` đều có giá trị: Cả hai phải cùng thuộc `RoutePlan` của chuyến và `to.sequence_no = from.sequence_no + 1`.
   - Với bàn giao `TRANSFER`: `from_employee_id` phải khớp Driver của chặng `from`, và `to_employee_id` phải khớp Driver của chặng `to`.
 
@@ -251,35 +251,6 @@
 - **Given**: Tài xế thực hiện bàn giao `PICKUP` đầu chuyến, nhưng xe được gán vẫn đang chạy trên một chuyến vận chuyển khác chưa hoàn tất.
 - **When**: Nhấn [Hoàn tất bàn giao].
 - **Then**: Hệ thống từ chối cập nhật với mã lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP`, giữ nguyên trạng thái biên bản và hướng dẫn liên hệ Điều phối viên đổi xe qua RP8.
-
-## References
-
-### TDDs
-
-- **TDD-004**: Kiến trúc Giám sát Hành trình & Nhật ký Vận chuyển Thực tế (Xử lý các mốc giao cắt giữa các chặng `RoutePlanRoute`).
-- **TDD-005**: Ứng dụng Web di động tối ưu thao tác cho Driver & Escort (Chữ ký e-POD cảm ứng và ghi chép nhanh ngoài hiện trường).
-
-### Rules
-
-- **BR-004**: Quy định nền tảng Web đáp ứng (Responsive Web App - Mobile Web cho Driver/Escort, Desktop cho Quản lý & Khách hàng).
-- **BR-005**: Giới hạn địa lý Châu Âu (27 nước EU + UK) và hiển thị ngôn ngữ Tiếng Anh.
-- **BR-016**: Quy chuẩn sinh mã định danh duy nhất (`handover_code`: `HO-YYYYMMDD-XXXX`).
-- **BR-025**: Nhật ký kiểm toán bất biến (Immutable Audit Trail) đối với các biên bản giao nhận đã ký.
-- **BR-033**: Giới hạn thời gian lái xe an toàn tối đa 24 giờ và đổi tài xế tại trạm dừng (cơ sở phát sinh các mốc bàn giao `TRANSFER`).
-- **BR-035**: Ghi chép nhật ký hiện trường có gắn mốc thời gian thực.
-- **BR-038**: Kiểm soát xung đột cập nhật đồng thời nhiều thiết bị qua Database Transaction.
-- **BR-042**: Quan hệ duy nhất giữa Booking, Transport và TransportPlan.
-- **BR-043**: Quy định chuyển tiếp phương tiện đối tác (`TransportProvider`) cho các chặng hàng không và đường thủy.
-
-### Dependencies
-
-- **UC-43**: Lập kế hoạch tuyến đường (Route Plan) — nguồn sinh ra danh sách các chặng `RoutePlanRoute` và các mốc bàn giao tương ứng.
-- **UC-52**: Lựa chọn đơn vị vận chuyển thuê ngoài (TransportProvider) — liên kết với loại bàn giao `CARRIER_HANDOVER`.
-- **UC-63**: Xem tiến độ hành trình (Nơi hiển thị và kích hoạt các mốc bàn giao theo từng chặng).
-- **UC-64 & UC-65**: Nhật ký sức khỏe ngựa & Ảnh chụp hiện trường (Căn cứ đối chiếu thể trạng ngựa tại mỗi mốc bàn giao).
-- **UC-18**: Lập hóa đơn thanh toán (Yêu cầu `Transport` ở trạng thái `COMPLETED` sau khi mốc `DELIVERY` hoàn tất).
-
----
 
 ## Non-Functional
 

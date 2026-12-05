@@ -1,9 +1,9 @@
-# API-F3-TRANSPORT-PLAN: 6. Transport Plan (UC-44, UC-45)
+# API-F3-TRANSPORT-PLAN: 6. Transport Plan
 Nguồn: archive/split-sources/api/flow3.md:835-1027
 Mã endpoint: TP1, TP2, TP3, TP4
-## 6. Transport Plan (UC-44, UC-45)
+## 6. Transport Plan
 
-> Theo UC-44/45 và DB V7, `TransportPlan` **chỉ lưu các cột của bảng `TransportPlan`** (thời gian, quãng đường/thời gian ước tính, ghi chú). Báo giá và đặt cọc không thuộc Flow 3 (xem giả định ở Mục 1); không có API báo giá.
+> Theo /45 và DB V7, `TransportPlan` **chỉ lưu các cột của bảng `TransportPlan`** (thời gian, quãng đường/thời gian ước tính, ghi chú). Báo giá và đặt cọc không thuộc Flow 3 (xem giả định ở Mục 1); không có API báo giá.
 
 | #   | API                      | Method & Endpoint                            | Role                                |
 | --- | ------------------------ | -------------------------------------------- | ----------------------------------- |
@@ -25,7 +25,7 @@ Mã endpoint: TP1, TP2, TP3, TP4
 
 ### TP1. Tạo Transport Plan
 
-UC-44. Một transaction: tạo `TransportPlan` (`status = DRAFT`), sinh `planCode` (BR-016), đặt `Transport.status = PLANNING`. **Không phân công TS/RC ở bước này**: LM phân công đợt 1 bằng [PS1](#ps1-phân-công-đợt-1-lần-đầu) sau khi `TransportPlan.status = APPROVED`.
+. Một transaction: tạo `TransportPlan` (`status = DRAFT`), sinh `planCode`, đặt `Transport.status = PLANNING`. **Không phân công TS/RC ở bước này**: LM phân công đợt 1 bằng [PS1](#ps1-phân-công-đợt-1-lần-đầu) sau khi `TransportPlan.status = APPROVED`.
 
 `POST /api/v1/bookings/{bookingId}/transport-plans`
 
@@ -144,7 +144,7 @@ Thêm `400 VALIDATION_ERROR` khi `plannedEndAt ≤ plannedStartAt` hoặc thiế
 
 ### TP4. Sửa Transport Plan
 
-UC-45. Sửa metadata (thời gian, quãng đường/thời gian ước tính, ghi chú). Provider **không** gắn ở cấp plan: chỉ gắn trên từng chặng `RoutePlanRoute` qua [OS1](#os1-gán--gỡ-thuê-ngoài-cho-chặng) hoặc `outsourcing` của RP1/RP4. **Không** đổi người phân công (dùng [PS1](#ps1-phân-công-đợt-1-lần-đầu)/[PS5](#ps5-đổi-nhân-sự-đợt-1)).
+. Sửa metadata (thời gian, quãng đường/thời gian ước tính, ghi chú). Provider **không** gắn ở cấp plan: chỉ gắn trên từng chặng `RoutePlanRoute` qua [OS1](#os1-gán--gỡ-thuê-ngoài-cho-chặng) hoặc `outsourcing` của RP1/RP4. **Không** đổi người phân công (dùng [PS1](#ps1-phân-công-đợt-1-lần-đầu)/[PS5](#ps5-đổi-nhân-sự-đợt-1)).
 
 `PUT /api/v1/transport-plans/{transportPlanId}`
 
@@ -193,4 +193,3 @@ Khi request **đổi** `plannedStartAt`, áp dụng cùng quy tắc với TP1 (`
 > Ví dụ trên rút gọn các field không đổi; FE dùng `updatedAt` mới cho lần sửa kế tiếp. Response thực tế trả đủ các field của object `TransportPlan`.
 
 ---
-

@@ -1,5 +1,5 @@
 # Spec Index
-<!-- specrefer-index v1 | indexed_commit: ce449b8fa1ab2c19bdb15252c0d7fa5a3aded245 | files: 244 -->
+<!-- specrefer-index v1 | indexed_commit: d342eb4a907d071cef97512b10eeaf38d0153c6e | files: 242 -->
 
 | Path | IDs | Role |
 |---|---|---|
@@ -245,5 +245,3 @@
 | use-cases/use-case-details/flow4/UC-70-receive-emergency-alerts.md | UC-70 | Use case: receiving emergency alerts; open when implementing or testing incident notifications. |
 | use-cases/use-case-details/flow4/UC-71-record-emergency-cost-utilization.md | UC-71 | Use case: confirming emergency cost settlement and incident resolution; open when implementing or testing closure. |
 | use-cases/use-case-details/flow4/UC-72-process-final-handover-record.md | UC-72 | Use case: processing route-leg handover records; open when implementing or testing trip handover. |
-| use-cases/usecase-catalog-english.md | - | English use-case catalog: lists actors and use cases by flow; open when locating a scenario by English name. |
-| use-cases/usecase-catalog.md | - | Vietnamese use-case catalog: lists actors and use cases by flow; open when locating a scenario by Vietnamese name. |

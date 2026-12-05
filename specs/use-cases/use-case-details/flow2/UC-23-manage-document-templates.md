@@ -3,7 +3,7 @@
 ## Metadata
 
 - **Story**: Là Transport Specialist, tôi muốn tạo mới, xem, cập nhật, chuyển đổi trạng thái (Bản nháp / Đang hoạt động / Ngừng hoạt động) và xóa các `DossierTemplate` để chuẩn hóa kho mẫu giấy tờ gợi ý cho từng tuyến đường vận chuyển.
-- **Context**: Bộ mẫu hồ sơ (entity `DossierTemplate`) đính kèm danh sách các mục giấy tờ quy định (entity `DossierTemplateItem`, lấy từ `ComplianceRequirement` ở UC-22). Mỗi mục trong bộ mẫu chứa thứ tự hiển thị, cờ bắt buộc, cờ quy định áp dụng riêng theo từng con ngựa hay chung cả chuyến, và hướng dẫn chuẩn bị. Nếu một `DossierTemplate` đã từng được sử dụng để khởi tạo `ComplianceDossier` cho chuyến đi thực tế, hệ thống sẽ chặn cứng thao tác Chỉnh sửa nội dung và Xóa, chỉ cho phép chuyển sang trạng thái Ngừng hoạt động để bảo vệ toàn vẹn lịch sử.
+- **Context**: Bộ mẫu hồ sơ (entity `DossierTemplate`) đính kèm danh sách các mục giấy tờ quy định (entity `DossierTemplateItem`, lấy từ `ComplianceRequirement` ). Mỗi mục trong bộ mẫu chứa thứ tự hiển thị, cờ bắt buộc, cờ quy định áp dụng riêng theo từng con ngựa hay chung cả chuyến, và hướng dẫn chuẩn bị. Nếu một `DossierTemplate` đã từng được sử dụng để khởi tạo `ComplianceDossier` cho chuyến đi thực tế, hệ thống sẽ chặn cứng thao tác Chỉnh sửa nội dung và Xóa, chỉ cho phép chuyển sang trạng thái Ngừng hoạt động để bảo vệ toàn vẹn lịch sử.
 - **Sprint**: 2
 - **Priority**: Must
 - **Status**: Todo
@@ -17,7 +17,7 @@
 ### Preconditions
 
 - Transport Specialist đã đăng nhập hệ thống thành công.
-- Đã có sẵn các loại giấy tờ pháp lý `ComplianceRequirement` trong danh mục ở trạng thái Đang hoạt động (UC-22).
+- Đã có sẵn các loại giấy tờ pháp lý `ComplianceRequirement` trong danh mục ở trạng thái Đang hoạt động.
 - Transport Specialist truy cập trang quản lý "Bộ mẫu hồ sơ".
 
 ### Trigger
@@ -117,17 +117,6 @@
 - **When**: Transport Specialist bấm Chỉnh sửa hoặc Xóa.
 - **Then**: Hệ thống chặn thao tác, thông báo lý do và hướng dẫn chuyển trạng thái sang Ngừng hoạt động.
 
-## References
-
-### TDDs
-
-- TDD-002: Kiến trúc Quản lý Hồ sơ Pháp lý & Kiểm dịch (Legal & Document Management Architecture)
-
-### Rules
-
-- BR-003: Phân quyền Truy cập theo Vai trò (Role-Based Access Control - RBAC)
-- BR-032: Xử lý Giấy tờ Pháp lý
-
 ## Non-Functional
 
 - Performance: Thời gian tải và xử lý lưu bộ mẫu hồ sơ dưới 2 giây.
@@ -136,5 +125,3 @@
 ## Out of Scope
 
 - Tự động thay đổi hoặc cập nhật các `ComplianceDossier` đã tạo từ bộ mẫu này trong quá khứ.
-
-

@@ -24,8 +24,8 @@ Danh sách ngựa riêng của từng Customer (bảng `Horse`). Khi tạo yêu 
 | `dateOfBirth`             | string (date) | No                 | Ngày sinh (`YYYY-MM-DD`)                                 |
 | `color`                   | string        | No                 | Màu lông                                                 |
 | `countryOfOrigin`         | string        | No                 | Nước xuất xứ                                             |
-| `passportNumber`          | string        | Yes (khi tạo)      | Số hộ chiếu ngựa (15 ký tự chuẩn BR-019), không trùng toàn hệ thống (`is_deleted = false`), Read-only khi sửa |
-| `microchipNumber`         | string        | Yes (khi tạo)      | Mã chip định danh cấy dưới da (15 chữ số chuẩn BR-019), không trùng toàn hệ thống (`is_deleted = false`), Read-only khi sửa |
+| `passportNumber`          | string        | Yes (khi tạo)      | Số hộ chiếu ngựa (15 ký tự chuẩn ), không trùng toàn hệ thống (`is_deleted = false`), Read-only khi sửa |
+| `microchipNumber`         | string        | Yes (khi tạo)      | Mã chip định danh cấy dưới da (15 chữ số chuẩn ), không trùng toàn hệ thống (`is_deleted = false`), Read-only khi sửa |
 | `identificationNotes`     | string        | No                 | Đặc điểm nhận dạng                                       |
 | `avatar`                  | object        | No                 | Chỉ gửi khi thêm/sửa: `{ "publicId": "avatars/..." }` của ảnh vừa upload (xem mục Avatar ngựa) |
 | `avatarUrl`               | string        | —                  | Chỉ có trong response: URL ảnh đại diện, `null` nếu chưa có |
@@ -200,7 +200,7 @@ Cùng các lỗi của H2 (`passportNumber` và `microchipNumber` là Read-only 
 
 ### H5. Xóa mềm ngựa
 
-🔒 Customer xóa mềm con ngựa thuộc quyền sở hữu của mình (`Horse.is_deleted = true`, BR-080). Bị chặn nếu con ngựa đang thuộc bất kỳ Booking nào ở trạng thái `PENDING` hoặc `APPROVED` (R5). Sau khi xóa mềm, `passportNumber` và `microchipNumber` không còn chặn tạo hồ sơ ngựa mới.
+🔒 Customer xóa mềm con ngựa thuộc quyền sở hữu của mình (`Horse.is_deleted = true`). Bị chặn nếu con ngựa đang thuộc bất kỳ Booking nào ở trạng thái `PENDING` hoặc `APPROVED` (R5). Sau khi xóa mềm, `passportNumber` và `microchipNumber` không còn chặn tạo hồ sơ ngựa mới.
 
 `DELETE /api/v1/horses/{horseId}`
 
@@ -212,4 +212,3 @@ Cùng các lỗi của H2 (`passportNumber` và `microchipNumber` là Read-only 
 | 409  | `HORSE_IN_ACTIVE_BOOKING` | The horse belongs to an active booking (PENDING or APPROVED) and cannot be deleted |
 
 ---
-
