@@ -8,6 +8,12 @@ links:
       why: "BACKUP dùng chung hồ sơ MAIN"
     - ref: BR-036
       why: "Điều chỉnh lộ trình và phê duyệt"
+    - ref: BR-041
+      why: "Trạng thái RoutePlan khi BACKUP được xác nhận"
+    - ref: BR-074
+      why: "BACKUP phải nộp duyệt trước khi TS thẩm định"
+    - ref: API-F3-XAC-NHAN-PHAP-LY-CUA-TS
+      why: "API RP7: xác nhận BACKUP cùng PRIMARY hoặc riêng"
   required_by:
     - ref: UC-59
       why: "Nguồn các lộ trình BACKUP đã lập sẵn"

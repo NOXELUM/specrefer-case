@@ -6,6 +6,8 @@ links:
       why: "API RP7: thẩm định pháp lý tuyến mới"
     - ref: UC-57
       why: "API RP7: thẩm định pháp lý thay cho phê duyệt"
+    - ref: UC-47
+      why: "API RP7: xác nhận BACKUP cùng PRIMARY hoặc riêng"
 ---
 # API-F3-XAC-NHAN-PHAP-LY-CUA-TS: 10. Xác nhận pháp lý của TS (UC-43, UC-49)
 Nguồn: archive/split-sources/api/flow3.md:2315-2415

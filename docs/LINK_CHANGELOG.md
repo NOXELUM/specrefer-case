@@ -694,3 +694,11 @@ Thêm: depends_on 168 (kèm required_by tương ứng), related 16 cặp.
 - + API-F2-PRICE-LIST related API-F1-HOA-DON-THANH-TOAN (why: Hóa đơn dùng bảng giá đang hoạt động)
 - + 5 required_by và 1 related đối ứng.
 - Human revisions: (điền sau khi duyệt: giữ / sửa / bỏ, theo từng link)
+
+## 2026-12-05 — Mode B — bổ sung link UC-47
+
+- + UC-47 depends_on BR-041 (why: Trạng thái RoutePlan khi BACKUP được xác nhận)
+- + UC-47 depends_on BR-074 (why: BACKUP phải nộp duyệt trước khi TS thẩm định)
+- + UC-47 depends_on API-F3-XAC-NHAN-PHAP-LY-CUA-TS (why: API RP7: xác nhận BACKUP cùng PRIMARY hoặc riêng)
+
+- Human revisions: người dùng yêu cầu thêm (phát hiện thiếu khi gom tài liệu cho UC-47).
