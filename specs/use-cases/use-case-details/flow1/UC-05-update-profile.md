@@ -1,3 +1,26 @@
+---
+id: UC-05
+links:
+  depends_on:
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-012
+      why: "Trường định danh hồ sơ chỉ được đọc"
+    - ref: BR-013
+      why: "Định dạng và dung lượng ảnh đại diện"
+    - ref: BR-083
+      why: "Xác thực OTP khi thay đổi email hồ sơ"
+    - ref: ENT-Account
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: ENT-Customer
+      why: "Thông tin chủ tài khoản Customer"
+    - ref: ENT-Employee
+      why: "Vai trò và hồ sơ nhân viên"
+    - ref: API-F1-TAI-KHOAN
+      why: "A9/A10a/A10b cập nhật hồ sơ"
+---
 # UC-05: Cập nhật hồ sơ cá nhân (Update Profile)
 
 ## Metadata

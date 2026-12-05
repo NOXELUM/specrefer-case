@@ -1,4 +1,16 @@
+---
+id: ENT-QuarantineProof
+links:
+  required_by:
+    - ref: UC-34
+      why: "Minh chứng và kết quả kiểm dịch BCP"
+    - ref: UC-35
+      why: "Minh chứng và kết quả kiểm dịch BCP"
+    - ref: UC-36
+      why: "Minh chứng và kết quả kiểm dịch BCP"
+---
 # ENT-QuarantineProof: QuarantineProof
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1055-1084
 # 46. `QuarantineProof`
 
 **Ý nghĩa bảng:** QuarantineProof: Bằng chứng và kết quả kiểm dịch tại trạm BCP do Driver hoặc Escort nộp và Transport Specialist xác minh. Đây là entity riêng cho UC-34/UC-35; mọi kết quả đạt, tạm giữ, thất bại hoặc từ chối đều lưu tại đây và không ghi vào trạng thái CDos.

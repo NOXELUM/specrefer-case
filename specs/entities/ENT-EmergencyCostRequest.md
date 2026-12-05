@@ -1,4 +1,5 @@
 # ENT-EmergencyCostRequest: EmergencyCostRequest
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:599-623
 # 25. `EmergencyCostRequest`
 
 **Ý nghĩa bảng:** Yêu cầu phê duyệt chi phí khẩn cấp phát sinh từ Incident.

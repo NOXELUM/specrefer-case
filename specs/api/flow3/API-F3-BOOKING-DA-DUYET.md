@@ -6,6 +6,7 @@ links:
       why: "API AB1, AB2: danh sách và chi tiết booking đã duyệt"
 ---
 # API-F3-BOOKING-DA-DUYET: 5. Booking đã duyệt (UC-42)
+Nguồn: archive/split-sources/api/flow3.md:663-834
 Mã endpoint: AB1, AB2
 ## 5. Booking đã duyệt (UC-42)
 

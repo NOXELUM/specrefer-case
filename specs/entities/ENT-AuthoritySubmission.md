@@ -1,4 +1,16 @@
+---
+id: ENT-AuthoritySubmission
+links:
+  required_by:
+    - ref: UC-32
+      why: "Lần nộp và kết quả cơ quan chức năng"
+    - ref: UC-33
+      why: "Lần nộp và kết quả cơ quan chức năng"
+    - ref: UC-39
+      why: "Lần nộp và kết quả cơ quan chức năng"
+---
 # ENT-AuthoritySubmission: AuthoritySubmission
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1012-1037
 # 44. `AuthoritySubmission`
 
 **Ý nghĩa bảng:** AuthoritySubmission: Một lần thực tế gửi ComplianceDossier tới cơ quan có thẩm quyền. Một dossier có thể được gửi nhiều lần nếu bị trả về hoặc từ chối.

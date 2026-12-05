@@ -1,4 +1,16 @@
+---
+id: ENT-InvoiceStatusHistory
+links:
+  required_by:
+    - ref: UC-18
+      why: "Lưu chuyển trạng thái hóa đơn"
+    - ref: UC-19
+      why: "Lưu chuyển trạng thái hóa đơn"
+    - ref: UC-21
+      why: "Lưu chuyển trạng thái hóa đơn"
+---
 # ENT-InvoiceStatusHistory: InvoiceStatusHistory
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:724-741
 # 30. `InvoiceStatusHistory`
 
 **Ý nghĩa bảng:** InvoiceStatusHistory: Lịch sử thay đổi trạng thái Invoice. type cho biết hành động nghiệp vụ gây ra thay đổi; changed_by_account_id có thể null nếu hệ thống tự động thực hiện, ví dụ MARK_OVERDUE.

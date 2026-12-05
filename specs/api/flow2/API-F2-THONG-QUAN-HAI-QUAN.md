@@ -1,4 +1,14 @@
+---
+id: API-F2-THONG-QUAN-HAI-QUAN
+links:
+  required_by:
+    - ref: UC-36
+      why: "X1 nộp minh chứng thông quan"
+    - ref: UC-37
+      why: "X2/X3/X4 thẩm định kết quả thông quan"
+---
 # API-F2-THONG-QUAN-HAI-QUAN: 13. Thông quan Hải quan (UC-36, UC-37)
+Nguồn: archive/split-sources/api/flow2.md:1501-1661
 Mã endpoint: X1, X2, X3, X4
 ## 13. Thông quan Hải quan (UC-36, UC-37)
 

@@ -13,6 +13,7 @@ links:
       why: "API EC1–EC3: kích hoạt BACKUP và RETURN"
 ---
 # API-F3-THAY-DOI-LO-TRINH-KHAN-CAP: 12. Thay đổi lộ trình khẩn cấp (UC-58)
+Nguồn: archive/split-sources/api/flow3.md:2800-3038
 Mã endpoint: EC1, EC2, EC3, EC4
 ## 12. Thay đổi lộ trình khẩn cấp (UC-58)
 

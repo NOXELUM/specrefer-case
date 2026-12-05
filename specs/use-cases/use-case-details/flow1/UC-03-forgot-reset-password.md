@@ -1,3 +1,26 @@
+---
+id: UC-03
+links:
+  depends_on:
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-007
+      why: "Thông báo lỗi xác thực không lộ thông tin"
+    - ref: BR-009
+      why: "Khôi phục mật khẩu bằng OTP Redis"
+    - ref: BR-010
+      why: "Thời gian chờ gửi lại OTP"
+    - ref: BR-011
+      why: "Chuẩn mật khẩu mới khi khôi phục"
+    - ref: ENT-Account
+      why: "Trạng thái, email và quyền tài khoản"
+    - ref: ENT-RefreshToken
+      why: "Lưu và thu hồi phiên đăng nhập"
+    - ref: API-F1-TAI-KHOAN
+      why: "A6/A7/A3 khôi phục mật khẩu qua OTP"
+---
 # UC-03: Quên / Khôi phục mật khẩu (Forgot / Reset Password)
 
 ## Metadata

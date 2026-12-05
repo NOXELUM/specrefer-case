@@ -1,4 +1,12 @@
+---
+id: API-F2-DASHBOARD-THEO-DOI-TIEN-DO
+links:
+  required_by:
+    - ref: UC-38
+      why: "K1/K2 tổng hợp tiến độ hồ sơ"
+---
 # API-F2-DASHBOARD-THEO-DOI-TIEN-DO: 14. Dashboard theo dõi tiến độ (UC-38)
+Nguồn: archive/split-sources/api/flow2.md:1662-1738
 Mã endpoint: K1, K2
 ## 14. Dashboard theo dõi tiến độ (UC-38)
 

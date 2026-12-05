@@ -1,4 +1,5 @@
 # ENT-RoutePlan: RoutePlan
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:244-263
 # 11. `RoutePlan`
 
 **Cập nhật BE:** bổ sung `primary_route_plan_id` (FK tự tham chiếu) và các trạng thái `PENDING_LEGAL_REVIEW`, `PENDING_MANAGER_APPROVAL`, `REJECTED_BY_MANAGER`, `APPROVED`.

@@ -1,4 +1,14 @@
+---
+id: ENT-DossierTemplate
+links:
+  required_by:
+    - ref: UC-23
+      why: "Trạng thái và tiêu chí bộ mẫu hồ sơ"
+    - ref: UC-24
+      why: "Trạng thái và tiêu chí bộ mẫu hồ sơ"
+---
 # ENT-DossierTemplate: DossierTemplate
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:831-852
 # 35. `DossierTemplate`
 
 **Ý nghĩa bảng:** DossierTemplate: Bộ hồ sơ pháp lý mẫu cho một kịch bản vận chuyển. Template xác định thông thường cần những loại yêu cầu nào.

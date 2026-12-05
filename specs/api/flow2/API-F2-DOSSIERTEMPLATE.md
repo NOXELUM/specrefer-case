@@ -1,4 +1,14 @@
+---
+id: API-F2-DOSSIERTEMPLATE
+links:
+  required_by:
+    - ref: UC-23
+      why: "T1–T6 quản lý bộ mẫu hồ sơ"
+    - ref: UC-24
+      why: "T1 gợi ý bộ mẫu theo tuyến Booking"
+---
 # API-F2-DOSSIERTEMPLATE: 4. DossierTemplate (UC-23)
+Nguồn: archive/split-sources/api/flow2.md:317-522
 Mã endpoint: T1, T2, T3, T4, T5, T6
 ## 4. DossierTemplate (UC-23)
 

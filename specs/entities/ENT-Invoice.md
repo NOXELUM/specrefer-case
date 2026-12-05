@@ -1,4 +1,22 @@
+---
+id: ENT-Invoice
+links:
+  required_by:
+    - ref: UC-12
+      why: "Loại, trạng thái và tổng tiền hóa đơn"
+    - ref: UC-18
+      why: "Loại, trạng thái và tổng tiền hóa đơn"
+    - ref: UC-19
+      why: "Loại, trạng thái và tổng tiền hóa đơn"
+    - ref: UC-20
+      why: "Loại, trạng thái và tổng tiền hóa đơn"
+    - ref: UC-21
+      why: "Loại, trạng thái và tổng tiền hóa đơn"
+    - ref: UC-40
+      why: "Thuế suất và bảng giá chụp tại lúc lập"
+---
 # ENT-Invoice: Invoice
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:657-683
 # 27. `Invoice`
 
 **Ý nghĩa bảng:** Hóa đơn phát sinh cho Booking.

@@ -1,3 +1,23 @@
+---
+id: UC-23
+links:
+  required_by:
+    - ref: UC-24
+      why: "Áp dụng bộ mẫu đã tạo và kích hoạt"
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-080
+      why: "Xóa mềm danh mục hoặc bộ mẫu đã dùng"
+    - ref: ENT-DossierTemplate
+      why: "Trạng thái và tiêu chí bộ mẫu hồ sơ"
+    - ref: ENT-DossierTemplateItem
+      why: "Các mục giấy tờ gắn vào bộ mẫu"
+    - ref: ENT-ComplianceRequirement
+      why: "Mã và phạm vi loại giấy tờ pháp lý"
+    - ref: API-F2-DOSSIERTEMPLATE
+      why: "T1–T6 quản lý bộ mẫu hồ sơ"
+---
 # UC-23: Quản lý bộ hồ sơ mẫu (Manage Dossier Templates)
 
 ## Metadata

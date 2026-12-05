@@ -1,4 +1,12 @@
+---
+id: API-F2-QUAN-LY-DOSSIERREQUIREMENT-TRONG-CDOS
+links:
+  required_by:
+    - ref: UC-25
+      why: "D3–D6 thêm, sửa và miễn trừ giấy tờ"
+---
 # API-F2-QUAN-LY-DOSSIERREQUIREMENT-TRONG-CDOS: 6. Quản lý DossierRequirement trong CDos (UC-25)
+Nguồn: archive/split-sources/api/flow2.md:656-755
 Mã endpoint: D3, D4, D5, D6
 ## 6. Quản lý DossierRequirement trong CDos (UC-25)
 

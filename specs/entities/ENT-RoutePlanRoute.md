@@ -1,4 +1,5 @@
 # ENT-RoutePlanRoute: RoutePlanRoute
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:311-342
 # 14. `RoutePlanRoute`
 
 **Cập nhật BE:** bổ sung `service_type`, `provider_reference`, `outsourcing_cost_amount`, `outsourcing_currency` và `superseded_at` để lưu outsource và route change. **V9:** bổ sung `status` (`route_segment_status`); dữ liệu cũ được backfill từ `actual_departure_at`/`actual_arrival_at`.

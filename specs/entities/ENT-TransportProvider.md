@@ -1,4 +1,5 @@
 # ENT-TransportProvider: TransportProvider
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:386-411
 # 17. `TransportProvider`
 
 **Ý nghĩa bảng:** Master đơn vị/carrier/provider cung cấp dịch vụ vận chuyển.

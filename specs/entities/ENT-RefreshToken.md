@@ -1,4 +1,20 @@
+---
+id: ENT-RefreshToken
+links:
+  required_by:
+    - ref: UC-01
+      why: "Thu hồi token khi liên kết Google chưa xác thực"
+    - ref: UC-02
+      why: "Lưu và thu hồi phiên đăng nhập"
+    - ref: UC-03
+      why: "Lưu và thu hồi phiên đăng nhập"
+    - ref: UC-06
+      why: "Lưu và thu hồi phiên đăng nhập"
+    - ref: UC-07
+      why: "Lưu và thu hồi phiên đăng nhập"
+---
 # ENT-RefreshToken: RefreshToken
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:49-65
 # 2. `RefreshToken`
 
 **Ý nghĩa bảng:** RefreshToken: Token dùng để cấp lại Access Token cho một Account. Một Account có thể có nhiều RefreshToken cho nhiều thiết bị/phiên đăng nhập. Database chỉ lưu token_hash, không lưu raw token.

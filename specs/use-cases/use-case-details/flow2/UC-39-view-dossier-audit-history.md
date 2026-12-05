@@ -1,3 +1,24 @@
+---
+id: UC-39
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: ENT-AuditDossier
+      why: "Bản ghi kiểm toán hồ sơ pháp lý"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-DocumentVersion
+      why: "Tệp và số phiên bản chứng từ"
+    - ref: ENT-DocumentReview
+      why: "Kết quả thẩm định phiên bản chứng từ"
+    - ref: ENT-DocumentRequest
+      why: "Yêu cầu sửa hoặc nộp lại chứng từ"
+    - ref: ENT-AuthoritySubmission
+      why: "Lần nộp và kết quả cơ quan chức năng"
+    - ref: API-F2-LICH-SU-KIEM-TOAN
+      why: "K3 xem dòng thời gian kiểm toán"
+---
 # UC-39: Xem lịch sử kiểm toán hồ sơ (View ComplianceDossier Audit History)
 
 ## Metadata

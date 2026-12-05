@@ -1,0 +1,4 @@
+# Câu hỏi kiểm tra độ đúng câu trả lời (đo riêng với recall).
+- task: T01
+  question: "<câu hỏi mà chỉ trả lời đúng khi đã đọc đủ tài liệu cần thiết>"
+  expected_answer: "<đáp án chuẩn>"

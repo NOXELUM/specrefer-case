@@ -1,4 +1,5 @@
 # ENT-ProofAttachment: ProofAttachment
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1114-1131
 # 48. `ProofAttachment`
 
 **Ý nghĩa bảng:** ProofAttachment: File vật lý thuộc một `QuarantineProof` hoặc `CustomsClearanceProof`. Một proof có thể có nhiều file.

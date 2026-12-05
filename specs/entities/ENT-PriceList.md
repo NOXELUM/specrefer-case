@@ -1,4 +1,18 @@
+---
+id: ENT-PriceList
+links:
+  required_by:
+    - ref: UC-18
+      why: "Chọn bảng giá đang hoạt động"
+    - ref: UC-40
+      why: "Trạng thái kích hoạt và thuế suất bảng giá"
+    - ref: UC-41
+      why: "Trạng thái kích hoạt và thuế suất bảng giá"
+    - ref: API-F2-PRICE-LIST
+      why: "Các trường và trạng thái của bảng giá"
+---
 # ENT-PriceList: PriceList
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1248-1264
 # 56. `PriceList`
 
 **Ý nghĩa bảng:** Header của một bảng giá định mức cho hóa đơn `QUOTATION`, `DEPOSIT`, `FINAL`. Tại mỗi thời điểm chỉ có đúng một bảng `is_active = true`, được DB bảo vệ bằng partial unique index `PriceList_single_active_idx`. Bảng active bị khóa: Logistics Manager clone, sửa bản sao rồi kích hoạt. Migration tạo sẵn bảng "Default price list" (VND, VAT 20%, cọc 40%) với 11 dòng giá bằng bảng giá cũ trong `business/quotation.md`. Mỗi thay đổi được ghi vào `CatalogAuditLog` với `entity_type = PriceList`.

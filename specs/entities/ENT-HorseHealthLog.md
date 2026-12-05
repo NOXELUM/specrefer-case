@@ -1,4 +1,5 @@
 # ENT-HorseHealthLog: HorseHealthLog
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:490-521
 # 21. `HorseHealthLog`
 
 **Ý nghĩa bảng:** Nhật ký kiểm tra sức khỏe Horse trong quá trình vận chuyển.

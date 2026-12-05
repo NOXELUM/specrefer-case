@@ -1,3 +1,30 @@
+---
+id: UC-15
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Quyền thao tác theo vai trò người dùng"
+    - ref: BR-004
+      why: "Giao diện hoạt động trên Web responsive"
+    - ref: BR-005
+      why: "Phạm vi EU/UK và giao diện tiếng Anh"
+    - ref: BR-022
+      why: "Điều kiện phê duyệt Booking"
+    - ref: BR-025
+      why: "Ghi lịch sử trạng thái Booking bất biến"
+    - ref: BR-044
+      why: "Transport và TransportPlan sau duyệt Booking"
+    - ref: BR-BOOKING-02
+      why: "Giới hạn một đến chín ngựa mỗi Booking"
+    - ref: ENT-Booking
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: ENT-BookingStatusHistory
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+    - ref: ENT-Transport
+      why: "Trạng thái chuyến sau duyệt Booking"
+    - ref: API-F1-YEU-CAU-VAN-CHUYEN
+      why: "B9 phê duyệt Booking"
+---
 # UC-15: Phê duyệt yêu cầu vận chuyển (Approve Transport Booking)
 
 ## Metadata

@@ -1,3 +1,23 @@
+---
+id: UC-34
+links:
+  required_by:
+    - ref: UC-35
+      why: "Thẩm định minh chứng đã nộp ở trạm BCP"
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-004
+      why: "Thao tác trên giao diện Web responsive"
+    - ref: ENT-Transport
+      why: "Trạng thái và phân công chuyến vận chuyển"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-QuarantineProof
+      why: "Minh chứng và kết quả kiểm dịch BCP"
+    - ref: API-F2-KIEM-DICH-BCP
+      why: "Q1 nộp minh chứng kiểm dịch"
+---
 # UC-34: Nộp nhanh bằng chứng kiểm dịch tại trạm (Submit BCP Quarantine Inspection Proof)
 
 ## Metadata

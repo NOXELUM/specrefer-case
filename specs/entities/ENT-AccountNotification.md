@@ -1,4 +1,5 @@
 # ENT-AccountNotification: AccountNotification
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1186-1198
 # 52. `AccountNotification`
 
 **Ý nghĩa bảng:** Bảng N-N giữa Account và Notification, đồng thời lưu trạng thái nhận/đọc theo từng Account.

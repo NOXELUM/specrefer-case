@@ -8,6 +8,7 @@ links:
       why: "API OS1: gán hoặc gỡ thuê ngoài cho chặng"
 ---
 # API-F3-TRANSPORT-PROVIDER-THUE-NGOAI: 7. Transport Provider (UC-51) & thuê ngoài (UC-52)
+Nguồn: archive/split-sources/api/flow3.md:1028-1319
 Mã endpoint: PV1, PV2, PV3, PV4, PV5, PV6, OS1
 ## 7. Transport Provider (UC-51) & thuê ngoài (UC-52)
 

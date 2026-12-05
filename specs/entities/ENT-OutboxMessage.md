@@ -1,4 +1,5 @@
 # ENT-OutboxMessage: OutboxMessage
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1230-1247
 # 55. `OutboxMessage`
 
 **Ý nghĩa bảng:** Lưu integration event trong cùng transaction với thay đổi nghiệp vụ. Worker xử lý sau commit cho email và SignalR.

@@ -1,3 +1,26 @@
+---
+id: UC-25
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-032
+      why: "Kiểm tra hiệu lực và thẩm định chứng từ"
+    - ref: BR-079
+      why: "Endpoint phân cấp theo hồ sơ và giấy tờ"
+    - ref: BR-080
+      why: "Xóa mềm danh mục hoặc bộ mẫu đã dùng"
+    - ref: ENT-ComplianceRequirement
+      why: "Mã và phạm vi loại giấy tờ pháp lý"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-DossierRequirement
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: ENT-ComplianceDocument
+      why: "Metadata và trạng thái chứng từ đã nộp"
+    - ref: API-F2-QUAN-LY-DOSSIERREQUIREMENT-TRONG-CDOS
+      why: "D3–D6 thêm, sửa và miễn trừ giấy tờ"
+---
 # UC-25: Quản lý danh sách giấy tờ của chuyến đi (Manage Dossier Requirements)
 
 ## Metadata

@@ -8,6 +8,7 @@ links:
       why: "API RP7: thẩm định pháp lý thay cho phê duyệt"
 ---
 # API-F3-XAC-NHAN-PHAP-LY-CUA-TS: 10. Xác nhận pháp lý của TS (UC-43, UC-49)
+Nguồn: archive/split-sources/api/flow3.md:2315-2415
 Mã endpoint: RP7, RP8
 ## 10. Xác nhận pháp lý của TS (UC-43, UC-49)
 

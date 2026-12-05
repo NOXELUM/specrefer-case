@@ -1,3 +1,28 @@
+---
+id: UC-26
+links:
+  depends_on:
+    - ref: BR-003
+      why: "Vai trò được phép xem hoặc sửa dữ liệu"
+    - ref: BR-024
+      why: "Customer chỉ xem hồ sơ Booking của mình"
+    - ref: BR-032
+      why: "Kiểm tra hiệu lực và thẩm định chứng từ"
+    - ref: BR-048
+      why: "Vòng đời MAIN và EXTRA của hồ sơ pháp lý"
+    - ref: BR-079
+      why: "Endpoint phân cấp theo hồ sơ và giấy tờ"
+    - ref: ENT-Booking
+      why: "Chủ sở hữu và tuyến của yêu cầu vận chuyển"
+    - ref: ENT-ComplianceDossier
+      why: "Trạng thái và loại hồ sơ pháp lý"
+    - ref: ENT-DossierRequirement
+      why: "Trạng thái từng mục giấy tờ trong hồ sơ"
+    - ref: ENT-ComplianceDocument
+      why: "Metadata và trạng thái chứng từ đã nộp"
+    - ref: API-F2-XEM-COMPLIANCEDOSSIER
+      why: "D7/D8 xem hồ sơ và danh mục yêu cầu"
+---
 # UC-26: Xem bộ hồ sơ pháp lý của chuyến vận chuyển (View Legal Dossier)
 
 ## Metadata

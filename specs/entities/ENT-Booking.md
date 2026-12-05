@@ -1,4 +1,36 @@
+---
+id: ENT-Booking
+links:
+  required_by:
+    - ref: UC-08
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-09
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-10
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-11
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-12
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-13
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-14
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-15
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-16
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-17
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-18
+      why: "Trường và trạng thái yêu cầu vận chuyển"
+    - ref: UC-24
+      why: "Chủ sở hữu và tuyến của yêu cầu vận chuyển"
+    - ref: UC-26
+      why: "Chủ sở hữu và tuyến của yêu cầu vận chuyển"
+---
 # ENT-Booking: Booking
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:144-175
 # 6. `Booking`
 
 **Ý nghĩa bảng:** Yêu cầu vận chuyển do Customer tạo trước khi hình thành chuyến Transport thực tế.

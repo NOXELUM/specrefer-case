@@ -1,4 +1,5 @@
 # ENT-CatalogAuditLog: CatalogAuditLog
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:1151-1167
 # 50. `CatalogAuditLog`
 
 **Ý nghĩa bảng:** CatalogAuditLog: Nhật ký append-only cho các thay đổi trên bảng catalog/master như `ComplianceRequirement`. Bảng này không thay thế `AuditDossier`, vì `AuditDossier` dùng cho các sự kiện trong phạm vi một `ComplianceDossier` cụ thể.

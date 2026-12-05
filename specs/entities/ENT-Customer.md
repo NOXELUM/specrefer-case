@@ -1,4 +1,14 @@
+---
+id: ENT-Customer
+links:
+  required_by:
+    - ref: UC-01
+      why: "Thông tin chủ tài khoản Customer"
+    - ref: UC-05
+      why: "Thông tin chủ tài khoản Customer"
+---
 # ENT-Customer: Customer
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:66-89
 # 3. `Customer`
 
 **Cập nhật BE:** bổ sung `customer_code varchar(20) NOT NULL UNIQUE`, format sinh mã `CUS-YYYYMMDD-XXXX`.

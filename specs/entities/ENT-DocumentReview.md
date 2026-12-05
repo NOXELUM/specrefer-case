@@ -1,4 +1,18 @@
+---
+id: ENT-DocumentReview
+links:
+  required_by:
+    - ref: UC-28
+      why: "Kết quả thẩm định phiên bản chứng từ"
+    - ref: UC-29
+      why: "Kết quả thẩm định phiên bản chứng từ"
+    - ref: UC-30
+      why: "Kết quả thẩm định phiên bản chứng từ"
+    - ref: UC-39
+      why: "Kết quả thẩm định phiên bản chứng từ"
+---
 # ENT-DocumentReview: DocumentReview
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:975-988
 # 42. `DocumentReview`
 
 **Ý nghĩa bảng:** DocumentReview: Kết quả kiểm tra của một DocumentVersion cụ thể, ví dụ APPROVED, REJECTED hoặc REVISION_REQUIRED.

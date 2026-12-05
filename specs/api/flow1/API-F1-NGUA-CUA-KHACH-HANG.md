@@ -1,4 +1,12 @@
+---
+id: API-F1-NGUA-CUA-KHACH-HANG
+links:
+  required_by:
+    - ref: UC-09
+      why: "H1 đến H5 quản lý hồ sơ ngựa"
+---
 # API-F1-NGUA-CUA-KHACH-HANG: 3. Ngựa của khách hàng
+Nguồn: archive/split-sources/api/flow1.md:799-1010
 Mã endpoint: H1, H2, H3, H4, H5
 ## 3. Ngựa của khách hàng
 

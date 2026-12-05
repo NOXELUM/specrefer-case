@@ -1,4 +1,14 @@
+---
+id: ENT-TransportPlan
+links:
+  required_by:
+    - ref: UC-12
+      why: "Trạng thái kế hoạch khi hủy hoặc trả cọc"
+    - ref: UC-21
+      why: "Trạng thái kế hoạch khi hủy hoặc trả cọc"
+---
 # ENT-TransportPlan: TransportPlan
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:222-243
 # 10. `TransportPlan`
 
 **Ý nghĩa bảng:** Kế hoạch vận hành của một Transport; có thể có nhiều phiên kế hoạch theo thời gian.

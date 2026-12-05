@@ -18,6 +18,7 @@ links:
       why: "API RP8: đổi xe giữa chặng"
 ---
 # API-F3-ROUTE-PLAN: 9. Route Plan (UC-43, UC-47 → UC-50)
+Nguồn: archive/split-sources/api/flow3.md:1651-2314
 Mã endpoint: RP1, RP2, RP3, RP4, RP5, RP6, RP8
 ## 9. Route Plan (UC-43, UC-47 → UC-50)
 
@@ -589,7 +590,7 @@ Lỗi (`404 ROUTE_PLAN_NOT_FOUND`, `400 VALIDATION_ERROR` khi `format` khác `pd
 
 🔒 **Chỉ Route Coordinator (RC).** Dùng để đổi xe cho một hoặc nhiều chặng của Route Plan. Hỗ trợ hai chế độ (BE tự phân biệt theo trạng thái của Route Plan):
 
-1. **Trước khi khởi hành (`PRIMARY` + `CONFIRMED`):** Chặng chọn bằng `sequenceNo`. **Không gửi `incidentReportId`** (gửi → `400 VALIDATION_ERROR`). Dùng khi xe cũ bị trễ từ chuyến khác (`422 VEHICLE_STILL_ON_ANOTHER_TRIP` ở `PICKUP`) cần đổi sang xe khả dụng trước khi xe xuất bến.
+1. **Trước khi khởi hành (`PRIMARY` + `CONFIRMED`):** Chặng chọn bằng `sequenceNo`. **Không gửi `incidentReportId`** (gửi → `400 VALIDATION_ERROR`). Dùng khi xe cũ bị trễ từ chuyến khác (`409 VEHICLE_STILL_ON_ANOTHER_TRIP` ở `PICKUP`) cần đổi sang xe khả dụng trước khi xe xuất bến.
 2. **Giữa chuyến (`ACTIVE` + Transport `IN_TRANSIT`):** Chặng chọn bằng `routePlanRouteId` (dùng `sequenceNo` → `400`). **Bắt buộc gửi `incidentReportId`** của sự cố xe đã có chi phí `REPLACEMENT_VEHICLE` ở trạng thái `APPROVED` (chưa duyệt → `422 REPLACEMENT_COST_NOT_APPROVED`).
 
 **Quy tắc tự đổi theo (Auto-replacement):**
@@ -679,7 +680,7 @@ BE luôn tự động thay xe cũ bằng xe mới ở **mọi chặng chưa đ�
 **Hành vi cập nhật trạng thái xe, audit & thông báo (RP8):**
 - **Xe mới:** `AVAILABLE → ASSIGNED`; nếu gán vào chặng đang chạy (`IN_TRANSIT`) thì lên `IN_USE` (`ASSIGNED` cũng lên `IN_USE`).
 - **Xe cũ bị gỡ** (khi không còn chặng chưa đến thuộc Route Plan `CONFIRMED`/`ACTIVE` nào giữ nó): `ASSIGNED → AVAILABLE` (`releasedVehicleIds`); giữa chuyến `IN_USE → MAINTENANCE` (`maintenanceVehicleIds`) nếu `VehicleIncidentDetail` có `repairRequired`, `towingRequired` hoặc `vehicleOperable = false`, ngược lại về `AVAILABLE`.
-- **Audit & Thông báo:** ghi `CatalogAuditLog` (`ROUTE_PLAN_VEHICLES_CHANGED`: `beforeData.segments`, `afterData` kèm `incidentReportId` và danh sách `segments`) và gửi thông báo `ROUTE` ("Route plan vehicles changed", xem bảng Thông báo đầu file). Gặp lỗi `422 VEHICLE_STILL_ON_ANOTHER_TRIP` khi hoàn tất biên bản `PICKUP` thì RC dùng API này để đổi xe.
+- **Audit & Thông báo:** ghi `CatalogAuditLog` (`ROUTE_PLAN_VEHICLES_CHANGED`: `beforeData.segments`, `afterData` kèm `incidentReportId` và danh sách `segments`) và gửi thông báo `ROUTE` ("Route plan vehicles changed", xem bảng Thông báo đầu file). Gặp lỗi `409 VEHICLE_STILL_ON_ANOTHER_TRIP` khi hoàn tất biên bản `PICKUP` thì RC dùng API này để đổi xe.
 
 ---
 

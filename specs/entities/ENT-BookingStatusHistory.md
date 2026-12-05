@@ -1,4 +1,22 @@
+---
+id: ENT-BookingStatusHistory
+links:
+  required_by:
+    - ref: UC-08
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+    - ref: UC-11
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+    - ref: UC-12
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+    - ref: UC-15
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+    - ref: UC-16
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+    - ref: UC-17
+      why: "Lưu chuyển trạng thái yêu cầu vận chuyển"
+---
 # ENT-BookingStatusHistory: BookingStatusHistory
+Nguồn: archive/split-sources/entities/dictionaryDB-Pegaxus/racehorse_transport_data_dictionary_v10.md:187-203
 # 8. `BookingStatusHistory`
 
 **Ý nghĩa bảng:** BookingStatusHistory: Lịch sử thay đổi trạng thái Booking. type cho biết hành động nghiệp vụ nào đã gây ra thay đổi status.

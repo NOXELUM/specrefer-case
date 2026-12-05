@@ -1,4 +1,14 @@
+---
+id: API-F2-THAM-DINH-GIAY-TO
+links:
+  required_by:
+    - ref: UC-29
+      why: "V1/V4 thẩm định và chốt hồ sơ"
+    - ref: UC-30
+      why: "V2 từ chối và yêu cầu sửa chứng từ"
+---
 # API-F2-THAM-DINH-GIAY-TO: 9. Thẩm định giấy tờ — DocumentReview & DocumentRequest (UC-29, UC-30)
+Nguồn: archive/split-sources/api/flow2.md:1075-1184
 Mã endpoint: V1, V2, V4
 ## 9. Thẩm định giấy tờ — DocumentReview & DocumentRequest (UC-29, UC-30)
 
