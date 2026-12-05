@@ -15,7 +15,8 @@ không phải hướng dẫn cho agent trong thí nghiệm (điều kiện `cond
 | `main` | Khung repo, baseline sau này | Không merge/tag nếu chưa được yêu cầu; khi merge `import-pool` dùng squash |
 | `source-full` | Bản lưu nguồn đầy đủ, **chưa ẩn danh** | Chỉ lưu trữ, không merge, repo giữ private |
 | `import-pool` | Đặc tả đã ẩn danh, flow 1–4 | Nhóm cùng push; luôn `git fetch` trước khi làm |
-| `fill-ids` | ID, tách node, quy tắc link | Nhánh làm việc hiện tại |
+| `fill-ids` | ID, tách node, **chưa có link** | Giữ không link để so sánh |
+| `links-br` | Từ `fill-ids`: link BR theo spec-linker, `specs/SPEC_INDEX.md` | Nhánh làm link |
 
 ## Cấu trúc specs/ và ID
 
@@ -32,35 +33,42 @@ Mỗi file `.md` trong `specs/` là một **node**; ID nằm ở đầu dòng H1
 
 - Tên file phải bắt đầu bằng ID (trừ `00-overview/*` và `incident_manual.md`).
 - File BR/API/ENT đã tách có dòng `Nguồn: archive/split-sources/<file gốc>:<dòng>`; file API có dòng `Mã endpoint: RP1, …`.
-- Không phải node: 2 file `use-cases/usecase-catalog*.md` (không quét), file `.dbml`.
+- Không phải node: `SPEC_INDEX.md`, file `.dbml`. 2 file use case catalog đã xóa ở nhánh `links-br`.
 - `archive/split-sources/` giữ file gốc trước khi tách (bản chụp, **không sửa**). `archive/NOT_USE_UC-50-…` là UC đã bãi bỏ.
 - Ánh xạ: `docs/split-map.md` (ID → file mới → file gốc → dòng), bảng UC cũ → mới trong `docs/import-notes.md`.
 
-## Quy tắc link
+## Quy tắc link (chuẩn spec-linker)
 
-Link khai trong front matter YAML **trước** dòng H1 (chỉ thêm ở nhánh `cond-3-links`, `cond-4-full`):
+Link khai trong front matter YAML **trước** dòng H1:
 
 ```yaml
 ---
+id: UC-43
 links:
   depends_on:
-    - id: BR-033
-      why: Giới hạn giờ lái liên tục; không biết thì validate Route Plan sai
-  depended_by: [UC-59]
+    - ref: BR-033
+      why: "Giới hạn giờ lái khi validate Route Plan"
+  required_by:
+    - ref: UC-59
+      why: "..."
   related:
-    - id: UC-47
-      why: Lập Route Plan dự phòng sau khi có plan chính
+    - ref: UC-47
+      why: "Lập Route Plan dự phòng sau plan chính"
 ---
 # UC-43: …
 ```
 
 | Loại | Phép thử |
 |---|---|
-| `depends_on` | Không biết B thì A có bị cài sai không? Có → A `depends_on` B. Bắt buộc `why`. |
-| `depended_by` | Nghịch đảo của `depends_on`, phải khớp tuyệt đối cả hai chiều. |
-| `related` | Đọc B có ích nhưng A vẫn đúng nếu bỏ qua? Bắt buộc `why`, tối đa 3 mục. |
+| `depends_on` | Không đọc B thì A có thể cài sai không? Có → A `depends_on` B. |
+| `required_by` | Nghịch đảo chính xác của `depends_on`, không tự viết riêng. |
+| `related` | Đọc B có ích nhưng không đổi việc A phải làm. Đối xứng; mềm: tối đa 3 mỗi file. |
 
-- Đích link phải là ID node. **Mã endpoint (`RP1`, `IV2`) không làm đích**: link tới nhóm API chứa nó, ghi mã vào `why`.
+- `why` bắt buộc cho cả 3 loại, tối đa 12 từ. Phân vân thì chọn `related`.
+- `depends_on` không giới hạn số lượng. Không thêm link bắc cầu A→C nếu A không tự phụ thuộc C.
+- Chỉ link theo điều đặc tả nói hoặc hàm ý rõ; không link vì giống chủ đề. Không sửa thân bài.
+- `ref` là ID node. **Mã endpoint (`RP1`, `IV2`) không làm đích**: link tới nhóm API chứa nó, ghi mã vào `why`.
+- Sau mỗi đợt link: ghi `docs/LINK_CHANGELOG.md`, nêu link chưa chắc cho người duyệt.
 - Commit link do AI sinh: tiền tố `links:`; người sửa link: `links-fix:`.
 
 ## Lệnh
@@ -70,19 +78,20 @@ Chạy từ gốc repo; cần `pip install pyyaml`.
 ```bash
 # 1. Kiểm ID và link (mã thoát 0 = sạch)
 python3 tools/check_links.py specs
-#    hiện tại: 241 tài liệu (API 33, BR 73, ENT 58, MAN 1, OV 4, UC 72), 175 mã endpoint, 0 lỗi
+#    nhánh links-br: 241 tài liệu, 175 mã endpoint, 0 lỗi; depends_on 23, required_by 23, related 84
 
 # 2. Kiểm chứng tách còn nguyên văn: tách lại vào thư mục tạm CHƯA tồn tại rồi so với specs/
 python3 tools/split_nodes.py archive/split-sources --ids-file docs/scope-ids.txt \
     --out /tmp/split-test/out --map /tmp/split-test/split-map.md      # mong đợi 6 dòng OK
 diff -rq /tmp/split-test/out specs | grep -v "Only in specs"
-#    chỉ được khác ở file đã sửa sau khi tách (ghi trong docs/import-notes.md)
+#    chỉ được khác ở file đã sửa sau khi tách (ghi trong docs/import-notes.md) và ở front matter link
 
 # 3. Liệt kê ID có thể tách (để lập docs/scope-ids.txt)
 python3 tools/split_nodes.py archive/split-sources --list
 
-# 4. Sinh lại docs/inventory.md sau mỗi lần đổi ID, thêm/xoá node hoặc đổi tiêu đề
+# 4. Sinh lại docs/inventory.md và specs/SPEC_INDEX.md sau mỗi lần đổi ID, thêm/xoá node hoặc đổi tiêu đề
 python3 tools/build_inventory.py
+python3 tools/build_index.py      # Role đã sửa tay được giữ nguyên
 ```
 
 `tools/anonymize.py` (regex, mặc định dry-run, `--apply` để ghi) chỉ dùng khi nhập thêm tài liệu từ nguồn.
@@ -101,6 +110,6 @@ python3 tools/build_inventory.py
 
 - Phần ngoài node (Quy ước chung, Object dùng chung, Mapping UC → API của API; mở đầu/Phụ lục BR; Quy ước data dictionary)
   chỉ còn ở `archive/split-sources/`.
-- `depended_by` viết tay hay tự sinh.
+- Link UC/API/ENT chưa đánh.
 - `RP8` nằm ở 2 nhóm (`API-F3-ROUTE-PLAN`, `API-F3-XAC-NHAN-PHAP-LY-CUA-TS`).
 - `BR-PL-01`…`BR-PL-05` (UC-40, UC-41, flow 2) được nhắc nhưng không có định nghĩa — để nguyên.
