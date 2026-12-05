@@ -31,7 +31,7 @@ def main():
             refs = sorted({m.group() for m in pattern.finditer(line)} - {own_id})
             if refs:
                 matches.append((path.relative_to(ROOT), line_number, refs, line))
-            if re.search(r"\]\([^)]*\.md\)|^## References\s*$|^links:\s*$", line):
+            if re.search(r"\]\([^)]*\.md\)|^## References\s*$", line):
                 matches.append((path.relative_to(ROOT), line_number, ["reference cue"], line))
 
     for path, line_number, refs, line in matches[: args.limit]:
