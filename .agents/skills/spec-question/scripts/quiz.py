@@ -17,6 +17,16 @@ LEVELS = {"de": 2, "tb": 2, "kho": 2}
 TRUE, FALSE = {"true", "co", "có", "yes"}, {"false", "khong", "không", "no"}
 
 
+class _Missing:
+    """Bài làm không có ô, khác với ô được trả giá trị null."""
+
+    def __repr__(self):
+        return "(không có ô)"
+
+
+MISSING = _Missing()
+
+
 def norm(v):
     return re.sub(r"\s+", " ", str(v).replace("`", "")).strip().strip(".").lower()
 
@@ -123,8 +133,13 @@ def artifacts(quiz):
 
 def score(field, given):
     t, a = field["type"], field["answer"]
-    if given is None or given == "":
+    if given is MISSING or given == "":
         return 0.0
+    if given is None:
+        # null của JSON chỉ là một câu trả lời ở ô value mà đáp án nhận chuỗi "null"
+        if t != "value":
+            return 0.0
+        given = "null"
     if t == "bool":
         g = norm(given)
         return float((g in TRUE and a) or (g in FALSE and not a))
@@ -144,10 +159,10 @@ def grade(quiz, text):
     by_level = {k: [] for k in LEVELS}
     for q in quiz["questions"]:
         given = answers.get(q["id"], {})
-        parts = {n: score(f, given.get(n)) for n, f in q["fields"].items()}
+        parts = {n: score(f, given.get(n, MISSING)) for n, f in q["fields"].items()}
         total = sum(parts.values()) / len(parts)
         by_level[q["level"]].append(total)
-        wrong = [f"{n}={given.get(n)!r}" for n, v in parts.items() if v < 1]
+        wrong = [f"{n}={given.get(n, MISSING)!r}" for n, v in parts.items() if v < 1]
         print(f"{q['id']} ({q['level']}): {total:.2f}" + (f"  sai/thiếu: {', '.join(wrong)}" if wrong else ""))
     for level, v in by_level.items():
         if v:
@@ -166,7 +181,7 @@ def compare(quiz, text, root):
     for q in quiz["questions"]:
         given = answers.get(q["id"], {})
         for name, f in q["fields"].items():
-            got = given.get("answer", {}).get(name)
+            got = given.get("answer", {}).get(name, MISSING)
             if score(f, got) < 1:
                 differ += 1
                 print(f"LỆCH {q['id']}.{name}: dự kiến {f['answer']!r} | độc lập {got!r}")
