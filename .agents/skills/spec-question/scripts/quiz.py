@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Kiểm bộ đề, xuất đề không kèm đáp án và chấm bài.
+"""Kiểm bộ đề, xuất đề không kèm đáp án, đối chiếu đáp án và chấm bài.
 
     quiz.py check  dap-an.json [--root .]
     quiz.py export dap-an.json
     quiz.py grade  dap-an.json tra-loi.json
+    quiz.py compare de-nhap.json tra-loi-doc-lap.json [--root .]
 """
 import argparse
 import json
@@ -123,9 +124,36 @@ def grade(quiz, text):
     print(f"TỔNG: {sum(every) / len(every):.2f}")
 
 
+def compare(quiz, text, root):
+    """Liệt kê ô mà bài trả lời độc lập lệch đáp án dự kiến, và kiểm trích dẫn của bài đó."""
+    start, end = text.find("["), text.rfind("]")
+    if start < 0 or end < 0:
+        sys.exit("bài làm không có mảng JSON")
+    answers = {x["id"]: x for x in json.loads(text[start:end + 1])}
+    differ = bad = 0
+    for q in quiz["questions"]:
+        given = answers.get(q["id"], {})
+        for name, f in q["fields"].items():
+            got = given.get("answer", {}).get(name)
+            if score(f, got) < 1:
+                differ += 1
+                print(f"LỆCH {q['id']}.{name}: dự kiến {f['answer']!r} | độc lập {got!r}")
+        evidence = given.get("evidence", [])
+        if not evidence:
+            bad += 1
+            print(f"THIẾU TRÍCH DẪN {q['id']}")
+        for e in evidence:
+            path = root / e.get("file", "")
+            if not (path.is_file() and e.get("quote") and flat(e["quote"]) in flat(path.read_text(encoding="utf-8-sig"))):
+                bad += 1
+                print(f"TRÍCH DẪN SAI {q['id']}: {e.get('file')}")
+    print(f"{differ} ô lệch, {bad} lỗi trích dẫn")
+    return differ + bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["check", "export", "grade"])
+    ap.add_argument("command", choices=["check", "export", "grade", "compare"])
     ap.add_argument("quiz")
     ap.add_argument("answers", nargs="?")
     ap.add_argument("--root", default=".", help="thư mục chứa specs/")
@@ -139,10 +167,13 @@ def main():
         sys.exit(1 if errors else 0)
     if a.command == "export":
         print(export(quiz))
-    else:
-        if not a.answers:
-            sys.exit("thiếu file bài làm")
-        grade(quiz, Path(a.answers).read_text(encoding="utf-8"))
+        return
+    if not a.answers:
+        sys.exit("thiếu file bài làm")
+    text = Path(a.answers).read_text(encoding="utf-8")
+    if a.command == "compare":
+        sys.exit(1 if compare(quiz, text, Path(a.root)) else 0)
+    grade(quiz, text)
 
 
 if __name__ == "__main__":
