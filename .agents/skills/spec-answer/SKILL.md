@@ -23,9 +23,9 @@ của task đó, thì dừng và nói với người dùng cần mở phiên m�
 
 ```json
 [
-  {"id": "T01-Q1",
-   "answer": {"creates_extra": false, "dossier_type": "MAIN"},
-   "evidence": [{"file": "specs/business-rules/BR-048.md", "quote": "không sinh hồ sơ EXTRA"}],
+  {"id": "T99-Q1",
+   "answer": {"max_books": "5", "can_renew": false},
+   "evidence": [{"file": "specs/business-rules/BR-999.md", "quote": "mượn tối đa 5 cuốn"}],
    "note": ""}
 ]
 ```

@@ -61,20 +61,20 @@ Câu khó nên cần ghép từ hai file trở lên. Hai câu không hỏi cùng
 
 ```json
 {
-  "task": "T02",
-  "description": "Yêu cầu khách nộp lại chứng từ",
+  "task": "T99",
+  "description": "Mượn sách (ví dụ bịa, không thuộc đặc tả này)",
   "spec_ref": "cond-1-free",
   "conflicts": [],
   "questions": [
     {
-      "id": "T02-Q1",
+      "id": "T99-Q1",
       "level": "de",
-      "question": "Khách nộp lại giấy tờ: được dùng những định dạng tệp nào, mỗi tệp tối đa bao nhiêu MB?",
+      "question": "Một độc giả được mượn tối đa mấy cuốn, và có được gia hạn khi đang quá hạn không?",
       "fields": {
-        "formats": {"type": "set", "hint": "phần mở rộng", "answer": ["pdf", "jpg", "jpeg", "png"]},
-        "max_mb": {"type": "value", "hint": "số", "answer": "10"}
+        "max_books": {"type": "value", "hint": "số", "answer": "5"},
+        "can_renew": {"type": "bool", "hint": "true/false", "answer": false}
       },
-      "sources": [{"file": "specs/business-rules/BR-039.md", "quote": "Định dạng tệp tin chấp nhận"}]
+      "sources": [{"file": "specs/business-rules/BR-999.md", "quote": "mượn tối đa 5 cuốn"}]
     }
   ]
 }
