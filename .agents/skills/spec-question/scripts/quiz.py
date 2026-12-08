@@ -3,6 +3,7 @@
 
     quiz.py check  dap-an.json [--root .]
     quiz.py export dap-an.json
+    quiz.py artifacts de-nhap.json
     quiz.py grade  dap-an.json tra-loi.json
     quiz.py compare de-nhap.json tra-loi-doc-lap.json [--root .]
 """
@@ -28,6 +29,18 @@ def flat(text):
 def check(quiz, root):
     errors, ids = [], set()
     count = {k: 0 for k in LEVELS}
+    required = set()
+    for a in quiz.get("required_artifacts", []):
+        name = a.get("file", "")
+        if not (root / name).is_file():
+            errors.append(f"required_artifacts: không có file '{name}'")
+        if not a.get("reason"):
+            errors.append(f"required_artifacts: thiếu reason cho '{name}'")
+        if name in required:
+            errors.append(f"required_artifacts: trùng '{name}'")
+        required.add(name)
+    if not required:
+        errors.append("thiếu required_artifacts")
     for q in quiz.get("questions", []):
         qid, level = q.get("id", "?"), q.get("level")
         err = lambda m: errors.append(f"{qid}: {m}")
@@ -59,6 +72,8 @@ def check(quiz, root):
                 err(f"quote không có nguyên văn trong {s.get('file')}")
         if not files:
             err("thiếu sources")
+        for name in sorted(files - required if required else []):
+            err(f"nguồn {name} không có trong required_artifacts")
         if level == "de" and not (len(files) == 1 and all("/business-rules/" in f for f in files)):
             err("câu dễ phải dùng đúng một file BR")
         if level == "tb" and not (len(files) == 1 and all(re.search(r"/(api|use-cases)/", f) for f in files)):
@@ -87,6 +102,23 @@ def export(quiz):
         template.append({"id": q["id"], "answer": {n: blank[f["type"]] for n, f in q["fields"].items()},
                          "files_used": []})
     return "\n".join(out + ["Mẫu trả lời:", json.dumps(template, ensure_ascii=False, indent=2)])
+
+
+def artifacts(quiz):
+    """Danh sách artifact bắt buộc, kèm tổng số và số lượng theo thư mục con của specs/."""
+    items = sorted(quiz.get("required_artifacts", []), key=lambda a: a["file"])
+    group = {}
+    for a in items:
+        parts = Path(a["file"]).parts
+        key = parts[1] if len(parts) > 2 else "khác"
+        group[key] = group.get(key, 0) + 1
+    out = [f"Task {quiz.get('task', '?')}: {quiz.get('description', '')}",
+           "BẢN NHÁP, cần người duyệt. Không đưa cho đối tượng được kiểm tra.",
+           f"Tổng: {len(items)} artifact",
+           "Theo loại: " + ", ".join(f"{k} {n}" for k, n in sorted(group.items())),
+           ""]
+    out += [f"{i}. {a['file']}\n    {a.get('reason', '')}" for i, a in enumerate(items, 1)]
+    return "\n".join(out)
 
 
 def score(field, given):
@@ -153,7 +185,7 @@ def compare(quiz, text, root):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["check", "export", "grade", "compare"])
+    ap.add_argument("command", choices=["check", "export", "artifacts", "grade", "compare"])
     ap.add_argument("quiz")
     ap.add_argument("answers", nargs="?")
     ap.add_argument("--root", default=".", help="thư mục chứa specs/")
@@ -167,6 +199,9 @@ def main():
         sys.exit(1 if errors else 0)
     if a.command == "export":
         print(export(quiz))
+        return
+    if a.command == "artifacts":
+        print(artifacts(quiz))
         return
     if not a.answers:
         sys.exit("thiếu file bài làm")
