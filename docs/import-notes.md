@@ -237,3 +237,9 @@ ID cũ là ID lúc import (trước `b006f12`); cột Flow là thư mục trư�
 
 - Tách từ `fill-ids` (fd3b7f0). Xóa `specs/use-cases/usecase-catalog.md` và `usecase-catalog-english.md` (còn trong lịch sử git).
 - Thêm front matter link cho BR và `MAN-01`; chi tiết và điểm cần duyệt: [LINK_CHANGELOG.md](LINK_CHANGELOG.md).
+
+## Sửa chỗ lệch đặc tả (flow 3, 2026-12-08)
+
+- `UC-47` EXC-01: tách hai mã lỗi theo `API-F3-ROUTE-PLAN` (`BACKUP_NOT_ANCHORED`, `IDENTICAL_CONTINGENCY_ROUTE`).
+- `UC-47` AC-001: chỉ thông báo TS khi `SUBMIT_FOR_LEGAL_REVIEW`, theo RP1.
+- `API-F3-ROUTE-PLAN`: trạng thái chặng trong ví dụ RP1 `PENDING` → `PLANNED`, theo `ENT-RoutePlanRoute` và BR-046.

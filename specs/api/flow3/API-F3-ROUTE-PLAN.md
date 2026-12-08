@@ -185,7 +185,7 @@ UC-43 (PRIMARY), UC-47 (BACKUP) và UC-58 (RETURN, R17). `route_type` đặt the
         "plannedArrivalAt": "2026-10-27T08:00:00Z",
         "actualDepartureAt": null,
         "actualArrivalAt": null,
-        "status": "PENDING",
+        "status": "PLANNED",
         "dwellAfterMinutes": 360,
         "isOutsourced": false,
         "vehicles": [
@@ -233,7 +233,7 @@ UC-43 (PRIMARY), UC-47 (BACKUP) và UC-58 (RETURN, R17). `route_type` đặt the
         "plannedArrivalAt": "2026-10-27T15:30:00Z",
         "actualDepartureAt": null,
         "actualArrivalAt": null,
-        "status": "PENDING",
+        "status": "PLANNED",
         "dwellAfterMinutes": 90,
         "isOutsourced": true,
         "vehicles": [],
@@ -280,7 +280,7 @@ UC-43 (PRIMARY), UC-47 (BACKUP) và UC-58 (RETURN, R17). `route_type` đặt the
         "plannedArrivalAt": "2026-10-27T19:30:00Z",
         "actualDepartureAt": null,
         "actualArrivalAt": null,
-        "status": "PENDING",
+        "status": "PLANNED",
         "dwellAfterMinutes": null,
         "isOutsourced": false,
         "vehicles": [

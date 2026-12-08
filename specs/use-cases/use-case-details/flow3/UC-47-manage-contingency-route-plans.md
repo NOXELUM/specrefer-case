@@ -76,14 +76,14 @@ links:
 
 #### EXC-01: Lộ trình dự phòng trùng hệt lộ trình chính hoặc không neo đúng điểm đầu/cuối
 1. Coordinator thiết lập tuyến dự phòng với các chặng đường và điểm dừng hoàn toàn trùng khớp với tuyến chính, hoặc có điểm xuất phát/đích không khớp tuyến chính.
-2. Hệ thống cảnh báo: "Lộ trình dự phòng phải neo đúng điểm xuất phát/đích của tuyến chính (BACKUP_NOT_ANCHORED) và phải có ít nhất một chặng thay thế khác biệt."
+2. Hệ thống cảnh báo: "Lộ trình dự phòng phải neo đúng điểm xuất phát/đích của tuyến chính" (`422 BACKUP_NOT_ANCHORED`) khi không neo đúng điểm đầu/cuối; "Lộ trình dự phòng phải có ít nhất một chặng thay thế khác biệt" (`409 IDENTICAL_CONTINGENCY_ROUTE`) khi trùng hệt tuyến chính.
 
 ## Acceptance Criteria
 
 ### AC-001: Tạo Lộ trình Dự phòng (BACKUP) thành công
 - **Given**: Tuyến chính xuất phát từ Paris đến London qua cửa khẩu Calais (Pháp).
 - **When**: Coordinator tạo lộ trình dự phòng chọn cửa khẩu Dunkirk làm tuyến thay thế từ điểm rẽ nhánh (branch location) và nhấn Lưu.
-- **Then**: Hệ thống lưu thành công `RoutePlan` dự phòng có cùng điểm xuất phát (Paris) và điểm đích (London), các chặng thay thế có `routeType = BACKUP`. Hệ thống gửi thông báo cho TS rà soát hồ sơ pháp lý dự phòng.
+- **Then**: Hệ thống lưu thành công `RoutePlan` dự phòng có cùng điểm xuất phát (Paris) và điểm đích (London), các chặng thay thế có `routeType = BACKUP`. Khi Coordinator gửi thẩm định pháp lý (`SUBMIT_FOR_LEGAL_REVIEW`), hệ thống gửi thông báo cho TS; lưu nháp (`SAVE_DRAFT`) không gửi thông báo.
 
 ### AC-002: Lộ trình dự phòng dùng chung hồ sơ chính (MAIN) và đồng bộ trạng thái
 - **Given**: Lộ trình dự phòng `BACKUP` được tạo thành công ở trạng thái `DRAFT`.
