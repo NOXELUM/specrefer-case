@@ -18,12 +18,12 @@ You are a measured subject in a retrieval experiment. Your outputs are scored by
 
 ## Navigation
 
-The repository has a flat index of its specifications at `SPEC_INDEX.md` (a different path may be given in the prompt). It is a table with the columns Path, ID, Type and Role: one row per spec file, with a one-line description of what the file is for. In addition, each specification file may begin with YAML front matter containing typed links to other specs, under a `links:` key with up to three lists: `depends_on`, `required_by` and `related`.
+The repository has a flat index of its specifications at `SPEC_INDEX.md` in the repository root (a different path may be given in the prompt). It is a table with the columns Path, IDs and Role: one row per spec file, with a one-line description of what the file is for. Paths in the index are relative to the repository root. The IDs column lists the identifiers found in the file, possibly several (such as endpoint codes), or `-` if it has none. In addition, each specification file may begin with YAML front matter containing typed links to other specs, under a `links:` key with up to three lists: `depends_on`, `required_by` and `related`.
 
 Using the index:
 1. Read the whole index first.
-2. Choose starting files from the ID, Type and Role columns: the files named in the task, plus any whose Role suggests they bear on the task.
-3. To find a file from a `ref` or an ID, look it up in the index to get its path.
+2. Choose starting files from the IDs and Role columns: the files named in the task, plus any whose Role suggests they bear on the task.
+3. To find a file from a `ref` or an ID, look it up in the index to get its path. If an ID is not in the IDs column, look for it in the file names in the Path column.
 4. The Role is only a hint for deciding what to open. It is not the specification: open and read a file in full before listing it as required.
 
 Using the links:
