@@ -39,6 +39,8 @@ def prepare(cond, skill_zip, work):
     data = subprocess.run(["git", "archive", BRANCH[cond]], cwd=ROOT, check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(data)) as t:
         t.extractall(work, filter="data")
+    # bản skill commit sẵn trên nhánh không được để đối tượng đo thấy; runner nạp bản riêng bên dưới
+    shutil.rmtree(work / ".agents", ignore_errors=True)
     with zipfile.ZipFile(skill_zip) as z:
         text = z.read(f"conditions/{cond}/{SKILL}/SKILL.md")
     d = work / ".claude" / "skills" / SKILL
