@@ -16,7 +16,6 @@ import sys
 import tarfile
 import tempfile
 import time
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,14 +34,13 @@ def find_claude():
     return str(hits[-1])
 
 
-def prepare(cond, skill_zip, work):
+def prepare(cond, skill_dir, work):
     data = subprocess.run(["git", "archive", BRANCH[cond]], cwd=ROOT, check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(data)) as t:
         t.extractall(work, filter="data")
     # bản skill commit sẵn trên nhánh không được để đối tượng đo thấy; runner nạp bản riêng bên dưới
     shutil.rmtree(work / ".agents", ignore_errors=True)
-    with zipfile.ZipFile(skill_zip) as z:
-        text = z.read(f"conditions/{cond}/{SKILL}/SKILL.md")
+    text = (Path(skill_dir) / "conditions" / cond / SKILL / "SKILL.md").read_bytes()
     d = work / ".claude" / "skills" / SKILL
     d.mkdir(parents=True)
     (d / "SKILL.md").write_bytes(text)
@@ -94,7 +92,7 @@ def main():
     ap.add_argument("--conditions", default=",".join(BRANCH))
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--max-budget-usd", default="1.5")
-    ap.add_argument("--skill-zip", default=str(ROOT / "spec-retrieval-experiment-v2.zip"))
+    ap.add_argument("--skill-dir", default=str(ROOT / "tools" / "retrieval-skill"))
     a = ap.parse_args()
     claude = find_claude()
     out = ROOT / "eval" / "runs" / f"{a.task_id}-{time.strftime('%Y%m%d-%H%M%S')}"
@@ -106,7 +104,7 @@ def main():
     for cond in a.conditions.split(","):
         with tempfile.TemporaryDirectory(prefix="run-") as tmp:
             work = Path(tmp).resolve()
-            prepare(cond, a.skill_zip, work)
+            prepare(cond, a.skill_dir, work)
             log = out / f"{cond}.jsonl"
             cmd = [claude, "-p", prompt, "--model", a.model, "--output-format", "stream-json", "--verbose",
                    "--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence",

@@ -137,7 +137,7 @@ def main():
     ap.add_argument("--conditions", default=",".join(BRANCH))
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--max-budget-usd", default="1.5", help="trần an toàn cho mỗi lượt")
-    ap.add_argument("--skill-zip", default=str(ROOT / "spec-retrieval-experiment-v2.zip"))
+    ap.add_argument("--skill-dir", default=str(ROOT / "tools" / "retrieval-skill"))
     ap.add_argument("--out", default=str(ROOT / "eval" / "runs"))
     a = ap.parse_args()
 
@@ -170,7 +170,7 @@ def main():
         session = str(uuid.uuid4())
         with tempfile.TemporaryDirectory(prefix="run-") as tmp:
             work = Path(tmp).resolve()
-            prepare(cond, a.skill_zip, work)
+            prepare(cond, a.skill_dir, work)
             skill = work / ".claude" / "skills" / SKILL / "SKILL.md"
             skill.write_text(adapt_skill(skill.read_text(encoding="utf-8")), encoding="utf-8")
 
